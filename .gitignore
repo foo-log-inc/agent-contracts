@@ -19,3 +19,7 @@ agent-contracts.config.yaml
 setup-aidev.sh
 
 .agent-logs/
+
+# test/fixtures/render-baseline holds generated outputs, including files below .cursor/ and .observ/
+!test/fixtures/render-baseline/**/.cursor/
+!test/fixtures/render-baseline/**/.observ/

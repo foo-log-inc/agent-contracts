@@ -1,0 +1,418 @@
+{
+  "frozenClock": "2026-01-01T00:00:00.000Z",
+  "runs": [
+    {
+      "id": "templates-sample",
+      "route": "templates",
+      "cwd": "sample",
+      "args": [
+        "generate",
+        "templates",
+        "-c",
+        "agent-contracts.config.yaml"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/output/architect.md",
+          "bytes": 4985,
+          "sha256": "dfcc7bdad6d24e380e158907a495e9342f7cc24b1472ab680d32c4464c09dfb4",
+          "mode": "644"
+        },
+        {
+          "path": "sample/output/implementer.md",
+          "bytes": 2910,
+          "sha256": "3beee2faaf40e629b8415d48240020b767c14ab4d7e7f3b80df9a9f4acf257c1",
+          "mode": "644"
+        },
+        {
+          "path": "sample/output/overview.md",
+          "bytes": 1096,
+          "sha256": "5d826d53833d28bf4c0e0356ece7cbe59445b20988d147e90c3c34ea4b54d426",
+          "mode": "644"
+        },
+        {
+          "path": "sample/output/tester.md",
+          "bytes": 2749,
+          "sha256": "7b92e1d7da06d00ab3cb3cba0fc65125c697d706a9a7b9376b705ec449db9e23",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "templates-minimal",
+      "route": "templates",
+      "cwd": "test/fixtures/minimal",
+      "args": [
+        "generate",
+        "templates",
+        "-c",
+        "agent-contracts.config.yaml"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "test/__cli_output__/implementer.md",
+          "bytes": 378,
+          "sha256": "26d0e9995de87c7b916b3761acb01b060d5311564f332ae920747e85a542af61",
+          "mode": "644"
+        },
+        {
+          "path": "test/__cli_output__/overview.md",
+          "bytes": 105,
+          "sha256": "d31d564b00473194a011cc9a8813234c934733e806b6b1f7d3f563817460a5e2",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "templates-with-bindings",
+      "route": "templates",
+      "cwd": "test/fixtures/with-bindings",
+      "args": [
+        "generate",
+        "templates",
+        "-c",
+        "agent-contracts.config.yaml"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "test/__cli_output_bindings__/overview.md",
+          "bytes": 93,
+          "sha256": "cdb119c51674d626bab29670343d322ed8eb45fde99f0d51251c6656fd739ab7",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "templates-sample-tool-script",
+      "route": "templates",
+      "cwd": "sample",
+      "args": [
+        "generate",
+        "templates",
+        "-c",
+        "synthetic.config.yaml"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/out/code-editor.sh",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mode": "644"
+        },
+        {
+          "path": "sample/out/test-runner.sh",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "templates-minimal-navigation-index",
+      "route": "templates",
+      "cwd": "test/fixtures/minimal",
+      "args": [
+        "generate",
+        "templates",
+        "-c",
+        "synthetic.config.yaml"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "test/fixtures/minimal/out/navigation-index.md",
+          "bytes": 42,
+          "sha256": "f9d7f39f57de69979466d22d859f86656f79199ad223c7acbad62cc99c4ceb5c",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "templates-sample-guardrail-matrix",
+      "route": "templates",
+      "cwd": "sample",
+      "args": [
+        "generate",
+        "templates",
+        "-c",
+        "synthetic.config.yaml"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/out/guardrail-matrix.md",
+          "bytes": 1638,
+          "sha256": "f20e9615a3cd9b4b6e9b599c5a1e60960a3b299c51ac78c8eaf52f8cc68478a6",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "guardrails-sample",
+      "route": "guardrails",
+      "cwd": "sample",
+      "args": [
+        "generate",
+        "guardrails",
+        "-c",
+        "agent-contracts.config.yaml"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/.cursor/guardrails/policy.json",
+          "bytes": 4299,
+          "sha256": "1a964db768a441015d26b718707fa64e8c34e89fb0c84112111f86cc671690a6",
+          "mode": "644"
+        },
+        {
+          "path": "sample/.cursor/hooks/guardrail-hook.sh",
+          "bytes": 1160,
+          "sha256": "e65273f6b2de2dbf2fdcaca6f8d7eb31ec102a28ea2d422583db9e7feebf7a77",
+          "mode": "755"
+        },
+        {
+          "path": "sample/.observ/config/enrich.lua",
+          "bytes": 243,
+          "sha256": "d7074fe7d91b209644be56beb922e7eb70de5cb6a83301079f091283bbd8548e",
+          "mode": "755"
+        },
+        {
+          "path": "sample/.observ/config/guardrail-events.yaml",
+          "bytes": 722,
+          "sha256": "e8b9b75ef4ef16f3f2e40c95143c050c4244fdc48738b6135c687c37ea7257ba",
+          "mode": "644"
+        },
+        {
+          "path": "sample/scripts/git-hooks/pre-commit",
+          "bytes": 568,
+          "sha256": "ac2ef68712aee05ef6e4cb2b18981d08d1aef67b6c6da7f3b577f852a1984560",
+          "mode": "755"
+        },
+        {
+          "path": "sample/scripts/git-hooks/pre-push",
+          "bytes": 747,
+          "sha256": "b5ad10a0eca3823c2a1a063c289bba9e765db01caf65e86daebb259ba6d77799",
+          "mode": "755"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "interface-multi-team-yaml",
+      "route": "interface",
+      "cwd": "sample/multi-team",
+      "args": [
+        "generate",
+        "interface",
+        "-c",
+        "config.yaml",
+        "--team",
+        "backend"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/multi-team/backend-team-interface.yaml",
+          "bytes": 1486,
+          "sha256": "d4bb0c92e24c1762c4b81a806cc42172c6d1b7ac9826a9dacba8df127625788f",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "interface-multi-team-json",
+      "route": "interface",
+      "cwd": "sample/multi-team",
+      "args": [
+        "generate",
+        "interface",
+        "-c",
+        "config.yaml",
+        "--team",
+        "backend",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/multi-team/backend-team-interface.yaml",
+          "bytes": 2079,
+          "sha256": "e46f6fcd15f4d5067fe98a97c1d1dcd90d4800aadd9c1c8c6acf1f913b028620",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "audit-sample-render",
+      "route": "audit",
+      "cwd": "sample",
+      "args": [
+        "audit",
+        "render",
+        "--show-prompt",
+        "-c",
+        "agent-contracts.config.yaml",
+        "-o",
+        "./audit-render.txt"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/audit-render.txt",
+          "bytes": 1516,
+          "sha256": "aa3ccae6d9033edb3167b9426a396bf07f24d22f6f391485a973101323f032e0",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "audit-sample-dsl",
+      "route": "audit",
+      "cwd": "sample",
+      "args": [
+        "audit",
+        "dsl",
+        "--show-prompt",
+        "-c",
+        "agent-contracts.config.yaml",
+        "-o",
+        "./audit-dsl.txt"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/audit-dsl.txt",
+          "bytes": 5848,
+          "sha256": "f9bc8e2786de7c017ca0a5ec62290aedd9a4df705e297e2fdd0e52939b99f651",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "audit-sample-prompt",
+      "route": "audit",
+      "cwd": "sample",
+      "args": [
+        "audit",
+        "prompt",
+        "--show-prompt",
+        "-c",
+        "agent-contracts.config.yaml",
+        "-o",
+        "./audit-prompt.txt"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/audit-prompt.txt",
+          "bytes": 1516,
+          "sha256": "aa3ccae6d9033edb3167b9426a396bf07f24d22f6f391485a973101323f032e0",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "audit-sample-extensions",
+      "route": "audit",
+      "cwd": "sample",
+      "args": [
+        "audit",
+        "extensions",
+        "--show-prompt",
+        "-c",
+        "agent-contracts.config.yaml",
+        "-o",
+        "./audit-extensions.txt"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/audit-extensions.txt",
+          "bytes": 1495,
+          "sha256": "4d37cd0b9f89b13b4084b97a4d288b997b35450299b1d784a109a651ec040314",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "audit-sample-all",
+      "route": "audit",
+      "cwd": "sample",
+      "args": [
+        "audit",
+        "all",
+        "--show-prompt",
+        "-c",
+        "agent-contracts.config.yaml",
+        "-o",
+        "./audit-all.txt"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/audit-all.txt",
+          "bytes": 10496,
+          "sha256": "91478df5ceb22ae5f70a7676a6127767ee2cf0f2dfd1d97aa831376d70dfb2b1",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "id": "audit-multi-team-all",
+      "route": "audit",
+      "cwd": "sample/multi-team",
+      "args": [
+        "audit",
+        "all",
+        "--show-prompt",
+        "-c",
+        "config.yaml",
+        "-o",
+        "./audit-all.txt"
+      ],
+      "exitCode": 0,
+      "files": [
+        {
+          "path": "sample/multi-team/audit-all.txt",
+          "bytes": 10531,
+          "sha256": "5658c2927cccf02b7ae46f5da5ac9e5c4b0e19aba551c3f9df5110b395a16630",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    }
+  ],
+  "volatileValues": [
+    {
+      "run": "interface-multi-team-yaml",
+      "path": "sample/multi-team/backend-team-interface.yaml",
+      "kind": "iso-timestamp",
+      "count": 1
+    },
+    {
+      "run": "interface-multi-team-json",
+      "path": "sample/multi-team/backend-team-interface.yaml",
+      "kind": "iso-timestamp",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+
+--- Audit prompt: render ---
+## DSL Overview
+- System: backend-team (Backend Team)
+- Agents: backend-architect
+- Tasks: plan-feature
+- Workflows: feature-implement, review
+- Artifacts: api-contract, build-report, codebase
+- Tools: 
+- Guardrails: 
+- Handoff types: feature-request, implementation-result
+- Validations: 
+
+## Agent DSL Definitions
+
+### Agent: backend-architect
+- Role: Backend Architect
+- Purpose: Designs and reviews backend implementations
+- Mode: undefined
+- Can read: api-contract, build-report, codebase
+- Can write: api-contract, codebase
+- Receivable tasks: plan-feature
+- Delegatable tasks: plan-feature
+
+## Generated Prompt Files
+
+(No rendered agent prompt files found. Run `agent-contracts render` first.)
+
+--- Audit prompt: dsl ---
+## DSL Overview
+- System: backend-team (Backend Team)
+- Agents: backend-architect
+- Tasks: plan-feature
+- Workflows: feature-implement, review
+- Artifacts: api-contract, build-report, codebase
+- Tools: 
+- Guardrails: 
+- Handoff types: feature-request, implementation-result
+- Validations: 
+
+## Agent Definitions
+
+### backend-architect
+```yaml
+backend-architect:
+  role_name: Backend Architect
+  purpose: Designs and reviews backend implementations
+  own_artifacts: []
+  can_read_artifacts:
+    - api-contract
+    - build-report
+    - codebase
+  can_write_artifacts:
+    - api-contract
+    - codebase
+  can_execute_tools: []
+  can_perform_validations: []
+  can_invoke_agents: []
+  can_return_handoffs:
+    - feature-request
+    - implementation-result
+```
+
+## Tasks
+
+### plan-feature
+```yaml
+plan-feature:
+  description: Plan and implement a feature
+  target_agent: backend-architect
+  allowed_from_agents:
+    - backend-architect
+  workflow: implement
+  input_artifacts:
+    - api-contract
+  invocation_handoff: feature-request
+  result_handoff: implementation-result
+  validations: []
+```
+
+## Workflows
+
+### feature-implement
+```yaml
+feature-implement:
+  description: End-to-end feature implementation
+  entry_conditions: []
+  steps:
+    - type: delegate
+      task: plan-feature
+      from_agent: backend-architect
+  external_participants: []
+```
+
+### review
+```yaml
+review:
+  description: Code review workflow
+  entry_conditions: []
+  steps:
+    - type: gate
+      gate_kind: feature-request
+  external_participants: []
+```
+
+## Guardrails
+
+## Handoff Types
+
+### feature-request
+```yaml
+feature-request:
+  version: 1
+  description: Request to implement a feature
+  schema:
+    type: object
+    required:
+      - feature_name
+      - acceptance_criteria
+    properties:
+      feature_name:
+        type: string
+      acceptance_criteria:
+        type: array
+        items:
+          type: string
+```
+
+### implementation-result
+```yaml
+implementation-result:
+  version: 1
+  description: Result of a feature implementation
+  schema:
+    type: object
+    required:
+      - status
+      - changed_files
+    properties:
+      status:
+        type: string
+        enum:
+          - success
+          - partial
+          - failed
+      changed_files:
+        type: array
+        items:
+          type: string
+```
+
+--- Audit prompt: prompt ---
+## DSL Overview
+- System: backend-team (Backend Team)
+- Agents: backend-architect
+- Tasks: plan-feature
+- Workflows: feature-implement, review
+- Artifacts: api-contract, build-report, codebase
+- Tools: 
+- Guardrails: 
+- Handoff types: feature-request, implementation-result
+- Validations: 
+
+## Agent DSL Definitions
+
+### Agent: backend-architect
+- Role: Backend Architect
+- Purpose: Designs and reviews backend implementations
+- Mode: undefined
+- Can read: api-contract, build-report, codebase
+- Can write: api-contract, codebase
+- Receivable tasks: plan-feature
+- Delegatable tasks: plan-feature
+
+## Generated Prompt Files
+
+(No rendered agent prompt files found. Run `agent-contracts render` first.)
+
+--- Audit prompt: extensions ---
+## DSL Overview
+- System: backend-team (Backend Team)
+- Agents: backend-architect
+- Tasks: plan-feature
+- Workflows: feature-implement, review
+- Artifacts: api-contract, build-report, codebase
+- Tools: 
+- Guardrails: 
+- Handoff types: feature-request, implementation-result
+- Validations: 
+
+## Extension Declarations
+
+(No extensions declared in `extensions` section)
+
+## x-* Usage Map
+
+(No x-* properties found on any entity)
+
+## Template x-* References
+
+(No x-* references found in render templates, or no templates configured)
+
+## Runtime Codegen Fixed Fields
+
+The agent-contracts-runtime codegen templates emit only these fixed fields (x-* properties are not included in generated TypeScript contracts):
+- **AgentContract**: id, role_name, purpose, mode, dispatch_only, can_read_artifacts, can_write_artifacts, can_execute_tools, can_invoke_agents, can_return_handoffs, responsibilities, constraints, rules, escalation_criteria
+- **TaskContract**: id, description, target_agent, allowed_from_agents, workflow, invocation_handoff, result_handoff, input_artifacts, responsibilities, completion_criteria, optional
+- **WorkflowContract**: id, description, trigger, entry_conditions, steps
+
+## Gap Summary
+
+(No obvious gaps detected by static analysis)
+
+--- Audit prompt: render ---
+## DSL Overview
+- System: qa-team (QA Team)
+- Agents: qa-lead
+- Tasks: create-test-plan
+- Workflows: test-plan, execute-tests
+- Artifacts: test-plan-doc, test-results
+- Tools: 
+- Guardrails: 
+- Handoff types: test-delegation, test-result, feature-request, implementation-result
+- Validations: 
+
+## Agent DSL Definitions
+
+### Agent: qa-lead
+- Role: QA Lead
+- Purpose: Plans and coordinates testing activities
+- Mode: undefined
+- Can read: test-plan-doc, test-results
+- Can write: test-plan-doc, test-results
+- Receivable tasks: create-test-plan
+- Delegatable tasks: create-test-plan
+
+## Generated Prompt Files
+
+(No rendered agent prompt files found. Run `agent-contracts render` first.)
+
+--- Audit prompt: dsl ---
+## DSL Overview
+- System: qa-team (QA Team)
+- Agents: qa-lead
+- Tasks: create-test-plan
+- Workflows: test-plan, execute-tests
+- Artifacts: test-plan-doc, test-results
+- Tools: 
+- Guardrails: 
+- Handoff types: test-delegation, test-result, feature-request, implementation-result
+- Validations: 
+
+## Agent Definitions
+
+### qa-lead
+```yaml
+qa-lead:
+  role_name: QA Lead
+  purpose: Plans and coordinates testing activities
+  own_artifacts: []
+  can_read_artifacts:
+    - test-plan-doc
+    - test-results
+  can_write_artifacts:
+    - test-plan-doc
+    - test-results
+  can_execute_tools: []
+  can_perform_validations: []
+  can_invoke_agents: []
+  can_return_handoffs:
+    - test-delegation
+    - test-result
+```
+
+## Tasks
+
+### create-test-plan
+```yaml
+create-test-plan:
+  description: Create a test plan for a feature
+  target_agent: qa-lead
+  allowed_from_agents:
+    - qa-lead
+  workflow: test-plan
+  input_artifacts:
+    - test-plan-doc
+  invocation_handoff: test-delegation
+  result_handoff: test-result
+  validations: []
+```
+
+## Workflows
+
+### test-plan
+```yaml
+test-plan:
+  description: Create and review test plan
+  entry_conditions: []
+  steps:
+    - type: delegate
+      task: create-test-plan
+      from_agent: qa-lead
+  external_participants: []
+```
+
+### execute-tests
+```yaml
+execute-tests:
+  description: Execute tests, delegating implementation to backend
+  entry_conditions: []
+  steps:
+    - type: team_task
+      description: Request backend to implement the feature before testing
+      to_team: backend
+      workflow: implement
+      handoff: feature-request
+      expects: implementation-result
+  external_participants: []
+```
+
+## Guardrails
+
+## Handoff Types
+
+### test-delegation
+```yaml
+test-delegation:
+  version: 1
+  schema:
+    type: object
+    properties:
+      test_scope:
+        type: string
+```
+
+### test-result
+```yaml
+test-result:
+  version: 1
+  schema:
+    type: object
+    properties:
+      passed:
+        type: boolean
+```
+
+### feature-request
+```yaml
+feature-request:
+  version: 1
+  description: Forwarded feature request to backend
+  schema:
+    type: object
+    required:
+      - feature_name
+      - acceptance_criteria
+    properties:
+      feature_name:
+        type: string
+      acceptance_criteria:
+        type: array
+        items:
+          type: string
+```
+
+### implementation-result
+```yaml
+implementation-result:
+  version: 1
+  description: Expected result from backend
+  schema:
+    type: object
+    required:
+      - status
+      - changed_files
+    properties:
+      status:
+        type: string
+        enum:
+          - success
+          - partial
+          - failed
+      changed_files:
+        type: array
+        items:
+          type: string
+```
+
+--- Audit prompt: prompt ---
+## DSL Overview
+- System: qa-team (QA Team)
+- Agents: qa-lead
+- Tasks: create-test-plan
+- Workflows: test-plan, execute-tests
+- Artifacts: test-plan-doc, test-results
+- Tools: 
+- Guardrails: 
+- Handoff types: test-delegation, test-result, feature-request, implementation-result
+- Validations: 
+
+## Agent DSL Definitions
+
+### Agent: qa-lead
+- Role: QA Lead
+- Purpose: Plans and coordinates testing activities
+- Mode: undefined
+- Can read: test-plan-doc, test-results
+- Can write: test-plan-doc, test-results
+- Receivable tasks: create-test-plan
+- Delegatable tasks: create-test-plan
+
+## Generated Prompt Files
+
+(No rendered agent prompt files found. Run `agent-contracts render` first.)
+
+--- Audit prompt: extensions ---
+## DSL Overview
+- System: qa-team (QA Team)
+- Agents: qa-lead
+- Tasks: create-test-plan
+- Workflows: test-plan, execute-tests
+- Artifacts: test-plan-doc, test-results
+- Tools: 
+- Guardrails: 
+- Handoff types: test-delegation, test-result, feature-request, implementation-result
+- Validations: 
+
+## Extension Declarations
+
+(No extensions declared in `extensions` section)
+
+## x-* Usage Map
+
+(No x-* properties found on any entity)
+
+## Template x-* References
+
+(No x-* references found in render templates, or no templates configured)
+
+## Runtime Codegen Fixed Fields
+
+The agent-contracts-runtime codegen templates emit only these fixed fields (x-* properties are not included in generated TypeScript contracts):
+- **AgentContract**: id, role_name, purpose, mode, dispatch_only, can_read_artifacts, can_write_artifacts, can_execute_tools, can_invoke_agents, can_return_handoffs, responsibilities, constraints, rules, escalation_criteria
+- **TaskContract**: id, description, target_agent, allowed_from_agents, workflow, invocation_handoff, result_handoff, input_artifacts, responsibilities, completion_criteria, optional
+- **WorkflowContract**: id, description, trigger, entry_conditions, steps
+
+## Gap Summary
+
+(No obvious gaps detected by static analysis)
