@@ -1,0 +1,24 @@
+software: renders-demo
+version: 1
+
+renders:
+  - template: ./templates/system.hbs
+    context: system
+    output: "{out_root}/system-from-file.md"
+  - inline_template: |
+      system {{system.id}} via {{binding.software}}
+    context: system
+    output: "{out_root}/system-inline.md"
+  - inline_template: |
+      navigation index of {{system.id}}
+    context: navigation_index
+    output: "{out_root}/navigation-index.md"
+  - template: ./templates/agent.hbs
+    context: agent
+    output: "{out_root}/agents/{agent.id}.md"
+    executable: true
+  - inline_template: |
+      task {{id}}
+    context: task
+    output: "{out_root}/tasks/{task.id}.txt"
+    exclude: [write-tests]

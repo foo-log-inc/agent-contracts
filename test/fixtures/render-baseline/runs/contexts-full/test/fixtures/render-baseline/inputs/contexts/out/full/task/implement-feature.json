@@ -1,0 +1,633 @@
+{
+  "task": {
+    "description": "Implement from spec",
+    "target_agent": "implementer",
+    "allowed_from_agents": [
+      "main-architect"
+    ],
+    "workflow": "implement",
+    "input_artifacts": [
+      "spec-md",
+      "codebase"
+    ],
+    "invocation_handoff": "task-delegation",
+    "result_handoff": "dependency-evidence",
+    "default_priority": "P1",
+    "responsibilities": [
+      "Implement all requirements"
+    ],
+    "constraints": [
+      "Add migrations for new tables"
+    ],
+    "execution_steps": [
+      {
+        "id": "read-specs",
+        "action": "Read spec-md",
+        "required": true,
+        "reads_artifact": "spec-md"
+      },
+      {
+        "id": "implement",
+        "action": "Change codebase",
+        "uses_tool": "eslint-runner",
+        "produces_artifact": "codebase",
+        "depends_on": [
+          "read-specs"
+        ],
+        "skip_condition": "none",
+        "wait_for_approval": false
+      }
+    ],
+    "completion_criteria": [
+      "Tests green"
+    ],
+    "rules": [
+      {
+        "id": "R-FEAT-001",
+        "description": "Update OpenAPI first",
+        "severity": "mandatory"
+      }
+    ],
+    "anti_patterns": [
+      "Silent scope creep"
+    ],
+    "escalation_criteria": [
+      {
+        "condition": "Blocked on external API",
+        "action": "wait_for_approval"
+      }
+    ],
+    "validations": [
+      "code-lint"
+    ],
+    "x-task-notes": "Fixture task extensions",
+    "id": "implement-feature"
+  },
+  "targetAgent": {
+    "role_name": "Implementer",
+    "purpose": "Implements code",
+    "own_artifacts": [],
+    "can_read_artifacts": [
+      "spec-md",
+      "codebase"
+    ],
+    "can_write_artifacts": [
+      "codebase"
+    ],
+    "can_execute_tools": [
+      "eslint-runner"
+    ],
+    "can_perform_validations": [],
+    "can_invoke_agents": [],
+    "can_return_handoffs": [
+      "dependency-evidence"
+    ],
+    "x-stack-notes": "TypeScript service",
+    "id": "implementer"
+  },
+  "relatedGuardrails": [],
+  "relatedValidations": [
+    {
+      "validation_id": "code-lint",
+      "kind": "mechanical",
+      "target_artifact": "codebase",
+      "executor_type": "tool",
+      "blocking": true,
+      "produces_evidence": "lint-report"
+    }
+  ],
+  "dsl": {
+    "version": 1,
+    "system": {
+      "id": "full-system",
+      "name": "Full Fixture",
+      "default_workflow_order": [
+        "analyze",
+        "specify",
+        "plan",
+        "implement",
+        "audit",
+        "release",
+        "reflect"
+      ],
+      "states": [],
+      "x-system-meta": {
+        "tier": "fixture"
+      }
+    },
+    "agents": {
+      "main-architect": {
+        "role_name": "Architect",
+        "purpose": "Orchestrates work",
+        "own_artifacts": [],
+        "can_read_artifacts": [
+          "spec-md",
+          "codebase"
+        ],
+        "can_write_artifacts": [
+          "review-note"
+        ],
+        "can_execute_tools": [
+          "gh-pr-inspect"
+        ],
+        "can_perform_validations": [
+          "evidence-gate-review"
+        ],
+        "can_invoke_agents": [
+          "implementer",
+          "test-writer"
+        ],
+        "can_return_handoffs": [
+          "evidence-gate-verdict"
+        ],
+        "dispatch_only": false,
+        "mode": "read-write",
+        "responsibilities": [
+          "Drive phases"
+        ],
+        "constraints": [
+          "Do not ship without audit"
+        ],
+        "rules": [
+          {
+            "id": "R-ARCH-001",
+            "name": "Evidence gate",
+            "description": "Use structured criteria",
+            "severity": "mandatory",
+            "detection_method": "manual",
+            "escalation": "stop",
+            "ref": "docs/gates.md"
+          }
+        ],
+        "anti_patterns": [
+          "Skipping plan"
+        ],
+        "escalation_criteria": [
+          {
+            "condition": "Conflicting audits",
+            "action": "stop_and_report"
+          }
+        ],
+        "prerequisites": [
+          {
+            "action": "read",
+            "target": "spec-md",
+            "required": true
+          }
+        ],
+        "x-identity": "Architect identity text\n",
+        "x-role-selection-guide": [
+          {
+            "agent": "implementer",
+            "condition": "Backend code and infrastructure"
+          }
+        ]
+      },
+      "implementer": {
+        "role_name": "Implementer",
+        "purpose": "Implements code",
+        "own_artifacts": [],
+        "can_read_artifacts": [
+          "spec-md",
+          "codebase"
+        ],
+        "can_write_artifacts": [
+          "codebase"
+        ],
+        "can_execute_tools": [
+          "eslint-runner"
+        ],
+        "can_perform_validations": [],
+        "can_invoke_agents": [],
+        "can_return_handoffs": [
+          "dependency-evidence"
+        ],
+        "x-stack-notes": "TypeScript service"
+      },
+      "test-writer": {
+        "role_name": "Test Writer",
+        "purpose": "Writes tests",
+        "own_artifacts": [],
+        "can_read_artifacts": [
+          "codebase"
+        ],
+        "can_write_artifacts": [
+          "codebase"
+        ],
+        "can_execute_tools": [],
+        "can_perform_validations": [],
+        "can_invoke_agents": [],
+        "can_return_handoffs": [
+          "test-evidence"
+        ]
+      }
+    },
+    "tasks": {
+      "implement-feature": {
+        "description": "Implement from spec",
+        "target_agent": "implementer",
+        "allowed_from_agents": [
+          "main-architect"
+        ],
+        "workflow": "implement",
+        "input_artifacts": [
+          "spec-md",
+          "codebase"
+        ],
+        "invocation_handoff": "task-delegation",
+        "result_handoff": "dependency-evidence",
+        "default_priority": "P1",
+        "responsibilities": [
+          "Implement all requirements"
+        ],
+        "constraints": [
+          "Add migrations for new tables"
+        ],
+        "execution_steps": [
+          {
+            "id": "read-specs",
+            "action": "Read spec-md",
+            "required": true,
+            "reads_artifact": "spec-md"
+          },
+          {
+            "id": "implement",
+            "action": "Change codebase",
+            "uses_tool": "eslint-runner",
+            "produces_artifact": "codebase",
+            "depends_on": [
+              "read-specs"
+            ],
+            "skip_condition": "none",
+            "wait_for_approval": false
+          }
+        ],
+        "completion_criteria": [
+          "Tests green"
+        ],
+        "rules": [
+          {
+            "id": "R-FEAT-001",
+            "description": "Update OpenAPI first",
+            "severity": "mandatory"
+          }
+        ],
+        "anti_patterns": [
+          "Silent scope creep"
+        ],
+        "escalation_criteria": [
+          {
+            "condition": "Blocked on external API",
+            "action": "wait_for_approval"
+          }
+        ],
+        "validations": [
+          "code-lint"
+        ],
+        "x-task-notes": "Fixture task extensions"
+      },
+      "run-spec-lint": {
+        "description": "Run spec linter",
+        "target_agent": "main-architect",
+        "allowed_from_agents": [
+          "main-architect"
+        ],
+        "workflow": "specify",
+        "input_artifacts": [
+          "spec-md"
+        ],
+        "invocation_handoff": "task-delegation",
+        "result_handoff": "evidence-gate-verdict",
+        "execution_steps": [
+          {
+            "id": "lint",
+            "action": "Run spec lint",
+            "reads_artifact": "spec-md"
+          }
+        ],
+        "validations": [
+          "spec-semantic-review"
+        ]
+      }
+    },
+    "artifacts": {
+      "spec-md": {
+        "type": "document",
+        "description": "Specification",
+        "owner": "main-architect",
+        "producers": [
+          "main-architect"
+        ],
+        "editors": [
+          "main-architect"
+        ],
+        "consumers": [
+          "implementer"
+        ],
+        "states": [
+          "draft",
+          "reviewed"
+        ],
+        "required_validations": [
+          "spec-semantic-review"
+        ],
+        "visibility": "internal",
+        "x-artifact-meta": {
+          "owner_team": "platform"
+        }
+      },
+      "codebase": {
+        "type": "code",
+        "owner": "implementer",
+        "producers": [
+          "implementer"
+        ],
+        "editors": [
+          "implementer"
+        ],
+        "consumers": [
+          "main-architect",
+          "test-writer"
+        ],
+        "states": [
+          "wip",
+          "done"
+        ],
+        "required_validations": [
+          "code-lint"
+        ],
+        "x-path-hint": "src/"
+      },
+      "review-note": {
+        "type": "document",
+        "owner": "main-architect",
+        "producers": [
+          "main-architect"
+        ],
+        "editors": [
+          "main-architect"
+        ],
+        "consumers": [
+          "implementer"
+        ],
+        "states": [
+          "draft"
+        ],
+        "required_validations": []
+      },
+      "lint-report": {
+        "type": "report",
+        "owner": "implementer",
+        "producers": [
+          "implementer"
+        ],
+        "editors": [
+          "implementer"
+        ],
+        "consumers": [
+          "main-architect"
+        ],
+        "states": [
+          "generated"
+        ],
+        "required_validations": []
+      }
+    },
+    "tools": {
+      "gh-pr-inspect": {
+        "kind": "cli",
+        "description": "Inspect PR",
+        "input_artifacts": [
+          "codebase"
+        ],
+        "output_artifacts": [],
+        "invokable_by": [
+          "main-architect"
+        ],
+        "artifact_bindings": {},
+        "side_effects": [],
+        "commands": [
+          {
+            "command": "gh pr view",
+            "category": "pre-analysis",
+            "reads": [
+              "codebase"
+            ],
+            "writes": [],
+            "purpose": "View PR details"
+          }
+        ],
+        "x-rate-limit": "low"
+      },
+      "eslint-runner": {
+        "kind": "cli",
+        "description": "Run ESLint",
+        "input_artifacts": [
+          "codebase"
+        ],
+        "output_artifacts": [
+          "lint-report"
+        ],
+        "invokable_by": [
+          "implementer"
+        ],
+        "artifact_bindings": {},
+        "side_effects": [],
+        "commands": [
+          {
+            "command": "eslint src/",
+            "category": "verification",
+            "reads": [
+              "codebase"
+            ],
+            "writes": [
+              "lint-report"
+            ],
+            "purpose": "Run ESLint on source code"
+          }
+        ]
+      }
+    },
+    "validations": {
+      "spec-semantic-review": {
+        "target_artifact": "spec-md",
+        "kind": "semantic",
+        "executor_type": "agent",
+        "executor": "main-architect",
+        "blocking": true,
+        "produces_evidence": "review-note",
+        "x-validation-meta": {
+          "depth": "full"
+        }
+      },
+      "code-lint": {
+        "target_artifact": "codebase",
+        "kind": "mechanical",
+        "executor_type": "tool",
+        "executor": "eslint-runner",
+        "blocking": true,
+        "produces_evidence": "lint-report"
+      },
+      "evidence-gate-review": {
+        "target_artifact": "codebase",
+        "kind": "semantic",
+        "executor_type": "agent",
+        "executor": "main-architect",
+        "blocking": true
+      }
+    },
+    "handoff_types": {
+      "task-delegation": {
+        "version": 1,
+        "description": "Delegation schema",
+        "schema": {
+          "type": "object",
+          "required": [
+            "objective"
+          ],
+          "properties": {
+            "objective": {
+              "type": "string"
+            }
+          }
+        },
+        "x-handoff-meta": {
+          "stable": true
+        }
+      },
+      "dependency-evidence": {
+        "version": 1,
+        "description": "Evidence schema",
+        "schema": {
+          "type": "object",
+          "required": [
+            "changed_artifacts"
+          ],
+          "properties": {
+            "changed_artifacts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "evidence-gate-verdict": {
+        "version": 1,
+        "schema": {
+          "type": "object",
+          "required": [
+            "verdict"
+          ],
+          "properties": {
+            "verdict": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "test-evidence": {
+        "version": 1,
+        "schema": {
+          "type": "object",
+          "required": [
+            "results"
+          ],
+          "properties": {
+            "results": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "workflow": {
+      "implement": {
+        "description": "Implementation phase with full features",
+        "entry_conditions": [
+          "Plan approved"
+        ],
+        "trigger": "User requests implementation",
+        "steps": [
+          {
+            "type": "handoff",
+            "handoff_kind": "task-delegation",
+            "task": "implement-feature",
+            "from_agent": "main-architect",
+            "retry": {
+              "condition": "Lint failures found",
+              "fix_task": "implement-feature"
+            }
+          },
+          {
+            "type": "validation",
+            "validation": "code-lint"
+          },
+          {
+            "type": "decision",
+            "routing_key": "evidence-gate-verdict.verdict",
+            "branches": {
+              "PASS": [
+                "continue"
+              ],
+              "BLOCK": [
+                "stop"
+              ]
+            }
+          }
+        ],
+        "external_participants": [
+          {
+            "id": "user",
+            "kind": "actor",
+            "label": "User",
+            "description": "Feature requester"
+          }
+        ],
+        "x-workflow-meta": {
+          "fixture": true
+        }
+      },
+      "specify": {
+        "description": "Specification phase using delegate/gate types",
+        "entry_conditions": [],
+        "steps": [
+          {
+            "type": "delegate",
+            "task": "run-spec-lint",
+            "from_agent": "main-architect"
+          },
+          {
+            "type": "gate",
+            "gate_kind": "evidence-gate-verdict"
+          }
+        ],
+        "external_participants": []
+      }
+    },
+    "policies": {
+      "code-requires-lint": {
+        "when": {
+          "artifact_type": "code"
+        },
+        "requires_validations": [
+          "code-lint"
+        ],
+        "requires": [
+          "audit-reconciliation.combined_verdict == PASS"
+        ],
+        "x-policy-meta": {
+          "severity": "high"
+        }
+      }
+    },
+    "guardrails": {},
+    "guardrail_policies": {},
+    "components": {
+      "schemas": {}
+    },
+    "extensions": {},
+    "extensions_strict": false
+  }
+}

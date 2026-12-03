@@ -1,0 +1,21 @@
+dsl: ./dsl-full.yaml
+
+renders:
+  - template: ./templates/context-dump.hbs
+    context: task
+    output: ./out/full/task/{task.id}.json
+  - template: ./templates/context-dump.hbs
+    context: artifact
+    output: ./out/full/artifact/{artifact.id}.json
+  - template: ./templates/context-dump.hbs
+    context: validation
+    output: ./out/full/validation/{validation.id}.json
+  - template: ./templates/context-dump.hbs
+    context: handoff_type
+    output: ./out/full/handoff_type/{handoff_type.id}.json
+  - template: ./templates/context-dump.hbs
+    context: workflow
+    output: ./out/full/workflow/{workflow.id}.json
+  - template: ./templates/context-dump.hbs
+    context: policy
+    output: ./out/full/policy/{policy.id}.json

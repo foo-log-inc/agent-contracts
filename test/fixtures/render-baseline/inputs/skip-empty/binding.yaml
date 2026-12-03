@@ -1,0 +1,44 @@
+software: skip-empty-demo
+version: 1
+
+guardrail_impl:
+  no-force-push:
+    checks:
+      - git_hook: pre-push
+        script: |
+          #!/bin/sh
+          exit 0
+        message: "Force push is blocked"
+
+outputs:
+  empty-output:
+    target: "{out_root}/empty-output.txt"
+    mode: write
+    skip_empty: true
+    inline_template: |
+      {{#if nothing}}never rendered{{/if}}
+  empty-group-output:
+    target: "{out_root}/hooks/"
+    mode: write
+    group_by: git_hook
+    skip_empty: true
+    inline_template: |
+      {{#if nothing}}never rendered{{/if}}
+  nonempty-output:
+    target: "{out_root}/nonempty-output.txt"
+    mode: write
+    skip_empty: true
+    inline_template: |
+      written {{system.id}}
+
+renders:
+  - inline_template: |
+      {{#if nothing}}never rendered{{/if}}
+    context: system
+    output: "{out_root}/empty-binding-render.md"
+    skip_empty: true
+  - inline_template: |
+      {{#if nothing}}never rendered{{/if}}
+    context: agent
+    output: "{out_root}/agents/{agent.id}.md"
+    skip_empty: true

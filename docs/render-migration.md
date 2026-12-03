@@ -64,16 +64,17 @@ git grep -n -E "copyFile|appendFile|createWriteStream|outputFile\b" -- src ':!sr
 
 出力は `src/guardrail-generator/generator.ts:494`（G-2）の 1 件のみである。
 
+
 ## 3. 基準
 
 ### 3.1 生成の手順
 
 `scripts/render-baseline.ts` は、次の手順で基準を生成する。
 
-1. 実行ごとに、`sample/` と `test/fixtures/` を作業用のディレクトリ（`--work` の下の実行ごとの新しいディレクトリ）にコピーし、コピーしたファイルの更新時刻を固定する
-2. 作業用のディレクトリの中で、CLI のハンドラ（`src/cli/handlers.ts`）を子プロセスで実行する。時計は `2026-01-01T00:00:00.000Z` に固定する
-3. 実行で書かれたファイル（更新時刻が固定値より新しい物）を `--out` の下の `runs/<実行の ID>/` にコピーし、削除されたファイルを記録する
-4. `manifest.json` に、実行ごとの引数・終了コード・書かれたファイル（パス・バイト数・SHA-256・パーミッション）・削除されたファイル・実行ごとに変わる値の検出結果を記載する
+1. 実行ごとに、`sample/` と `test/fixtures/`（`test/fixtures/render-baseline/inputs/` の合成した入力を含み、基準そのもの〔`runs/` と `manifest.json`〕は含まない）を作業用のディレクトリ（`--work` の下の実行ごとの新しいディレクトリ）にコピーし、コピーしたファイルの更新時刻を固定する
+2. 作業用のディレクトリの中で、実行ごとに定めた CLI のコマンド（複数の場合は順に）を、CLI のハンドラ（`src/cli/handlers.ts`）の子プロセスで実行する。時計は `2026-01-01T00:00:00.000Z` に固定する
+3. 実行で書かれたファイル（更新時刻が固定値より新しい物）を `--out` の下の `runs/<実行の ID>/` にコピーし、削除されたファイルを記録する。標準出力を出力の対象とする実行（`--dry-run` の interface）は、最後のコマンドの標準出力を `__stdout.txt` に保存する
+4. `manifest.json` に、実行ごとのコマンド・終了コード・書かれたファイル（パス・バイト数・SHA-256・パーミッション）・削除されたファイル・実行ごとに変わる値の検出結果を記載する
 
 子プロセスは `src/cli/cli.ts` と同じ文（`createProgram` と `handlers` の呼び出し）を実行する。`src/cli/cli.ts` は `../package.json` を実行ファイルからの相対で読むため、ソースのままでは実行できないためである。
 
@@ -85,9 +86,9 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 
 ### 3.2 実行（経路 × 入力）と基準のファイル
 
-基準は 15 件の実行から成り、`manifest.json` の `runs` の件数と、`test/fixtures/render-baseline/runs/` の直下のディレクトリの数と、次の表の行の数が一致する。基準のファイルは 25 件である。
+基準は 26 件の実行から成り、`manifest.json` の `runs` の件数と、次の表の行の数が一致する。`test/fixtures/render-baseline/runs/` の直下のディレクトリは、書かれたファイルが 0 件の 3 件の実行（R-23〜R-25）を除く 23 件である。基準のファイルは 75 件である。
 
-入力は次の 7 種である。
+入力は次の 12 種である。IN-1〜IN-7 は `sample/` と `test/fixtures/` の入力（IN-5〜IN-7 は設定を合成した物）、IN-8〜IN-12 は `test/fixtures/render-baseline/inputs/` に合成した入力である。
 
 | 入力 | 内容 |
 |---|---|
@@ -98,8 +99,13 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 | IN-5 | 合成した設定。DSL は `sample/agent-contracts.yaml`、テンプレートは `test/fixtures/templates/tool-script.sh.hbs`、context は `tool` |
 | IN-6 | 合成した設定。DSL は `test/fixtures/minimal/agent-contracts.yaml`、テンプレートは `test/fixtures/templates/navigation-index.hbs`、context は `navigation_index` |
 | IN-7 | 合成した設定。DSL・binding・active_guardrail_policy は IN-1 と同じ、テンプレートは `sample/templates/guardrail-matrix.md.hbs`、context は `system` |
+| IN-8 | `test/fixtures/render-baseline/inputs/contexts/`。context 8 種の全体を JSON で出力するテンプレート（`templates/context-dump.hbs`）と、2 つの設定（`config-full.yaml`、`config-sample.yaml`）。`config-full.yaml` の DSL は、スクリプトが `test/fixtures/full/agent-contracts.yaml` から `extends` の行を除いて生成する `dsl-full.yaml`（`extends` が指す `@agent-contracts/base-team` は未インストールのため）。`config-sample.yaml` の DSL は `sample/agent-contracts.yaml` |
+| IN-9 | `test/fixtures/render-baseline/inputs/guardrails-builtin/`。`builtin:` の組み込み 5 種を宣言する binding。DSL は `sample/` を `extends` し、`artifacts.spec-doc` に `path_patterns`・`exclude_patterns` を加えた物 |
+| IN-10 | `test/fixtures/render-baseline/inputs/guardrails-renders/`。`renders` を宣言する binding（`system`・`navigation_index`・`agent`・`task`。テンプレートのファイルと `inline_template`）。DSL は `sample/agent-contracts.yaml` |
+| IN-11 | `test/fixtures/render-baseline/inputs/guardrails-patch/`。`mode: patch` の各方式を宣言する binding と、書き込み先に既に有るファイル（`out/`）。DSL は `sample/agent-contracts.yaml` |
+| IN-12 | `test/fixtures/render-baseline/inputs/skip-empty/`。`skip_empty` を宣言する設定と binding、削除される既存のファイル（`out/`）。DSL は `sample/agent-contracts.yaml` |
 
-合成した設定は、設定を持たないテンプレートを実行するためにスクリプトの中で生成する（既存の試験 `test/cli/cli.test.ts` が設定を合成する方法と同じである）。
+合成した設定（IN-5〜IN-7）は、設定を持たないテンプレートを実行するためにスクリプトの中で生成する（既存の試験 `test/cli/cli.test.ts` が設定を合成する方法と同じである）。
 
 | No | 実行の ID | 経路 | 入力 | コマンドの引数 | 基準のファイル |
 |---|---|---|---|---|---|
@@ -118,22 +124,36 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 | R-13 | `audit-sample-extensions` | U-1 | IN-1 | `audit extensions --show-prompt -c agent-contracts.config.yaml -o ./audit-extensions.txt` | 1 |
 | R-14 | `audit-sample-all` | U-1 | IN-1 | `audit all --show-prompt -c agent-contracts.config.yaml -o ./audit-all.txt` | 1 |
 | R-15 | `audit-multi-team-all` | U-2 | IN-2 | `audit all --show-prompt -c config.yaml -o ./audit-all.txt` | 1 |
+| R-16 | `contexts-full` | T-1 | IN-8 | `generate templates -c config-full.yaml` | 16 |
+| R-17 | `contexts-sample` | T-1 | IN-8 | `generate templates -c config-sample.yaml` | 6 |
+| R-18 | `guardrails-builtin` | G-1 | IN-9 | `generate guardrails -c config.yaml` | 5 |
+| R-19 | `guardrails-renders` | G-5、G-6 | IN-10 | `generate guardrails -c config.yaml` | 8 |
+| R-20 | `guardrails-patch` | G-4（`mode: patch`） | IN-11 | `generate guardrails -c config.yaml` | 8 |
+| R-21 | `skip-empty` | T-1、G-3、G-4、G-5、G-6 | IN-12 | `generate -c config.yaml` | 2 |
+| R-22 | `check-no-drift` | T-1、T-2 | IN-1 | `generate templates -c agent-contracts.config.yaml`、続けて `generate templates -c agent-contracts.config.yaml --check` | 4 |
+| R-23 | `check-drift` | T-2 | IN-1 | `generate templates -c agent-contracts.config.yaml --check` | 0 |
+| R-24 | `dry-run-templates` | T-1 | IN-1 | `generate templates -c agent-contracts.config.yaml --dry-run` | 0 |
+| R-25 | `dry-run-guardrails` | G-2、G-3、G-4 | IN-1 | `generate guardrails -c agent-contracts.config.yaml --dry-run` | 0 |
+| R-26 | `dry-run-interface` | I-1 | IN-2 | `generate interface -c config.yaml --team backend --dry-run --quiet`（標準出力を `__stdout.txt` に保存） | 1 |
 
 R-07 の 6 件の内訳は、G-4 の通常の出力（`.cursor/hooks/guardrail-hook.sh`・`.observ/config/guardrail-events.yaml`）、G-4 の `mode: patch` の統合（`.cursor/guardrails/policy.json`。`cursor.yaml` と `observability.yaml` の 2 つの binding が同じファイルに統合する）、G-3 の `group_by`（`scripts/git-hooks/pre-commit`・`scripts/git-hooks/pre-push`）、G-2 の `source` のコピー（`.observ/config/enrich.lua`）である。
 
 監査（R-10〜R-15）は、`--show-prompt` を付けて model を呼ばずにプロンプトを出力する形のみを基準にする。`--show-prompt` を付けない場合は model の呼び出しの結果が出力されるため、基準にしない。
+
+R-21 は、書かれたファイル 2 件（空でない出力）に加えて、削除された既存のファイル 7 件を `manifest.json` の `deleted` に記録する。R-22 の終了コードは `0, 0`、R-23 の終了コードは `1`（ドリフトを検出）である。
 
 ### 3.3 件数の照合
 
 次のコマンドで、実行の数とファイルの数を照合する。
 
 ```bash
-jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 15
-find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 15
-grep -c '^| R-[0-9]' docs/render-migration.md                                           # 15
-jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 25
-find test/fixtures/render-baseline/runs -type f | wc -l                                 # 25
-grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'                # 25
+jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 26
+find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 23
+jq '[.runs[] | select(.files | length > 0)] | length' test/fixtures/render-baseline/manifest.json   # 23
+grep -c '^| R-[0-9]' docs/render-migration.md                                           # 26
+jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 75
+find test/fixtures/render-baseline/runs -type f | wc -l                                 # 75
+grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'            # 75
 ```
 
 ### 3.4 実行の決定性
@@ -144,7 +164,7 @@ grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'   
 diff -r <1 回目の出力先> <2 回目の出力先> && echo "差分なし"    # 出力: 差分なし
 ```
 
-負の対照として、時計の固定を外して（環境変数 `AGC_BASELINE_REAL_CLOCK=1`）2 回実行すると、`interface-multi-team-yaml` と `interface-multi-team-json` の `backend-team-interface.yaml` の 2 件に差分が出た（`generated_at: 2026-12-03T04:38:31.710Z` と `generated_at: 2026-12-03T04:38:36.247Z`）。他の 23 件は時計を固定しない場合も差分が無かった。
+負の対照として、時計の固定を外して（環境変数 `AGC_BASELINE_REAL_CLOCK=1`）2 回実行すると、`interface-multi-team-yaml`・`interface-multi-team-json` の `backend-team-interface.yaml` と、`dry-run-interface` の `__stdout.txt` の 3 件に差分が出た（`generated_at` の値）。他の 72 件は時計を固定しない場合も差分が無かった。
 
 ## 4. 実行ごとに変わる値
 
@@ -152,31 +172,127 @@ diff -r <1 回目の出力先> <2 回目の出力先> && echo "差分なし"    
 
 | 経路 | 値 | 所在 | 基準での扱い |
 |---|---|---|---|
-| I-1 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/interface-generator/generator.ts:91`（`new Date().toISOString()`）。出力の `generated_at` の項目（R-08、R-09 の各 1 件） | スクリプトが時計を `2026-01-01T00:00:00.000Z` に固定する |
-| T-1、G-5 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/navigation-index/builder.ts:392`。context が `navigation_index` の場合の context の値。基準の入力（IN-6）のテンプレートは出力しない | 出力に現れないため、基準のファイルには含まれない |
-| I-1、T-1、G-1〜G-6 | 絶対パス | 標準出力の「Wrote <絶対パス>」（`src/cli/commands/generate-interface.ts:31`）と、描画したファイルの一覧（`src/cli/handlers.ts:860`、`src/cli/handlers.ts:912`）。ファイルの内容には含まれない | 標準出力は基準に含めない。基準のファイルに作業用のディレクトリの絶対パスが含まれないことを、`manifest.json` の `volatileValues`（種別 `work-path`）の検出が 0 件であることで確認した |
+| I-1 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/interface-generator/generator.ts:91`（`new Date().toISOString()`）。出力の `generated_at` の項目（R-08、R-09 の各 1 件のファイルと、R-26 の標準出力） | スクリプトが時計を `2026-01-01T00:00:00.000Z` に固定する |
+| T-1、G-5 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/navigation-index/builder.ts:392`。context が `navigation_index` の場合の context の値。基準の入力（IN-6、IN-10）のテンプレートは出力しない | 出力に現れないため、基準のファイルには含まれない |
+| I-1、T-1、G-1〜G-6 | 絶対パス | 標準出力の「Wrote <絶対パス>」（`src/cli/commands/generate-interface.ts:31`）と、描画したファイルの一覧（`src/cli/handlers.ts:860`、`src/cli/handlers.ts:912`）。ファイルの内容には含まれない | 標準出力は、R-26 を除いて基準に含めない（R-26 の標準出力に絶対パスは含まれない）。基準のファイルに作業用のディレクトリの絶対パスが含まれないことを、`manifest.json` の `volatileValues`（種別 `work-path`）の検出が 0 件であることで確認した |
 | T-1、G-1〜G-6 | 乱数・UUID | `src` に `Math.random`・`randomUUID`・`randomBytes` の使用は無い（`git grep` の出力が 0 件）。基準のファイルに UUID は含まれない（`volatileValues` の種別 `uuid` が 0 件） | 該当なし |
-| 全経路 | ファイルのパーミッション | `executable` が真の出力は 0755（`.cursor/hooks/guardrail-hook.sh`・`.observ/config/enrich.lua`・`scripts/git-hooks/pre-commit`・`scripts/git-hooks/pre-push`）。`manifest.json` の `mode` に記録した | 基準の比較の対象に含めるかは、置き換えの段階で決める |
-| G-3、G-4 | 既存のファイルの内容（`mode: patch`） | `applyPatch`（`src/guardrail-generator/generator.ts:167`）が、書き込み先に既に有るファイルを読んで統合する。基準の入力には、コミット済みの `sample/.cursor/guardrails/policy.json` が含まれる | 入力の一部として固定される（実行のたびに作業用のディレクトリを新しくコピーする） |
+| 全経路 | ファイルのパーミッション | `executable` が真の出力は 0755（`manifest.json` の `mode` に記録した） | 基準の比較の対象に含めるかは、置き換えの段階で決める |
+| G-3、G-4 | 既存のファイルの内容（`mode: patch`） | `applyPatch`（`src/guardrail-generator/generator.ts:167`）が、書き込み先に既に有るファイルを読んで統合する。基準の入力には、コミット済みの `sample/.cursor/guardrails/policy.json`（IN-1）と、`inputs/guardrails-patch/out/` の既存のファイル（IN-11）が含まれる | 入力の一部として固定される（実行のたびに作業用のディレクトリを新しくコピーする） |
 
-## 5. 基準が被覆しない経路と入力
+## 5. 入力の無かった経路・方式の被覆
 
-`sample/` と `test/fixtures/` の入力から生成できる範囲を基準とした。次の経路・条件は、これらの入力に含まれないため、基準に出力が無い。
+`sample/` と `test/fixtures/` の入力に含まれない経路・方式のうち、次の 7 項目（36 行）に、`test/fixtures/render-baseline/inputs/` の合成した入力を 1 件以上対応させ、基準に出力（または削除・終了コード）を加えた。
 
-| 区分 | 内容 | 被覆していない理由 |
+| 列挙の項目 | 内容 | 行の数 |
 |---|---|---|
-| 経路 | G-1（`builtin:` の組み込み 5 種）、G-5（`renders` の `system`・`navigation_index`）、G-6（`renders` の実体ごとの種別） | `sample/` と `test/fixtures/` の binding が、これらを宣言していない |
-| 経路 | T-2（`--check`）、`--dry-run`、`skip_empty` による削除 | 出力のファイルを生成しない経路のため。基準の対象は生成されたファイルのみとした |
-| 条件 | `mode: patch` の `array_append`・`section_append`・`text`・`bash` の形式 | `sample/` の binding が、`deep_merge` の `json` のみを宣言している |
-| context | T-1 の context 12 種のうち、`agent`・`tool`・`system`・`navigation_index` の 4 種のみ | 設定が使うテンプレートの context が、この 4 種のみ |
-| 入力 | `test/fixtures/full/agent-contracts.yaml` | 未インストールの `@agent-contracts/base-team` を継承するため、解決できない |
+| E-1 | G-1 の `builtin:` の組み込み 5 種（`src/guardrail-generator/generator.ts:358` の `generateBuiltinContent` の `case`） | 5 |
+| E-2 | G-5・G-6 の `binding.renders`（`src/guardrail-generator/generator.ts:638`〜`:726`）: テンプレートのファイル・`inline_template`、`system`・`navigation_index`・実体ごと、`exclude` | 5 |
+| E-3 | `mode: patch` の方式（`applyPatch`、`src/guardrail-generator/generator.ts:167`）: `text`・`bash` の追記（`:186`）、`section_append` の置換と追加（`:182`）、書き込み先が無い場合（`:197`）、`array_append`（`:201`）、`deep_merge`（`:213`）。`json` の `deep_merge` は IN-1 が被覆する | 8 |
+| E-4 | `skip_empty` による削除 5 箇所（`src/renderer/renderer.ts:418`、`src/guardrail-generator/generator.ts:592`・`:616`・`:678`・`:709`） | 5 |
+| E-5 | context 12 種のうち、IN-1〜IN-7 が被覆しない 8 種 | 8 |
+| E-6 | T-2（`--check`）のドリフト無しと有り | 2 |
+| E-7 | `--dry-run`（`generate templates`・`generate guardrails`・`generate interface`） | 3 |
+
+「確認先」の書式は、`file:<パス>`（`test/fixtures/render-baseline/runs/` の下のファイル）、`deleted:<実行の ID>:<パス>`（`manifest.json` の `deleted`）、`exit:<実行の ID>:<終了コード>`（`manifest.json` の `exitCodes`）の 3 種である。
+
+| No | 列挙の項目 | 内容 | 入力 | 確認先 |
+|---|---|---|---|---|
+| C-01 | E-1 | builtin:event-mapping | `test/fixtures/render-baseline/inputs/guardrails-builtin/binding.yaml` | `file:guardrails-builtin/test/fixtures/render-baseline/inputs/guardrails-builtin/out/event-mapping.json` |
+| C-02 | E-1 | builtin:task-patterns | `test/fixtures/render-baseline/inputs/guardrails-builtin/binding.yaml` | `file:guardrails-builtin/test/fixtures/render-baseline/inputs/guardrails-builtin/out/task-patterns.json` |
+| C-03 | E-1 | builtin:artifact-lookup | `test/fixtures/render-baseline/inputs/guardrails-builtin/binding.yaml` | `file:guardrails-builtin/test/fixtures/render-baseline/inputs/guardrails-builtin/out/artifact-lookup.json` |
+| C-04 | E-1 | builtin:recorder（executable） | `test/fixtures/render-baseline/inputs/guardrails-builtin/binding.yaml` | `file:guardrails-builtin/test/fixtures/render-baseline/inputs/guardrails-builtin/out/recorder.sh` |
+| C-05 | E-1 | builtin:git-hook（executable） | `test/fixtures/render-baseline/inputs/guardrails-builtin/binding.yaml` | `file:guardrails-builtin/test/fixtures/render-baseline/inputs/guardrails-builtin/out/git-hook.sh` |
+| C-06 | E-2 | renders: system、テンプレートのファイル | `test/fixtures/render-baseline/inputs/guardrails-renders/binding.yaml` | `file:guardrails-renders/test/fixtures/render-baseline/inputs/guardrails-renders/out/system-from-file.md` |
+| C-07 | E-2 | renders: system、inline_template | `test/fixtures/render-baseline/inputs/guardrails-renders/binding.yaml` | `file:guardrails-renders/test/fixtures/render-baseline/inputs/guardrails-renders/out/system-inline.md` |
+| C-08 | E-2 | renders: navigation_index、inline_template | `test/fixtures/render-baseline/inputs/guardrails-renders/binding.yaml` | `file:guardrails-renders/test/fixtures/render-baseline/inputs/guardrails-renders/out/navigation-index.md` |
+| C-09 | E-2 | renders: 実体ごと（agent）、テンプレートのファイル、executable | `test/fixtures/render-baseline/inputs/guardrails-renders/binding.yaml` | `file:guardrails-renders/test/fixtures/render-baseline/inputs/guardrails-renders/out/agents/architect.md` |
+| C-10 | E-2 | renders: 実体ごと（task）、exclude | `test/fixtures/render-baseline/inputs/guardrails-renders/binding.yaml` | `file:guardrails-renders/test/fixtures/render-baseline/inputs/guardrails-renders/out/tasks/design-feature.txt` |
+| C-11 | E-3 | json の array_append（既存の配列に array_merge_key で統合） | `test/fixtures/render-baseline/inputs/guardrails-patch/binding.yaml` | `file:guardrails-patch/test/fixtures/render-baseline/inputs/guardrails-patch/out/array.json` |
+| C-12 | E-3 | yaml の array_append | `test/fixtures/render-baseline/inputs/guardrails-patch/binding.yaml` | `file:guardrails-patch/test/fixtures/render-baseline/inputs/guardrails-patch/out/array.yaml` |
+| C-13 | E-3 | yaml の deep_merge（配列は array_merge_key で統合） | `test/fixtures/render-baseline/inputs/guardrails-patch/binding.yaml` | `file:guardrails-patch/test/fixtures/render-baseline/inputs/guardrails-patch/out/merge.yaml` |
+| C-14 | E-3 | text の追記（patch_strategy の指定無し） | `test/fixtures/render-baseline/inputs/guardrails-patch/binding.yaml` | `file:guardrails-patch/test/fixtures/render-baseline/inputs/guardrails-patch/out/notes.txt` |
+| C-15 | E-3 | bash の追記（patch_strategy の指定無し） | `test/fixtures/render-baseline/inputs/guardrails-patch/binding.yaml` | `file:guardrails-patch/test/fixtures/render-baseline/inputs/guardrails-patch/out/hook.sh` |
+| C-16 | E-3 | text の section_append（既存のブロックを置換） | `test/fixtures/render-baseline/inputs/guardrails-patch/binding.yaml` | `file:guardrails-patch/test/fixtures/render-baseline/inputs/guardrails-patch/out/section.txt` |
+| C-17 | E-3 | bash の section_append（ブロックが無いため追加） | `test/fixtures/render-baseline/inputs/guardrails-patch/binding.yaml` | `file:guardrails-patch/test/fixtures/render-baseline/inputs/guardrails-patch/out/new-section.sh` |
+| C-18 | E-3 | json の deep_merge（書き込み先が無い場合の新規書き込み） | `test/fixtures/render-baseline/inputs/guardrails-patch/binding.yaml` | `file:guardrails-patch/test/fixtures/render-baseline/inputs/guardrails-patch/out/fresh.json` |
+| C-19 | E-4 | T-1 の skip_empty（設定の renders。既存のファイルを削除） | `test/fixtures/render-baseline/inputs/skip-empty/config.yaml` | `deleted:skip-empty:test/fixtures/render-baseline/inputs/skip-empty/out/empty-system.md` |
+| C-20 | E-4 | G-3 の skip_empty（group_by ごと。既存のファイルを削除） | `test/fixtures/render-baseline/inputs/skip-empty/binding.yaml` | `deleted:skip-empty:test/fixtures/render-baseline/inputs/skip-empty/out/hooks/pre-push` |
+| C-21 | E-4 | G-4 の skip_empty（outputs。既存のファイルを削除） | `test/fixtures/render-baseline/inputs/skip-empty/binding.yaml` | `deleted:skip-empty:test/fixtures/render-baseline/inputs/skip-empty/out/empty-output.txt` |
+| C-22 | E-4 | G-5 の skip_empty（binding.renders の system。既存のファイルを削除） | `test/fixtures/render-baseline/inputs/skip-empty/binding.yaml` | `deleted:skip-empty:test/fixtures/render-baseline/inputs/skip-empty/out/empty-binding-render.md` |
+| C-23 | E-4 | G-6 の skip_empty（binding.renders の実体ごと。既存のファイルを削除） | `test/fixtures/render-baseline/inputs/skip-empty/binding.yaml` | `deleted:skip-empty:test/fixtures/render-baseline/inputs/skip-empty/out/agents/architect.md` |
+| C-24 | E-5 | context: task | `test/fixtures/render-baseline/inputs/contexts/config-full.yaml` | `file:contexts-full/test/fixtures/render-baseline/inputs/contexts/out/full/task/implement-feature.json` |
+| C-25 | E-5 | context: artifact | `test/fixtures/render-baseline/inputs/contexts/config-full.yaml` | `file:contexts-full/test/fixtures/render-baseline/inputs/contexts/out/full/artifact/codebase.json` |
+| C-26 | E-5 | context: validation | `test/fixtures/render-baseline/inputs/contexts/config-full.yaml` | `file:contexts-full/test/fixtures/render-baseline/inputs/contexts/out/full/validation/code-lint.json` |
+| C-27 | E-5 | context: handoff_type | `test/fixtures/render-baseline/inputs/contexts/config-full.yaml` | `file:contexts-full/test/fixtures/render-baseline/inputs/contexts/out/full/handoff_type/task-delegation.json` |
+| C-28 | E-5 | context: workflow | `test/fixtures/render-baseline/inputs/contexts/config-full.yaml` | `file:contexts-full/test/fixtures/render-baseline/inputs/contexts/out/full/workflow/implement.json` |
+| C-29 | E-5 | context: policy | `test/fixtures/render-baseline/inputs/contexts/config-full.yaml` | `file:contexts-full/test/fixtures/render-baseline/inputs/contexts/out/full/policy/code-requires-lint.json` |
+| C-30 | E-5 | context: guardrail | `test/fixtures/render-baseline/inputs/contexts/config-sample.yaml` | `file:contexts-sample/test/fixtures/render-baseline/inputs/contexts/out/sample/guardrail/no-force-push.json` |
+| C-31 | E-5 | context: guardrail_policy | `test/fixtures/render-baseline/inputs/contexts/config-sample.yaml` | `file:contexts-sample/test/fixtures/render-baseline/inputs/contexts/out/sample/guardrail_policy/default-enforcement.json` |
+| C-32 | E-6 | --check、ドリフト無し（生成の直後） | `sample/agent-contracts.config.yaml` | `exit:check-no-drift:0,0` |
+| C-33 | E-6 | --check、ドリフト有り（未生成） | `sample/agent-contracts.config.yaml` | `exit:check-drift:1` |
+| C-34 | E-7 | --dry-run、generate templates（ファイルを書かない） | `sample/agent-contracts.config.yaml` | `exit:dry-run-templates:0` |
+| C-35 | E-7 | --dry-run、generate guardrails（ファイルを書かない） | `sample/agent-contracts.config.yaml` | `exit:dry-run-guardrails:0` |
+| C-36 | E-7 | --dry-run、generate interface（標準出力に出力） | `sample/multi-team/config.yaml` | `file:dry-run-interface/__stdout.txt` |
+
+### 5.1 行の数と被覆の照合
+
+列挙の項目ごとの行の数は、ソースから導いた数と一致する。
+
+```bash
+# E-1: builtin の数
+sed -n '358,377p' src/guardrail-generator/generator.ts | grep -c 'case "'                                    # 5
+# E-4: skip_empty による削除の箇所の数
+echo $(( $(grep -c 'shouldSkipEmpty &&' src/guardrail-generator/generator.ts) + $(grep -c 'if (skipEmpty && isEffectivelyEmpty(output)' src/renderer/renderer.ts) ))   # 5
+# E-5: context 12 種のうち、IN-1〜IN-7 が被覆する agent・tool・system・navigation_index を除いた数
+echo $(( $(sed -n '/CONTEXT_TYPES = \[/,/\] as const/p' src/schema/context-type.ts | grep -c '^  "') - 4 ))     # 8
+# 各項目の行の数
+for e in E-1 E-2 E-3 E-4 E-5 E-6 E-7; do echo "$e $(grep -c "^| C-[0-9]* | $e |" docs/render-migration.md)"; done
+# 5 / 5（E-2 は 5）/ 8 / 5 / 8 / 2 / 3
+grep -c '^| C-[0-9]' docs/render-migration.md                                                               # 36
+```
+
+各行の入力が存在し、確認先（基準のファイル・削除の記録・終了コード）が存在することを、次のコマンドで照合する。
+
+```bash
+M=test/fixtures/render-baseline/manifest.json
+grep '^| C-[0-9]' docs/render-migration.md | while IFS='|' read -r _ no _ _ input check _; do
+  no=$(echo $no); input=$(echo "$input" | tr -d ' `'); check=$(echo "$check" | tr -d ' `')
+  test -e "$input" || echo "入力なし: $no $input"
+  case "$check" in
+    file:*)    test -f "test/fixtures/render-baseline/runs/${check#file:}" || echo "基準なし: $no $check" ;;
+    deleted:*) rest=${check#deleted:}; jq -e --arg r "${rest%%:*}" --arg p "${rest#*:}" \
+                 '.runs[] | select(.id == $r) | .deleted | index($p)' $M > /dev/null || echo "削除の記録なし: $no $check" ;;
+    exit:*)    rest=${check#exit:}; [ "$(jq -r --arg r "${rest%%:*}" '.runs[] | select(.id == $r) | .exitCodes | join(",")' $M)" = "${rest#*:}" ] \
+                 || echo "終了コードの不一致: $no $check" ;;
+  esac
+done
+echo "照合した行: $(grep -c '^| C-[0-9]' docs/render-migration.md)"
+```
+
+出力は `照合した行: 36` のみ（不一致の行が有る場合は、その行が表示される）。
+
+context 12 種のそれぞれを使う設定が有ることは、次のコマンドで確認する。
+
+```bash
+for t in agent task artifact tool validation handoff_type workflow policy guardrail guardrail_policy system navigation_index; do
+  echo "$t $(grep -rlE "context: $t([^_a-z]|$)" sample test/fixtures/minimal test/fixtures/with-bindings test/fixtures/render-baseline/inputs scripts/render-baseline.ts | wc -l)"
+done
+```
+
+12 種すべてが 1 以上である。
+
+## 6. 基準を作成できない経路・入力
+
+次の入力は、基準を作成できない、または基準にしない。
+
+| 区分 | 内容 | 理由 |
+|---|---|---|
+| 入力 | `test/fixtures/full/agent-contracts.yaml` をそのまま使う実行 | 未インストールの `@agent-contracts/base-team` を継承するため、解決できない。内容は、`extends` の行を除いた派生の DSL（IN-8）で被覆する |
 | 入力 | `test/fixtures/invalid/`、`test/fixtures/circular-extends/` ほか、設定を持たない DSL | 生成の経路の入力にならない（検証・解決の試験の入力） |
 | 入力 | 監査（U-1、U-2）の `--show-prompt` を付けない実行 | model の呼び出しの結果は、実行ごとに変わるため |
 
-被覆しない経路の出力は、既存の試験（`test/guardrail-generator/`・`test/renderer/`・`test/interface-generator/`）が、試験の中で合成した入力で確認している。基準に追加するかどうかは、置き換えの段階で決める。
+## 7. 所見
 
-## 6. 所見
-
-- `sample/.cursor/guardrails/policy.json`（コミット済み）は、`b4b5286` の生成の結果（基準の `guardrails-sample/sample/.cursor/guardrails/policy.json`）と一致しない。コミット済みのファイルは配列、生成の結果は `checks` を持つオブジェクトである。
-- `interface-multi-team-json`（`--format json`）は、`interface_output` に設定された `backend-team-interface.yaml` に JSON の内容を書き込む（拡張子と内容の形式が一致しない）。
+- `sample/.cursor/guardrails/policy.json`（コミット済み）は、`b4b5286` の生成の結果（基準の `guardrails-sample/sample/.cursor/guardrails/policy.json`）と一致しない。コミット済みのファイルは配列、生成の結果は `checks` を持つオブジェクトである（issue 199「コミット済みの `sample/.cursor/guardrails/policy.json` が現在の生成器の出力と一致しない」。置き換えの後に修正するため、基準は現状の出力のまま固定する）。
+- `interface-multi-team-json`（`--format json`）は、`interface_output` に設定された `backend-team-interface.yaml` に JSON の内容を書き込む（拡張子と内容の形式が一致しない）（issue 198「`generate interface` の `--format json` が拡張子 `.yaml` の既定のファイルに JSON を書く」。置き換えの後に修正するため、基準は現状の出力のまま固定する）。
 - `src/cli/handlers.ts:486` の `check` は、インターフェースの比較で `generated_at` を除いて比較している（既存の比較の方法）。

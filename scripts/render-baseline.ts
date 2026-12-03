@@ -6,8 +6,12 @@
  * For each run in RUNS, the script copies sample/ and test/fixtures/ into a fresh
  * directory below <work>, runs the CLI handlers in a child process with a frozen clock,
  * and copies every file the run wrote into <out>/runs/<run id>/. <out>/manifest.json
- * lists the written files (path, size, SHA-256, mode), the deleted files, and the values
- * that vary between executions.
+ * lists the commands, their exit codes, the written files (path, size, SHA-256, mode),
+ * the deleted files, and the values that vary between executions.
+ *
+ * The inputs of the runs are sample/, test/fixtures/, and test/fixtures/render-baseline/inputs/
+ * (synthetic inputs for the routes the other two do not reach). The baseline itself
+ * (test/fixtures/render-baseline/runs and manifest.json) is not copied into a work directory.
  *
  * The output is deterministic: two executions write identical <out> trees.
  */
@@ -39,17 +43,25 @@ const INPUT_MTIME_SECONDS = 1;
 /** Directories copied into each work directory, relative to the repository root. */
 const INPUT_TREES = ["sample", "test/fixtures"];
 
+/** The baseline itself, relative to the repository root; it is never an input. */
+const BASELINE_DIR = "test/fixtures/render-baseline";
+const BASELINE_OUTPUTS = [join(repoRoot, BASELINE_DIR, "runs"), join(repoRoot, BASELINE_DIR, "manifest.json")];
+
+type Route = "templates" | "guardrails" | "interface" | "audit" | "all";
+
 interface Run {
   /** Directory name of the run in the baseline */
   id: string;
   /** Output route the run exercises */
-  route: "templates" | "guardrails" | "interface" | "audit";
+  route: Route;
   /** Working directory of the CLI, relative to the work directory */
   cwd: string;
-  /** Arguments of the CLI */
-  args: string[];
-  /** Files written into the work directory before the run (synthetic configs), keyed by path relative to the work directory */
+  /** CLI invocations, run in order in the same work directory */
+  commands: string[][];
+  /** Files written into the work directory before the run, keyed by path relative to the work directory */
   setup?: Record<string, string>;
+  /** Also keep the standard output of the last command as __stdout.txt */
+  captureStdout?: boolean;
 }
 
 const SAMPLE_BINDINGS = [
@@ -88,51 +100,94 @@ const SYNTHETIC_SAMPLE_GUARDRAIL_MATRIX = [
   "",
 ].join("\n");
 
+/**
+ * test/fixtures/full/agent-contracts.yaml without its `extends`: the base package it names is not
+ * installed, and the file is the only input whose workflow and policies sections hold entries.
+ */
+const FULL_WITHOUT_EXTENDS = readFileSync(join(repoRoot, "test/fixtures/full/agent-contracts.yaml"), "utf8").replace(
+  /^extends:.*\n/m,
+  "",
+);
+
 const SAMPLE_CONFIG = "agent-contracts.config.yaml";
 const MULTI_TEAM_CONFIG = "config.yaml";
+const INPUTS = "test/fixtures/render-baseline/inputs";
 
 const AUDIT_TYPES = ["render", "dsl", "prompt", "extensions", "all"] as const;
 
 /** Every run, in execution order. */
 const RUNS: Run[] = [
   // templates: renderFromConfig
-  { id: "templates-sample", route: "templates", cwd: "sample", args: ["generate", "templates", "-c", SAMPLE_CONFIG] },
-  { id: "templates-minimal", route: "templates", cwd: "test/fixtures/minimal", args: ["generate", "templates", "-c", "agent-contracts.config.yaml"] },
-  { id: "templates-with-bindings", route: "templates", cwd: "test/fixtures/with-bindings", args: ["generate", "templates", "-c", "agent-contracts.config.yaml"] },
+  { id: "templates-sample", route: "templates", cwd: "sample", commands: [["generate", "templates", "-c", SAMPLE_CONFIG]] },
+  { id: "templates-minimal", route: "templates", cwd: "test/fixtures/minimal", commands: [["generate", "templates", "-c", "agent-contracts.config.yaml"]] },
+  { id: "templates-with-bindings", route: "templates", cwd: "test/fixtures/with-bindings", commands: [["generate", "templates", "-c", "agent-contracts.config.yaml"]] },
   {
     id: "templates-sample-tool-script",
     route: "templates",
     cwd: "sample",
-    args: ["generate", "templates", "-c", "synthetic.config.yaml"],
+    commands: [["generate", "templates", "-c", "synthetic.config.yaml"]],
     setup: { "sample/synthetic.config.yaml": SYNTHETIC_SAMPLE_TOOL_SCRIPT },
   },
   {
     id: "templates-minimal-navigation-index",
     route: "templates",
     cwd: "test/fixtures/minimal",
-    args: ["generate", "templates", "-c", "synthetic.config.yaml"],
+    commands: [["generate", "templates", "-c", "synthetic.config.yaml"]],
     setup: { "test/fixtures/minimal/synthetic.config.yaml": SYNTHETIC_MINIMAL_NAVIGATION_INDEX },
   },
   {
     id: "templates-sample-guardrail-matrix",
     route: "templates",
     cwd: "sample",
-    args: ["generate", "templates", "-c", "synthetic.config.yaml"],
+    commands: [["generate", "templates", "-c", "synthetic.config.yaml"]],
     setup: { "sample/synthetic.config.yaml": SYNTHETIC_SAMPLE_GUARDRAIL_MATRIX },
   },
   // guardrails: generateGuardrails
-  { id: "guardrails-sample", route: "guardrails", cwd: "sample", args: ["generate", "guardrails", "-c", SAMPLE_CONFIG] },
+  { id: "guardrails-sample", route: "guardrails", cwd: "sample", commands: [["generate", "guardrails", "-c", SAMPLE_CONFIG]] },
   // interface: generateInterface
-  { id: "interface-multi-team-yaml", route: "interface", cwd: "sample/multi-team", args: ["generate", "interface", "-c", MULTI_TEAM_CONFIG, "--team", "backend"] },
-  { id: "interface-multi-team-json", route: "interface", cwd: "sample/multi-team", args: ["generate", "interface", "-c", MULTI_TEAM_CONFIG, "--team", "backend", "--format", "json"] },
+  { id: "interface-multi-team-yaml", route: "interface", cwd: "sample/multi-team", commands: [["generate", "interface", "-c", MULTI_TEAM_CONFIG, "--team", "backend"]] },
+  { id: "interface-multi-team-json", route: "interface", cwd: "sample/multi-team", commands: [["generate", "interface", "-c", MULTI_TEAM_CONFIG, "--team", "backend", "--format", "json"]] },
   // audit: the report written by --output (the prompt is shown instead of calling a model)
   ...AUDIT_TYPES.map<Run>((type) => ({
     id: `audit-sample-${type}`,
     route: "audit",
     cwd: "sample",
-    args: ["audit", type, "--show-prompt", "-c", SAMPLE_CONFIG, "-o", `./audit-${type}.txt`],
+    commands: [["audit", type, "--show-prompt", "-c", SAMPLE_CONFIG, "-o", `./audit-${type}.txt`]],
   })),
-  { id: "audit-multi-team-all", route: "audit", cwd: "sample/multi-team", args: ["audit", "all", "--show-prompt", "-c", MULTI_TEAM_CONFIG, "-o", "./audit-all.txt"] },
+  { id: "audit-multi-team-all", route: "audit", cwd: "sample/multi-team", commands: [["audit", "all", "--show-prompt", "-c", MULTI_TEAM_CONFIG, "-o", "./audit-all.txt"]] },
+  // synthetic inputs (test/fixtures/render-baseline/inputs): routes and conditions the inputs above do not reach
+  {
+    id: "contexts-full",
+    route: "templates",
+    cwd: `${INPUTS}/contexts`,
+    commands: [["generate", "templates", "-c", "config-full.yaml"]],
+    setup: { [`${INPUTS}/contexts/dsl-full.yaml`]: FULL_WITHOUT_EXTENDS },
+  },
+  { id: "contexts-sample", route: "templates", cwd: `${INPUTS}/contexts`, commands: [["generate", "templates", "-c", "config-sample.yaml"]] },
+  { id: "guardrails-builtin", route: "guardrails", cwd: `${INPUTS}/guardrails-builtin`, commands: [["generate", "guardrails", "-c", "config.yaml"]] },
+  { id: "guardrails-renders", route: "guardrails", cwd: `${INPUTS}/guardrails-renders`, commands: [["generate", "guardrails", "-c", "config.yaml"]] },
+  { id: "guardrails-patch", route: "guardrails", cwd: `${INPUTS}/guardrails-patch`, commands: [["generate", "guardrails", "-c", "config.yaml"]] },
+  { id: "skip-empty", route: "all", cwd: `${INPUTS}/skip-empty`, commands: [["generate", "-c", "config.yaml"]] },
+  // drift check and dry run
+  {
+    id: "check-no-drift",
+    route: "templates",
+    cwd: "sample",
+    commands: [
+      ["generate", "templates", "-c", SAMPLE_CONFIG],
+      ["generate", "templates", "-c", SAMPLE_CONFIG, "--check"],
+    ],
+  },
+  { id: "check-drift", route: "templates", cwd: "sample", commands: [["generate", "templates", "-c", SAMPLE_CONFIG, "--check"]] },
+  { id: "dry-run-templates", route: "templates", cwd: "sample", commands: [["generate", "templates", "-c", SAMPLE_CONFIG, "--dry-run"]] },
+  { id: "dry-run-guardrails", route: "guardrails", cwd: "sample", commands: [["generate", "guardrails", "-c", SAMPLE_CONFIG, "--dry-run"]] },
+  {
+    id: "dry-run-interface",
+    route: "interface",
+    cwd: "sample/multi-team",
+    commands: [["generate", "interface", "-c", MULTI_TEAM_CONFIG, "--team", "backend", "--dry-run", "--quiet"]],
+    captureStdout: true,
+  },
 ];
 
 interface WrittenFile {
@@ -151,10 +206,10 @@ interface VolatileFinding {
 
 interface RunRecord {
   id: string;
-  route: Run["route"];
+  route: Route;
   cwd: string;
-  args: string[];
-  exitCode: number;
+  commands: string[][];
+  exitCodes: number[];
   files: WrittenFile[];
   deleted: string[];
 }
@@ -213,7 +268,10 @@ function sha256(content: Buffer): string {
 function prepareWorkDir(workDir: string, setup: Run["setup"]): void {
   mkdirSync(workDir, { recursive: true });
   for (const tree of INPUT_TREES) {
-    cpSync(join(repoRoot, tree), join(workDir, tree), { recursive: true });
+    cpSync(join(repoRoot, tree), join(workDir, tree), {
+      recursive: true,
+      filter: (source) => !BASELINE_OUTPUTS.includes(source),
+    });
   }
   for (const [path, content] of Object.entries(setup ?? {})) {
     mkdirSync(dirname(join(workDir, path)), { recursive: true });
@@ -224,6 +282,10 @@ function prepareWorkDir(workDir: string, setup: Run["setup"]): void {
   }
 }
 
+function describeFile(path: string, content: Buffer, mode: number): WrittenFile {
+  return { path, bytes: content.length, sha256: sha256(content), mode: (mode & 0o777).toString(8) };
+}
+
 function executeRun(run: Run, workRoot: string, outRoot: string): RunRecord {
   const workDir = join(workRoot, run.id);
   if (existsSync(workDir)) {
@@ -232,18 +294,24 @@ function executeRun(run: Run, workRoot: string, outRoot: string): RunRecord {
   prepareWorkDir(workDir, run.setup);
   const before = new Set(listFiles(workDir));
 
-  const result = spawnSync(
-    process.execPath,
-    ["--import", import.meta.resolve("tsx"), scriptPath, "--run-cli", ...run.args],
-    {
-      cwd: join(workDir, run.cwd),
-      encoding: "utf8",
-      env: { ...process.env, TZ: "UTC", LANG: "C", NO_COLOR: "1" },
-    },
-  );
-  if (result.error) throw result.error;
-  if (result.status !== 0) {
-    process.stderr.write(`[${run.id}] exit ${String(result.status)}\n${result.stderr}`);
+  const exitCodes: number[] = [];
+  let lastStdout = "";
+  for (const args of run.commands) {
+    const result = spawnSync(
+      process.execPath,
+      ["--import", import.meta.resolve("tsx"), scriptPath, "--run-cli", ...args],
+      {
+        cwd: join(workDir, run.cwd),
+        encoding: "utf8",
+        env: { ...process.env, TZ: "UTC", LANG: "C", NO_COLOR: "1" },
+      },
+    );
+    if (result.error) throw result.error;
+    if (result.status !== 0) {
+      process.stderr.write(`[${run.id}] ${args.join(" ")}: exit ${String(result.status)}\n${result.stderr}`);
+    }
+    exitCodes.push(result.status ?? -1);
+    lastStdout = result.stdout;
   }
 
   const files: WrittenFile[] = [];
@@ -251,21 +319,22 @@ function executeRun(run: Run, workRoot: string, outRoot: string): RunRecord {
   for (const path of after) {
     const stat = statSync(join(workDir, path));
     if (stat.mtimeMs <= INPUT_MTIME_SECONDS * 1000 + 1000) continue;
-    const content = readFileSync(join(workDir, path));
-    files.push({
-      path,
-      bytes: content.length,
-      sha256: sha256(content),
-      mode: (stat.mode & 0o777).toString(8),
-    });
+    files.push(describeFile(path, readFileSync(join(workDir, path)), stat.mode));
     const target = join(outRoot, "runs", run.id, path);
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(join(workDir, path), target);
   }
+  if (run.captureStdout) {
+    const content = Buffer.from(lastStdout, "utf8");
+    const target = join(outRoot, "runs", run.id, "__stdout.txt");
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+    files.push(describeFile("__stdout.txt", content, 0o644));
+  }
   const afterSet = new Set(after);
   const deleted = [...before].filter((path) => !afterSet.has(path)).sort();
 
-  return { id: run.id, route: run.route, cwd: run.cwd, args: run.args, exitCode: result.status ?? -1, files, deleted };
+  return { id: run.id, route: run.route, cwd: run.cwd, commands: run.commands, exitCodes, files, deleted };
 }
 
 /** Values in the baseline that vary between executions or between machines. */

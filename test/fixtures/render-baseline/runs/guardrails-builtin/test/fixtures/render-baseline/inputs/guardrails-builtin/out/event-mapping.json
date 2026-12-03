@@ -1,0 +1,39 @@
+{
+  "session:start": {
+    "spans": [
+      {
+        "axis": "trace",
+        "name": "session",
+        "lifecycle": "start"
+      }
+    ]
+  },
+  "git:pre-push": {
+    "spans": [
+      {
+        "axis": "trace",
+        "name": "push",
+        "lifecycle": "point",
+        "attributes": {
+          "branch": "{{branch}}"
+        }
+      }
+    ]
+  },
+  "task:commit": {
+    "spans": [
+      {
+        "axis": "log",
+        "name": "commit",
+        "lifecycle": "point"
+      }
+    ],
+    "links": [
+      {
+        "type": "follows_from",
+        "from": "session",
+        "to": "push"
+      }
+    ]
+  }
+}

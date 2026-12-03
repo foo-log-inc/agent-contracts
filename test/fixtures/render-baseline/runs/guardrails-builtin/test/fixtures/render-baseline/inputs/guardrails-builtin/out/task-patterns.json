@@ -1,0 +1,32 @@
+{
+  "design-feature": {
+    "agent": "architect",
+    "workflow": "design",
+    "tags": {
+      "task.id": "design-feature",
+      "task.workflow": "design",
+      "agent.id": "architect",
+      "agent.role": "Architect"
+    }
+  },
+  "implement-feature": {
+    "agent": "implementer",
+    "workflow": "implement",
+    "tags": {
+      "task.id": "implement-feature",
+      "task.workflow": "implement",
+      "agent.id": "implementer",
+      "agent.role": "Implementer"
+    }
+  },
+  "write-tests": {
+    "agent": "tester",
+    "workflow": "implement",
+    "tags": {
+      "task.id": "write-tests",
+      "task.workflow": "implement",
+      "agent.id": "tester",
+      "agent.role": "Tester"
+    }
+  }
+}
