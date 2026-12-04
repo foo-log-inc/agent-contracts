@@ -199,8 +199,8 @@
       "files": [
         {
           "path": "sample/.cursor/guardrails/policy.json",
-          "bytes": 4299,
-          "sha256": "1a964db768a441015d26b718707fa64e8c34e89fb0c84112111f86cc671690a6",
+          "bytes": 4302,
+          "sha256": "3b7bca8034c90ecafa227c1d73369e6900c76abaf2a529a5761c2a0378fcfd5f",
           "mode": "644"
         },
         {
