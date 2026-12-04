@@ -138,4 +138,15 @@ describe("generateInterface", () => {
     expect(doc.exposes).toBeUndefined();
     expect(doc.handoff_types).toBeDefined();
   });
+
+  it("ends the YAML content with exactly one line break (no empty line at the end)", () => {
+    const { content } = generateInterface({ dsl: dslWithInterface(), dryRun: true, format: "yaml" });
+    expect(content.endsWith("\n")).toBe(true);
+    expect(content.endsWith("\n\n")).toBe(false);
+  });
+
+  it("ends the JSON content with exactly one line break", () => {
+    const { content } = generateInterface({ dsl: dslWithInterface(), dryRun: true, format: "json" });
+    expect(content.endsWith("}\n")).toBe(true);
+  });
 });

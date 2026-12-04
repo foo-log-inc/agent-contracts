@@ -256,8 +256,8 @@
       "files": [
         {
           "path": "sample/multi-team/backend-team-interface.yaml",
-          "bytes": 1486,
-          "sha256": "d4bb0c92e24c1762c4b81a806cc42172c6d1b7ac9826a9dacba8df127625788f",
+          "bytes": 1485,
+          "sha256": "6bf78b4d50d7618e7768941b1ac5bab5608c0071256c370e394913dc82f0d3e8",
           "mode": "644"
         }
       ],
@@ -981,8 +981,8 @@
       "files": [
         {
           "path": "__stdout.txt",
-          "bytes": 1486,
-          "sha256": "d4bb0c92e24c1762c4b81a806cc42172c6d1b7ac9826a9dacba8df127625788f",
+          "bytes": 1485,
+          "sha256": "6bf78b4d50d7618e7768941b1ac5bab5608c0071256c370e394913dc82f0d3e8",
           "mode": "644"
         }
       ],

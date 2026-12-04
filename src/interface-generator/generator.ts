@@ -92,7 +92,7 @@ export function generateInterface(options: GenerateInterfaceOptions): GenerateIn
   const content =
     options.format === "json"
       ? `${JSON.stringify(doc, null, 2)}\n`
-      : `${stringify(doc, { sortMapEntries: true })}\n`;
+      : stringify(doc, { sortMapEntries: true });
 
   const outputPath = options.output ?? "team-interface.yaml";
 
