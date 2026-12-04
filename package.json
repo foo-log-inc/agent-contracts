@@ -66,6 +66,10 @@
   "bugs": {
     "url": "https://github.com/foo-log-inc/agent-contracts/issues"
   },
+  "dependencies": {
+    "handlebars": "^4.7.10",
+    "ssot-contracts": "0.20.0"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.6",
@@ -77,7 +81,6 @@
     "esbuild": "^0.28.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
-    "handlebars": "^4.7.10",
     "tsup": "^8.5.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
