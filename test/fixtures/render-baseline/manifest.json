@@ -683,6 +683,37 @@
       "deleted": []
     },
     {
+      "id": "templates-special-chars",
+      "route": "templates",
+      "cwd": "test/fixtures/render-baseline/inputs/special-chars",
+      "commands": [
+        [
+          "generate",
+          "templates",
+          "-c",
+          "config.yaml"
+        ]
+      ],
+      "exitCodes": [
+        0
+      ],
+      "files": [
+        {
+          "path": "test/fixtures/render-baseline/inputs/special-chars/out/implementer.md",
+          "bytes": 130,
+          "sha256": "6fb2f23e1d030ac921dd2d789ca6bb222c20a3e963fb815d9ada9761ad1023e5",
+          "mode": "644"
+        },
+        {
+          "path": "test/fixtures/render-baseline/inputs/special-chars/out/system.md",
+          "bytes": 81,
+          "sha256": "f147288be10530cd81c8a860b59091a898b55f10c09cb862a0f93448b1738aa7",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
       "id": "guardrails-builtin",
       "route": "guardrails",
       "cwd": "test/fixtures/render-baseline/inputs/guardrails-builtin",

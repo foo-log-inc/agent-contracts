@@ -86,9 +86,9 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 
 ### 3.2 実行（経路 × 入力）と基準のファイル
 
-基準は 28 件の実行から成り、`manifest.json` の `runs` の件数と、次の表の行の数が一致する。`test/fixtures/render-baseline/runs/` の直下のディレクトリは、書かれたファイルが 0 件の 3 件の実行（R-23〜R-25）を除く 25 件である。基準のファイルは 77 件である。
+基準は 29 件の実行から成り、`manifest.json` の `runs` の件数と、次の表の行の数が一致する。`test/fixtures/render-baseline/runs/` の直下のディレクトリは、書かれたファイルが 0 件の 3 件の実行（R-23〜R-25）を除く 26 件である。基準のファイルは 79 件である。
 
-入力は次の 12 種である。IN-1〜IN-7 は `sample/` と `test/fixtures/` の入力（IN-5〜IN-7 は設定を合成した物）、IN-8〜IN-12 は `test/fixtures/render-baseline/inputs/` に合成した入力である。
+入力は次の 13 種である。IN-1〜IN-7 は `sample/` と `test/fixtures/` の入力（IN-5〜IN-7 は設定を合成した物）、IN-8〜IN-13 は `test/fixtures/render-baseline/inputs/` に合成した入力である。
 
 | 入力 | 内容 |
 |---|---|
@@ -104,6 +104,7 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 | IN-10 | `test/fixtures/render-baseline/inputs/guardrails-renders/`。`renders` を宣言する binding（`system`・`navigation_index`・`agent`・`task`。テンプレートのファイルと `inline_template`）。DSL は `sample/agent-contracts.yaml` |
 | IN-11 | `test/fixtures/render-baseline/inputs/guardrails-patch/`。`mode: patch` の各方式を宣言する binding と、書き込み先に既に有るファイル（`out/`）。DSL は `sample/agent-contracts.yaml` |
 | IN-12 | `test/fixtures/render-baseline/inputs/skip-empty/`。`skip_empty` を宣言する設定と binding、削除される既存のファイル（`out/`）。DSL は `sample/agent-contracts.yaml` |
+| IN-13 | `test/fixtures/render-baseline/inputs/special-chars/`。値に HTML の特殊文字（`&`・`<`・`>`・`"`・`'`・`` ` ``・`=`）を含む DSL と、`{{ }}` と `{{{ }}}` で値を出力するテンプレート 2 件、設定。DSL は `sample/` と独立した最小の定義 |
 
 合成した設定（IN-5〜IN-7）は、設定を持たないテンプレートを実行するためにスクリプトの中で生成する（既存の試験 `test/cli/cli.test.ts` が設定を合成する方法と同じである）。
 
@@ -137,6 +138,7 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 | R-26 | `dry-run-interface` | I-1 | IN-2 | `generate interface -c config.yaml --team backend --dry-run --quiet`（標準出力を `__stdout.txt` に保存） | 1 |
 | R-27 | `interface-default-output-yaml` | I-1 | 合成した設定（`sample/multi-team/backend-team.yaml` を DSL とし、`interface_output` を持たない） | `generate interface -c synthetic.config.yaml` | 1 |
 | R-28 | `interface-default-output-json` | I-1 | R-27 と同じ | `generate interface -c synthetic.config.yaml --format json` | 1 |
+| R-29 | `templates-special-chars` | T-1 | IN-13 | `generate templates -c config.yaml` | 2 |
 
 R-07 の 6 件の内訳は、G-4 の通常の出力（`.cursor/hooks/guardrail-hook.sh`・`.observ/config/guardrail-events.yaml`）、G-4 の `mode: patch` の統合（`.cursor/guardrails/policy.json`。`cursor.yaml` と `observability.yaml` の 2 つの binding が同じファイルに統合する）、G-3 の `group_by`（`scripts/git-hooks/pre-commit`・`scripts/git-hooks/pre-push`）、G-2 の `source` のコピー（`.observ/config/enrich.lua`）である。
 
@@ -149,13 +151,13 @@ R-21 は、書かれたファイル 2 件（空でない出力）に加えて、
 次のコマンドで、実行の数とファイルの数を照合する。
 
 ```bash
-jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 28
-find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 25
-jq '[.runs[] | select(.files | length > 0)] | length' test/fixtures/render-baseline/manifest.json   # 25
-grep -c '^| R-[0-9]' docs/render-migration.md                                           # 28
-jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 77
-find test/fixtures/render-baseline/runs -type f | wc -l                                 # 77
-grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'            # 77
+jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 29
+find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 26
+jq '[.runs[] | select(.files | length > 0)] | length' test/fixtures/render-baseline/manifest.json   # 26
+grep -c '^| R-[0-9]' docs/render-migration.md                                           # 29
+jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 79
+find test/fixtures/render-baseline/runs -type f | wc -l                                 # 79
+grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'            # 79
 ```
 
 ### 3.4 実行の決定性

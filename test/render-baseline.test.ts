@@ -53,7 +53,7 @@ describe("render-baseline: outputs match the baseline byte for byte", () => {
 
   it("every file of the baseline is byte-identical", () => {
     const files = listFiles(join(BASELINE, "runs"));
-    expect(files.length).toBe(77);
+    expect(files.length).toBe(79);
     for (const file of files) {
       const expected = readFileSync(join(BASELINE, "runs", file));
       const actual = readFileSync(join(regenerated, "runs", file));

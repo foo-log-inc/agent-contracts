@@ -1,0 +1,9 @@
+dsl: ./agent-contracts.yaml
+
+renders:
+  - template: ./templates/system.md.hbs
+    context: system
+    output: ./out/system.md
+  - template: ./templates/agent.md.hbs
+    context: agent
+    output: ./out/{agent.id}.md

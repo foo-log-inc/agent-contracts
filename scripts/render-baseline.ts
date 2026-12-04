@@ -181,6 +181,7 @@ const RUNS: Run[] = [
     setup: { [`${INPUTS}/contexts/dsl-full.yaml`]: FULL_WITHOUT_EXTENDS },
   },
   { id: "contexts-sample", route: "templates", cwd: `${INPUTS}/contexts`, commands: [["generate", "templates", "-c", "config-sample.yaml"]] },
+  { id: "templates-special-chars", route: "templates", cwd: `${INPUTS}/special-chars`, commands: [["generate", "templates", "-c", "config.yaml"]] },
   { id: "guardrails-builtin", route: "guardrails", cwd: `${INPUTS}/guardrails-builtin`, commands: [["generate", "guardrails", "-c", "config.yaml"]] },
   { id: "guardrails-renders", route: "guardrails", cwd: `${INPUTS}/guardrails-renders`, commands: [["generate", "guardrails", "-c", "config.yaml"]] },
   { id: "guardrails-patch", route: "guardrails", cwd: `${INPUTS}/guardrails-patch`, commands: [["generate", "guardrails", "-c", "config.yaml"]] },

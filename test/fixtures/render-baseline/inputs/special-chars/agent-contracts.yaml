@@ -1,0 +1,23 @@
+version: 1
+system:
+  id: special-chars
+  name: R&D <Core> "Team" 'x' `y` a=b
+  default_workflow_order:
+    - implement
+
+agents:
+  implementer:
+    role_name: Implementer & "Reviewer"
+    purpose: Writes <code> & 'tests'
+    can_read_artifacts: []
+    can_write_artifacts: []
+    can_invoke_agents: []
+    can_return_handoffs: []
+
+tasks: {}
+artifacts: {}
+tools: {}
+validations: {}
+handoff_types: {}
+workflow: {}
+policies: {}
