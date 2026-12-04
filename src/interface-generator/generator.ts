@@ -83,6 +83,11 @@ function buildInterfaceDocument(dsl: Dsl, generatedAt: string): Record<string, u
   return doc;
 }
 
+/** The file name used when no output path is given; its extension follows the format of the content. */
+export function defaultInterfaceOutput(format: "yaml" | "json"): string {
+  return `team-interface.${format}`;
+}
+
 export function generateInterface(options: GenerateInterfaceOptions): GenerateInterfaceResult {
   if (!options.dsl.team_interface) {
     throw new Error("DSL has no team_interface section");
@@ -92,9 +97,9 @@ export function generateInterface(options: GenerateInterfaceOptions): GenerateIn
   const content =
     options.format === "json"
       ? `${JSON.stringify(doc, null, 2)}\n`
-      : `${stringify(doc, { sortMapEntries: true })}\n`;
+      : stringify(doc, { sortMapEntries: true });
 
-  const outputPath = options.output ?? "team-interface.yaml";
+  const outputPath = options.output ?? defaultInterfaceOutput(options.format);
 
   return { outputPath, content };
 }

@@ -18,7 +18,7 @@ import {
 import { score } from "../scorer/index.js";
 import type { ScoreResult } from "../scorer/index.js";
 import { generateGuardrails } from "../guardrail-generator/index.js";
-import { generateInterface } from "../interface-generator/index.js";
+import { generateInterface, defaultInterfaceOutput } from "../interface-generator/index.js";
 import {
   runAudit,
   runAllAudits,
@@ -475,7 +475,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
     }
 
     if (schemaResult.data!.team_interface) {
-      const interfacePath = join(config.configDir, "team-interface.yaml");
+      const interfacePath = join(config.configDir, defaultInterfaceOutput("yaml"));
       if (existsSync(interfacePath)) {
         const result = generateInterface({ dsl: schemaResult.data!, dryRun: true, format: "yaml" });
         const existing = readFileSync(interfacePath, "utf8");

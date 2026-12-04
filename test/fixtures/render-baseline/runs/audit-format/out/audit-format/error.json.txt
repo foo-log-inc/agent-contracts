@@ -1,0 +1,9 @@
+{
+  "audit_type": "extensions",
+  "task_id": "audit-extensions",
+  "status": "error",
+  "data": null,
+  "error": "adapter \"openai\" is not installed",
+  "follow_ups_used": 0,
+  "retries_used": 0
+}

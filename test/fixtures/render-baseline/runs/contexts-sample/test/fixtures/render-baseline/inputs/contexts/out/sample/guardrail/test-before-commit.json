@@ -1,0 +1,506 @@
+{
+  "guardrail": {
+    "description": "All tests must pass before committing",
+    "scope": {
+      "tools": [
+        "test-runner"
+      ]
+    },
+    "rationale": "Local verification before CI push",
+    "tags": [
+      "quality",
+      "testing"
+    ],
+    "id": "test-before-commit"
+  },
+  "dsl": {
+    "version": 1,
+    "system": {
+      "id": "dev-team",
+      "name": "Development Team",
+      "default_workflow_order": [
+        "design",
+        "implement"
+      ],
+      "states": []
+    },
+    "agents": {
+      "architect": {
+        "role_name": "Architect",
+        "purpose": "Design system architecture and delegate tasks to implementer and tester",
+        "own_artifacts": [],
+        "can_read_artifacts": [],
+        "can_write_artifacts": [],
+        "can_execute_tools": [],
+        "can_perform_validations": [
+          "spec-review",
+          "spec-semantic-review"
+        ],
+        "can_invoke_agents": [
+          "implementer",
+          "tester"
+        ],
+        "can_return_handoffs": [
+          "task-delegation"
+        ],
+        "dispatch_only": true
+      },
+      "implementer": {
+        "role_name": "Implementer",
+        "purpose": "Implement features based on specifications",
+        "own_artifacts": [],
+        "can_read_artifacts": [],
+        "can_write_artifacts": [],
+        "can_execute_tools": [
+          "code-editor"
+        ],
+        "can_perform_validations": [],
+        "can_invoke_agents": [],
+        "can_return_handoffs": [
+          "implementation-result"
+        ],
+        "responsibilities": [
+          "Write clean, maintainable code",
+          "Follow the specification in spec-doc"
+        ],
+        "constraints": [
+          "Do not modify test files directly"
+        ]
+      },
+      "tester": {
+        "role_name": "Tester",
+        "purpose": "Write and run tests to verify implementation correctness",
+        "own_artifacts": [],
+        "can_read_artifacts": [],
+        "can_write_artifacts": [],
+        "can_execute_tools": [
+          "test-runner"
+        ],
+        "can_perform_validations": [
+          "test-fidelity-check"
+        ],
+        "can_invoke_agents": [],
+        "can_return_handoffs": [
+          "test-result"
+        ],
+        "responsibilities": [
+          "Write comprehensive test cases",
+          "Report test results clearly"
+        ]
+      }
+    },
+    "tasks": {
+      "design-feature": {
+        "description": "Design a new feature based on requirements",
+        "target_agent": "architect",
+        "allowed_from_agents": [],
+        "workflow": "design",
+        "input_artifacts": [
+          "spec-doc"
+        ],
+        "invocation_handoff": "task-delegation",
+        "result_handoff": "task-delegation",
+        "validations": [
+          "spec-review",
+          "spec-semantic-review",
+          "spec-traceability-check"
+        ]
+      },
+      "implement-feature": {
+        "description": "Implement a feature based on the specification",
+        "target_agent": "implementer",
+        "allowed_from_agents": [
+          "architect"
+        ],
+        "workflow": "implement",
+        "input_artifacts": [
+          "spec-doc",
+          "codebase"
+        ],
+        "invocation_handoff": "task-delegation",
+        "result_handoff": "implementation-result",
+        "execution_steps": [
+          {
+            "id": "read-spec",
+            "action": "Read the specification document",
+            "required": true
+          },
+          {
+            "id": "write-code",
+            "action": "Write implementation code",
+            "required": true,
+            "uses_tool": "code-editor",
+            "produces_artifact": "codebase"
+          }
+        ],
+        "completion_criteria": [
+          "All specified features are implemented",
+          "Code compiles without errors"
+        ],
+        "validations": [
+          "lint-check",
+          "codebase-provenance-check"
+        ]
+      },
+      "write-tests": {
+        "description": "Write tests for the implemented feature",
+        "target_agent": "tester",
+        "allowed_from_agents": [
+          "architect"
+        ],
+        "workflow": "implement",
+        "input_artifacts": [
+          "spec-doc",
+          "codebase",
+          "test-suite"
+        ],
+        "invocation_handoff": "task-delegation",
+        "result_handoff": "test-result",
+        "execution_steps": [
+          {
+            "id": "review-code",
+            "action": "Review the implementation code",
+            "required": true
+          },
+          {
+            "id": "write-test-cases",
+            "action": "Write test cases",
+            "required": true,
+            "produces_artifact": "test-suite"
+          },
+          {
+            "id": "run-tests",
+            "action": "Run the test suite",
+            "required": true,
+            "uses_tool": "test-runner"
+          }
+        ],
+        "validations": [
+          "test-run",
+          "test-fidelity-check"
+        ]
+      }
+    },
+    "artifacts": {
+      "spec-doc": {
+        "type": "document",
+        "description": "Feature specification document",
+        "producers": [],
+        "editors": [],
+        "consumers": [],
+        "states": [
+          "draft",
+          "approved"
+        ],
+        "required_validations": [
+          "spec-review"
+        ]
+      },
+      "codebase": {
+        "type": "code",
+        "description": "Application source code",
+        "producers": [],
+        "editors": [],
+        "consumers": [],
+        "states": [
+          "in-progress",
+          "complete"
+        ],
+        "required_validations": [
+          "lint-check"
+        ]
+      },
+      "test-suite": {
+        "type": "code",
+        "description": "Test code and test results",
+        "producers": [],
+        "editors": [],
+        "consumers": [],
+        "states": [
+          "draft",
+          "passing",
+          "failing"
+        ],
+        "required_validations": [
+          "test-run"
+        ]
+      }
+    },
+    "tools": {
+      "code-editor": {
+        "kind": "editor",
+        "description": "Code editing and file manipulation tool",
+        "input_artifacts": [
+          "codebase"
+        ],
+        "output_artifacts": [
+          "codebase"
+        ],
+        "invokable_by": [
+          "implementer"
+        ],
+        "artifact_bindings": {},
+        "side_effects": [],
+        "commands": []
+      },
+      "test-runner": {
+        "kind": "cli",
+        "description": "Test execution framework",
+        "input_artifacts": [
+          "codebase",
+          "test-suite"
+        ],
+        "output_artifacts": [],
+        "invokable_by": [
+          "tester"
+        ],
+        "artifact_bindings": {},
+        "side_effects": [],
+        "commands": []
+      }
+    },
+    "validations": {
+      "spec-review": {
+        "target_artifact": "spec-doc",
+        "kind": "approval",
+        "executor_type": "agent",
+        "executor": "architect",
+        "blocking": true
+      },
+      "lint-check": {
+        "target_artifact": "codebase",
+        "kind": "mechanical",
+        "executor_type": "tool",
+        "executor": "code-editor",
+        "blocking": false
+      },
+      "test-run": {
+        "target_artifact": "test-suite",
+        "kind": "mechanical",
+        "executor_type": "tool",
+        "executor": "test-runner",
+        "blocking": false
+      },
+      "spec-semantic-review": {
+        "target_artifact": "spec-doc",
+        "kind": "semantic",
+        "executor_type": "agent",
+        "executor": "architect",
+        "blocking": true,
+        "produces_evidence": "audit-report"
+      },
+      "spec-traceability-check": {
+        "target_artifact": "spec-doc",
+        "kind": "traceability",
+        "executor_type": "tool",
+        "executor": "code-editor",
+        "blocking": true
+      },
+      "test-fidelity-check": {
+        "target_artifact": "test-suite",
+        "kind": "fidelity",
+        "executor_type": "agent",
+        "executor": "tester",
+        "blocking": true
+      },
+      "codebase-provenance-check": {
+        "target_artifact": "codebase",
+        "kind": "provenance",
+        "executor_type": "tool",
+        "executor": "code-editor",
+        "blocking": true
+      }
+    },
+    "handoff_types": {
+      "task-delegation": {
+        "version": 1,
+        "description": "Delegate a task to another agent",
+        "schema": {
+          "type": "object",
+          "required": [
+            "objective"
+          ],
+          "properties": {
+            "objective": {
+              "type": "string"
+            },
+            "context": {
+              "type": "string"
+            },
+            "constraints": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "implementation-result": {
+        "version": 1,
+        "description": "Report the result of an implementation task",
+        "schema": {
+          "type": "object",
+          "required": [
+            "summary",
+            "status"
+          ],
+          "properties": {
+            "summary": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "partial",
+                "blocked"
+              ]
+            },
+            "changed_files": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "test-result": {
+        "version": 1,
+        "description": "Report test execution results",
+        "schema": {
+          "type": "object",
+          "required": [
+            "summary",
+            "passed"
+          ],
+          "properties": {
+            "summary": {
+              "type": "string"
+            },
+            "passed": {
+              "type": "boolean"
+            },
+            "total_tests": {
+              "type": "integer"
+            },
+            "failed_tests": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "workflow": {},
+    "policies": {},
+    "guardrails": {
+      "no-force-push": {
+        "description": "Force push to protected branches is forbidden",
+        "scope": {
+          "tools": [
+            "code-editor"
+          ]
+        },
+        "rationale": "Force push destroys commit history and breaks collaborator state",
+        "tags": [
+          "branch-protection",
+          "safety"
+        ]
+      },
+      "no-rebase": {
+        "description": "Rebase is prohibited",
+        "scope": {
+          "tools": [
+            "code-editor"
+          ]
+        },
+        "rationale": "Rebase rewrites history; use merge instead",
+        "tags": [
+          "branch-protection",
+          "safety"
+        ]
+      },
+      "english-only-code": {
+        "description": "Source code must not contain Japanese characters",
+        "scope": {
+          "artifacts": [
+            "codebase"
+          ]
+        },
+        "rationale": "English-only development artifacts policy",
+        "tags": [
+          "quality",
+          "i18n"
+        ],
+        "exemptions": [
+          "docs/**",
+          "*.md"
+        ]
+      },
+      "test-before-commit": {
+        "description": "All tests must pass before committing",
+        "scope": {
+          "tools": [
+            "test-runner"
+          ]
+        },
+        "rationale": "Local verification before CI push",
+        "tags": [
+          "quality",
+          "testing"
+        ]
+      }
+    },
+    "guardrail_policies": {
+      "default-enforcement": {
+        "description": "Standard enforcement policy for all guardrails",
+        "rules": [
+          {
+            "guardrail": "no-force-push",
+            "severity": "critical",
+            "action": "block",
+            "allow_override": false
+          },
+          {
+            "guardrail": "no-rebase",
+            "severity": "critical",
+            "action": "block",
+            "allow_override": false
+          },
+          {
+            "guardrail": "english-only-code",
+            "severity": "warning",
+            "action": "warn",
+            "allow_override": true,
+            "override_requires": [
+              "rationale"
+            ]
+          },
+          {
+            "guardrail": "test-before-commit",
+            "severity": "mandatory",
+            "action": "warn",
+            "allow_override": false
+          }
+        ]
+      },
+      "shadow-mode": {
+        "description": "Shadow mode for testing guardrails without enforcement",
+        "rules": [
+          {
+            "guardrail": "no-force-push",
+            "severity": "info",
+            "action": "shadow",
+            "allow_override": false
+          },
+          {
+            "guardrail": "english-only-code",
+            "severity": "info",
+            "action": "shadow",
+            "allow_override": false
+          }
+        ]
+      }
+    },
+    "components": {
+      "schemas": {}
+    },
+    "extensions": {},
+    "extensions_strict": false
+  }
+}

@@ -1,0 +1,74 @@
+software: patch-demo
+version: 1
+
+outputs:
+  json-array-append:
+    target: "{out_root}/array.json"
+    mode: patch
+    format: json
+    patch_strategy: array_append
+    array_merge_key: id
+    inline_template: |
+      [{"id":"b","value":2},{"id":"c","value":3}]
+  yaml-array-append:
+    target: "{out_root}/array.yaml"
+    mode: patch
+    format: yaml
+    patch_strategy: array_append
+    array_merge_key: id
+    inline_template: |
+      - id: b
+        value: 2
+      - id: c
+        value: 3
+  yaml-deep-merge:
+    target: "{out_root}/merge.yaml"
+    mode: patch
+    format: yaml
+    patch_strategy: deep_merge
+    array_merge_key: name
+    inline_template: |
+      settings:
+        retries: 5
+        tags:
+          - name: beta
+            level: 2
+          - name: gamma
+            level: 3
+  text-append:
+    target: "{out_root}/notes.txt"
+    mode: patch
+    format: text
+    inline_template: |
+      appended line
+  bash-append:
+    target: "{out_root}/hook.sh"
+    mode: patch
+    format: bash
+    inline_template: |
+      echo "appended command"
+  text-section-replace:
+    target: "{out_root}/section.txt"
+    mode: patch
+    format: text
+    patch_strategy: section_append
+    inline_template: |
+      # BEGIN block-a
+      new content of block-a
+      # END block-a
+  bash-section-append:
+    target: "{out_root}/new-section.sh"
+    mode: patch
+    format: bash
+    patch_strategy: section_append
+    inline_template: |
+      # BEGIN block-b
+      echo "block-b"
+      # END block-b
+  json-first-write:
+    target: "{out_root}/fresh.json"
+    mode: patch
+    format: json
+    patch_strategy: deep_merge
+    inline_template: |
+      {"created":true,"items":[1,2]}

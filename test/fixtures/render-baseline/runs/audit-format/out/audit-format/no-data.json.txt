@@ -1,0 +1,8 @@
+{
+  "audit_type": "dsl",
+  "task_id": "audit-dsl",
+  "status": "validation_error",
+  "data": null,
+  "follow_ups_used": 0,
+  "retries_used": 0
+}

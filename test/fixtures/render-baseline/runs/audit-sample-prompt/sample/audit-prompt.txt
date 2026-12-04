@@ -1,0 +1,41 @@
+## DSL Overview
+- System: dev-team (Development Team)
+- Agents: architect, implementer, tester
+- Tasks: design-feature, implement-feature, write-tests
+- Workflows: 
+- Artifacts: spec-doc, codebase, test-suite
+- Tools: code-editor, test-runner
+- Guardrails: no-force-push, no-rebase, english-only-code, test-before-commit
+- Handoff types: task-delegation, implementation-result, test-result
+- Validations: spec-review, lint-check, test-run, spec-semantic-review, spec-traceability-check, test-fidelity-check, codebase-provenance-check
+
+## Agent DSL Definitions
+
+### Agent: architect
+- Role: Architect
+- Purpose: Design system architecture and delegate tasks to implementer and tester
+- Mode: undefined
+- Can invoke: implementer, tester
+- Receivable tasks: design-feature
+- Delegatable tasks: implement-feature, write-tests
+
+### Agent: implementer
+- Role: Implementer
+- Purpose: Implement features based on specifications
+- Mode: undefined
+- Responsibilities: Write clean, maintainable code; Follow the specification in spec-doc
+- Constraints: Do not modify test files directly
+- Can execute tools: code-editor
+- Receivable tasks: implement-feature
+
+### Agent: tester
+- Role: Tester
+- Purpose: Write and run tests to verify implementation correctness
+- Mode: undefined
+- Responsibilities: Write comprehensive test cases; Report test results clearly
+- Can execute tools: test-runner
+- Receivable tasks: write-tests
+
+## Generated Prompt Files
+
+(No rendered agent prompt files found. Run `agent-contracts render` first.)

@@ -1,0 +1,12 @@
+dsl: ../../../../../sample/agent-contracts.yaml
+
+bindings:
+  - ./binding.yaml
+
+active_guardrail_policy: default-enforcement
+
+vars:
+  language: TypeScript
+
+paths:
+  out_root: ./out

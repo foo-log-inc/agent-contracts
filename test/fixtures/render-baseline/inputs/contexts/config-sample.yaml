@@ -1,0 +1,9 @@
+dsl: ../../../../../sample/agent-contracts.yaml
+
+renders:
+  - template: ./templates/context-dump.hbs
+    context: guardrail
+    output: ./out/sample/guardrail/{guardrail.id}.json
+  - template: ./templates/context-dump.hbs
+    context: guardrail_policy
+    output: ./out/sample/guardrail_policy/{guardrail_policy.id}.json

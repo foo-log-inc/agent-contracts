@@ -1,0 +1,10 @@
+settings:
+  retries: 5
+  timeout: 30
+  tags:
+    - name: alpha
+      level: 1
+    - name: beta
+      level: 2
+    - name: gamma
+      level: 3

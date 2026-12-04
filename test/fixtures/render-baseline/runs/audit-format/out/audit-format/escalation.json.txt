@@ -1,0 +1,8 @@
+{
+  "audit_type": "render",
+  "task_id": "audit-render",
+  "status": "escalation",
+  "data": null,
+  "follow_ups_used": 0,
+  "retries_used": 3
+}

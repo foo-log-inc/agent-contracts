@@ -1,0 +1,5 @@
+head
+# BEGIN block-a
+new content of block-a
+# END block-a
+tail

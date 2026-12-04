@@ -1,0 +1,3 @@
+=== Audit: extensions (task: audit-extensions) ===
+Status: error
+Error: adapter "openai" is not installed

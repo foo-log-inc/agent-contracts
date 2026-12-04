@@ -1,0 +1,77 @@
+[
+  {
+    "audit_type": "render",
+    "task_id": "audit-dsl-completeness",
+    "status": "success",
+    "data": {
+      "total_dimensions": 19,
+      "pass_count": 14,
+      "miss_count": 3,
+      "partial_count": 2,
+      "critical_gaps": [
+        {
+          "dimension": "constraints",
+          "agent": "implementer",
+          "gap_type": "template_gap",
+          "severity": "critical"
+        },
+        {
+          "dimension": "handoff <payload> & \"schema\"",
+          "gap_type": "dsl_gap",
+          "severity": "warning"
+        },
+        {}
+      ],
+      "recommendations": [
+        {
+          "priority": "P0",
+          "description": "Add constraint rendering | table cell",
+          "fix_type": "template_fix"
+        },
+        {
+          "description": "Escape & <b>bold</b> 'quotes'"
+        },
+        {}
+      ]
+    },
+    "follow_ups_used": 2,
+    "retries_used": 1
+  },
+  {
+    "audit_type": "prompt",
+    "task_id": "audit-prompt",
+    "status": "success",
+    "data": {
+      "total_dimensions": 5,
+      "pass_count": 5,
+      "miss_count": 0
+    },
+    "follow_ups_used": 0,
+    "retries_used": 0
+  },
+  {
+    "audit_type": "extensions",
+    "task_id": "audit-extensions",
+    "status": "error",
+    "data": null,
+    "error": "adapter \"openai\" is not installed",
+    "follow_ups_used": 0,
+    "retries_used": 0
+  },
+  {
+    "audit_type": "dsl",
+    "task_id": "audit-dsl",
+    "status": "validation_error",
+    "data": null,
+    "follow_ups_used": 0,
+    "retries_used": 0
+  },
+  {
+    "audit_type": "render",
+    "task_id": "audit-render",
+    "status": "escalation",
+    "data": null,
+    "follow_ups_used": 0,
+    "retries_used": 3
+  }
+]

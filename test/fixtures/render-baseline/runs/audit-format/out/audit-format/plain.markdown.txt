@@ -1,0 +1,10 @@
+## Audit: prompt
+**Status:** success  
+**Task:** audit-prompt  
+
+| Metric | Count |
+|--------|-------|
+| Total dimensions | 5 |
+| PASS | 5 |
+| MISS | 0 |
+| PARTIAL | 0 |

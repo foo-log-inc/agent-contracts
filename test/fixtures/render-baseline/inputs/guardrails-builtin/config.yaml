@@ -1,0 +1,9 @@
+dsl: ./agent-contracts.yaml
+
+bindings:
+  - ./binding.yaml
+
+active_guardrail_policy: default-enforcement
+
+paths:
+  out_root: ./out

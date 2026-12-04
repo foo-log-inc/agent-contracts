@@ -1,0 +1,63 @@
+accepts:
+  workflows:
+    implement:
+      description: Request a feature implementation
+      input_handoff: feature-request
+      internal_workflow: feature-implement
+      output_handoff: implementation-result
+constraints:
+  - feature-request must include acceptance_criteria
+description: Backend team public interface
+exposes:
+  artifacts:
+    api-contract:
+      description: OpenAPI specification for the backend API
+      states:
+        - draft
+        - reviewed
+        - published
+      type: specification
+    build-report:
+      description: Build and test results
+      states:
+        - generated
+      type: report
+generated_at: 2026-01-01T00:00:00.000Z
+handoff_types:
+  feature-request:
+    description: Request to implement a feature
+    schema:
+      properties:
+        acceptance_criteria:
+          items:
+            type: string
+          type: array
+        feature_name:
+          type: string
+      required:
+        - feature_name
+        - acceptance_criteria
+      type: object
+    version: 1
+  implementation-result:
+    description: Result of a feature implementation
+    schema:
+      properties:
+        changed_files:
+          items:
+            type: string
+          type: array
+        status:
+          enum:
+            - success
+            - partial
+            - failed
+          type: string
+      required:
+        - status
+        - changed_files
+      type: object
+    version: 1
+team_id: backend-team
+team_name: Backend Team
+version: 1

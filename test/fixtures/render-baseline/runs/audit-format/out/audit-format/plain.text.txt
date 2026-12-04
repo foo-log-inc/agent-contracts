@@ -1,0 +1,5 @@
+=== Audit: prompt (task: audit-prompt) ===
+Status: success
+Dimensions: 5 (PASS: 5, MISS: 0, PARTIAL: 0)
+
+Follow-ups used: 0, Retries used: 0

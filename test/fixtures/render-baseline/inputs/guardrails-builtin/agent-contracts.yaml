@@ -1,0 +1,8 @@
+extends: ../../../../../sample
+version: 1
+artifacts:
+  spec-doc:
+    path_patterns:
+      - "docs/**/*.md"
+    exclude_patterns:
+      - "docs/drafts/**"

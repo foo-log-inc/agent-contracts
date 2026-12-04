@@ -724,6 +724,65 @@ describe("generateGuardrails patch merge (issue #13)", () => {
     expect(body2.hooks).toHaveLength(3);
   });
 
+  it("merges items that share an array_merge_key as a group, so generating twice gives the same file", async () => {
+    const configDir = await newConfigDir();
+    const hooks = join(configDir, "hooks");
+    const dsl = minimalDsl();
+    const config = baseResolvedConfig(configDir);
+
+    const lb = bindingWithOutputs(configDir, "app", {
+      out: {
+        target: "{hooks}/checks.json",
+        mode: "patch" as const,
+        format: "json" as const,
+        patch_strategy: "deep_merge" as const,
+        array_merge_key: "id",
+        // guardrail "a" has two checks: two items carry the key "a"
+        inline_template: '{"checks":[{"id":"a","pattern":"first"},{"id":"a","pattern":"second"},{"id":"b","pattern":"only"}]}',
+      },
+    });
+    const run = async (): Promise<string> => {
+      await generateGuardrails({ dsl, config, loadedBindings: [lb] });
+      return readFile(join(hooks, "checks.json"), "utf8");
+    };
+
+    const first = await run();
+    expect(JSON.parse(first).checks).toHaveLength(3);
+    expect(await run()).toBe(first);
+    expect(await run()).toBe(first);
+  });
+
+  it("replaces every existing item of a key with the items of that key, keeping other keys", async () => {
+    const configDir = await newConfigDir();
+    const hooks = join(configDir, "hooks");
+    const dsl = minimalDsl();
+    const config = baseResolvedConfig(configDir);
+    await mkdir(hooks, { recursive: true });
+    await writeFile(
+      join(hooks, "checks.json"),
+      JSON.stringify({ checks: [{ id: "a", pattern: "old-1" }, { id: "x", pattern: "keep" }, { id: "a", pattern: "old-2" }] }),
+    );
+
+    const lb = bindingWithOutputs(configDir, "app", {
+      out: {
+        target: "{hooks}/checks.json",
+        mode: "patch" as const,
+        format: "json" as const,
+        patch_strategy: "deep_merge" as const,
+        array_merge_key: "id",
+        inline_template: '{"checks":[{"id":"a","pattern":"new-1"},{"id":"a","pattern":"new-2"},{"id":"b","pattern":"added"}]}',
+      },
+    });
+    await generateGuardrails({ dsl, config, loadedBindings: [lb] });
+
+    expect(JSON.parse(await readFile(join(hooks, "checks.json"), "utf8")).checks).toEqual([
+      { id: "a", pattern: "new-1" },
+      { id: "a", pattern: "new-2" },
+      { id: "x", pattern: "keep" },
+      { id: "b", pattern: "added" },
+    ]);
+  });
+
   it("deep-merges YAML when format is yaml", async () => {
     const configDir = await newConfigDir();
     const hooks = join(configDir, "hooks");

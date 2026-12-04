@@ -1,0 +1,10 @@
+{
+  "spec-doc": {
+    "path_patterns": [
+      "docs/**/*.md"
+    ],
+    "exclude_patterns": [
+      "docs/drafts/**"
+    ]
+  }
+}

@@ -1,6 +1,10 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { describe, expect, it } from "vitest";
-import { generateInterface } from "../../src/interface-generator/index.js";
+import { describe, expect, it, vi } from "vitest";
+import { generateInterface, defaultInterfaceOutput } from "../../src/interface-generator/index.js";
+import { runGenerateInterfaceCli } from "../../src/cli/commands/generate-interface.js";
 import { DslSchema, type Dsl } from "../../src/schema/index.js";
 
 function dslWithInterface(overrides: Partial<Record<string, unknown>> = {}): Dsl {
@@ -137,5 +141,39 @@ describe("generateInterface", () => {
     const doc = parseYaml(content) as Record<string, unknown>;
     expect(doc.exposes).toBeUndefined();
     expect(doc.handoff_types).toBeDefined();
+  });
+
+  it("ends the YAML content with exactly one line break (no empty line at the end)", () => {
+    const { content } = generateInterface({ dsl: dslWithInterface(), dryRun: true, format: "yaml" });
+    expect(content.endsWith("\n")).toBe(true);
+    expect(content.endsWith("\n\n")).toBe(false);
+  });
+
+  it("ends the JSON content with exactly one line break", () => {
+    const { content } = generateInterface({ dsl: dslWithInterface(), dryRun: true, format: "json" });
+    expect(content.endsWith("}\n")).toBe(true);
+  });
+
+  it("names the default output file after the format (team-interface.yaml / team-interface.json)", () => {
+    const dsl = dslWithInterface();
+    expect(generateInterface({ dsl, dryRun: true, format: "yaml" }).outputPath).toBe("team-interface.yaml");
+    expect(generateInterface({ dsl, dryRun: true, format: "json" }).outputPath).toBe("team-interface.json");
+    expect(defaultInterfaceOutput("json")).toBe("team-interface.json");
+  });
+
+  it("generate interface --format json without an output path writes team-interface.json, not .yaml", () => {
+    const dir = mkdtempSync(join(tmpdir(), "agent-contracts-interface-"));
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(dir);
+    const stdout = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    try {
+      runGenerateInterfaceCli({ dsl: dslWithInterface(), dryRun: false, format: "json", quiet: true });
+      expect(existsSync(join(dir, "team-interface.json"))).toBe(true);
+      expect(existsSync(join(dir, "team-interface.yaml"))).toBe(false);
+      expect(JSON.parse(readFileSync(join(dir, "team-interface.json"), "utf8")).team_id).toBe("team-backend");
+    } finally {
+      cwd.mockRestore();
+      stdout.mockRestore();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

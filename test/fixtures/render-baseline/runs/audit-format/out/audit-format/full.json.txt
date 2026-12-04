@@ -1,0 +1,38 @@
+{
+  "audit_type": "render",
+  "task_id": "audit-dsl-completeness",
+  "status": "success",
+  "data": {
+    "total_dimensions": 19,
+    "pass_count": 14,
+    "miss_count": 3,
+    "partial_count": 2,
+    "critical_gaps": [
+      {
+        "dimension": "constraints",
+        "agent": "implementer",
+        "gap_type": "template_gap",
+        "severity": "critical"
+      },
+      {
+        "dimension": "handoff <payload> & \"schema\"",
+        "gap_type": "dsl_gap",
+        "severity": "warning"
+      },
+      {}
+    ],
+    "recommendations": [
+      {
+        "priority": "P0",
+        "description": "Add constraint rendering | table cell",
+        "fix_type": "template_fix"
+      },
+      {
+        "description": "Escape & <b>bold</b> 'quotes'"
+      },
+      {}
+    ]
+  },
+  "follow_ups_used": 2,
+  "retries_used": 1
+}

@@ -1,0 +1,276 @@
+## DSL Overview
+- System: dev-team (Development Team)
+- Agents: architect, implementer, tester
+- Tasks: design-feature, implement-feature, write-tests
+- Workflows: 
+- Artifacts: spec-doc, codebase, test-suite
+- Tools: code-editor, test-runner
+- Guardrails: no-force-push, no-rebase, english-only-code, test-before-commit
+- Handoff types: task-delegation, implementation-result, test-result
+- Validations: spec-review, lint-check, test-run, spec-semantic-review, spec-traceability-check, test-fidelity-check, codebase-provenance-check
+
+## Agent Definitions
+
+### architect
+```yaml
+architect:
+  role_name: Architect
+  purpose: Design system architecture and delegate tasks to implementer and tester
+  own_artifacts: []
+  can_read_artifacts: []
+  can_write_artifacts: []
+  can_execute_tools: []
+  can_perform_validations:
+    - spec-review
+    - spec-semantic-review
+  can_invoke_agents:
+    - implementer
+    - tester
+  can_return_handoffs:
+    - task-delegation
+  dispatch_only: true
+```
+
+### implementer
+```yaml
+implementer:
+  role_name: Implementer
+  purpose: Implement features based on specifications
+  own_artifacts: []
+  can_read_artifacts: []
+  can_write_artifacts: []
+  can_execute_tools:
+    - code-editor
+  can_perform_validations: []
+  can_invoke_agents: []
+  can_return_handoffs:
+    - implementation-result
+  responsibilities:
+    - Write clean, maintainable code
+    - Follow the specification in spec-doc
+  constraints:
+    - Do not modify test files directly
+```
+
+### tester
+```yaml
+tester:
+  role_name: Tester
+  purpose: Write and run tests to verify implementation correctness
+  own_artifacts: []
+  can_read_artifacts: []
+  can_write_artifacts: []
+  can_execute_tools:
+    - test-runner
+  can_perform_validations:
+    - test-fidelity-check
+  can_invoke_agents: []
+  can_return_handoffs:
+    - test-result
+  responsibilities:
+    - Write comprehensive test cases
+    - Report test results clearly
+```
+
+## Tasks
+
+### design-feature
+```yaml
+design-feature:
+  description: Design a new feature based on requirements
+  target_agent: architect
+  allowed_from_agents: []
+  workflow: design
+  input_artifacts:
+    - spec-doc
+  invocation_handoff: task-delegation
+  result_handoff: task-delegation
+  validations:
+    - spec-review
+    - spec-semantic-review
+    - spec-traceability-check
+```
+
+### implement-feature
+```yaml
+implement-feature:
+  description: Implement a feature based on the specification
+  target_agent: implementer
+  allowed_from_agents:
+    - architect
+  workflow: implement
+  input_artifacts:
+    - spec-doc
+    - codebase
+  invocation_handoff: task-delegation
+  result_handoff: implementation-result
+  execution_steps:
+    - id: read-spec
+      action: Read the specification document
+      required: true
+    - id: write-code
+      action: Write implementation code
+      required: true
+      uses_tool: code-editor
+      produces_artifact: codebase
+  completion_criteria:
+    - All specified features are implemented
+    - Code compiles without errors
+  validations:
+    - lint-check
+    - codebase-provenance-check
+```
+
+### write-tests
+```yaml
+write-tests:
+  description: Write tests for the implemented feature
+  target_agent: tester
+  allowed_from_agents:
+    - architect
+  workflow: implement
+  input_artifacts:
+    - spec-doc
+    - codebase
+    - test-suite
+  invocation_handoff: task-delegation
+  result_handoff: test-result
+  execution_steps:
+    - id: review-code
+      action: Review the implementation code
+      required: true
+    - id: write-test-cases
+      action: Write test cases
+      required: true
+      produces_artifact: test-suite
+    - id: run-tests
+      action: Run the test suite
+      required: true
+      uses_tool: test-runner
+  validations:
+    - test-run
+    - test-fidelity-check
+```
+
+## Workflows
+
+## Guardrails
+
+### no-force-push
+```yaml
+no-force-push:
+  description: Force push to protected branches is forbidden
+  scope:
+    tools:
+      - code-editor
+  rationale: Force push destroys commit history and breaks collaborator state
+  tags:
+    - branch-protection
+    - safety
+```
+
+### no-rebase
+```yaml
+no-rebase:
+  description: Rebase is prohibited
+  scope:
+    tools:
+      - code-editor
+  rationale: Rebase rewrites history; use merge instead
+  tags:
+    - branch-protection
+    - safety
+```
+
+### english-only-code
+```yaml
+english-only-code:
+  description: Source code must not contain Japanese characters
+  scope:
+    artifacts:
+      - codebase
+  rationale: English-only development artifacts policy
+  tags:
+    - quality
+    - i18n
+  exemptions:
+    - docs/**
+    - "*.md"
+```
+
+### test-before-commit
+```yaml
+test-before-commit:
+  description: All tests must pass before committing
+  scope:
+    tools:
+      - test-runner
+  rationale: Local verification before CI push
+  tags:
+    - quality
+    - testing
+```
+
+## Handoff Types
+
+### task-delegation
+```yaml
+task-delegation:
+  version: 1
+  description: Delegate a task to another agent
+  schema:
+    type: object
+    required:
+      - objective
+    properties:
+      objective:
+        type: string
+      context:
+        type: string
+      constraints:
+        type: array
+```
+
+### implementation-result
+```yaml
+implementation-result:
+  version: 1
+  description: Report the result of an implementation task
+  schema:
+    type: object
+    required:
+      - summary
+      - status
+    properties:
+      summary:
+        type: string
+      status:
+        type: string
+        enum:
+          - complete
+          - partial
+          - blocked
+      changed_files:
+        type: array
+```
+
+### test-result
+```yaml
+test-result:
+  version: 1
+  description: Report test execution results
+  schema:
+    type: object
+    required:
+      - summary
+      - passed
+    properties:
+      summary:
+        type: string
+      passed:
+        type: boolean
+      total_tests:
+        type: integer
+      failed_tests:
+        type: integer
+```

@@ -1,0 +1,19 @@
+dsl: ../../../../../sample/agent-contracts.yaml
+
+bindings:
+  - ./binding.yaml
+
+active_guardrail_policy: default-enforcement
+
+paths:
+  out_root: ./out
+
+renders:
+  - template: ./templates/empty.hbs
+    context: system
+    output: ./out/empty-system.md
+    skip_empty: true
+  - template: ./templates/nonempty.hbs
+    context: system
+    output: ./out/nonempty-system.md
+    skip_empty: true

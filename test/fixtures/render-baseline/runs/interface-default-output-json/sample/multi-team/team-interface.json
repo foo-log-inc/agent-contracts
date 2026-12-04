@@ -1,0 +1,91 @@
+{
+  "team_id": "backend-team",
+  "team_name": "Backend Team",
+  "version": 1,
+  "generated_at": "2026-01-01T00:00:00.000Z",
+  "description": "Backend team public interface",
+  "accepts": {
+    "workflows": {
+      "implement": {
+        "internal_workflow": "feature-implement",
+        "input_handoff": "feature-request",
+        "output_handoff": "implementation-result",
+        "description": "Request a feature implementation"
+      }
+    }
+  },
+  "handoff_types": {
+    "feature-request": {
+      "version": 1,
+      "schema": {
+        "type": "object",
+        "required": [
+          "feature_name",
+          "acceptance_criteria"
+        ],
+        "properties": {
+          "feature_name": {
+            "type": "string"
+          },
+          "acceptance_criteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "description": "Request to implement a feature"
+    },
+    "implementation-result": {
+      "version": 1,
+      "schema": {
+        "type": "object",
+        "required": [
+          "status",
+          "changed_files"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "partial",
+              "failed"
+            ]
+          },
+          "changed_files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "description": "Result of a feature implementation"
+    }
+  },
+  "exposes": {
+    "artifacts": {
+      "api-contract": {
+        "type": "specification",
+        "states": [
+          "draft",
+          "reviewed",
+          "published"
+        ],
+        "description": "OpenAPI specification for the backend API"
+      },
+      "build-report": {
+        "type": "report",
+        "states": [
+          "generated"
+        ],
+        "description": "Build and test results"
+      }
+    }
+  },
+  "constraints": [
+    "feature-request must include acceptance_criteria"
+  ]
+}
