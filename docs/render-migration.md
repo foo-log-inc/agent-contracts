@@ -86,7 +86,7 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 
 ### 3.2 実行（経路 × 入力）と基準のファイル
 
-基準は 26 件の実行から成り、`manifest.json` の `runs` の件数と、次の表の行の数が一致する。`test/fixtures/render-baseline/runs/` の直下のディレクトリは、書かれたファイルが 0 件の 3 件の実行（R-23〜R-25）を除く 23 件である。基準のファイルは 75 件である。
+基準は 28 件の実行から成り、`manifest.json` の `runs` の件数と、次の表の行の数が一致する。`test/fixtures/render-baseline/runs/` の直下のディレクトリは、書かれたファイルが 0 件の 3 件の実行（R-23〜R-25）を除く 25 件である。基準のファイルは 77 件である。
 
 入力は次の 12 種である。IN-1〜IN-7 は `sample/` と `test/fixtures/` の入力（IN-5〜IN-7 は設定を合成した物）、IN-8〜IN-12 は `test/fixtures/render-baseline/inputs/` に合成した入力である。
 
@@ -135,6 +135,8 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 | R-24 | `dry-run-templates` | T-1 | IN-1 | `generate templates -c agent-contracts.config.yaml --dry-run` | 0 |
 | R-25 | `dry-run-guardrails` | G-2、G-3、G-4 | IN-1 | `generate guardrails -c agent-contracts.config.yaml --dry-run` | 0 |
 | R-26 | `dry-run-interface` | I-1 | IN-2 | `generate interface -c config.yaml --team backend --dry-run --quiet`（標準出力を `__stdout.txt` に保存） | 1 |
+| R-27 | `interface-default-output-yaml` | I-1 | 合成した設定（`sample/multi-team/backend-team.yaml` を DSL とし、`interface_output` を持たない） | `generate interface -c synthetic.config.yaml` | 1 |
+| R-28 | `interface-default-output-json` | I-1 | R-27 と同じ | `generate interface -c synthetic.config.yaml --format json` | 1 |
 
 R-07 の 6 件の内訳は、G-4 の通常の出力（`.cursor/hooks/guardrail-hook.sh`・`.observ/config/guardrail-events.yaml`）、G-4 の `mode: patch` の統合（`.cursor/guardrails/policy.json`。`cursor.yaml` と `observability.yaml` の 2 つの binding が同じファイルに統合する）、G-3 の `group_by`（`scripts/git-hooks/pre-commit`・`scripts/git-hooks/pre-push`）、G-2 の `source` のコピー（`.observ/config/enrich.lua`）である。
 
@@ -147,13 +149,13 @@ R-21 は、書かれたファイル 2 件（空でない出力）に加えて、
 次のコマンドで、実行の数とファイルの数を照合する。
 
 ```bash
-jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 26
-find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 23
-jq '[.runs[] | select(.files | length > 0)] | length' test/fixtures/render-baseline/manifest.json   # 23
-grep -c '^| R-[0-9]' docs/render-migration.md                                           # 26
-jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 75
-find test/fixtures/render-baseline/runs -type f | wc -l                                 # 75
-grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'            # 75
+jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 28
+find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 25
+jq '[.runs[] | select(.files | length > 0)] | length' test/fixtures/render-baseline/manifest.json   # 25
+grep -c '^| R-[0-9]' docs/render-migration.md                                           # 28
+jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 77
+find test/fixtures/render-baseline/runs -type f | wc -l                                 # 77
+grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'            # 77
 ```
 
 ### 3.4 実行の決定性

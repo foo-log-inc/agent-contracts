@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Dsl } from "../../schema/index.js";
-import { generateInterface } from "../../interface-generator/index.js";
+import { generateInterface, defaultInterfaceOutput } from "../../interface-generator/index.js";
 
 export interface RunGenerateInterfaceCliOptions {
   dsl: Dsl;
@@ -12,7 +12,7 @@ export interface RunGenerateInterfaceCliOptions {
 }
 
 export function runGenerateInterfaceCli(opts: RunGenerateInterfaceCliOptions): void {
-  const outputPath = resolve(process.cwd(), opts.output ?? "team-interface.yaml");
+  const outputPath = resolve(process.cwd(), opts.output ?? defaultInterfaceOutput(opts.format));
   const result = generateInterface({
     dsl: opts.dsl,
     output: outputPath,

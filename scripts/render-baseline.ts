@@ -79,6 +79,9 @@ const SYNTHETIC_SAMPLE_TOOL_SCRIPT = [
   "",
 ].join("\n");
 
+/** A single-team configuration without interface_output: the interface goes to the default file name. */
+const SYNTHETIC_INTERFACE_DEFAULT_OUTPUT = ["dsl: ./backend-team.yaml", ""].join("\n");
+
 const SYNTHETIC_MINIMAL_NAVIGATION_INDEX = [
   "dsl: ./agent-contracts.yaml",
   "renders:",
@@ -147,6 +150,20 @@ const RUNS: Run[] = [
   // interface: generateInterface
   { id: "interface-multi-team-yaml", route: "interface", cwd: "sample/multi-team", commands: [["generate", "interface", "-c", MULTI_TEAM_CONFIG, "--team", "backend"]] },
   { id: "interface-multi-team-json", route: "interface", cwd: "sample/multi-team", commands: [["generate", "interface", "-c", MULTI_TEAM_CONFIG, "--team", "backend", "--format", "json"]] },
+  {
+    id: "interface-default-output-yaml",
+    route: "interface",
+    cwd: "sample/multi-team",
+    commands: [["generate", "interface", "-c", "synthetic.config.yaml"]],
+    setup: { "sample/multi-team/synthetic.config.yaml": SYNTHETIC_INTERFACE_DEFAULT_OUTPUT },
+  },
+  {
+    id: "interface-default-output-json",
+    route: "interface",
+    cwd: "sample/multi-team",
+    commands: [["generate", "interface", "-c", "synthetic.config.yaml", "--format", "json"]],
+    setup: { "sample/multi-team/synthetic.config.yaml": SYNTHETIC_INTERFACE_DEFAULT_OUTPUT },
+  },
   // audit: the report written by --output (the prompt is shown instead of calling a model)
   ...AUDIT_TYPES.map<Run>((type) => ({
     id: `audit-sample-${type}`,
