@@ -1,0 +1,27 @@
+# The markdown form of one audit result (audit; formatAuditResult, formatAuditResults).
+apiVersion: render-contracts/v1
+kind: Renderer
+id: agent-contracts.audit-report-markdown
+description: Formats one audit result as markdown, with no line break at the end.
+input:
+  type: object
+  required: [taskId, auditType, status, followUpsUsed, retriesUsed]
+  properties:
+    taskId:
+      type: string
+    auditType:
+      type: string
+    status:
+      type: string
+    errorMessage:
+      type: string
+    followUpsUsed:
+      type: integer
+    retriesUsed:
+      type: integer
+renderer:
+  engine: handlebars
+  template:
+    $ref: templates/audit-report.md.hbs
+output:
+  mediaType: text/markdown

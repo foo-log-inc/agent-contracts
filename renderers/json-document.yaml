@@ -1,0 +1,12 @@
+# A JSON document: builtin:event-mapping, builtin:task-patterns, builtin:artifact-lookup, the json form of
+# the team interface, and the serialization of a merged JSON file (mode: patch).
+apiVersion: render-contracts/v1
+kind: Renderer
+id: agent-contracts.json-document
+description: Serializes a value as JSON with two-space indentation and one line break at the end.
+input: {}
+renderer:
+  engine: json
+  indent: 2
+output:
+  mediaType: application/json

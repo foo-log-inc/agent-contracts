@@ -1,6 +1,5 @@
 import { readFile, writeFile, mkdir, chmod, unlink, copyFile } from "node:fs/promises";
 import { resolve, dirname, extname, basename } from "node:path";
-import Handlebars from "handlebars";
 import YAML from "yaml";
 import type { Dsl } from "../schema/index.js";
 import type { ResolvedConfig } from "../config/types.js";
@@ -23,25 +22,7 @@ import {
   hasUnresolvedPathVars,
 } from "../renderer/index.js";
 import { buildNavigationIndex } from "../navigation-index/index.js";
-
-// Register the `json` template helper
-Handlebars.registerHelper("json", (value: unknown) => {
-  return new Handlebars.SafeString(JSON.stringify(value, null, 2));
-});
-
-// Register the `expand` template helper for reporting command placeholder expansion
-Handlebars.registerHelper(
-  "expand",
-  (pattern: string, options: Handlebars.HelperOptions) => {
-    if (typeof pattern !== "string") return "";
-    const hash = options.hash as Record<string, string>;
-    let result = pattern;
-    for (const [key, val] of Object.entries(hash)) {
-      result = result.replace(new RegExp(`\\{\\{${key}\\}\\}`, "g"), String(val));
-    }
-    return new Handlebars.SafeString(result);
-  },
-);
+import { renderText, renderTemplate, RENDERERS } from "../render-runtime/index.js";
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
   return typeof val === "object" && val !== null && !Array.isArray(val);
@@ -119,8 +100,8 @@ function parseContent(raw: string, format: string): unknown {
 }
 
 function serializeContent(data: unknown, format: string): string {
-  if (format === "json") return JSON.stringify(data, null, 2) + "\n";
-  if (format === "yaml") return YAML.stringify(data);
+  if (format === "json") return renderText(RENDERERS.jsonDocument, data);
+  if (format === "yaml") return renderText(RENDERERS.yamlDocument, data);
   throw new Error(`Unsupported format for patch serialization: ${format}`);
 }
 
@@ -235,26 +216,20 @@ async function applyPatch(
   return serializeContent(merged, format);
 }
 
-// ── Builtin template generators ──────────────────────────────────────────────
+// ── Builtin templates ────────────────────────────────────────────────────────
+//
+// A builtin output assembles its input from the DSL and the binding; the Renderer Contract
+// (renderers/) and the template (templates/) produce the text.
 
-/**
- * Generate the content for a `builtin:event-mapping` output.
- * Serialises the binding's `event_mapping` as pretty-printed JSON.
- */
-function generateEventMappingContent(
-  ctx: BindingGenerationContext,
-): string {
-  const em = ctx.binding.event_mapping ?? {};
-  return JSON.stringify(em, null, 2) + "\n";
+function emitCommand(ctx: BindingGenerationContext): string {
+  return ctx.reporting?.commands?.["emit"] ?? 'echo "event: $event_name"';
 }
 
 /**
- * Generate `task-patterns.json`: maps each task ID to its agent, workflow,
+ * Input of `builtin:task-patterns`: maps each task ID to its agent, workflow,
  * and a structured tag map derived entirely from DSL declarations.
  */
-function generateTaskPatternsContent(
-  ctx: BindingGenerationContext,
-): string {
+function taskPatternsInput(ctx: BindingGenerationContext): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [taskId, task] of Object.entries(ctx.tasks)) {
     const agent = ctx.agents[task.target_agent];
@@ -269,18 +244,15 @@ function generateTaskPatternsContent(
       },
     };
   }
-  return JSON.stringify(result, null, 2) + "\n";
+  return result;
 }
 
 /**
- * Generate `artifact-lookup.json`: maps each artifact ID to its declared
- * path globs.  Only artifacts that have `path_patterns` are included so the
- * output remains strictly derived from the DSL — no project-specific patterns
- * are ever hard-coded here.
+ * Input of `builtin:artifact-lookup`: maps each artifact ID to its declared path globs.
+ * Only artifacts that have `path_patterns` are included so the output remains strictly
+ * derived from the DSL — no project-specific patterns are ever hard-coded here.
  */
-function generateArtifactLookupContent(
-  ctx: BindingGenerationContext,
-): string {
+function artifactLookupInput(ctx: BindingGenerationContext): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [artifactId, artifact] of Object.entries(ctx.artifacts)) {
     if (artifact.path_patterns && artifact.path_patterns.length > 0) {
@@ -292,112 +264,50 @@ function generateArtifactLookupContent(
       };
     }
   }
-  return JSON.stringify(result, null, 2) + "\n";
+  return result;
 }
 
 /**
- * Generate a recorder shell script that emits observability events for each
- * hook event declared in `event_mapping`.
+ * Input of `builtin:git-hook`: the promotion events declared in `event_mapping`. Events whose
+ * names start with `git:` or contain `promotion`, `commit`, or `push` are promotion events.
  */
-function generateRecorderContent(
-  ctx: BindingGenerationContext,
-): string {
-  const eventMapping = ctx.binding.event_mapping ?? {};
-  const eventNames = Object.keys(eventMapping);
-
-  const emitCmd = ctx.reporting?.commands?.["emit"] ?? 'echo "event: $event_name"';
-
-  const lines: string[] = [
-    "#!/bin/sh",
-    "# Auto-generated by agent-contracts — DO NOT EDIT",
-    "# Observability recorder for hook events",
-    "",
-    "record_event() {",
-    "  local event_name=\"$1\"",
-    "  local payload=\"${2:-}\"",
-    `  ${emitCmd}`,
-    "}",
-    "",
-  ];
-
-  if (eventNames.length > 0) {
-    lines.push("# Registered hook events:");
-    for (const name of eventNames) {
-      lines.push(`#   ${name}`);
-    }
-    lines.push("");
-  }
-
-  return lines.join("\n");
+function gitHookInput(ctx: BindingGenerationContext): { events: Array<{ name: string; command: string }> } {
+  const emitCmd = emitCommand(ctx);
+  const events = Object.keys(ctx.binding.event_mapping ?? {})
+    .filter(
+      (name) =>
+        name.startsWith("git:") ||
+        name.includes("promotion") ||
+        name.includes("commit") ||
+        name.includes("push"),
+    )
+    .map((name) => ({ name, command: emitCmd.replace("$event_name", JSON.stringify(name)) }));
+  return { events };
 }
 
-/**
- * Generate a git hook shell script that fires for promotion events declared
- * in `event_mapping`.  Events whose names start with `git:` or contain
- * `promotion`, `commit`, or `push` are treated as promotion events.
- */
-function generateGitHookContent(
-  ctx: BindingGenerationContext,
-): string {
-  const eventMapping = ctx.binding.event_mapping ?? {};
-
-  const promotionEvents = Object.entries(eventMapping).filter(
-    ([name]) =>
-      name.startsWith("git:") ||
-      name.includes("promotion") ||
-      name.includes("commit") ||
-      name.includes("push"),
-  );
-
-  const emitCmd = ctx.reporting?.commands?.["emit"] ?? 'echo "event: $event_name"';
-
-  const lines: string[] = [
-    "#!/bin/sh",
-    "# Auto-generated by agent-contracts — DO NOT EDIT",
-    "# Git hook for promotion events",
-    "",
-  ];
-
-  if (promotionEvents.length > 0) {
-    lines.push("# Promotion events handled by this hook:");
-    for (const [name] of promotionEvents) {
-      lines.push(`#   ${name}`);
-      lines.push(`${emitCmd.replace("$event_name", JSON.stringify(name))}`);
-    }
-    lines.push("");
-  }
-
-  lines.push("exit 0", "");
-  return lines.join("\n");
-}
+const BUILTINS: Record<string, (ctx: BindingGenerationContext) => string> = {
+  "event-mapping": (ctx) => renderText(RENDERERS.jsonDocument, ctx.binding.event_mapping ?? {}),
+  "task-patterns": (ctx) => renderText(RENDERERS.jsonDocument, taskPatternsInput(ctx)),
+  "artifact-lookup": (ctx) => renderText(RENDERERS.jsonDocument, artifactLookupInput(ctx)),
+  "recorder": (ctx) =>
+    renderText(RENDERERS.builtinRecorder, {
+      emitCmd: emitCommand(ctx),
+      eventNames: Object.keys(ctx.binding.event_mapping ?? {}),
+    }),
+  "git-hook": (ctx) => renderText(RENDERERS.builtinGitHook, gitHookInput(ctx)),
+};
 
 /**
- * Dispatch to a specific builtin content generator.
- * Returns `null` for unknown builtin names so the caller can push an
- * "info" diagnostic and skip the output.
+ * Renders a builtin output. Returns `null` for unknown builtin names so the caller can
+ * push an "info" diagnostic and skip the output.
  */
 function generateBuiltinContent(
   builtinName: string,
   ctx: BindingGenerationContext,
-  _outputId: string,
 ): string | null {
-  switch (builtinName) {
-    case "event-mapping":
-      return generateEventMappingContent(ctx);
-    case "task-patterns":
-      return generateTaskPatternsContent(ctx);
-    case "artifact-lookup":
-      return generateArtifactLookupContent(ctx);
-    case "recorder":
-      return generateRecorderContent(ctx);
-    case "git-hook":
-      return generateGitHookContent(ctx);
-    default:
-      return null;
-  }
+  return Object.hasOwn(BUILTINS, builtinName) ? BUILTINS[builtinName]!(ctx) : null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 
 export interface GenerateGuardrailsOptions {
   dsl: Dsl;
@@ -541,7 +451,7 @@ export async function generateGuardrails(
         // ── builtin template dispatch ──────────────────────────────────
         if (outputDef.template.startsWith("builtin:")) {
           const builtinName = outputDef.template.slice("builtin:".length);
-          const builtinContent = generateBuiltinContent(builtinName, ctx, outputId);
+          const builtinContent = generateBuiltinContent(builtinName, ctx);
 
           if (builtinContent === null) {
             diagnostics.push({
@@ -605,8 +515,7 @@ export async function generateGuardrails(
             resolved_checks: groupChecks,
             current_group: groupKey,
           };
-          const compiled = Handlebars.compile(templateContent, { noEscape: true });
-          const rendered = compiled(groupCtx);
+          const rendered = renderTemplate(templateContent, groupCtx);
 
           const groupTarget = resolve(targetPath, groupKey);
 
@@ -631,8 +540,7 @@ export async function generateGuardrails(
           outputFiles.push(groupTarget);
         }
       } else {
-        const compiled = Handlebars.compile(templateContent, { noEscape: true });
-        const rendered = compiled(ctx);
+        const rendered = renderTemplate(templateContent, ctx);
 
         if (shouldSkipEmpty && rendered.trim().length === 0) {
           if (!dryRun) {
@@ -681,7 +589,6 @@ export async function generateGuardrails(
         continue;
       }
 
-      const compiled = Handlebars.compile(templateContent, { noEscape: true });
       const shouldSkipEmpty = renderTarget.skip_empty === true;
       const context = renderTarget.context as ContextType;
 
@@ -691,7 +598,7 @@ export async function generateGuardrails(
             ? buildSystemContext(dsl)
             : (buildNavigationIndex(dsl) as unknown as Record<string, unknown>);
         const mergedCtx = { ...baseCtx, vars, paths, binding, resolved_checks: checkResult.resolved };
-        const rendered = compiled(mergedCtx);
+        const rendered = renderTemplate(templateContent, mergedCtx);
 
         const resolvedOutput = resolveBindingRenderOutputPath(renderTarget.output, paths);
         const outputPath = resolve(config.configDir, resolvedOutput);
@@ -719,7 +626,7 @@ export async function generateGuardrails(
         for (const entityId of ids) {
           const entityCtx = buildEntityContext(dsl, context, entityId);
           const mergedCtx = { ...entityCtx, vars, paths, binding, resolved_checks: checkResult.resolved };
-          const rendered = compiled(mergedCtx);
+          const rendered = renderTemplate(templateContent, mergedCtx);
 
           const entity = section[entityId] as Record<string, unknown> | undefined;
           const expandedOutput = expandOutputPath(renderTarget.output, context, entityId, entity);

@@ -1,0 +1,14 @@
+# A Handlebars template that a configuration or a binding names (renders[].template, inline_template, outputs[].template).
+# The caller reads the template and passes it as the resource `template`; the input is the context of the render target.
+apiVersion: render-contracts/v1
+kind: Renderer
+id: agent-contracts.template
+description: Renders a user-supplied Handlebars template with the context of a render target. Values are not escaped.
+input:
+  type: object
+renderer:
+  engine: handlebars
+  template:
+    $ref: template
+output:
+  mediaType: text/plain

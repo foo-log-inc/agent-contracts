@@ -1,4 +1,4 @@
-import { stringify } from "yaml";
+import { renderText, RENDERERS } from "../render-runtime/index.js";
 import type { Dsl } from "../schema/index.js";
 
 export interface GenerateInterfaceOptions {
@@ -94,10 +94,7 @@ export function generateInterface(options: GenerateInterfaceOptions): GenerateIn
   }
 
   const doc = buildInterfaceDocument(options.dsl, new Date().toISOString());
-  const content =
-    options.format === "json"
-      ? `${JSON.stringify(doc, null, 2)}\n`
-      : stringify(doc, { sortMapEntries: true });
+  const content = renderText(options.format === "json" ? RENDERERS.jsonDocument : RENDERERS.teamInterfaceYaml, doc);
 
   const outputPath = options.output ?? defaultInterfaceOutput(options.format);
 
