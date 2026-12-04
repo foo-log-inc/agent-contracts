@@ -48,3 +48,26 @@ describe("sample: committed generated files match the generator", () => {
     expect(readFileSync(join(SAMPLE, file), "utf8")).toBe(readFileSync(join(work, "sample", file), "utf8"));
   });
 });
+
+describe("sample: generating again does not change the generated files", () => {
+  it("generate guardrails on the committed sample leaves every generated file as it is", async () => {
+    const work = mkdtempSync(join(tmpdir(), "agent-contracts-sample-again-"));
+    try {
+      cpSync(SAMPLE, join(work, "sample"), { recursive: true });
+      const stdout = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+      try {
+        await createProgram(handlers, "0.0.0").parseAsync([
+          "node", "agent-contracts", "generate", "guardrails",
+          "-c", join(work, "sample", "agent-contracts.config.yaml"),
+        ]);
+      } finally {
+        stdout.mockRestore();
+      }
+      for (const file of GENERATED) {
+        expect(readFileSync(join(work, "sample", file), "utf8"), file).toBe(readFileSync(join(SAMPLE, file), "utf8"));
+      }
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  });
+});

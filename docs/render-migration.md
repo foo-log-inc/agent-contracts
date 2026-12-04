@@ -306,9 +306,9 @@ done
 | `generate interface`（yaml）の出力の末尾に空行が 1 行ある（issue 200） | `stringify` の結果へ改行を連結しない | `interface-multi-team-yaml` の出力と `dry-run-interface` の標準出力の、末尾の空行 1 行の削除 |
 | `generate interface --format json` が、出力先を省略すると拡張子 `.yaml` のファイルに JSON を書く（issue 198） | 既定のファイル名を `defaultInterfaceOutput` の 1 か所に集約し、拡張子を形式に合わせる | 既存の基準は変更なし（出力先を明示していたため）。既定の出力先の実行 2 件（R-27、R-28）を加えた |
 | `generate templates` が値に HTML のエスケープを適用する（issue 201） | `noEscape: true` にする | `templates-special-chars`（R-29）の 2 ファイルの特殊文字の表記だけ。他の基準のファイルは変更なし。修正の前の出力を、修正の前の commit で基準に加えてある |
-| commit 済みの `sample/.cursor/guardrails/policy.json` が古い形式（issue 199） | 生成器の初回の出力に更新し、`test/sample-generated.test.ts` を加える | `guardrails-sample` の `policy.json` の 2 行（基準の入力に含まれる sample の `policy.json` が更新されたため、既存のファイルへの統合の結果が変わった） |
+| commit 済みの `sample/.cursor/guardrails/policy.json` が古い形式（issue 199） | 生成器の初回の出力に更新し、`test/sample-generated.test.ts` を加える | `guardrails-sample` の `policy.json` の 2 行。基準の入力に含まれる sample の `policy.json` が更新され、issue 202 の欠陥の影響で統合の結果が変わったため。issue 202 の修正の commit で元の出力に戻る（最終の基準は b4b5286 の出力と同じ） |
 
-修正の中で、`mode: patch` の `array_merge_key` が、同じキーの項目を持つ配列を既存のファイルに統合すると 1 件に畳む欠陥（再実行で出力が変わる）を見つけた（issue 202）。規則の選択が設計の判断のため、本書の範囲では修正せず、現状の挙動を基準にしている（`guardrails-sample` の `policy.json`）。
+修正の中で、`mode: patch` の `array_merge_key` が、同じキーの項目を持つ配列を既存のファイルに統合すると 1 件に畳み、再実行で出力が変わる欠陥を見つけた（issue 202）。DSL の正本（`guardrail_impl.<id>.checks` は検査の配列）では、1 つの guardrail が複数の検査を持つことが仕様のため、生成側は正しく、統合側（`deepMergeArrays`）がキーを一意と仮定していた。同じキーの項目を、そのキーの項目群としてまとめて置き換えるよう修正した。基準の更新は、`guardrails-sample` の `policy.json` の 2 行（欠陥による畳み込みの結果から、初回の生成と同じ出力に戻る）だけである。
 
 その他の所見として、`src/cli/handlers.ts` の `check` は、インターフェースの比較で `generated_at` を除いて比較している（既存の比較の方法）。
 

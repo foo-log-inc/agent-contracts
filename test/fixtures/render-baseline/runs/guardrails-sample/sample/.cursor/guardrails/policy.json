@@ -24,9 +24,9 @@
       "check": {
         "matcher": {
           "type": "command_regex",
-          "pattern": "git\\s+push\\s+.*-f\\b"
+          "pattern": "git\\s+push\\s+.*--force"
         },
-        "message": "Force push (-f) is forbidden per project guardrails",
+        "message": "Force push is forbidden per project guardrails",
         "hook_event": "beforeShellExecution"
       }
     },

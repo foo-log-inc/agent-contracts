@@ -47,26 +47,47 @@ function isPlainObject(val: unknown): val is Record<string, unknown> {
   return typeof val === "object" && val !== null && !Array.isArray(val);
 }
 
+/**
+ * Merges `incoming` into `existing`. With a merge key, the items of `incoming` that share a key replace
+ * the items of `existing` with that key as a group: one key may name several items (a guardrail with
+ * several checks), so merging the output of an earlier generation again gives the same array.
+ * Items without the key, and keys not in `existing`, are appended in the order of `incoming`.
+ */
 function deepMergeArrays(
   existing: unknown[],
   incoming: unknown[],
   mergeKey?: string,
 ): unknown[] {
   if (!mergeKey) return [...existing, ...incoming];
-  const merged = [...existing];
+  const keyOf = (item: unknown): { key: unknown } | undefined =>
+    isPlainObject(item) && mergeKey in item ? { key: item[mergeKey] } : undefined;
+
+  const groups = new Map<unknown, unknown[]>();
   for (const item of incoming) {
-    if (isPlainObject(item) && mergeKey in item) {
-      const idx = merged.findIndex(
-        (e) => isPlainObject(e) && e[mergeKey] === item[mergeKey],
-      );
-      if (idx >= 0) {
-        merged[idx] = item;
-      } else {
-        merged.push(item);
-      }
-    } else {
-      merged.push(item);
+    const k = keyOf(item);
+    if (k) {
+      const group = groups.get(k.key);
+      if (group) group.push(item);
+      else groups.set(k.key, [item]);
     }
+  }
+
+  const merged: unknown[] = [];
+  const placed = new Set<unknown>();
+  const place = (key: unknown): void => {
+    if (placed.has(key)) return;
+    placed.add(key);
+    merged.push(...groups.get(key)!);
+  };
+  for (const item of existing) {
+    const k = keyOf(item);
+    if (k && groups.has(k.key)) place(k.key);
+    else merged.push(item);
+  }
+  for (const item of incoming) {
+    const k = keyOf(item);
+    if (k) place(k.key);
+    else merged.push(item);
   }
   return merged;
 }
