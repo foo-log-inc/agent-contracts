@@ -435,7 +435,7 @@ export async function renderFromConfig(
 
   for (const target of renderTargets) {
     const templateContent = await loadTemplate(target.template);
-    const compiled = Handlebars.compile(templateContent, { noEscape: false });
+    const compiled = Handlebars.compile(templateContent, { noEscape: true });
 
     if (target.context === "system" || target.context === "navigation_index") {
       const ctx =
@@ -505,7 +505,7 @@ export async function checkDriftFromConfig(
 
   for (const target of renderTargets) {
     const templateContent = await loadTemplate(target.template);
-    const compiled = Handlebars.compile(templateContent, { noEscape: false });
+    const compiled = Handlebars.compile(templateContent, { noEscape: true });
 
     if (target.context === "system" || target.context === "navigation_index") {
       const ctx =

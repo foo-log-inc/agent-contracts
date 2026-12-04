@@ -181,6 +181,36 @@ describe("renderFromConfig", () => {
   });
 });
 
+describe("escaping of values", () => {
+  const special = `R&D <Core> "Team" 'x' \`y\` a=b`;
+
+  it("writes the characters of a value as they are (no HTML character references)", async () => {
+    const tplPath = join(TEMP_DIR, "tpl", "overview.hbs");
+    await writeFile(tplPath, "{{system.name}}");
+    const outPath = join(TEMP_DIR, "out", "overview.md");
+    const dsl = createMinimalDsl();
+    dsl.system.name = special;
+
+    await renderFromConfig(dsl, [{ template: tplPath, context: "system", output: outPath }]);
+
+    expect(await readFile(outPath, "utf8")).toBe(special);
+  });
+
+  it("reports no drift for a file that was just rendered from a value with special characters", async () => {
+    const tplPath = join(TEMP_DIR, "tpl", "overview.hbs");
+    await writeFile(tplPath, "{{system.name}}");
+    const outPath = join(TEMP_DIR, "out", "overview.md");
+    const dsl = createMinimalDsl();
+    dsl.system.name = special;
+    const targets: ResolvedRenderTarget[] = [{ template: tplPath, context: "system", output: outPath }];
+
+    await renderFromConfig(dsl, targets);
+    await writeFile(outPath, special);
+
+    expect((await checkDriftFromConfig(dsl, targets)).hasDrift).toBe(false);
+  });
+});
+
 describe("Handlebars helpers", () => {
   it("join helper concatenates array with separator", async () => {
     const tplPath = join(TEMP_DIR, "tpl", "join.hbs");

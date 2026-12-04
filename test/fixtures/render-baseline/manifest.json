@@ -700,14 +700,14 @@
       "files": [
         {
           "path": "test/fixtures/render-baseline/inputs/special-chars/out/implementer.md",
-          "bytes": 130,
-          "sha256": "6fb2f23e1d030ac921dd2d789ca6bb222c20a3e963fb815d9ada9761ad1023e5",
+          "bytes": 96,
+          "sha256": "03d4342bb45a7a7fb09cbf89cd59227c665eb7ba60ed9815351cb99b889a3904",
           "mode": "644"
         },
         {
           "path": "test/fixtures/render-baseline/inputs/special-chars/out/system.md",
-          "bytes": 81,
-          "sha256": "f147288be10530cd81c8a860b59091a898b55f10c09cb862a0f93448b1738aa7",
+          "bytes": 36,
+          "sha256": "b0455e25e8a7bced584bf4a750a4ae78dc59e86dd1ae7973693c4b85c6823fc9",
           "mode": "644"
         }
       ],

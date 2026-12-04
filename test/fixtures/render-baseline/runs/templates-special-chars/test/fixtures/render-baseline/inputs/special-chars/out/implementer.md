@@ -1,3 +1,3 @@
-role: Implementer &amp; &quot;Reviewer&quot;
-purpose: Writes &lt;code&gt; &amp; &#x27;tests&#x27;
+role: Implementer & "Reviewer"
+purpose: Writes <code> & 'tests'
 triple: Writes <code> & 'tests'
