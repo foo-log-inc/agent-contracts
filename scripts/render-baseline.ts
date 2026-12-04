@@ -307,6 +307,8 @@ async function formatAuditFixtures(): Promise<void> {
 
 /** The statements of src/cli/cli.ts, which cannot run from the source tree (it reads ../package.json relative to src/cli). */
 async function runCli(args: string[]): Promise<void> {
+  // The mode of a written file is recorded in the baseline: fix the umask so that it does not depend on the environment.
+  process.umask(0o022);
   if (args[0] === "@format-audit") {
     await formatAuditFixtures();
     process.exit();
