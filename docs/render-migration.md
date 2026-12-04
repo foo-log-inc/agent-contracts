@@ -86,9 +86,9 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 
 ### 3.2 実行（経路 × 入力）と基準のファイル
 
-基準は 29 件の実行から成り、`manifest.json` の `runs` の件数と、次の表の行の数が一致する。`test/fixtures/render-baseline/runs/` の直下のディレクトリは、書かれたファイルが 0 件の 3 件の実行（R-23〜R-25）を除く 26 件である。基準のファイルは 79 件である。
+基準は 30 件の実行から成り、`manifest.json` の `runs` の件数と、次の表の行の数が一致する。`test/fixtures/render-baseline/runs/` の直下のディレクトリは、書かれたファイルが 0 件の 3 件の実行（R-23〜R-25）を除く 27 件である。基準のファイルは 97 件である。
 
-入力は次の 13 種である。IN-1〜IN-7 は `sample/` と `test/fixtures/` の入力（IN-5〜IN-7 は設定を合成した物）、IN-8〜IN-13 は `test/fixtures/render-baseline/inputs/` に合成した入力である。
+入力は次の 14 種である。IN-1〜IN-7 は `sample/` と `test/fixtures/` の入力（IN-5〜IN-7 は設定を合成した物）、IN-8〜IN-14 は `test/fixtures/render-baseline/inputs/` に合成した入力である。
 
 | 入力 | 内容 |
 |---|---|
@@ -105,6 +105,7 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 | IN-11 | `test/fixtures/render-baseline/inputs/guardrails-patch/`。`mode: patch` の各方式を宣言する binding と、書き込み先に既に有るファイル（`out/`）。DSL は `sample/agent-contracts.yaml` |
 | IN-12 | `test/fixtures/render-baseline/inputs/skip-empty/`。`skip_empty` を宣言する設定と binding、削除される既存のファイル（`out/`）。DSL は `sample/agent-contracts.yaml` |
 | IN-13 | `test/fixtures/render-baseline/inputs/special-chars/`。値に HTML の特殊文字（`&`・`<`・`>`・`"`・`'`・`` ` ``・`=`）を含む DSL と、`{{ }}` と `{{{ }}}` で値を出力するテンプレート 2 件、設定。DSL は `sample/` と独立した最小の定義 |
+| IN-14 | `scripts/render-baseline.ts` の `formatAuditFixtures` が持つ、固定した監査の結果 5 種（全項目あり・集計のみ・error・data なし・escalation）。`--show-prompt` を付けない監査の出力は model の呼び出しの結果に依存するため、整形の関数だけを固定した入力で基準にする |
 
 合成した設定（IN-5〜IN-7）は、設定を持たないテンプレートを実行するためにスクリプトの中で生成する（既存の試験 `test/cli/cli.test.ts` が設定を合成する方法と同じである）。
 
@@ -139,6 +140,7 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 | R-27 | `interface-default-output-yaml` | I-1 | 合成した設定（`sample/multi-team/backend-team.yaml` を DSL とし、`interface_output` を持たない） | `generate interface -c synthetic.config.yaml` | 1 |
 | R-28 | `interface-default-output-json` | I-1 | R-27 と同じ | `generate interface -c synthetic.config.yaml --format json` | 1 |
 | R-29 | `templates-special-chars` | T-1 | IN-13 | `generate templates -c config.yaml` | 2 |
+| R-30 | `audit-format` | U-1、U-2（`formatAuditResult`・`formatAuditResults`） | IN-14 | 擬似コマンド `@format-audit`（`scripts/render-baseline.ts` が、固定した 5 種の監査の結果を text・markdown・json に整形し、`out/audit-format/` に書く） | 18 |
 
 R-07 の 6 件の内訳は、G-4 の通常の出力（`.cursor/hooks/guardrail-hook.sh`・`.observ/config/guardrail-events.yaml`）、G-4 の `mode: patch` の統合（`.cursor/guardrails/policy.json`。`cursor.yaml` と `observability.yaml` の 2 つの binding が同じファイルに統合する）、G-3 の `group_by`（`scripts/git-hooks/pre-commit`・`scripts/git-hooks/pre-push`）、G-2 の `source` のコピー（`.observ/config/enrich.lua`）である。
 
@@ -151,13 +153,13 @@ R-21 は、書かれたファイル 2 件（空でない出力）に加えて、
 次のコマンドで、実行の数とファイルの数を照合する。
 
 ```bash
-jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 29
-find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 26
-jq '[.runs[] | select(.files | length > 0)] | length' test/fixtures/render-baseline/manifest.json   # 26
-grep -c '^| R-[0-9]' docs/render-migration.md                                           # 29
-jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 79
-find test/fixtures/render-baseline/runs -type f | wc -l                                 # 79
-grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'            # 79
+jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 30
+find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 27
+jq '[.runs[] | select(.files | length > 0)] | length' test/fixtures/render-baseline/manifest.json   # 27
+grep -c '^| R-[0-9]' docs/render-migration.md                                           # 30
+jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 97
+find test/fixtures/render-baseline/runs -type f | wc -l                                 # 97
+grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'            # 97
 ```
 
 ### 3.4 実行の決定性
@@ -293,10 +295,44 @@ done
 |---|---|---|
 | 入力 | `test/fixtures/full/agent-contracts.yaml` をそのまま使う実行 | 未インストールの `@agent-contracts/base-team` を継承するため、解決できない。内容は、`extends` の行を除いた派生の DSL（IN-8）で被覆する |
 | 入力 | `test/fixtures/invalid/`、`test/fixtures/circular-extends/` ほか、設定を持たない DSL | 生成の経路の入力にならない（検証・解決の試験の入力） |
-| 入力 | 監査（U-1、U-2）の `--show-prompt` を付けない実行 | model の呼び出しの結果は、実行ごとに変わるため |
+| 入力 | 監査（U-1、U-2）の `--show-prompt` を付けない実行 | model の呼び出しの結果は、実行ごとに変わるため（整形の関数は、固定した結果を入力とする R-30 で被覆する） |
 
-## 7. 所見
+## 7. 基準を作成する中で見つけた既存の欠陥と、置き換えの前の修正
 
-- `sample/.cursor/guardrails/policy.json`（コミット済み）は、`b4b5286` の生成の結果（基準の `guardrails-sample/sample/.cursor/guardrails/policy.json`）と一致しない。コミット済みのファイルは配列、生成の結果は `checks` を持つオブジェクトである（issue 199「コミット済みの `sample/.cursor/guardrails/policy.json` が現在の生成器の出力と一致しない」。置き換えの後に修正するため、基準は現状の出力のまま固定する）。
-- `interface-multi-team-json`（`--format json`）は、`interface_output` に設定された `backend-team-interface.yaml` に JSON の内容を書き込む（拡張子と内容の形式が一致しない）（issue 198「`generate interface` の `--format json` が拡張子 `.yaml` の既定のファイルに JSON を書く」。置き換えの後に修正するため、基準は現状の出力のまま固定する）。
-- `src/cli/handlers.ts:486` の `check` は、インターフェースの比較で `generated_at` を除いて比較している（既存の比較の方法）。
+基準の作成の中で見つけた既存の欠陥は、置き換えの前に既存のコードで修正し、基準を更新した（置き換えの差分と、修正による出力の変化を区別するため）。修正ごとに commit を分け、基準の更新の差分が、修正の意図した範囲だけであることを `git diff` で確認した。
+
+| 欠陥 | 修正 | 基準の更新の範囲 |
+|---|---|---|
+| `generate interface`（yaml）の出力の末尾に空行が 1 行ある（issue 200） | `stringify` の結果へ改行を連結しない | `interface-multi-team-yaml` の出力と `dry-run-interface` の標準出力の、末尾の空行 1 行の削除 |
+| `generate interface --format json` が、出力先を省略すると拡張子 `.yaml` のファイルに JSON を書く（issue 198） | 既定のファイル名を `defaultInterfaceOutput` の 1 か所に集約し、拡張子を形式に合わせる | 既存の基準は変更なし（出力先を明示していたため）。既定の出力先の実行 2 件（R-27、R-28）を加えた |
+| `generate templates` が値に HTML のエスケープを適用する（issue 201） | `noEscape: true` にする | `templates-special-chars`（R-29）の 2 ファイルの特殊文字の表記だけ。他の基準のファイルは変更なし。修正の前の出力を、修正の前の commit で基準に加えてある |
+| commit 済みの `sample/.cursor/guardrails/policy.json` が古い形式（issue 199） | 生成器の初回の出力に更新し、`test/sample-generated.test.ts` を加える | `guardrails-sample` の `policy.json` の 2 行（基準の入力に含まれる sample の `policy.json` が更新されたため、既存のファイルへの統合の結果が変わった） |
+
+修正の中で、`mode: patch` の `array_merge_key` が、同じキーの項目を持つ配列を既存のファイルに統合すると 1 件に畳む欠陥（再実行で出力が変わる）を見つけた（issue 202）。規則の選択が設計の判断のため、本書の範囲では修正せず、現状の挙動を基準にしている（`guardrails-sample` の `policy.json`）。
+
+その他の所見として、`src/cli/handlers.ts` の `check` は、インターフェースの比較で `generated_at` を除いて比較している（既存の比較の方法）。
+
+## 8. 監査の整形（U-1・U-2）の置き換えの設計
+
+U-1・U-2 の出力のうち、`--show-prompt` を付けない場合の整形（`formatAuditResult`・`formatAuditResults`、`src/auditor/formatter.ts`）は、型の付いたデータ（`AuditRunResult`）を text・markdown・json の表現にする処理であり、render の機能の対象とする。`--show-prompt` の出力（プロンプトの本文）は、プロンプトを組み立てる処理（`src/auditor`）の結果をそのまま書くため、整形の対象外である（Renderer を介さず、R-10〜R-15 の基準で出力の一致を確認する）。
+
+### 8.1 基準
+
+整形の関数は model の呼び出しの結果を入力にするため、CLI の実行では基準を作れない。固定した監査の結果 5 種（全項目あり・集計のみ・error・data なし・escalation）を、3 形式に整形した出力を基準にする（R-30、18 ファイル）。5 種は、整形の分岐（`errorMessage` の有無、`data` の有無、`critical_gaps`・`recommendations` の有無、`?? "?"`・`?? "system"`・`?? 0` の既定値、特殊文字を含む値）を全て通る。
+
+### 8.2 Renderer Contract とテンプレート
+
+| Renderer Contract | Engine | mediaType | テンプレート | 出力 |
+|---|---|---|---|---|
+| `renderers/audit-report-text.yaml` | handlebars | `text/plain` | `templates/audit-report.text.hbs` | 1 件の text 形式 |
+| `renderers/audit-report-markdown.yaml` | handlebars | `text/markdown` | `templates/audit-report.md.hbs` | 1 件の markdown 形式 |
+| `renderers/audit-report-json.yaml` | json | `application/json` | なし | 1 件の json 形式（`audit_type`・`task_id`・`status`・`data`・`error`・`follow_ups_used`・`retries_used`） |
+
+複数件（`formatAuditResults`）は、text・markdown は件ごとの出力を `\n\n` で連結し（連結は呼び出し元）、json は配列を json の Renderer に渡す（配列を受け取る Renderer Contract とする）。入力の Schema は、`AuditRunResult` の整形に使う項目（`taskId`・`auditType`・`status`・`errorMessage`・`data`・`followUpsUsed`・`retriesUsed`）を `input` に記述する。
+
+### 8.3 置き換えで一致させる必要がある点
+
+- `?? "?"` と `?? 0` は、null と undefined のときだけ既定値にする。既存の helper `coalesce` は空文字列と false も既定値にするため、そのままでは基準と一致しない。null と undefined だけを既定値にする helper を、helper の一覧に加える
+- 整形の関数の戻り値は末尾に改行を持たず、CLI（`handlers.ts` の `formatAuditResult(...) + "\n"`）が改行を加えている。ssot-contracts の json Engine は末尾を LF 1 つにするため、整形の関数の戻り値を基準と一致させるには、Renderer 側（テンプレートの空白制御 `~`、json は Renderer の出力の扱い）で合わせる。出力に後処理を足して合わせることはしない。基準（R-30）と CLI の出力（R-10〜R-15 の `-o` の出力）の両方で確認する
+- markdown の表のセルの `|` はエスケープしない（現状の出力の挙動。R-30 の `full` が `Add constraint rendering | table cell` で固定している）
+- `{{ }}` の値は、エスケープしない mediaType（`text/plain`・`text/markdown`・`application/json`）を使うため、HTML のエスケープを受けない（R-30 の特殊文字の値で確認する）

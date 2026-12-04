@@ -1,0 +1,26 @@
+## Audit: render
+**Status:** success  
+**Task:** audit-dsl-completeness  
+
+| Metric | Count |
+|--------|-------|
+| Total dimensions | 19 |
+| PASS | 14 |
+| MISS | 3 |
+| PARTIAL | 2 |
+
+### Critical Gaps
+
+| Severity | Dimension | Agent | Gap Type |
+|----------|-----------|-------|----------|
+| critical | constraints | implementer | template_gap |
+| warning | handoff <payload> & "schema" | system | dsl_gap |
+| ? | ? | system | ? |
+
+### Recommendations
+
+| Priority | Description | Fix Type |
+|----------|-------------|----------|
+| P0 | Add constraint rendering | table cell | template_fix |
+| ? | Escape & <b>bold</b> 'quotes' | ? |
+| ? |  | ? |

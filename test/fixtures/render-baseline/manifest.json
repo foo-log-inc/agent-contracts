@@ -513,6 +513,130 @@
       "deleted": []
     },
     {
+      "id": "audit-format",
+      "route": "audit",
+      "cwd": ".",
+      "commands": [
+        [
+          "@format-audit"
+        ]
+      ],
+      "exitCodes": [
+        0
+      ],
+      "files": [
+        {
+          "path": "out/audit-format/error.json.txt",
+          "bytes": 197,
+          "sha256": "38cb97204312cdec44c72c36f14813a35a2e1b956c6db561aab93aa1efa87ce6",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/error.markdown.txt",
+          "bytes": 115,
+          "sha256": "c89e8c58b16c952be1877e1787e140b1dfe83f6a60636d47ff990d4b4bb6e8b9",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/error.text.txt",
+          "bytes": 105,
+          "sha256": "86c9c06e5bb03ac185df1c076e53d41e18bf61e7fc0b1c1aa98be35d028e43eb",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/escalation.json.txt",
+          "bytes": 144,
+          "sha256": "296bf3dbd0bfdd42e7662db59a566998794fc4083c2497bafdda592138bf938c",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/escalation.markdown.txt",
+          "bytes": 97,
+          "sha256": "bc5d7c36e8d332c76e10e2b1fc0adb44fd0e2cc3875e63ce2812183562c9ef4c",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/escalation.text.txt",
+          "bytes": 91,
+          "sha256": "25f212ba175137c7de3bd55a572781ce5caf696e13e88d4cbb762cd96e7900c9",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/full.json.txt",
+          "bytes": 825,
+          "sha256": "fc4b0c71a3f001d4d927f07496643d72d15caa60ce51d032f17112649ddfe305",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/full.markdown.txt",
+          "bytes": 645,
+          "sha256": "400e0f968c4c070d2a926602be6c709b4e40681c5637888c19f930419e6d0b15",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/full.text.txt",
+          "bytes": 444,
+          "sha256": "c40e2fb04bfc4006f794a8a03d11e0891dde31b9d7111c4cba6bc6e295793582",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/no-data.json.txt",
+          "bytes": 144,
+          "sha256": "2b17217038155242e09a62a72ae9ec888bd1e9c4976c2c881eacddd57dc32f73",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/no-data.markdown.txt",
+          "bytes": 97,
+          "sha256": "0d8dc0fef559cc3f83bac00bfa5917a22b75fe2f814db1b690582046574d3aba",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/no-data.text.txt",
+          "bytes": 91,
+          "sha256": "fd70092cc12ca2952087fb68802a29df12051337cb5d0e8db59dd8eb74856d2b",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/plain.json.txt",
+          "bytes": 210,
+          "sha256": "4128420b7d217118c2f906ad9e9c7b9013a5ff1d9038a14bd7cbda222e2e6ca4",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/plain.markdown.txt",
+          "bytes": 169,
+          "sha256": "2ffc8377c68590c63e951693b829e06b0c54e090f855fc7f6567f8c04e007871",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/plain.text.txt",
+          "bytes": 140,
+          "sha256": "342291688d1b02d5bcf73e4a1cad6d5feccd97db2eec2f03616363845f1d71ff",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/results.json.txt",
+          "bytes": 1682,
+          "sha256": "a9292efdcbc55ebd5b189f71aaccf3144b3d218a922c45bf8aed8c80ae3d4493",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/results.markdown.txt",
+          "bytes": 1131,
+          "sha256": "5ad4eb858ad0e20b6fe10d7e49253caf7b0fd415f76aa9f5a2bc89a472ee3b1a",
+          "mode": "644"
+        },
+        {
+          "path": "out/audit-format/results.text.txt",
+          "bytes": 879,
+          "sha256": "45a10e4ce5f162514dfc6d6deffca6d495ca81d21f6f8f9a53c3b077625bbec8",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
+    },
+    {
       "id": "contexts-full",
       "route": "templates",
       "cwd": "test/fixtures/render-baseline/inputs/contexts",

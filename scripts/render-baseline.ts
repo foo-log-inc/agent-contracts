@@ -172,6 +172,8 @@ const RUNS: Run[] = [
     commands: [["audit", type, "--show-prompt", "-c", SAMPLE_CONFIG, "-o", `./audit-${type}.txt`]],
   })),
   { id: "audit-multi-team-all", route: "audit", cwd: "sample/multi-team", commands: [["audit", "all", "--show-prompt", "-c", MULTI_TEAM_CONFIG, "-o", "./audit-all.txt"]] },
+  // the formatter of the audit report (text, markdown, json) for fixed results; the pseudo command runs no CLI handler
+  { id: "audit-format", route: "audit", cwd: ".", commands: [["@format-audit"]] },
   // synthetic inputs (test/fixtures/render-baseline/inputs): routes and conditions the inputs above do not reach
   {
     id: "contexts-full",
@@ -249,8 +251,66 @@ function freezeClock(): void {
   globalThis.Date = FrozenDate as DateConstructor;
 }
 
+/** The audit results of the formatter runs: every shape of AuditRunResult that formatAuditResult(s) distinguishes. */
+async function formatAuditFixtures(): Promise<void> {
+  const { formatAuditResult, formatAuditResults } = await import("../src/auditor/formatter.js");
+  type Result = Parameters<typeof formatAuditResult>[0];
+  const base = { raw: "", prompt: "", showPrompt: false, followUpsUsed: 0, retriesUsed: 0 };
+  const cases: Record<string, Result> = {
+    "full": {
+      ...base,
+      taskId: "audit-dsl-completeness",
+      auditType: "render",
+      status: "success",
+      followUpsUsed: 2,
+      retriesUsed: 1,
+      data: {
+        total_dimensions: 19,
+        pass_count: 14,
+        miss_count: 3,
+        partial_count: 2,
+        critical_gaps: [
+          { dimension: "constraints", agent: "implementer", gap_type: "template_gap", severity: "critical" },
+          { dimension: "handoff <payload> & \"schema\"", gap_type: "dsl_gap", severity: "warning" },
+          {},
+        ],
+        recommendations: [
+          { priority: "P0", description: "Add constraint rendering | table cell", fix_type: "template_fix" },
+          { description: "Escape & <b>bold</b> 'quotes'" },
+          {},
+        ],
+      },
+    },
+    "plain": {
+      ...base,
+      taskId: "audit-prompt",
+      auditType: "prompt",
+      status: "success",
+      data: { total_dimensions: 5, pass_count: 5, miss_count: 0 },
+    },
+    "error": { ...base, taskId: "audit-extensions", auditType: "extensions", status: "error", errorMessage: "adapter \"openai\" is not installed", data: null },
+    "no-data": { ...base, taskId: "audit-dsl", auditType: "dsl", status: "validation_error", data: null },
+    "escalation": { ...base, taskId: "audit-render", auditType: "render", status: "escalation", data: null, retriesUsed: 3 },
+  };
+  const outDir = join(process.cwd(), "out", "audit-format");
+  mkdirSync(outDir, { recursive: true });
+  const formats = ["text", "markdown", "json"] as const;
+  for (const [name, result] of Object.entries(cases)) {
+    for (const format of formats) {
+      writeFileSync(join(outDir, `${name}.${format}.txt`), formatAuditResult(result, format), "utf8");
+    }
+  }
+  for (const format of formats) {
+    writeFileSync(join(outDir, `results.${format}.txt`), formatAuditResults(Object.values(cases), format), "utf8");
+  }
+}
+
 /** The statements of src/cli/cli.ts, which cannot run from the source tree (it reads ../package.json relative to src/cli). */
 async function runCli(args: string[]): Promise<void> {
+  if (args[0] === "@format-audit") {
+    await formatAuditFixtures();
+    process.exit();
+  }
   if (process.env["AGC_BASELINE_REAL_CLOCK"] !== "1") freezeClock();
   const { createProgram } = await import("../src/generated/cli-contract/program.js");
   const { handlers } = await import("../src/cli/handlers.js");

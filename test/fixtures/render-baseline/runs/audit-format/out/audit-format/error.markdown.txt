@@ -1,0 +1,5 @@
+## Audit: extensions
+**Status:** error  
+**Task:** audit-extensions  
+
+**Error:** adapter "openai" is not installed

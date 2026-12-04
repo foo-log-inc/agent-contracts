@@ -1,0 +1,12 @@
+{
+  "audit_type": "prompt",
+  "task_id": "audit-prompt",
+  "status": "success",
+  "data": {
+    "total_dimensions": 5,
+    "pass_count": 5,
+    "miss_count": 0
+  },
+  "follow_ups_used": 0,
+  "retries_used": 0
+}

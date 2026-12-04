@@ -1,0 +1,33 @@
+=== Audit: render (task: audit-dsl-completeness) ===
+Status: success
+Dimensions: 19 (PASS: 14, MISS: 3, PARTIAL: 2)
+
+Critical Gaps:
+  [critical] constraints — implementer (template_gap)
+  [warning] handoff <payload> & "schema" — system (dsl_gap)
+  [?] ? — system (unknown)
+
+Recommendations:
+  [P0] Add constraint rendering | table cell (template_fix)
+  [?] Escape & <b>bold</b> 'quotes' (?)
+  [?]  (?)
+
+Follow-ups used: 2, Retries used: 1
+
+=== Audit: prompt (task: audit-prompt) ===
+Status: success
+Dimensions: 5 (PASS: 5, MISS: 0, PARTIAL: 0)
+
+Follow-ups used: 0, Retries used: 0
+
+=== Audit: extensions (task: audit-extensions) ===
+Status: error
+Error: adapter "openai" is not installed
+
+=== Audit: dsl (task: audit-dsl) ===
+Status: validation_error
+(No structured data returned)
+
+=== Audit: render (task: audit-render) ===
+Status: escalation
+(No structured data returned)

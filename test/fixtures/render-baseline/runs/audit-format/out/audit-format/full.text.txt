@@ -1,0 +1,15 @@
+=== Audit: render (task: audit-dsl-completeness) ===
+Status: success
+Dimensions: 19 (PASS: 14, MISS: 3, PARTIAL: 2)
+
+Critical Gaps:
+  [critical] constraints — implementer (template_gap)
+  [warning] handoff <payload> & "schema" — system (dsl_gap)
+  [?] ? — system (unknown)
+
+Recommendations:
+  [P0] Add constraint rendering | table cell (template_fix)
+  [?] Escape & <b>bold</b> 'quotes' (?)
+  [?]  (?)
+
+Follow-ups used: 2, Retries used: 1
