@@ -1,0 +1,13 @@
+version: 1
+system:
+  id: s
+  name: S
+  default_workflow_order:
+    - impl
+workflow:
+  impl:
+    steps:
+      - type: decision
+        branches:
+          PASS:
+            - a

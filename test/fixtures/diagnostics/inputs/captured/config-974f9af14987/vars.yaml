@@ -1,0 +1,8 @@
+dsl: ./agent-contracts.yaml
+vars:
+  project_name: my-app
+  language: TypeScript
+renders:
+  - template: ./tpl/agent.hbs
+    context: agent
+    output: ./out/{agent.id}.md

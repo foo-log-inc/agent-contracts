@@ -1,0 +1,22 @@
+
+teams:
+  _defaults:
+    bindings:
+      - ./bindings/common.yaml
+    vars:
+      language: TypeScript
+      mode: production
+    paths:
+      cursor_root: .cursor
+      output_dir: ./out
+    active_guardrail_policy: default-enforcement
+  backend:
+    dsl: ./teams/backend/agent-contracts.yaml
+    bindings:
+      - ./teams/backend/bindings/obs.yaml
+    vars:
+      mode: development
+      team_name: backend
+    paths:
+      output_dir: ./backend-out
+    active_guardrail_policy: strict-enforcement

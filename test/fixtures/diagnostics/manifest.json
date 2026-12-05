@@ -1,0 +1,56 @@
+{
+  "dsl": [
+    { "id": "sample/agent-contracts", "path": "sample/agent-contracts.yaml", "config": "sample/agent-contracts.config.yaml" },
+    { "id": "fixtures/base-resolve/project", "path": "test/fixtures/base-resolve/project/agent-contracts.yaml" },
+    { "id": "fixtures/chained-extends/child", "path": "test/fixtures/chained-extends/child/agent-contracts.yaml" },
+    { "id": "fixtures/circular-extends/a", "path": "test/fixtures/circular-extends/a/agent-contracts.yaml" },
+    { "id": "fixtures/file-fragment-ref", "path": "test/fixtures/file-fragment-ref/agent-contracts.yaml" },
+    { "id": "fixtures/full", "path": "test/fixtures/full/agent-contracts.yaml" },
+    { "id": "fixtures/invalid/bad-type", "path": "test/fixtures/invalid/bad-type.yaml" },
+    { "id": "fixtures/invalid/bad-yaml-syntax", "path": "test/fixtures/invalid/bad-yaml-syntax.yaml" },
+    { "id": "fixtures/invalid/invalid-enum", "path": "test/fixtures/invalid/invalid-enum.yaml" },
+    { "id": "fixtures/invalid/missing-required", "path": "test/fixtures/invalid/missing-required.yaml" },
+    { "id": "fixtures/invalid/missing-version", "path": "test/fixtures/invalid/missing-version.yaml" },
+    { "id": "fixtures/invalid/wrong-version", "path": "test/fixtures/invalid/wrong-version.yaml" },
+    { "id": "fixtures/json-pointer-ref", "path": "test/fixtures/json-pointer-ref/agent-contracts.yaml" },
+    { "id": "fixtures/minimal", "path": "test/fixtures/minimal/agent-contracts.yaml", "config": "test/fixtures/minimal/agent-contracts.config.yaml" },
+    { "id": "fixtures/multifile", "path": "test/fixtures/multifile/agent-contracts.yaml" },
+    { "id": "fixtures/multifile-dir", "path": "test/fixtures/multifile-dir/agent-contracts.yaml" },
+    { "id": "fixtures/multifile-dir-duplicate", "path": "test/fixtures/multifile-dir-duplicate/agent-contracts.yaml" },
+    { "id": "fixtures/multifile-nested", "path": "test/fixtures/multifile-nested/agent-contracts.yaml" },
+    { "id": "fixtures/refs-basic", "path": "test/fixtures/refs-basic/agent-contracts.yaml" },
+    { "id": "fixtures/refs-conflict", "path": "test/fixtures/refs-conflict/agent-contracts.yaml" },
+    { "id": "fixtures/refs-deep-merge", "path": "test/fixtures/refs-deep-merge/agent-contracts.yaml" },
+    { "id": "fixtures/refs-dir", "path": "test/fixtures/refs-dir/agent-contracts.yaml" },
+    { "id": "fixtures/with-bindings", "path": "test/fixtures/with-bindings/agent-contracts.yaml", "config": "test/fixtures/with-bindings/agent-contracts.config.yaml" },
+    { "id": "render-baseline/guardrails-builtin", "path": "test/fixtures/render-baseline/inputs/guardrails-builtin/agent-contracts.yaml" },
+    { "id": "render-baseline/special-chars", "path": "test/fixtures/render-baseline/inputs/special-chars/agent-contracts.yaml" }
+  ],
+  "team": [
+    { "id": "sample/multi-team/backend", "config": "sample/multi-team/config.yaml", "team": "backend" },
+    { "id": "sample/multi-team/qa", "config": "sample/multi-team/config.yaml", "team": "qa" }
+  ],
+  "config": [
+    "sample/agent-contracts.config.yaml",
+    "sample/multi-team/config.yaml",
+    "test/fixtures/minimal/agent-contracts.config.yaml",
+    "test/fixtures/with-bindings/agent-contracts.config.yaml",
+    "test/fixtures/render-baseline/inputs/contexts/config-full.yaml",
+    "test/fixtures/render-baseline/inputs/contexts/config-sample.yaml",
+    "test/fixtures/render-baseline/inputs/guardrails-builtin/config.yaml",
+    "test/fixtures/render-baseline/inputs/guardrails-patch/config.yaml",
+    "test/fixtures/render-baseline/inputs/guardrails-renders/config.yaml",
+    "test/fixtures/render-baseline/inputs/skip-empty/config.yaml",
+    "test/fixtures/render-baseline/inputs/special-chars/config.yaml"
+  ],
+  "binding": [
+    "sample/agent-contracts/bindings/cursor.yaml",
+    "sample/agent-contracts/bindings/git.yaml",
+    "sample/agent-contracts/bindings/observability.yaml",
+    "test/fixtures/with-bindings/binding.yaml",
+    "test/fixtures/render-baseline/inputs/guardrails-builtin/binding.yaml",
+    "test/fixtures/render-baseline/inputs/guardrails-patch/binding.yaml",
+    "test/fixtures/render-baseline/inputs/guardrails-renders/binding.yaml",
+    "test/fixtures/render-baseline/inputs/skip-empty/binding.yaml"
+  ]
+}

@@ -1,0 +1,7 @@
+version: 1
+system:
+  id: x
+  name: X
+  default_workflow_order: []
+agents:
+  only-id: {}

@@ -1,0 +1,79 @@
+version: 1
+system:
+  id: s
+  name: S
+  default_workflow_order:
+    - implement
+  states: []
+agents:
+  a1:
+    role_name: R
+    purpose: P
+    own_artifacts: []
+    can_read_artifacts: []
+    can_write_artifacts:
+      - art1
+    can_execute_tools: []
+    can_perform_validations: []
+    can_invoke_agents: []
+    can_return_handoffs:
+      - h
+      - r
+tasks:
+  t1:
+    description: d
+    target_agent: a1
+    allowed_from_agents:
+      - a1
+    workflow: implement
+    input_artifacts: []
+    invocation_handoff: h
+    result_handoff: r
+    validations:
+      - v1
+artifacts:
+  art1:
+    type: code
+    owner: a1
+    producers:
+      - a1
+    editors:
+      - a1
+    consumers:
+      - a1
+    states:
+      - draft
+    required_validations:
+      - v1
+tools:
+  t1:
+    kind: cli
+    input_artifacts: []
+    output_artifacts: []
+    invokable_by:
+      - a1
+    artifact_bindings: {}
+    side_effects: []
+    commands: []
+validations:
+  v1:
+    target_artifact: art1
+    kind: mechanical
+    executor_type: tool
+    executor: t1
+    blocking: true
+handoff_types:
+  h:
+    version: 1
+    schema: {}
+  r:
+    version: 1
+    schema: {}
+workflow: {}
+policies: {}
+guardrails: {}
+guardrail_policies: {}
+components:
+  schemas: {}
+extensions: {}
+extensions_strict: false

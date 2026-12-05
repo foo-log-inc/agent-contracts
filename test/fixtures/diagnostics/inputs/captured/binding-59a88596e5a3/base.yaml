@@ -1,0 +1,7 @@
+software: cursor
+version: 1
+outputs:
+  policy-bundle:
+    target: '{cursor_root}/guardrails/base-policy.json'
+    mode: write
+    inline_template: base

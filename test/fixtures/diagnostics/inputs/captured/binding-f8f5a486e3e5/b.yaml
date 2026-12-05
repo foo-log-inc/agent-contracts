@@ -1,0 +1,5 @@
+software: vscode
+version: 1
+guardrail_impl:
+  g:
+    checks: []

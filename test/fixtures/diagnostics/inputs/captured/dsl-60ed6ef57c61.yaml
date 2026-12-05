@@ -1,0 +1,66 @@
+version: 1
+system:
+  id: minimal-system
+  name: Minimal Agent Workflow
+  default_workflow_order:
+    - analyze
+    - implement
+  states: []
+agents:
+  implementer:
+    role_name: Implementer
+    purpose: Implements features
+    own_artifacts: []
+    can_read_artifacts:
+      - codebase
+    can_write_artifacts:
+      - codebase
+    can_execute_tools: []
+    can_perform_validations: []
+    can_invoke_agents:
+      - implementer
+    can_return_handoffs:
+      - task-delegation
+      - dependency-evidence
+tasks:
+  implement-feature:
+    description: Implement a feature
+    target_agent: implementer
+    allowed_from_agents:
+      - implementer
+    workflow: implement
+    input_artifacts:
+      - codebase
+    invocation_handoff: task-delegation
+    result_handoff: dependency-evidence
+    validations: []
+artifacts:
+  codebase:
+    type: code
+    owner: implementer
+    producers:
+      - implementer
+    editors:
+      - implementer
+    consumers:
+      - implementer
+    states:
+      - draft
+    required_validations: []
+tools: {}
+validations: {}
+handoff_types:
+  task-delegation:
+    version: 1
+    schema: {}
+  dependency-evidence:
+    version: 1
+    schema: {}
+workflow: {}
+policies: {}
+guardrails: {}
+guardrail_policies: {}
+components:
+  schemas: {}
+extensions: {}
+extensions_strict: false

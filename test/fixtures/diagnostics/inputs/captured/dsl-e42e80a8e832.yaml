@@ -1,0 +1,91 @@
+version: 1
+system:
+  id: sys
+  name: System
+  default_workflow_order:
+    - feature-implement
+    - w1
+  states: []
+agents:
+  a1:
+    role_name: R
+    purpose: P
+    own_artifacts: []
+    can_read_artifacts:
+      - api_contract
+    can_write_artifacts: []
+    can_execute_tools: []
+    can_perform_validations: []
+    can_invoke_agents: []
+    can_return_handoffs: []
+tasks: {}
+artifacts:
+  api_contract:
+    type: code
+    owner: a1
+    producers:
+      - a1
+    editors:
+      - a1
+    consumers:
+      - a1
+    states:
+      - draft
+    required_validations: []
+tools: {}
+validations: {}
+handoff_types:
+  task-delegation:
+    version: 1
+    schema:
+      type: object
+  feature-request:
+    version: 1
+    schema:
+      type: object
+  implementation-result:
+    version: 1
+    schema:
+      type: object
+  h-in:
+    version: 1
+    schema:
+      type: object
+  h-out:
+    version: 1
+    schema:
+      type: object
+team_interface:
+  version: 1
+  accepts:
+    workflows:
+      implement:
+        internal_workflow: feature-implement
+        input_handoff: feature-request
+        output_handoff: implementation-result
+  exposes:
+    artifacts:
+      - api_contract
+workflow:
+  feature-implement:
+    entry_conditions: []
+    steps:
+      - type: handoff
+        handoff_kind: task-delegation
+    external_participants: []
+  w1:
+    entry_conditions: []
+    steps:
+      - type: team_task
+        to_team: backend
+        workflow: implement
+        handoff: h-in
+        expects: h-out
+    external_participants: []
+policies: {}
+guardrails: {}
+guardrail_policies: {}
+components:
+  schemas: {}
+extensions: {}
+extensions_strict: false

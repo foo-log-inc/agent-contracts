@@ -1,0 +1,37 @@
+version: 1
+system:
+  id: s
+  name: S
+  default_workflow_order:
+    - implement
+  states:
+    - idle
+    - maintenance
+agents: {}
+tasks: {}
+artifacts: {}
+tools: {}
+validations: {}
+handoff_types: {}
+workflow: {}
+policies: {}
+guardrails:
+  g1:
+    description: d
+    scope: {}
+    tags: []
+guardrail_policies:
+  p1:
+    rules:
+      - guardrail: g1
+        severity: critical
+        action:
+          default: block
+          when:
+            idle: warn
+            maintenance: shadow
+        allow_override: false
+components:
+  schemas: {}
+extensions: {}
+extensions_strict: false

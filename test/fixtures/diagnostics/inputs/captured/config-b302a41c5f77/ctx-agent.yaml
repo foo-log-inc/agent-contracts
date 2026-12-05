@@ -1,0 +1,5 @@
+dsl: ./a.yaml
+renders:
+  - template: ./t.hbs
+    context: agent
+    output: ./out/{agent.id}.md

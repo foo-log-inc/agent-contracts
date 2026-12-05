@@ -1,0 +1,14 @@
+version: 1
+system:
+  id: sys
+  name: System
+  default_workflow_order:
+    - a
+    - b
+team_interface:
+  version: 1
+  accepts:
+    workflows:
+      implement:
+        input_handoff: h-in
+        output_handoff: h-out

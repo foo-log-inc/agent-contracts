@@ -1,0 +1,67 @@
+# The command of the tool reads and writes artifacts that do not exist, and writes an artifact that is not in output_artifacts:
+# lint reports tool-commands as error (reads, writes) and as warning (output_artifacts).
+version: 1
+system:
+  id: codes-tool-commands
+  name: Tool commands
+  default_workflow_order:
+    - implement
+
+agents:
+  implementer:
+    role_name: Implementer
+    purpose: Implements features
+    can_read_artifacts:
+      - codebase
+    can_write_artifacts:
+      - codebase
+    can_execute_tools:
+      - builder
+    can_invoke_agents:
+      - implementer
+    can_return_handoffs:
+      - dependency-evidence
+
+tasks:
+  implement-feature:
+    description: Implement a feature
+    target_agent: implementer
+    allowed_from_agents:
+      - implementer
+    workflow: implement
+    input_artifacts:
+      - codebase
+    invocation_handoff: dependency-evidence
+    result_handoff: dependency-evidence
+
+artifacts:
+  codebase:
+    type: code
+    owner: implementer
+    producers:
+      - implementer
+    states:
+      - draft
+
+tools:
+  builder:
+    kind: cli
+    description: Builds the code
+    invokable_by:
+      - implementer
+    commands:
+      - command: build
+        category: build
+        reads:
+          - missing-input
+        writes:
+          - missing-output
+          - codebase
+
+validations: {}
+handoff_types:
+  dependency-evidence:
+    version: 1
+    schema: {}
+workflow: {}
+policies: {}

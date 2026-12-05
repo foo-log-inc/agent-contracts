@@ -1,0 +1,72 @@
+# The step of implement-feature produces and reads codebase, but implementer is in none of its lists:
+# lint reports artifact-ownership twice (produces, reads).
+version: 1
+system:
+  id: codes-artifact-ownership
+  name: Artifact ownership
+  default_workflow_order:
+    - implement
+
+agents:
+  implementer:
+    role_name: Implementer
+    purpose: Implements features
+    can_read_artifacts:
+      - codebase
+    can_write_artifacts:
+      - codebase
+    can_invoke_agents:
+      - implementer
+    can_return_handoffs:
+      - dependency-evidence
+  reviewer:
+    role_name: Reviewer
+    purpose: Reviews features
+    can_read_artifacts:
+      - codebase
+    can_write_artifacts:
+      - codebase
+    can_invoke_agents:
+      - reviewer
+    can_return_handoffs:
+      - dependency-evidence
+
+tasks:
+  implement-feature:
+    description: Implement a feature
+    target_agent: implementer
+    allowed_from_agents:
+      - implementer
+    workflow: implement
+    input_artifacts:
+      - codebase
+    invocation_handoff: dependency-evidence
+    result_handoff: dependency-evidence
+    execution_steps:
+      - id: write-code
+        action: Write the code
+        produces_artifact: codebase
+      - id: read-code
+        action: Read the code
+        reads_artifact: codebase
+
+artifacts:
+  codebase:
+    type: code
+    producers:
+      - reviewer
+    editors:
+      - reviewer
+    consumers:
+      - reviewer
+    states:
+      - draft
+
+tools: {}
+validations: {}
+handoff_types:
+  dependency-evidence:
+    version: 1
+    schema: {}
+workflow: {}
+policies: {}

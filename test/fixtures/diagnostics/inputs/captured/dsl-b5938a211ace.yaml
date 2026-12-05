@@ -1,0 +1,41 @@
+version: 1
+system:
+  id: s
+  name: S
+  default_workflow_order:
+    - implement
+agents:
+  a1:
+    role_name: R
+    purpose: P
+artifacts:
+  art1:
+    type: code
+    owner: a1
+    producers:
+      - a1
+    editors:
+      - a1
+    consumers:
+      - a1
+    states:
+      - draft
+    required_validations:
+      - v1
+validations:
+  v1:
+    target_artifact: art1
+    kind: mechanical
+    executor_type: tool
+    executor: t1
+    blocking: true
+tools:
+  t1:
+    kind: cli
+    invokable_by:
+      - a1
+workflow:
+  implement:
+    steps:
+      - type: validation
+        validation: v1

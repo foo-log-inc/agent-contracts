@@ -1,0 +1,9 @@
+software: cursor
+version: 1
+guardrail_impl:
+  no-force-push:
+    checks:
+      - message: base check
+  no-rebase:
+    checks:
+      - message: rebase check

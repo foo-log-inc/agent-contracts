@@ -1,0 +1,53 @@
+# agents.implementer.guardrails names a guardrail that is not defined:
+# validate reports entity-guardrail-ref-not-found, lint reports entity-guardrail-undefined.
+version: 1
+system:
+  id: codes-entity-guardrail
+  name: Entity guardrail reference
+  default_workflow_order:
+    - implement
+
+agents:
+  implementer:
+    role_name: Implementer
+    purpose: Implements features
+    can_read_artifacts:
+      - codebase
+    can_write_artifacts:
+      - codebase
+    can_invoke_agents:
+      - implementer
+    can_return_handoffs:
+      - dependency-evidence
+    guardrails:
+      - missing-guardrail
+
+tasks:
+  implement-feature:
+    description: Implement a feature
+    target_agent: implementer
+    allowed_from_agents:
+      - implementer
+    workflow: implement
+    input_artifacts:
+      - codebase
+    invocation_handoff: dependency-evidence
+    result_handoff: dependency-evidence
+
+artifacts:
+  codebase:
+    type: code
+    owner: implementer
+    producers:
+      - implementer
+    states:
+      - draft
+
+tools: {}
+validations: {}
+handoff_types:
+  dependency-evidence:
+    version: 1
+    schema: {}
+workflow: {}
+policies: {}

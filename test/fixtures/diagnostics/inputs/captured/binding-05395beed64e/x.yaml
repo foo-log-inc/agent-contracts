@@ -1,0 +1,6 @@
+software: my-ide
+version: 1
+reporting:
+  commands: {}
+  fail_open: true
+  timeout_ms: 3000
