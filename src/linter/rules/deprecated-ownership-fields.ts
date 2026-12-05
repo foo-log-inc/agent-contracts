@@ -1,4 +1,4 @@
-import type { Dsl } from "../../schema/index.js";
+import type { Dsl } from "../../types.js";
 import type { LintRule, LintDiagnostic } from "../types.js";
 
 const ARTIFACT_FIELDS = ["owner", "producers", "editors", "consumers"] as const;

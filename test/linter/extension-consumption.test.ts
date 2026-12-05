@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import {
   extensionDeclaredButUnusedRule,

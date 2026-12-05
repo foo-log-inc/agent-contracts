@@ -1,4 +1,4 @@
-import { resolveAllOf } from "./json-schema-utils.js";
+import { resolveAllOf } from "./resolve-all-of.js";
 
 type AnyRecord = Record<string, unknown>;
 

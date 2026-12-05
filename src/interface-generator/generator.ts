@@ -1,5 +1,5 @@
 import { renderText, RENDERERS } from "../render-runtime/index.js";
-import type { Dsl } from "../schema/index.js";
+import type { Dsl } from "../types.js";
 
 export interface GenerateInterfaceOptions {
   dsl: Dsl;

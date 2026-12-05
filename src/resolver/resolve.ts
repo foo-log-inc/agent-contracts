@@ -1,6 +1,6 @@
 import { dirname, resolve as resolvePath } from "node:path";
 import { loadDsl } from "../loader/index.js";
-import type { Tool } from "../schema/tool.js";
+import type { Tool } from "../types.js";
 import { resolveBase, BaseResolveError } from "./base-resolver.js";
 import { mergeDsl } from "./merger.js";
 import { resolveClone } from "./clone.js";

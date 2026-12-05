@@ -9,7 +9,7 @@ schema:
     id: { type: string }
     name: { type: string }
     default_workflow_order: { type: array, items: { type: string } }
-    sections: { type: array, items: { $ref: "common.yaml#/$defs/section" } }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
     context_loading: { type: object, additionalProperties: { type: array, items: { type: string } } }
     states: { type: array, items: { type: string }, default: [] }
   patternProperties: { "^x-": {} }

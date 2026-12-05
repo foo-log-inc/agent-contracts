@@ -13,8 +13,9 @@ import type {
   Action,
   System,
   SoftwareBinding,
-} from "../schema/index.js";
-import { resolveAllOf, resolveSchemaRefs } from "../schema/index.js";
+} from "../types.js";
+import { resolveAllOf } from "../json-schema/resolve-all-of.js";
+import { resolveSchemaRefs } from "../json-schema/resolve-schema-refs.js";
 import { resolveAgentEffects } from "../resolver/effects.js";
 import type { EffectiveEffects } from "../resolver/effects.js";
 import type { LoadedBinding } from "../config/binding-loader.js";
@@ -466,7 +467,7 @@ export function buildArtifactContext(
     const steps = task.execution_steps ?? [];
     for (const step of steps) {
       if (
-        (step as Record<string, unknown>)["produces_artifact"] === artifactId
+        (step as unknown as Record<string, unknown>)["produces_artifact"] === artifactId
       ) {
         createdInWorkflows.push(task.workflow);
         break;
@@ -724,19 +725,19 @@ function mergeBehavioralSpec(
 ): MergedBehavioralSpec {
   let responsibilities = agent.responsibilities ?? [];
   let constraints = agent.constraints ?? [];
-  let rules = (agent.rules ?? []) as Array<Record<string, unknown>>;
+  let rules = (agent.rules ?? []) as unknown as Array<Record<string, unknown>>;
   let antiPatterns = agent.anti_patterns ?? [];
-  let escalation = (agent.escalation_criteria ?? []) as Array<Record<string, unknown>>;
+  let escalation = (agent.escalation_criteria ?? []) as unknown as Array<Record<string, unknown>>;
   let executionSteps: Array<Record<string, unknown>> = [];
   let completionCriteria: string[] = [];
 
   for (const task of tasks) {
     responsibilities = [...responsibilities, ...(task.responsibilities ?? [])];
     constraints = [...constraints, ...(task.constraints ?? [])];
-    rules = mergeRules(rules, (task.rules ?? []) as Array<Record<string, unknown>>);
+    rules = mergeRules(rules, (task.rules ?? []) as unknown as Array<Record<string, unknown>>);
     antiPatterns = [...antiPatterns, ...(task.anti_patterns ?? [])];
-    escalation = [...escalation, ...(task.escalation_criteria ?? []) as Array<Record<string, unknown>>];
-    executionSteps = [...executionSteps, ...((task.execution_steps ?? []) as Array<Record<string, unknown>>)];
+    escalation = [...escalation, ...(task.escalation_criteria ?? []) as unknown as Array<Record<string, unknown>>];
+    executionSteps = [...executionSteps, ...((task.execution_steps ?? []) as unknown as Array<Record<string, unknown>>)];
     completionCriteria = [...completionCriteria, ...(task.completion_criteria ?? [])];
   }
 

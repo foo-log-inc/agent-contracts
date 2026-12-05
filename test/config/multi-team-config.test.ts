@@ -2,20 +2,20 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
-import { AgentContractsConfigSchema } from "../../src/config/types.js";
+import { AgentContractsConfigSchema } from "../support/contract-schemas.js";
 import { loadConfig } from "../../src/config/loader.js";
 
 // Test schema validation
 describe("AgentContractsConfigSchema multi-team", () => {
-  it("accepts single-team config (backward compatible)", () => {
-    const result = AgentContractsConfigSchema.safeParse({
+  it("accepts single-team config (backward compatible)", async () => {
+    const result = await AgentContractsConfigSchema.safeParse({
       dsl: "./agent-contracts.yaml",
     });
     expect(result.success).toBe(true);
   });
 
-  it("accepts multi-team config with _defaults", () => {
-    const result = AgentContractsConfigSchema.safeParse({
+  it("accepts multi-team config with _defaults", async () => {
+    const result = await AgentContractsConfigSchema.safeParse({
       teams: {
         _defaults: {
           bindings: ["./bindings/common.yaml"],
@@ -36,8 +36,8 @@ describe("AgentContractsConfigSchema multi-team", () => {
     expect(result.success).toBe(true);
   });
 
-  it("accepts multi-team config without _defaults", () => {
-    const result = AgentContractsConfigSchema.safeParse({
+  it("accepts multi-team config without _defaults", async () => {
+    const result = await AgentContractsConfigSchema.safeParse({
       teams: {
         backend: { dsl: "./backend.yaml" },
         qa: { dsl: "./qa.yaml" },
@@ -46,8 +46,8 @@ describe("AgentContractsConfigSchema multi-team", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects config with both dsl and teams", () => {
-    const result = AgentContractsConfigSchema.safeParse({
+  it("rejects config with both dsl and teams", async () => {
+    const result = await AgentContractsConfigSchema.safeParse({
       dsl: "./agent-contracts.yaml",
       teams: { backend: { dsl: "./backend.yaml" } },
     });
@@ -59,8 +59,8 @@ describe("AgentContractsConfigSchema multi-team", () => {
     }
   });
 
-  it("rejects config with neither dsl nor teams", () => {
-    const result = AgentContractsConfigSchema.safeParse({
+  it("rejects config with neither dsl nor teams", async () => {
+    const result = await AgentContractsConfigSchema.safeParse({
       bindings: ["./something.yaml"],
     });
     expect(result.success).toBe(false);
@@ -73,8 +73,8 @@ describe("AgentContractsConfigSchema multi-team", () => {
     }
   });
 
-  it("rejects team without dsl", () => {
-    const result = AgentContractsConfigSchema.safeParse({
+  it("rejects team without dsl", async () => {
+    const result = await AgentContractsConfigSchema.safeParse({
       teams: {
         backend: { bindings: ["./b.yaml"] },
       },
@@ -89,8 +89,8 @@ describe("AgentContractsConfigSchema multi-team", () => {
     }
   });
 
-  it("allows _defaults without dsl", () => {
-    const result = AgentContractsConfigSchema.safeParse({
+  it("allows _defaults without dsl", async () => {
+    const result = await AgentContractsConfigSchema.safeParse({
       teams: {
         _defaults: { bindings: ["./common.yaml"] },
         backend: { dsl: "./backend.yaml" },

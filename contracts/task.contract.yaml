@@ -21,10 +21,10 @@ schema:
     rules: { type: array }
     anti_patterns: { type: array, items: { type: string } }
     escalation_criteria: { type: array }
-    sections: { type: array, items: { $ref: "common.yaml#/$defs/section" } }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
     validations: { type: array, items: { type: string }, default: [] }
     guardrails: { type: array, items: { type: string } }
-    model_class: { $ref: "common.yaml#/$defs/modelClass" }
+    model_class: { $ref: "common.yaml#/$defs/ModelClass" }
     effects: { type: array, items: { type: string } }
   patternProperties: { "^x-": {} }
   additionalProperties: false

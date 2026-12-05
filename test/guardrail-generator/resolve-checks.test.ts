@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { type Dsl, type SoftwareBinding, type GuardrailPolicy } from "../../src/schema/index.js";
+import { type Dsl, type SoftwareBinding, type GuardrailPolicy } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import { resolveChecks } from "../../src/guardrail-generator/resolve-checks.js";
 

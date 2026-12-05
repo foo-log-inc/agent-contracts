@@ -7,7 +7,7 @@ schema:
   required: [target_artifact, kind, blocking]
   properties:
     target_artifact: { type: string }
-    kind: { $ref: "common.yaml#/$defs/validationKind" }
+    kind: { $ref: "common.yaml#/$defs/ValidationKind" }
     executor_type: { enum: [tool, agent] }
     executor: { type: string }
     blocking: { type: boolean }

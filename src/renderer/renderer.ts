@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir, unlink } from "node:fs/promises";
 import { dirname, win32 } from "node:path";
-import type { Dsl } from "../schema/index.js";
+import type { Dsl } from "../types.js";
 import type { ResolvedRenderTarget, ContextType } from "../config/types.js";
 import type { LoadedBinding } from "../config/binding-loader.js";
 import {
@@ -88,7 +88,7 @@ function assertPathSegmentValue(
   return value;
 }
 
-import { CONTEXT_TYPES } from "../schema/context-type.js";
+import { CONTEXT_TYPES } from "../context-types.js";
 
 const CONTEXT_TYPE_PATTERN = new RegExp(
   `\\{(${CONTEXT_TYPES.join("|")})\\.[^}]+\\}`,

@@ -6,7 +6,7 @@ import type {
   WorkflowStep,
   ExecutionStep,
   ExternalParticipant,
-} from "../schema/index.js";
+} from "../types.js";
 
 interface ParticipantInfo {
   id: string;

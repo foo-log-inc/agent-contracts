@@ -68,7 +68,7 @@ agent-contracts resolve -c agent-contracts.config.yaml
 | `--config` | -c | No |  | Path to agent-contracts.config.yaml. |
 | `--team` |  | No |  | Limit to one team (multi-team config only). |
 | `--format` |  | No | `"text"` | Output format. |
-| `--expand-defaults` |  | No | `false` | Expand all Zod default values in output. Fields like required_validations, tags, and can_read_artifacts are written explicitly instead of relying on schema defaults. |
+| `--expand-defaults` |  | No | `false` | Expand all default values of the Contracts in output. Fields like required_validations, tags, and can_read_artifacts are written explicitly instead of relying on schema defaults. |
 
 #### Exit Codes
 
@@ -86,7 +86,7 @@ agent-contracts resolve -c agent-contracts.config.yaml
 
 Validate DSL against schema and check references.
 
-Validates the resolved DSL against the Zod schema, checks inter-entity references (agent→task, task→artifact, etc.), and validates handoff schemas. Reports diagnostics with severity levels.
+Validates the resolved DSL against the Contracts (contracts/), checks inter-entity references (agent→task, task→artifact, etc.), and validates handoff schemas. Reports diagnostics with severity levels.
 
 **Usage:**
 

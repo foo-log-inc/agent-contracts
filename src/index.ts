@@ -1,6 +1,18 @@
-export * from "./schema/index.js";
+export type * from "./types.js";
+export type {
+  AppendOperator,
+  InsertAfterOperator,
+  MergeableRecord,
+  PrependOperator,
+  RemoveOperator,
+  ReplaceOperator,
+} from "./resolver/merge-operators.js";
+export { SCOPE_NODE_TYPES, ITERABLE_CONTEXT_TYPES } from "./context-types.js";
+export { resolveAllOf } from "./json-schema/resolve-all-of.js";
+export { resolveSchemaRefs } from "./json-schema/resolve-schema-refs.js";
+export { expandDefaults } from "./ssot/index.js";
 export { loadDsl, DslLoadError, type LoadResult } from "./loader/index.js";
-export { resolve, mergeDsl, resolveBase, expandDefaults, resolveBound, resolveArtifactBinding, resolveAgentEffects, resolveTaskEffects, resolveToolEffects, isNarrowOnlyOverride, collectAgentArtifactProducers, collectAgentArtifactConsumers, normalizeDerivedFrom, type EffectiveEffects, MergeError, CloneError, BaseResolveError, type ResolveResult, type BoundResolveOptions, type BoundResolveResult, type ArtifactBindingDiagnostic, type ArtifactBindingResult } from "./resolver/index.js";
+export { resolve, mergeDsl, resolveBase, resolveBound, resolveArtifactBinding, resolveAgentEffects, resolveTaskEffects, resolveToolEffects, isNarrowOnlyOverride, collectAgentArtifactProducers, collectAgentArtifactConsumers, normalizeDerivedFrom, type EffectiveEffects, MergeError, CloneError, BaseResolveError, type ResolveResult, type BoundResolveOptions, type BoundResolveResult, type ArtifactBindingDiagnostic, type ArtifactBindingResult } from "./resolver/index.js";
 export { validateSchema, checkReferences, validateHandoffSchemas, type SchemaValidationResult, type DiagnosticMessage, type ReferenceDiagnostic } from "./validator/index.js";
 export { lint, builtinRules, yamlReservedKeySafetyRule, type LintRule, type LintDiagnostic, type Severity } from "./linter/index.js";
 export {
@@ -44,17 +56,11 @@ export {
   loadConfig,
   resolveDslPath,
   ConfigLoadError,
-  type AgentContractsConfig,
   type LoadedBinding,
   type ResolvedConfig,
   type ResolvedArtifactBinding,
-  type RenderTarget,
   type ResolvedRenderTarget,
-  type ContextType,
   CONTEXT_TYPES,
-  AgentContractsConfigSchema,
-  RenderTargetSchema,
-  ContextTypeSchema,
 } from "./config/index.js";
 export { score, type ScoreResult, type DimensionResult } from "./scorer/index.js";
 export {

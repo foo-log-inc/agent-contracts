@@ -357,7 +357,7 @@ Design regressions become testable.
 * **Multi-team collaboration** via `team_interface` (public boundary), `imports` (team consumption), and `team_task` (cross-team delegation)
 * **YAML safety linting** for reserved word collision detection across YAML 1.1/1.2
 * **`extensions` declarations** with scope, schema validation, and strict enforcement for custom `x-*` fields
-* **`resolve --expand-defaults`** to materialize all Zod schema defaults in output
+* **`resolve --expand-defaults`** to materialize all defaults of the Contract Schemas in output
 * **DSL completeness scoring** with 7 dimensions, text/JSON output, and `--threshold` CI gate
 * **LLM-based semantic audit** — design coherence, prompt fidelity, and completeness checks via Claude, OpenAI, Gemini, or Cursor adapters
 * **JSON Schema for editor support and external tooling**
@@ -573,7 +573,7 @@ handoff_types:
 
 This is particularly useful for sharing common schema fragments across multiple `handoff_types` entries via `components.schemas`.
 
-JSON Pointer references are resolved in the same processing phase as file `$ref` — before Zod validation. They can be used anywhere in the document, not just within `handoff_types`.
+JSON Pointer references are resolved in the same processing phase as file `$ref` — before the Schema validation. They can be used anywhere in the document, not just within `handoff_types`.
 
 ---
 
@@ -1214,7 +1214,7 @@ The output follows the [CLI Contracts](https://github.com/foo-log-inc/cli-contra
 | Option | Description |
 |--------|-------------|
 | `--format <text\|json>` | Output format (default: `text`) |
-| `--expand-defaults` | Expand all Zod default values in output. Fields like `required_validations: []`, `tags: []`, and `can_read_artifacts: []` are written explicitly instead of being silently applied by schema defaults. |
+| `--expand-defaults` | Expand all default values of the Contracts in output. Fields like `required_validations: []`, `tags: []`, and `can_read_artifacts: []` are written explicitly instead of being silently applied by schema defaults. |
 | `-c, --config <path>` | Path to `agent-contracts.config.yaml` |
 | `--team <id>` | Limit to one team (multi-team config only) |
 
@@ -1985,7 +1985,7 @@ That separation keeps runtime concerns and architecture concerns from being mixe
 | Category       | Choice                             |
 | -------------- | ---------------------------------- |
 | Language       | TypeScript (ESM, strict mode)      |
-| Schema         | Zod + ajv (JSON Schema meta-validation) |
+| Schema         | ssot-contracts (Contracts in `contracts/`) + ajv (JSON Schema meta-validation) |
 | YAML parsing   | yaml                               |
 | Lint           | TypeScript custom rules            |
 | Templates      | Handlebars                         |

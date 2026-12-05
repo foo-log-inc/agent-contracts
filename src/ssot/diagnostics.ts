@@ -37,15 +37,12 @@ export function diagnosticPath(pointer: string, document: unknown): string {
  * violation are what the Contract declares (`x-ssot-violation`); a violation without a declared code is a
  * `schema-validation`.
  *
- * Two kinds of violation are not diagnostics of the document:
- * - identity: the ID of an Instance comes from the `id` templates of contracts/ssot.config.yaml (or, for a
- *   document as a whole, from a member the document need not have). It is not authored, so it is no fault of the document.
- * - severity info: the Contract declares the summaries of a fault that is reported where it is (the `allOf` and
- *   `if` of the steps of a workflow) as information.
+ * A violation of severity info is not a diagnostic of the document: the Contract declares the summaries of a fault
+ * that is reported where it is (the `allOf` and `if` of the steps of a workflow) as information.
  */
 export function diagnosticsOf(violations: ValidateReport["violations"], document: unknown): StructureDiagnostic[] {
   return violations
-    .filter((v) => v.kind !== "identity" && v.severity !== "info")
+    .filter((v) => v.severity !== "info")
     .map((v) => ({
       path: diagnosticPath(v.path ?? "", document),
       message: v.reason,

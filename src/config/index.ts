@@ -13,10 +13,5 @@ export {
   type ArtifactBindingConfig,
   type ContextType,
   CONTEXT_TYPES,
-  AgentContractsConfigSchema,
-  RenderTargetSchema,
-  TeamConfigSchema,
-  ArtifactBindingConfigSchema,
-  ContextTypeSchema,
 } from "./types.js";
 export { loadConfig, resolveDslPath, ConfigLoadError } from "./loader.js";

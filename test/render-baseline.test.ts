@@ -40,7 +40,7 @@ describe("render-baseline: outputs match the baseline byte for byte", () => {
     if (result.status !== 0) {
       throw new Error(`render-baseline.ts failed (exit ${String(result.status)}):\n${result.stderr}`);
     }
-  }, 300_000);
+  }, 120_000);
 
   afterAll(() => {
     if (tempDir) rmSync(tempDir, { recursive: true, force: true });

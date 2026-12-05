@@ -23,7 +23,6 @@ export {
   type EffectiveEffects,
 } from "./effects.js";
 export { substituteVars, VarsSubstitutionError } from "./substitute-vars.js";
-export { expandDefaults } from "./expand-defaults.js";
 export {
   resolveArtifactBinding,
   type ArtifactBindingDiagnostic,

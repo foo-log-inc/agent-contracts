@@ -1,14 +1,14 @@
 # Schema fragments that more than one Contract of agent-contracts shares. A Contract names a fragment with
 # `$ref: common.yaml#/$defs/<name>` (resolved by ssot-contracts when the Contract is resolved).
 $defs:
-  validationKind:
+  ValidationKind:
     enum: [schema, mechanical, semantic, approval, provenance, traceability, fidelity]
-  modelClass:
+  ModelClass:
     description: Capability class of the agent that performs a task or evaluates a gate.
     enum: [fast, standard, thinking]
-  contextType:
+  ContextType:
     enum: [agent, task, artifact, tool, validation, handoff_type, workflow, policy, guardrail, guardrail_policy, system, navigation_index]
-  section:
+  Section:
     type: object
     required: [title]
     properties:

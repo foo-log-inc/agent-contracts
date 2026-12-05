@@ -17,7 +17,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { LoadedBinding } from "../../src/config/binding-loader.js";
 import type { ResolvedConfig } from "../../src/config/types.js";
 import { generateGuardrails } from "../../src/guardrail-generator/generator.js";
-import { SoftwareBindingSchema, type Dsl, type SoftwareBinding } from "../../src/schema/index.js";
+import { SoftwareBindingSchema } from "../support/contract-schemas.js";
+import type { Dsl, SoftwareBinding } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -138,16 +139,16 @@ function lbWithEventMapping(
 // ── Schema validation ─────────────────────────────────────────────────────────
 
 describe("SoftwareBindingSchema — event_mapping field (Feature #133)", () => {
-  it("accepts a binding without event_mapping (backward compat)", () => {
-    const result = SoftwareBindingSchema.safeParse({
+  it("accepts a binding without event_mapping (backward compat)", async () => {
+    const result = await SoftwareBindingSchema.safeParse({
       software: "app",
       version: 1,
     });
     expect(result.success).toBe(true);
   });
 
-  it("accepts a binding with a valid event_mapping", () => {
-    const result = SoftwareBindingSchema.safeParse({
+  it("accepts a binding with a valid event_mapping", async () => {
+    const result = await SoftwareBindingSchema.safeParse({
       software: "app",
       version: 1,
       event_mapping: {
@@ -167,8 +168,8 @@ describe("SoftwareBindingSchema — event_mapping field (Feature #133)", () => {
     }
   });
 
-  it("accepts spans with all optional fields", () => {
-    const result = SoftwareBindingSchema.safeParse({
+  it("accepts spans with all optional fields", async () => {
+    const result = await SoftwareBindingSchema.safeParse({
       software: "app",
       version: 1,
       event_mapping: {
@@ -192,8 +193,8 @@ describe("SoftwareBindingSchema — event_mapping field (Feature #133)", () => {
     expect(result.success).toBe(true);
   });
 
-  it("accepts links with all optional fields", () => {
-    const result = SoftwareBindingSchema.safeParse({
+  it("accepts links with all optional fields", async () => {
+    const result = await SoftwareBindingSchema.safeParse({
       software: "app",
       version: 1,
       event_mapping: {
@@ -213,8 +214,8 @@ describe("SoftwareBindingSchema — event_mapping field (Feature #133)", () => {
     expect(result.success).toBe(true);
   });
 
-  it("passes through extra fields on event_mapping entries (passthrough)", () => {
-    const result = SoftwareBindingSchema.safeParse({
+  it("passes through extra fields on event_mapping entries (passthrough)", async () => {
+    const result = await SoftwareBindingSchema.safeParse({
       software: "app",
       version: 1,
       event_mapping: {

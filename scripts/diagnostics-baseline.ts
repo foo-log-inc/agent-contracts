@@ -21,8 +21,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const FIXTURE_DIR = join(repoRoot, "test", "fixtures", "diagnostics");
+export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const FIXTURE_DIR = join(repoRoot, "test", "fixtures", "diagnostics");
 
 export type InputKind = "dsl" | "team" | "config" | "binding";
 export type Command = "validate" | "lint" | "config" | "binding";
@@ -121,7 +121,8 @@ export function listInputs(): Input[] {
 
 // ─── running ───────────────────────────────────────────────────────────────
 
-interface CliOptions {
+export interface CliOptions {
+  expandDefaults?: boolean;
   config?: string;
   team?: string;
   format?: string;
@@ -130,19 +131,19 @@ interface CliOptions {
 }
 type CliHandler = (dir: string | undefined, options: CliOptions, parentOpts: Record<string, unknown>) => Promise<void>;
 
-interface Code {
-  handlers: { validate: CliHandler; lint: CliHandler };
+export interface Code {
+  handlers: { validate: CliHandler; lint: CliHandler; resolve: CliHandler };
   config: { loadConfig(path?: string): Promise<unknown>; loadBindings(paths: string[]): Promise<unknown> };
 }
 
-async function loadCode(src: string): Promise<Code> {
+export async function loadCode(src: string): Promise<Code> {
   const cli = (await import(pathToFileURL(join(src, "src/cli/handlers.ts")).href)) as { handlers: Code["handlers"] };
   const config = (await import(pathToFileURL(join(src, "src/config/index.ts")).href)) as Code["config"];
   return { handlers: cli.handlers, config };
 }
 
 /** Runs fn with the standard output and error replaced by buffers; returns what was written and the exit code. */
-async function captured(fn: () => Promise<void>): Promise<{ stdout: string; stderr: string; exitCode: number }> {
+export async function captured(fn: () => Promise<void>): Promise<{ stdout: string; stderr: string; exitCode: number }> {
   const out: string[] = [];
   const err: string[] = [];
   const writeOut = process.stdout.write;

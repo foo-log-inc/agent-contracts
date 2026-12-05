@@ -2,7 +2,7 @@ import { readFileSync, rmSync, existsSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, it, expect, afterAll } from "vitest";
-import { type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import { buildPerAgentContext } from "../../src/renderer/context.js";
 import { renderFromConfig } from "../../src/renderer/renderer.js";

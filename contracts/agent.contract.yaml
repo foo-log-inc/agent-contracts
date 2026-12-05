@@ -22,7 +22,7 @@ schema:
     rules: { type: array }
     anti_patterns: { type: array, items: { type: string } }
     escalation_criteria: { type: array }
-    sections: { type: array, items: { $ref: "common.yaml#/$defs/section" } }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
     prerequisites: { type: array }
     guardrails: { type: array, items: { type: string } }
     memory:

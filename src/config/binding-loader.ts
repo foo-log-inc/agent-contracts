@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { stat } from "node:fs/promises";
 import { parse as parseYaml } from "yaml";
-import type { SoftwareBinding } from "../schema/index.js";
+import type { SoftwareBinding } from "../types.js";
 import { checkDocument } from "../ssot/index.js";
 import { ConfigLoadError } from "./loader.js";
 import { mergeBinding } from "./binding-merger.js";

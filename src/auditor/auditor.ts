@@ -9,7 +9,7 @@
  * have zero additional overhead.
  */
 
-import type { Dsl } from "../schema/index.js";
+import type { Dsl } from "../types.js";
 import type { ResolvedConfig } from "../config/types.js";
 import type { AuditType, AuditConfig, AuditOptions } from "./types.js";
 import { buildAuditContext } from "./context-builder.js";

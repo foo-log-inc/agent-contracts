@@ -3,7 +3,7 @@ import {
   resolveToolExtends,
   ToolExtendsError,
 } from "../../src/resolver/tool-extends.js";
-import type { Tool } from "../../src/schema/tool.js";
+import type { Tool } from "../../src/types.js";
 
 describe("resolveToolExtends", () => {
   it("leaves tools without extends unchanged", () => {

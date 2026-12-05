@@ -111,7 +111,7 @@ command_sets:
 
           - name: expand-defaults
             description: >-
-              Expand all Zod default values in output. Fields like
+              Expand all default values of the Contracts in output. Fields like
               required_validations, tags, and can_read_artifacts are
               written explicitly instead of relying on schema defaults.
             schema:
@@ -136,7 +136,7 @@ command_sets:
       validate:
         summary: Validate DSL against schema and check references.
         description: >-
-          Validates the resolved DSL against the Zod schema, checks
+          Validates the resolved DSL against the Contracts (contracts/), checks
           inter-entity references (agent→task, task→artifact, etc.),
           and validates handoff schemas. Reports diagnostics with
           severity levels.

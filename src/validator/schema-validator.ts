@@ -1,9 +1,6 @@
 import Ajv from "ajv";
-import {
-  type Dsl,
-  SCOPE_NODE_TYPES,
-  type ScopeNodeType,
-} from "../schema/index.js";
+import type { Dsl, ScopeNodeType } from "../types.js";
+import { SCOPE_NODE_TYPES } from "../context-types.js";
 import { checkDocument } from "../ssot/index.js";
 
 export interface DiagnosticMessage {

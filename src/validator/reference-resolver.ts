@@ -1,5 +1,5 @@
-import type { Dsl } from "../schema/index.js";
-import { resolveAllOf } from "../schema/index.js";
+import type { Dsl } from "../types.js";
+import { resolveAllOf } from "../json-schema/resolve-all-of.js";
 
 export interface ReferenceDiagnostic {
   path: string;

@@ -63,3 +63,12 @@ export async function checkDocument(kind: DocumentKind, document: unknown): Prom
   const failed = diagnostics.some((d) => d.code === SCHEMA_VALIDATION && d.severity !== "warning");
   return { diagnostics, value: failed ? undefined : documentValue(kind, source) };
 }
+
+/**
+ * The DSL with the `default` of the Schemas of the Contracts filled in, as a plain object (`resolve --expand-defaults`).
+ * A DSL that breaks a Schema is returned unchanged, so that `resolve` stays non-destructive.
+ */
+export async function expandDefaults(data: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const { value } = await checkDocument("dsl", data);
+  return value === undefined ? data : (value as Record<string, unknown>);
+}

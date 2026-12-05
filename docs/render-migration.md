@@ -24,7 +24,7 @@ agent-contracts の既存の成果物の生成処理を、ssot-contracts の ren
 | U-1 | `handleAudit`（`src/cli/handlers.ts:691`）→ `runAuditForDsl`（`src/cli/handlers.ts:638`）→ `runAudit`（`src/auditor/auditor.ts:40`）・`runAllAudits`（`src/auditor/auditor.ts:109`）→ `formatAuditResult`（`src/auditor/formatter.ts:21`） | `audit <type> --output`（単一チームの設定） | `--output` のパス | model の呼び出しの結果の整形は、text が `renderers/audit-report-text.yaml` と `templates/audit-report.text.hbs`、markdown が `renderers/audit-report-markdown.yaml` と `templates/audit-report.md.hbs`、json が `renderers/audit-report-json.yaml`（Engine `json`）。`--show-prompt` の出力（プロンプトの本文）は 8 章のとおり整形の対象外 | DSL、設定の `audit` | `src/cli/handlers.ts:745` |
 | U-2 | U-1 と同じ。複数チームの設定では全チームの出力を連結する（`formatAuditResults`、`src/auditor/formatter.ts:32`） | `audit <type> --output`（複数チームの設定） | `--output` のパス | U-1 と同じ | U-1 と同じ（チームごと） | `src/cli/handlers.ts:731` |
 
-書き込まない出力の経路として、`navigation-index`（`src/cli/handlers.ts:1007`）は標準出力のみに出力する。`scripts/generate-json-schema.ts` は `schemas/dsl.schema.json` を書き出すビルド用のスクリプトであり、`src` の外のため本書の対象外とする。
+書き込まない出力の経路として、`navigation-index`（`src/cli/handlers.ts:1007`）は標準出力のみに出力する。`schemas/dsl.schema.json` を書き出すビルド用のスクリプトは、型を Contract から生成する構成への移行に伴い削除した（本書の作成時は `src` の外のため対象外であった）。
 
 ## 2. 書き出し箇所と一覧の対応の照合
 
@@ -250,7 +250,7 @@ sed -n '288,297p' src/guardrail-generator/generator.ts | grep -c '^  "[a-z-]*": 
 # E-4: skip_empty による削除の箇所の数
 echo $(( $(grep -c 'shouldSkipEmpty &&' src/guardrail-generator/generator.ts) + $(grep -c 'if (skipEmpty && isEffectivelyEmpty(output)' src/renderer/renderer.ts) ))   # 5
 # E-5: context 12 種のうち、IN-1〜IN-7 が被覆する agent・tool・system・navigation_index を除いた数
-echo $(( $(sed -n '/CONTEXT_TYPES = \[/,/\] as const/p' src/schema/context-type.ts | grep -c '^  "') - 4 ))     # 8
+echo $(( $(sed -n '/CONTEXT_TYPES = \[/,/\] as const/p' src/context-types.ts | grep -c '^  "') - 4 ))     # 8
 # 各項目の行の数
 for e in E-1 E-2 E-3 E-4 E-5 E-6 E-7; do echo "$e $(grep -c "^| C-[0-9]* | $e |" docs/render-migration.md)"; done
 # 5 / 5（E-2 は 5）/ 8 / 5 / 8 / 2 / 3

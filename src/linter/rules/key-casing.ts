@@ -1,4 +1,4 @@
-import type { Dsl } from "../../schema/index.js";
+import type { Dsl } from "../../types.js";
 import type { LintRule } from "../types.js";
 
 const KEBAB_CASE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;

@@ -38,11 +38,11 @@ artifacts:
     change_control: approval-required
     path_patterns: ["contracts/**/*.yaml"]
 
-  schema-module:
-    type: source
-    description: "Zod schema definitions for DSL validation"
-    authority: canonical
-    path_patterns: ["src/schema/**/*.ts"]
+  generated-contract-types:
+    type: generated-code
+    description: "TypeScript types generated from the Contracts of contracts/ (ssot-contracts types)"
+    authority: generated
+    path_patterns: ["src/generated/contract-types.ts"]
 
   loader-module:
     type: source
@@ -142,12 +142,6 @@ artifacts:
     authority: canonical
     path_patterns: ["test/**/*.ts"]
 
-  dsl-json-schema:
-    type: generated-config
-    description: "JSON Schema for DSL validation (generated from Zod)"
-    authority: generated
-    path_patterns: ["schemas/dsl.schema.json"]
-
   documentation:
     type: doc
     description: "Hand-written and reference documentation"
@@ -190,13 +184,13 @@ trace:
       to: generated-dsl-base
       resolver: codegen
       description: "agent-runtime generate produces TypeScript registries from DSL"
-    - id: schema-to-json-schema
-      from: schema-module
-      to: dsl-json-schema
+    - id: contracts-to-types
+      from: contract-definitions
+      to: generated-contract-types
       resolver: codegen
-      description: "Zod schemas are compiled to JSON Schema"
+      description: "ssot-contracts types generates the TypeScript types from the Contracts"
     - id: source-to-tests
-      from: schema-module
+      from: contract-definitions
       to: test-suite
       resolver: naming
       description: "Source modules have corresponding test files"

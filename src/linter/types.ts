@@ -1,4 +1,4 @@
-import type { Dsl } from "../schema/index.js";
+import type { Dsl } from "../types.js";
 
 export type Severity = "error" | "warning" | "info";
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { expandDefaults } from "../../src/resolver/expand-defaults.js";
+import { expandDefaults } from "../../src/ssot/index.js";
 
 describe("expandDefaults", () => {
   it("fills Zod default arrays on a minimal DSL", async () => {

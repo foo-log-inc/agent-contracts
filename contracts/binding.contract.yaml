@@ -5,7 +5,7 @@ authority: A software binding file (the bindings of agent-contracts.config.yaml)
 identity: /software
 schema:
   $defs:
-    check:
+    Check:
       type: object
       properties:
         matcher:
@@ -30,7 +30,7 @@ schema:
                 exclude_glob: { type: string }
         script: { type: string }
         message: { type: string }
-    eventMappingSpan:
+    EventMappingSpan:
       type: object
       required: [axis, name, lifecycle]
       properties:
@@ -40,7 +40,7 @@ schema:
         condition: { type: string }
         each: { type: string }
         attributes: { type: object, additionalProperties: { type: string } }
-    eventMappingLink:
+    EventMappingLink:
       type: object
       required: [type, from, to]
       properties:
@@ -61,7 +61,7 @@ schema:
         type: object
         required: [checks]
         properties:
-          checks: { type: array, items: { $ref: "#/$defs/check" } }
+          checks: { type: array, items: { $ref: "#/$defs/Check" } }
     outputs:
       type: object
       additionalProperties:
@@ -93,7 +93,7 @@ schema:
         properties:
           template: { type: string }
           inline_template: { type: string }
-          context: { $ref: "common.yaml#/$defs/contextType" }
+          context: { $ref: "common.yaml#/$defs/ContextType" }
           output: { type: string }
           include: { type: array, items: { type: string } }
           exclude: { type: array, items: { type: string } }
@@ -129,5 +129,5 @@ schema:
       additionalProperties:
         type: object
         properties:
-          spans: { type: array, items: { $ref: "#/$defs/eventMappingSpan" } }
-          links: { type: array, items: { $ref: "#/$defs/eventMappingLink" } }
+          spans: { type: array, items: { $ref: "#/$defs/EventMappingSpan" } }
+          links: { type: array, items: { $ref: "#/$defs/EventMappingLink" } }

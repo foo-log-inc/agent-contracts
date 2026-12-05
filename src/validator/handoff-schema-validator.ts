@@ -1,5 +1,5 @@
 import Ajv from "ajv";
-import type { Dsl } from "../schema/index.js";
+import type { Dsl } from "../types.js";
 import type { ReferenceDiagnostic } from "./reference-resolver.js";
 
 const ajv = new Ajv({ allErrors: true, strict: false });

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import { buildNavigationIndex } from "../../src/navigation-index/builder.js";
 import { buildEntityContext } from "../../src/renderer/renderer.js";

@@ -51,14 +51,14 @@ function resolveArtifactBindingConfig(
 }
 
 function resolveTeamConfigs(
-  teams: Record<string, TeamConfig>,
+  teams: Record<string, TeamConfig | undefined>,
   configDir: string,
 ): Record<string, ResolvedTeamConfig> {
   const defaults = teams._defaults;
   const result: Record<string, ResolvedTeamConfig> = {};
 
   for (const [key, team] of Object.entries(teams)) {
-    if (key === "_defaults") continue;
+    if (key === "_defaults" || team === undefined) continue;
 
     const mergedBindings = [...(defaults?.bindings ?? []), ...team.bindings].map(
       (b) => resolve(configDir, b),

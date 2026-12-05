@@ -15,7 +15,7 @@ schema:
     produces_artifact: { type: string }
     reads_artifact: { type: string }
     validates_artifact: { type: string }
-    validation_kind: { $ref: "common.yaml#/$defs/validationKind" }
+    validation_kind: { $ref: "common.yaml#/$defs/ValidationKind" }
     depends_on: { type: array, items: { type: string } }
     skip_condition: { type: string }
     wait_for_approval: { type: boolean }

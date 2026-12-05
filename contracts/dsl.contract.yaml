@@ -61,9 +61,12 @@ schema:
     extensions:
       type: object
       default: {}
+      # That every declaration is an object is checked here (and only here: agent.extension, the Contract of a declaration, has no `type`).
       patternProperties: { "^x-": { type: object } }
-      additionalProperties: false
-      x-ssot-violation: { keyword: "false", code: x-extension-key-prefix, message: 'Extension key "{key}" must start with "x-" prefix.' }
+      additionalProperties:
+        type: object
+        not: {}
+        x-ssot-violation: { keyword: not, code: x-extension-key-prefix, message: 'Extension key "{key}" must start with "x-" prefix.' }
     extensions_strict: { type: boolean, default: false }
   patternProperties: { "^x-": {} }
   additionalProperties: false

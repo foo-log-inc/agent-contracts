@@ -4,7 +4,7 @@
 # Paths are relative to the root of a run (the repository root holds contracts/).
 contracts: [contracts]
 instances:
-  - { files: [agent-contracts.yaml], contract: agent.dsl@1.0.0, scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.dsl@1.0.0, id: dsl, scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.system@1.0.0, select: /system, id: system, scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.agent@1.0.0, select: /agents/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.rule@1.0.0, select: /agents/*/rules/*, id: "agents.{1}.{2}", scope: document, compose: { defaults: true } }
@@ -26,6 +26,6 @@ instances:
   - { files: [agent-contracts.yaml], contract: agent.guardrail-policy@1.0.0, select: /guardrail_policies/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.team-import@1.0.0, select: /imports/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.team-workflow@1.0.0, select: /team_interface/accepts/workflows/*, id: "{1}", scope: document, compose: { defaults: true } }
-  - { files: [agent-contracts.yaml], contract: agent.extension@1.0.0, select: /extensions/x-*, id: "{1}", scope: document, compose: { defaults: true } }
-  - { files: [agent-contracts.config.yaml], contract: agent.config@1.0.0, scope: document, compose: { defaults: true } }
-  - { files: [binding.yaml], contract: agent.binding@1.0.0, scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension@1.0.0, select: /extensions/*, id: "{1}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.config.yaml], contract: agent.config@1.0.0, id: config, scope: document, compose: { defaults: true } }
+  - { files: [binding.yaml], contract: agent.binding@1.0.0, id: binding, scope: document, compose: { defaults: true } }

@@ -1,4 +1,4 @@
-import type { Dsl } from "../../src/schema/index.js";
+import type { Dsl } from "../../src/types.js";
 import { applyDefaults } from "../../src/ssot/index.js";
 
 /**

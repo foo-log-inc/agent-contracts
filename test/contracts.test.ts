@@ -56,7 +56,9 @@ describe("contracts: every Contract resolves", () => {
       b.contract.split("@")[0],
     );
     for (const id of bound) expect(ids.has(id), id).toBe(true);
-    for (const id of ids) expect(bound.includes(id), `${id} is bound`).toBe(true);
+    // The Contracts that only declare a type (their Schemas are those the bound Contracts check) have no Instance.
+    const typeOnly = ["agent.workflow-step-types"];
+    expect([...ids].filter((id) => !bound.includes(id))).toEqual(typeOnly);
   });
 });
 

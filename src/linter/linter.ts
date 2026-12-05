@@ -1,4 +1,4 @@
-import type { Dsl } from "../schema/index.js";
+import type { Dsl } from "../types.js";
 import type { LintRule, LintDiagnostic } from "./types.js";
 import { validationCoverageRule } from "./rules/validation-coverage.js";
 import { toolExecutionRule } from "./rules/tool-execution.js";

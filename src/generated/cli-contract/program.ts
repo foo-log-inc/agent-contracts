@@ -35,7 +35,7 @@ export function createProgram(
     .option("-c, --config <path>", "Path to agent-contracts.config.yaml.")
     .option("--team <id>", "Limit to one team (multi-team config only).")
     .option("--format <format>", "Output format.", "text")
-    .option("--expand-defaults", "Expand all Zod default values in output. Fields like required_validations, tags, and can_read_artifacts are written explicitly instead of relying on schema defaults.", false)
+    .option("--expand-defaults", "Expand all default values of the Contracts in output. Fields like required_validations, tags, and can_read_artifacts are written explicitly instead of relying on schema defaults.", false)
     .action(async (dir, opts, cmd) => {
       const globalOpts = cmd.optsWithGlobals();
       if (globalOpts.introspect) {

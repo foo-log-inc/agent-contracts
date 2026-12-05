@@ -1,11 +1,11 @@
 import { readFile, writeFile, mkdir, chmod, unlink, copyFile } from "node:fs/promises";
 import { resolve, dirname, extname, basename } from "node:path";
 import YAML from "yaml";
-import type { Dsl } from "../schema/index.js";
+import type { Dsl } from "../types.js";
 import type { ResolvedConfig } from "../config/types.js";
 import type { LoadedBinding } from "../config/binding-loader.js";
-import type { BindingOutput, SoftwareBinding } from "../schema/index.js";
-import type { ContextType } from "../schema/context-type.js";
+import type { BindingOutput, SoftwareBinding } from "../types.js";
+import type { ContextType } from "../types.js";
 import type {
   BindingGenerationContext,
   GenerateResult,

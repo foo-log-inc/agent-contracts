@@ -1,4 +1,4 @@
-import type { Tool } from "../schema/tool.js";
+import type { Tool } from "../types.js";
 
 export class ToolExtendsError extends Error {
   constructor(message: string) {

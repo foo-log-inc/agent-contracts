@@ -5,7 +5,7 @@ import { parse as parseYaml } from "yaml";
 import { describe, expect, it, vi } from "vitest";
 import { generateInterface, defaultInterfaceOutput } from "../../src/interface-generator/index.js";
 import { runGenerateInterfaceCli } from "../../src/cli/commands/generate-interface.js";
-import { type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 
 function dslWithInterface(overrides: Partial<Record<string, unknown>> = {}): Dsl {

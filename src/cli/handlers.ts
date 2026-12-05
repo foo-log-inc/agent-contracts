@@ -7,7 +7,7 @@ import { stringify, parse as parseYaml } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
 import { loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../config/index.js";
 import { resolve, substituteVars, resolveBound } from "../resolver/index.js";
-import { expandDefaults } from "../resolver/expand-defaults.js";
+import { expandDefaults } from "../ssot/index.js";
 import { validateSchema, checkReferences, validateHandoffSchemas } from "../validator/index.js";
 import { lint } from "../linter/index.js";
 import {

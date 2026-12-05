@@ -3,7 +3,7 @@ import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import { buildGlobalContext, buildPerAgentContext, buildWorkflowContext } from "../../src/renderer/context.js";
 import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";

@@ -4,7 +4,7 @@ typeName: AgentContractsConfig
 authority: The configuration file of agent-contracts (agent-contracts.config.yaml). Members that the Schema does not name are accepted and ignored, as the loader has always done.
 schema:
   $defs:
-    artifactBinding:
+    ArtifactBindingConfig:
       oneOf:
         - { type: string }
         - type: object
@@ -12,7 +12,7 @@ schema:
           properties:
             source: { type: string }
             mappings: { type: object, additionalProperties: { type: string } }
-    team:
+    TeamConfig:
       type: object
       properties:
         dsl: { type: string }
@@ -21,11 +21,12 @@ schema:
         paths: { type: object, additionalProperties: { type: string } }
         active_guardrail_policy: { type: string }
         interface_output: { type: string }
-        artifact_binding: { $ref: "#/$defs/artifactBinding" }
-    teamWithDsl:
+        artifact_binding: { $ref: "#/$defs/ArtifactBindingConfig" }
+    TeamConfigWithDsl:
       allOf:
-        - { $ref: "#/$defs/team" }
-        - { required: [dsl] }
+        - { $ref: "#/$defs/TeamConfig" }
+        - required: [dsl]
+          x-ssot-violation: { keyword: required, message: 'Team "{key}" must specify dsl' }
   type: object
   properties:
     dsl: { type: string }
@@ -38,7 +39,7 @@ schema:
         required: [template, context, output]
         properties:
           template: { type: string }
-          context: { $ref: "common.yaml#/$defs/contextType" }
+          context: { $ref: "common.yaml#/$defs/ContextType" }
           output: { type: string }
           include: { type: array, items: { type: string } }
           exclude: { type: array, items: { type: string } }
@@ -59,8 +60,8 @@ schema:
     teams:
       type: object
       properties:
-        _defaults: { $ref: "#/$defs/team" }
-      additionalProperties: { $ref: "#/$defs/teamWithDsl" }
+        _defaults: { $ref: "#/$defs/TeamConfig" }
+      additionalProperties: { $ref: "#/$defs/TeamConfigWithDsl" }
     audit:
       type: object
       properties:
@@ -72,9 +73,12 @@ schema:
       type: object
       properties:
         exclude_patterns: { type: array, items: { type: string }, default: [] }
-    artifact_binding: { $ref: "#/$defs/artifactBinding" }
+    artifact_binding: { $ref: "#/$defs/ArtifactBindingConfig" }
   not:
     required: [dsl, teams]
+  x-ssot-violation:
+    - { keyword: not, message: dsl and teams are mutually exclusive }
+    - { keyword: anyOf, message: Either dsl or teams must be specified }
   anyOf:
     - { required: [dsl] }
     - { required: [teams] }

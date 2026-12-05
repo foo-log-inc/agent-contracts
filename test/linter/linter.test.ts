@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect } from "vitest";
-import { type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import { lint } from "../../src/linter/linter.js";
 import { validationCoverageRule } from "../../src/linter/rules/validation-coverage.js";

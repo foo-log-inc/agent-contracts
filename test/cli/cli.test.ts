@@ -3,11 +3,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
 import { rmSync, existsSync, writeFileSync } from "node:fs";
-import { describe, it, expect, afterAll, beforeAll, vi } from "vitest";
-
-// Every test starts the built CLI in a new process (ssot-contracts loads typescript when it is imported: about a second).
-const CLI_TIMEOUT_MS = 30_000;
-vi.setConfig({ testTimeout: CLI_TIMEOUT_MS });
+import { describe, it, expect, afterAll, beforeAll } from "vitest";
 
 const exec = promisify(execFile);
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
@@ -25,7 +21,7 @@ async function run(
 ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
   try {
     const { stdout, stderr } = await exec("node", [cliPath, ...args], {
-      timeout: CLI_TIMEOUT_MS,
+      timeout: 10000,
       cwd: options?.cwd,
     });
     return { stdout, stderr, exitCode: 0 };

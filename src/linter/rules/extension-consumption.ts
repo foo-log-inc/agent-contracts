@@ -1,4 +1,4 @@
-import type { Dsl, ScopeNodeType } from "../../schema/index.js";
+import type { Dsl, ScopeNodeType } from "../../types.js";
 import type { LintRule, LintDiagnostic } from "../types.js";
 
 function isRecord(v: unknown): v is Record<string, unknown> {

@@ -1,4 +1,4 @@
-import type { Dsl, Tool } from "../schema/index.js";
+import type { Dsl, Tool } from "../types.js";
 import { applyDefaults } from "../ssot/index.js";
 import { resolveToolExtends } from "../resolver/tool-extends.js";
 import { loadCliContractSlots, resolveSlotDirection } from "./cli-contract-loader.js";

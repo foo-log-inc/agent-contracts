@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveSchemaRefs } from "../../src/schema/resolve-schema-refs.js";
+import { resolveSchemaRefs } from "../../src/json-schema/resolve-schema-refs.js";
 
 describe("resolveSchemaRefs", () => {
   it("resolves $ref to components.schemas before flattening allOf", () => {

@@ -10,7 +10,7 @@ schema:
     entry_conditions: { type: array, items: { type: string }, default: [] }
     trigger: { type: string }
     steps: { type: array }
-    sections: { type: array, items: { $ref: "common.yaml#/$defs/section" } }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
     external_participants:
       type: array
       default: []

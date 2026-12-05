@@ -1,6 +1,6 @@
 import type { Helper } from "ssot-contracts/render";
-import type { Dsl } from "../schema/index.js";
-import { resolveAllOf } from "../schema/index.js";
+import type { Dsl } from "../types.js";
+import { resolveAllOf } from "../json-schema/resolve-all-of.js";
 import { buildWorkflowContext } from "../renderer/context.js";
 import { generateSequenceDiagram } from "../renderer/sequence-diagram.js";
 import { generateOverviewFlowchart } from "../renderer/overview-flowchart.js";

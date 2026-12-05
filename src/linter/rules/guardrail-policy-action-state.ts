@@ -1,4 +1,4 @@
-import type { Action, ConditionalAction, Dsl } from "../../schema/index.js";
+import type { Action, ConditionalAction, Dsl } from "../../types.js";
 import type { LintRule, LintDiagnostic } from "../types.js";
 
 function isConditionalAction(action: Action): action is ConditionalAction {
