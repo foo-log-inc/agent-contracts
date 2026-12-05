@@ -1,0 +1,25 @@
+# builtin:git-hook (generate guardrails).
+apiVersion: render-contracts/v1
+kind: Renderer
+id: agent-contracts.builtin-git-hook
+description: A git hook shell script that emits the promotion events of event_mapping.
+input:
+  type: object
+  required: [events]
+  properties:
+    events:
+      type: array
+      items:
+        type: object
+        required: [name, command]
+        properties:
+          name:
+            type: string
+          command:
+            type: string
+renderer:
+  engine: handlebars
+  template:
+    $ref: templates/builtin-git-hook.sh.hbs
+output:
+  mediaType: text/x-shellscript
