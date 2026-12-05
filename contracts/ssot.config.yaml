@@ -6,6 +6,7 @@ contracts: [contracts]
 instances:
   - { files: [agent-contracts.yaml], contract: agent.dsl@1.0.0, id: dsl, scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.system@1.0.0, select: /system, id: system, scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.workflow-ref@1.0.0, select: /system/default_workflow_order/*, id: "{value}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.agent@1.0.0, select: /agents/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.rule@1.0.0, select: /agents/*/rules/*, id: "agents.{1}.{2}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.escalation-criterion@1.0.0, select: /agents/*/escalation_criteria/*, id: "agents.{1}.{2}", scope: document, compose: { defaults: true } }

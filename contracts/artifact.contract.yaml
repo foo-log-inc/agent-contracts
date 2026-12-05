@@ -29,3 +29,18 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  owner: { target: agent.agent, via: /owner, cardinality: one, optional: true, when: { value: { minLength: 1 } }, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  producers: { target: agent.agent, via: /producers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  editors: { target: agent.agent, via: /editors, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  consumers: { target: agent.agent, via: /consumers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  requiredValidations: { target: agent.validation, via: /required_validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
+  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+x-diagnostics:
+  relations:
+    owner: [{ commands: [validate, lint], path: as-is }]
+    producers: [{ commands: [validate, lint], path: array }]
+    editors: [{ commands: [validate, lint], path: array }]
+    consumers: [{ commands: [validate, lint], path: array }]
+    requiredValidations: [{ commands: [validate, lint], path: array }]
+    guardrails: [{ commands: [validate, lint], path: array }]

@@ -3,9 +3,8 @@ import { resolve, join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect } from "vitest";
 import { validateSchema } from "../../src/validator/schema-validator.js";
-import { checkReferences } from "../../src/validator/reference-resolver.js";
 import { validateHandoffSchemas } from "../../src/validator/handoff-schema-validator.js";
-import { dslOf } from "../support/dsl.js";
+import { dslOf, referenceDiagnosticsOf } from "../support/dsl.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 
@@ -169,16 +168,16 @@ describe("validateSchema", () => {
   });
 });
 
-describe("checkReferences", () => {
-  it("returns no reference-not-found diagnostics for full fixture", () => {
+describe("reference diagnostics", () => {
+  it("returns no reference-not-found diagnostics for full fixture", async () => {
     const data = loadFixture("full/agent-contracts.yaml");
     const parsed = dslOf(data);
-    const diagnostics = checkReferences(parsed);
+    const diagnostics = await referenceDiagnosticsOf(parsed);
     const refErrors = diagnostics.filter((d) => d.code === "reference-not-found");
     expect(refErrors).toHaveLength(0);
   });
 
-  it("detects non-existent agent reference in artifact.owner", () => {
+  it("detects non-existent agent reference in artifact.owner", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
@@ -194,12 +193,12 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.length).toBeGreaterThan(0);
     expect(diagnostics.some((d) => d.message.includes("nonexistent"))).toBe(true);
   });
 
-  it("detects non-existent tool in agent.can_execute_tools", () => {
+  it("detects non-existent tool in agent.can_execute_tools", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -207,11 +206,11 @@ describe("checkReferences", () => {
         a1: { role_name: "R", purpose: "P", can_execute_tools: ["missing-tool"] },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.message.includes("missing-tool"))).toBe(true);
   });
 
-  it("detects non-existent tool in tool.extends", () => {
+  it("detects non-existent tool in tool.extends", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -219,7 +218,7 @@ describe("checkReferences", () => {
         child: { extends: "missing-base", command: "lint" },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(
       diagnostics.some(
         (d) =>
@@ -230,7 +229,7 @@ describe("checkReferences", () => {
     ).toBe(true);
   });
 
-  it("detects non-existent agent in task.target_agent", () => {
+  it("detects non-existent agent in task.target_agent", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -251,11 +250,11 @@ describe("checkReferences", () => {
         r: { version: 1, schema: {} },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.message.includes("nonexistent"))).toBe(true);
   });
 
-  it("detects non-existent task in delegate workflow step", () => {
+  it("detects non-existent task in delegate workflow step", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -268,11 +267,11 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.message.includes("missing-task"))).toBe(true);
   });
 
-  it("detects non-existent agent in delegate workflow step", () => {
+  it("detects non-existent agent in delegate workflow step", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -285,11 +284,11 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.message.includes("missing-agent"))).toBe(true);
   });
 
-  it("detects non-existent handoff_type in gate workflow step", () => {
+  it("detects non-existent handoff_type in gate workflow step", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -301,11 +300,11 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.message.includes("missing-gate"))).toBe(true);
   });
 
-  it("detects non-existent validation in task.validations", () => {
+  it("detects non-existent validation in task.validations", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -327,11 +326,11 @@ describe("checkReferences", () => {
         r: { version: 1, schema: {} },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.message.includes("missing-val"))).toBe(true);
   });
 
-  it("detects non-existent validation in workflow step", () => {
+  it("detects non-existent validation in workflow step", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -343,11 +342,11 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.message.includes("missing-val"))).toBe(true);
   });
 
-  it("detects artifact owner without read permission (artifact-owner-no-read)", () => {
+  it("detects artifact owner without read permission (artifact-owner-no-read)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
@@ -363,12 +362,12 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "artifact-owner-no-read")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("cannot read"))).toBe(true);
   });
 
-  it("allows artifact owner with read permission (no artifact-owner-no-read)", () => {
+  it("allows artifact owner with read permission (no artifact-owner-no-read)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
@@ -384,11 +383,11 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.filter((d) => d.code === "artifact-owner-no-read")).toHaveLength(0);
   });
 
-  it("detects tool validation executor with empty invokable_by (validation-executor-unreachable)", () => {
+  it("detects tool validation executor with empty invokable_by (validation-executor-unreachable)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
@@ -415,12 +414,12 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "validation-executor-unreachable")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("invokable_by"))).toBe(true);
   });
 
-  it("detects result_handoff not in target agent can_return_handoffs (result-handoff-not-returnable)", () => {
+  it("detects result_handoff not in target agent can_return_handoffs (result-handoff-not-returnable)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
@@ -443,12 +442,12 @@ describe("checkReferences", () => {
         res: { version: 1, schema: {} },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "result-handoff-not-returnable")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("can_return_handoffs"))).toBe(true);
   });
 
-  it("detects input_artifact not in target agent can_read_artifacts (input-artifact-not-readable)", () => {
+  it("detects input_artifact not in target agent can_read_artifacts (input-artifact-not-readable)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
@@ -476,12 +475,12 @@ describe("checkReferences", () => {
         res: { version: 1, schema: {} },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "input-artifact-not-readable")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("can_read_artifacts"))).toBe(true);
   });
 
-  it("detects read-only agent with non-empty can_write_artifacts (readonly-agent-has-writes)", () => {
+  it("detects read-only agent with non-empty can_write_artifacts (readonly-agent-has-writes)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
@@ -492,12 +491,12 @@ describe("checkReferences", () => {
         art1: { type: "code", owner: "a1", producers: ["a1"], editors: ["a1"], consumers: ["a1"], states: ["draft"] },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "readonly-agent-has-writes")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("read-only"))).toBe(true);
   });
 
-  it("detects prerequisite target not in can_read_artifacts (prerequisite-not-readable)", () => {
+  it("detects prerequisite target not in can_read_artifacts (prerequisite-not-readable)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
@@ -509,12 +508,12 @@ describe("checkReferences", () => {
         art1: { type: "code", owner: "a2", producers: ["a2"], editors: ["a2"], consumers: ["a2"], states: ["draft"] },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "prerequisite-not-readable")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("Prerequisite target"))).toBe(true);
   });
 
-  it("detects schema required field missing from properties (schema-required-not-in-properties)", () => {
+  it("detects schema required field missing from properties (schema-required-not-in-properties)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -528,12 +527,12 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "schema-required-not-in-properties")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("missingKey"))).toBe(true);
   });
 
-  it("detects schema property with empty enum (schema-empty-enum)", () => {
+  it("detects schema property with empty enum (schema-empty-enum)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -548,12 +547,12 @@ describe("checkReferences", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "schema-empty-enum")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("empty enum"))).toBe(true);
   });
 
-  it("returns no diagnostics when all new integrity rules are satisfied", () => {
+  it("returns no diagnostics when all new integrity rules are satisfied", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
@@ -575,7 +574,7 @@ describe("checkReferences", () => {
         res: { version: 1, schema: { properties: { outcome: { type: "string", enum: ["ok", "fail"] } } } },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics).toHaveLength(0);
   });
 });
@@ -647,8 +646,8 @@ describe("validateHandoffSchemas", () => {
   });
 });
 
-describe("checkReferences — guardrail scope and policy references", () => {
-  it("detects non-existent agent in guardrail scope", () => {
+describe("reference diagnostics — guardrail scope and policy references", () => {
+  it("detects non-existent agent in guardrail scope", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -656,12 +655,12 @@ describe("checkReferences — guardrail scope and policy references", () => {
         g1: { description: "d", scope: { agents: ["missing-agent"] }, tags: [] },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "guardrail-scope-ref-not-found")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("missing-agent"))).toBe(true);
   });
 
-  it("detects non-existent task in guardrail scope", () => {
+  it("detects non-existent task in guardrail scope", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -669,12 +668,12 @@ describe("checkReferences — guardrail scope and policy references", () => {
         g1: { description: "d", scope: { tasks: ["missing-task"] }, tags: [] },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "guardrail-scope-ref-not-found")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("missing-task"))).toBe(true);
   });
 
-  it("detects non-existent tool in guardrail scope", () => {
+  it("detects non-existent tool in guardrail scope", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -682,12 +681,12 @@ describe("checkReferences — guardrail scope and policy references", () => {
         g1: { description: "d", scope: { tools: ["missing-tool"] }, tags: [] },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "guardrail-scope-ref-not-found")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("missing-tool"))).toBe(true);
   });
 
-  it("detects non-existent artifact in guardrail scope", () => {
+  it("detects non-existent artifact in guardrail scope", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -695,12 +694,12 @@ describe("checkReferences — guardrail scope and policy references", () => {
         g1: { description: "d", scope: { artifacts: ["missing-artifact"] }, tags: [] },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "guardrail-scope-ref-not-found")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("missing-artifact"))).toBe(true);
   });
 
-  it("detects non-existent workflow in guardrail scope", () => {
+  it("detects non-existent workflow in guardrail scope", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
@@ -708,12 +707,12 @@ describe("checkReferences — guardrail scope and policy references", () => {
         g1: { description: "d", scope: { workflows: ["not-in-default-order"] }, tags: [] },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "guardrail-scope-ref-not-found")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("not-in-default-order"))).toBe(true);
   });
 
-  it("detects guardrail policy rule referencing non-existent guardrail", () => {
+  it("detects guardrail policy rule referencing non-existent guardrail", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -723,12 +722,12 @@ describe("checkReferences — guardrail scope and policy references", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "guardrail-policy-ref-not-found")).toBe(true);
     expect(diagnostics.some((d) => d.message.includes("no-such-guardrail"))).toBe(true);
   });
 
-  it("returns no guardrail diagnostics when all references are valid", () => {
+  it("returns no guardrail diagnostics when all references are valid", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w1"] },
@@ -800,7 +799,7 @@ describe("checkReferences — guardrail scope and policy references", () => {
         },
       },
     });
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     const grDiags = diagnostics.filter(
       (d) =>
         d.code === "guardrail-scope-ref-not-found" || d.code === "guardrail-policy-ref-not-found",
@@ -1406,7 +1405,7 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
   });
 });
 
-describe("checkReferences — workflow handoff steps and nested handoff schemas", () => {
+describe("reference diagnostics — workflow handoff steps and nested handoff schemas", () => {
   function makeDsl(partial: Record<string, unknown>) {
     return dslOf({
       version: 1,
@@ -1415,13 +1414,13 @@ describe("checkReferences — workflow handoff steps and nested handoff schemas"
     });
   }
 
-  it("reports a handoff step whose handoff_kind is not a handoff type", () => {
+  it("reports a handoff step whose handoff_kind is not a handoff type", async () => {
     const dsl = makeDsl({
       workflow: {
         implement: { steps: [{ type: "handoff", handoff_kind: "nonexistent-kind" }] },
       },
     });
-    expect(checkReferences(dsl)).toEqual([
+    expect(await referenceDiagnosticsOf(dsl)).toEqual([
       {
         path: "workflow.implement.steps[0].handoff_kind",
         message: 'Reference "nonexistent-kind" not found in handoff_types',
@@ -1431,7 +1430,7 @@ describe("checkReferences — workflow handoff steps and nested handoff schemas"
     ]);
   });
 
-  it("reports required fields and empty enums inside nested objects and object items", () => {
+  it("reports required fields and empty enums inside nested objects and object items", async () => {
     const dsl = makeDsl({
       handoff_types: {
         report: {
@@ -1456,7 +1455,7 @@ describe("checkReferences — workflow handoff steps and nested handoff schemas"
         },
       },
     });
-    expect(checkReferences(dsl)).toEqual([
+    expect(await referenceDiagnosticsOf(dsl)).toEqual([
       {
         path: "handoff_types.report.schema.properties.details.required[1]",
         message: 'Handoff schema required field "ghost" is not a key in schema.properties',
@@ -1472,7 +1471,7 @@ describe("checkReferences — workflow handoff steps and nested handoff schemas"
     ]);
   });
 
-  it("merges allOf sub-schemas before checking", () => {
+  it("merges allOf sub-schemas before checking", async () => {
     const dsl = makeDsl({
       handoff_types: {
         delegation: {
@@ -1486,6 +1485,6 @@ describe("checkReferences — workflow handoff steps and nested handoff schemas"
         },
       },
     });
-    expect(checkReferences(dsl)).toEqual([]);
+    expect(await referenceDiagnosticsOf(dsl)).toEqual([]);
   });
 });

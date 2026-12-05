@@ -13,3 +13,21 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  internalWorkflow: { target: agent.workflow, via: /internal_workflow, cardinality: one, optional: true, code: team-interface-workflow-not-found, message: 'Reference "{value}" not found in workflow' }
+  workflowOfTheKey:
+    target: agent.workflow
+    via: ""
+    key: true
+    cardinality: one
+    when: { instance: { not: { required: [internal_workflow] } } }
+    code: team-interface-workflow-not-found
+    message: 'Reference "{value}" not found in workflow'
+  inputHandoff: { target: agent.handoff-type, via: /input_handoff, cardinality: one, code: team-interface-handoff-not-found, message: 'Reference "{value}" not found in handoff_types' }
+  outputHandoff: { target: agent.handoff-type, via: /output_handoff, cardinality: one, code: team-interface-handoff-not-found, message: 'Reference "{value}" not found in handoff_types' }
+x-diagnostics:
+  relations:
+    internalWorkflow: [{ commands: [validate, lint], path: as-is }]
+    workflowOfTheKey: [{ commands: [validate, lint], path: "append:internal_workflow" }]
+    inputHandoff: [{ commands: [validate, lint], path: as-is }]
+    outputHandoff: [{ commands: [validate, lint], path: as-is }]

@@ -38,3 +38,22 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  ownArtifacts: { target: agent.artifact, via: /own_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  canReadArtifacts: { target: agent.artifact, via: /can_read_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  canWriteArtifacts: { target: agent.artifact, via: /can_write_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  canExecuteTools: { target: agent.tool, via: /can_execute_tools, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in tools' }
+  canPerformValidations: { target: agent.validation, via: /can_perform_validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
+  canInvokeAgents: { target: agent.agent, via: /can_invoke_agents, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  canReturnHandoffs: { target: agent.handoff-type, via: /can_return_handoffs, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
+  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+x-diagnostics:
+  relations:
+    ownArtifacts: [{ commands: [validate, lint], path: array }]
+    canReadArtifacts: [{ commands: [validate, lint], path: array }]
+    canWriteArtifacts: [{ commands: [validate, lint], path: array }]
+    canExecuteTools: [{ commands: [validate, lint], path: array }]
+    canPerformValidations: [{ commands: [validate, lint], path: array }]
+    canInvokeAgents: [{ commands: [validate, lint], path: array }]
+    canReturnHandoffs: [{ commands: [validate, lint], path: array }]
+    guardrails: [{ commands: [validate, lint], path: array }]

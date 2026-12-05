@@ -422,6 +422,8 @@ export interface Workflow {
   [key: `x-${string}`]: unknown;
 }
 
+export type WorkflowRef = string;
+
 export interface WorkflowStepBase {
   type: "delegate" | "gate" | "handoff" | "validation" | "decision" | "team_task" | "evaluate";
 }

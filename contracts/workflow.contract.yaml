@@ -28,3 +28,8 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  registered: { target: agent.workflow-ref, via: "", key: true, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
+x-diagnostics:
+  relations:
+    registered: [{ commands: [validate, lint], path: as-is }]

@@ -31,3 +31,96 @@ schema:
     - if: { required: [type], properties: { type: { const: evaluate } } }
       x-ssot-violation: { keyword: if, severity: info }
       then: { $ref: "workflow-step-shapes.yaml#/$defs/EvaluateStep" }
+relations:
+  delegateTask:
+    target: agent.task
+    via: /task
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: delegate } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in tasks'
+  delegateFromAgent:
+    target: agent.agent
+    via: /from_agent
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: delegate } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in agents'
+  gateKind:
+    target: agent.handoff-type
+    via: /gate_kind
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: gate } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in handoff_types'
+  handoffKind:
+    target: agent.handoff-type
+    via: /handoff_kind
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: handoff } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in handoff_types'
+  handoffTask:
+    target: agent.task
+    via: /task
+    cardinality: one
+    optional: true
+    when: { instance: { required: [type], properties: { type: { const: handoff } } }, value: { minLength: 1 } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in tasks'
+  handoffFromAgent:
+    target: agent.agent
+    via: /from_agent
+    cardinality: one
+    optional: true
+    when: { instance: { required: [type], properties: { type: { const: handoff } } }, value: { minLength: 1 } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in agents'
+  validation:
+    target: agent.validation
+    via: /validation
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: validation } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in validations'
+  toTeam:
+    target: agent.team-import
+    via: /to_team
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: team_task } } }, document: { required: [imports] } }
+    code: team-import-not-found
+    message: 'Reference "{value}" not found in imports'
+  toTeamWithoutImports:
+    target: agent.team-import
+    via: /to_team
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: team_task } } }, document: { not: { required: [imports] } } }
+    code: team-task-missing-imports
+    message: 'team_task step references team "{value}" but dsl.imports is not defined'
+  teamTaskHandoff:
+    target: agent.handoff-type
+    via: /handoff
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: team_task } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in handoff_types'
+  teamTaskExpects:
+    target: agent.handoff-type
+    via: /expects
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: team_task } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in handoff_types'
+x-diagnostics:
+  relations:
+    delegateTask: [{ commands: [validate, lint], path: as-is }]
+    delegateFromAgent: [{ commands: [validate, lint], path: as-is }]
+    gateKind: [{ commands: [validate, lint], path: as-is }]
+    handoffKind: [{ commands: [validate, lint], path: as-is }]
+    handoffTask: [{ commands: [validate, lint], path: as-is }]
+    handoffFromAgent: [{ commands: [validate, lint], path: as-is }]
+    validation: [{ commands: [validate, lint], path: as-is }]
+    toTeam: [{ commands: [validate, lint], path: as-is }]
+    toTeamWithoutImports: [{ commands: [validate, lint], path: as-is }]
+    teamTaskHandoff: [{ commands: [validate, lint], path: as-is }]
+    teamTaskExpects: [{ commands: [validate, lint], path: as-is }]

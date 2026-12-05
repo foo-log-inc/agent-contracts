@@ -1,7 +1,7 @@
 import Ajv from "ajv";
 import type { Dsl, ScopeNodeType } from "../types.js";
 import { SCOPE_NODE_TYPES } from "../context-types.js";
-import { checkDocument } from "../ssot/index.js";
+import { checkDocument, type Command } from "../ssot/index.js";
 
 export interface DiagnosticMessage {
   path: string;
@@ -14,6 +14,11 @@ export interface SchemaValidationResult {
   success: boolean;
   data?: Dsl;
   diagnostics: DiagnosticMessage[];
+  /**
+   * The unresolved references of the DSL (the Relations of the Contracts), for each command that reports them.
+   * Empty when `success` is false: a DSL with a structural fault is reported by `diagnostics` alone.
+   */
+  references: Record<Command, DiagnosticMessage[]>;
 }
 
 function checkToolContractExclusivity(
@@ -752,11 +757,13 @@ export async function validateSchema(
     ...checkExtensionValidation(data),
   ];
 
-  if (structure.value === undefined) return { success: false, diagnostics };
+  if (structure.value === undefined) return { success: false, diagnostics, references: structure.references };
 
+  const success = !hasBlockingDiagnostic(diagnostics);
   return {
-    success: !hasBlockingDiagnostic(diagnostics),
+    success,
     data: structure.value as Dsl,
     diagnostics,
+    references: success ? structure.references : { validate: [], lint: [] },
   };
 }

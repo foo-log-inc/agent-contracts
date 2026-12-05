@@ -29,3 +29,22 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  targetAgent: { target: agent.agent, via: /target_agent, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  allowedFromAgents: { target: agent.agent, via: /allowed_from_agents, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  workflow: { target: agent.workflow-ref, via: /workflow, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
+  invocationHandoff: { target: agent.handoff-type, via: /invocation_handoff, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
+  resultHandoff: { target: agent.handoff-type, via: /result_handoff, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
+  inputArtifacts: { target: agent.artifact, via: /input_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  validations: { target: agent.validation, via: /validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
+  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+x-diagnostics:
+  relations:
+    targetAgent: [{ commands: [validate, lint], path: as-is }]
+    allowedFromAgents: [{ commands: [validate, lint], path: array }]
+    workflow: [{ commands: [validate, lint], path: as-is }]
+    invocationHandoff: [{ commands: [validate, lint], path: as-is }]
+    resultHandoff: [{ commands: [validate, lint], path: as-is }]
+    inputArtifacts: [{ commands: [validate, lint], path: array }]
+    validations: [{ commands: [validate, lint], path: array }]
+    guardrails: [{ commands: [validate, lint], path: array }]

@@ -134,3 +134,90 @@ describe("src/ssot: the value with the defaults, in the order of the Schemas", (
     expect(given).toEqual({ version: 1, system: { id: "s", name: "S", default_workflow_order: [] } });
   });
 });
+
+describe("src/ssot: the unresolved references the Relations of the Contracts report", () => {
+  /** The references both commands report, as `<code> <path>`. */
+  const referencesOf = async (doc: unknown): Promise<string[]> => {
+    const { references } = await checkDocument("dsl", doc);
+    expect(references.lint).toEqual(references.validate);
+    return references.validate.map((d) => `${d.code} ${d.path}`).sort();
+  };
+
+  it("a step that names a task that the document lacks is reported, and a document whose references all resolve has none", async () => {
+    expect(await referencesOf(document())).toEqual(["reference-not-found workflow.w.steps[0].task"]);
+    const resolved = document({
+      tasks: {
+        t: {
+          description: "d",
+          target_agent: "a",
+          workflow: "w",
+          input_artifacts: [],
+          invocation_handoff: "h",
+          result_handoff: "h",
+        },
+      },
+      handoff_types: { h: { version: 1, schema: {} } },
+    });
+    expect(await referencesOf(resolved)).toEqual([]);
+  });
+
+  it("an unresolved reference in an array is reported at the array (no index), one in a member at the member", async () => {
+    const doc = document({
+      agents: { a: { role_name: "A", purpose: "p", can_invoke_agents: ["a", "ghost"] } },
+      artifacts: { art: { type: "code", owner: "nobody" } },
+    });
+    expect(await referencesOf(doc)).toEqual([
+      "reference-not-found artifacts.art.owner",
+      "reference-not-found workflow.w.steps[0].task",
+      "reference-not-found agents.a.can_invoke_agents",
+    ].sort());
+  });
+
+  it("a reference in a map of references is reported at the map, one in an array of objects at its index", async () => {
+    const doc = document({
+      tools: { t: { artifact_bindings: { slot: "ghost" } } },
+      guardrails: { g: { description: "d", scope: {} } },
+      guardrail_policies: { p: { rules: [{ guardrail: "g", severity: "info", action: "info" }, { guardrail: "ghost", severity: "info", action: "info" }] } },
+      team_interface: { version: 1, accepts: { workflows: {} }, exposes: { artifacts: ["ghost"] } },
+    });
+    const rows = await referencesOf(doc);
+    expect(rows).toContain("reference-not-found tools.t.artifact_bindings");
+    expect(rows).toContain("guardrail-policy-ref-not-found guardrail_policies.p.rules[1].guardrail");
+    expect(rows).toContain("team-interface-artifact-not-found team_interface.exposes.artifacts[0]");
+  });
+
+  it("the key of a workflow that team_interface accepts is reported at its internal_workflow", async () => {
+    const doc = document({
+      handoff_types: { h: { version: 1, schema: {} } },
+      team_interface: {
+        version: 1,
+        accepts: { workflows: { ghost: { input_handoff: "h", output_handoff: "h" }, w: { internal_workflow: "gone", input_handoff: "h", output_handoff: "h" } } },
+      },
+    });
+    const rows = await referencesOf(doc);
+    expect(rows).toContain("team-interface-workflow-not-found team_interface.accepts.workflows.ghost.internal_workflow");
+    expect(rows).toContain("team-interface-workflow-not-found team_interface.accepts.workflows.w.internal_workflow");
+  });
+
+  it("the code of a team_task step depends on whether the document has imports", async () => {
+    const step = { type: "team_task", to_team: "t2", workflow: "x", handoff: "h", expects: "h" };
+    const withoutImports = document({ handoff_types: { h: { version: 1, schema: {} } }, workflow: { w: { steps: [step] } } });
+    expect(await referencesOf(withoutImports)).toEqual(["team-task-missing-imports workflow.w.steps[0].to_team"]);
+    const withImports = { ...withoutImports, imports: { other: { interface: "./o.yaml" } } };
+    expect(await referencesOf(withImports)).toEqual(["team-import-not-found workflow.w.steps[0].to_team"]);
+  });
+
+  it("a name that the order of the workflows lists twice is not a diagnostic", async () => {
+    const doc = document({ system: { id: "s", name: "S", default_workflow_order: ["w", "w"] } });
+    const checked = await checkDocument("dsl", doc);
+    expect(checked.diagnostics).toEqual([]);
+    expect(checked.value).toBeDefined();
+  });
+
+  it("a document with a structural fault reports no reference", async () => {
+    const doc = document({ agents: { a: { role_name: "A", purpose: "p", can_invoke_agents: ["ghost"], surprise: 1 } } });
+    const checked = await checkDocument("dsl", doc);
+    expect(checked.diagnostics.map((d) => d.code)).toEqual(["unknown-property"]);
+    expect(checked.references).toEqual({ validate: [], lint: [] });
+  });
+});

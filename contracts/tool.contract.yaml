@@ -21,3 +21,14 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  extends: { target: agent.tool, via: /extends, cardinality: one, optional: true, when: { value: { minLength: 1 } }, code: tool-extends-not-found, message: 'Reference "{value}" not found in tools' }
+  invokableBy: { target: agent.agent, via: /invokable_by, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  artifactBindings: { target: agent.artifact, via: /artifact_bindings/*, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+x-diagnostics:
+  relations:
+    extends: [{ commands: [validate, lint], path: as-is }]
+    invokableBy: [{ commands: [validate, lint], path: array }]
+    artifactBindings: [{ commands: [validate, lint], path: "parent:1" }]
+    guardrails: [{ commands: [validate, lint], path: array }]

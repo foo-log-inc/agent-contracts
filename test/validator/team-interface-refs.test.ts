@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dslOf } from "../support/dsl.js";
-import { checkReferences } from "../../src/validator/reference-resolver.js";
+import { dslOf, referenceDiagnosticsOf } from "../support/dsl.js";
 
 const handoff = { version: 1, schema: { type: "object" } };
 
@@ -75,13 +74,13 @@ function buildBaseDsl() {
   };
 }
 
-describe("checkReferences team_interface and team_task", () => {
-  it("has no diagnostics for team_interface with valid internal refs", () => {
+describe("reference diagnostics team_interface and team_task", () => {
+  it("has no diagnostics for team_interface with valid internal refs", async () => {
     const dsl = dslOf(buildBaseDsl());
-    expect(checkReferences(dsl)).toEqual([]);
+    expect(await referenceDiagnosticsOf(dsl)).toEqual([]);
   });
 
-  it("reports team-interface-workflow-not-found for unknown internal workflow", () => {
+  it("reports team-interface-workflow-not-found for unknown internal workflow", async () => {
     const raw = buildBaseDsl();
     raw.team_interface = {
       version: 1,
@@ -96,11 +95,11 @@ describe("checkReferences team_interface and team_task", () => {
       },
     };
     const dsl = dslOf(raw);
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "team-interface-workflow-not-found")).toBe(true);
   });
 
-  it("reports team-interface-handoff-not-found for unknown handoff ref", () => {
+  it("reports team-interface-handoff-not-found for unknown handoff ref", async () => {
     const raw = buildBaseDsl();
     raw.team_interface = {
       version: 1,
@@ -115,11 +114,11 @@ describe("checkReferences team_interface and team_task", () => {
       },
     };
     const dsl = dslOf(raw);
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "team-interface-handoff-not-found")).toBe(true);
   });
 
-  it("reports team-interface-artifact-not-found for unknown exposed artifact", () => {
+  it("reports team-interface-artifact-not-found for unknown exposed artifact", async () => {
     const raw = buildBaseDsl();
     raw.team_interface = {
       version: 1,
@@ -135,35 +134,35 @@ describe("checkReferences team_interface and team_task", () => {
       exposes: { artifacts: ["ghost-artifact"] },
     };
     const dsl = dslOf(raw);
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "team-interface-artifact-not-found")).toBe(true);
   });
 
-  it("has no diagnostics for team_task step when imports and handoffs are valid", () => {
+  it("has no diagnostics for team_task step when imports and handoffs are valid", async () => {
     const dsl = dslOf(buildBaseDsl());
-    const teamTaskDiags = checkReferences(dsl).filter((d) =>
+    const teamTaskDiags = (await referenceDiagnosticsOf(dsl)).filter((d) =>
       d.path.includes("steps[0]"),
     );
     expect(teamTaskDiags).toEqual([]);
   });
 
-  it("reports team-task-missing-imports when dsl.imports is absent", () => {
+  it("reports team-task-missing-imports when dsl.imports is absent", async () => {
     const raw = buildBaseDsl();
     delete (raw as { imports?: unknown }).imports;
     const dsl = dslOf(raw);
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "team-task-missing-imports")).toBe(true);
   });
 
-  it("reports team-import-not-found for team_task to_team not in imports", () => {
+  it("reports team-import-not-found for team_task to_team not in imports", async () => {
     const raw = buildBaseDsl();
     raw.imports = { other_team: { interface: "./other.yaml" } };
     const dsl = dslOf(raw);
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "team-import-not-found")).toBe(true);
   });
 
-  it("reports reference-not-found for team_task handoff / expects", () => {
+  it("reports reference-not-found for team_task handoff / expects", async () => {
     const raw = buildBaseDsl();
     raw.workflow = {
       ...raw.workflow,
@@ -180,7 +179,7 @@ describe("checkReferences team_interface and team_task", () => {
       },
     };
     const dsl = dslOf(raw);
-    const diagnostics = checkReferences(dsl);
+    const diagnostics = await referenceDiagnosticsOf(dsl);
     const handoffRefs = diagnostics.filter(
       (d) => d.code === "reference-not-found" && d.path.includes("handoff"),
     );
@@ -202,7 +201,7 @@ describe("checkReferences team_interface and team_task", () => {
       },
     };
     const dsl2 = dslOf(raw2);
-    const diagnostics2 = checkReferences(dsl2);
+    const diagnostics2 = await referenceDiagnosticsOf(dsl2);
     expect(
       diagnostics2.some(
         (d) => d.code === "reference-not-found" && d.path.includes("expects"),

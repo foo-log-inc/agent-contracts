@@ -6,7 +6,7 @@ import { handlers } from "../../src/cli/handlers.js";
 
 const minimalYaml = resolve(import.meta.dirname, "../fixtures/minimal/agent-contracts.yaml");
 
-describe("lint and check report a broken reference once, from checkReferences", () => {
+describe("lint and check report a broken reference once, from the Relations of the Contracts", () => {
   let dir: string;
   let dslPath: string;
   let configPath: string;
@@ -42,7 +42,7 @@ describe("lint and check report a broken reference once, from checkReferences", 
     rmSync(dir, { recursive: true, force: true });
   });
 
-  it("lint reports the reference with the checkReferences code and severity", async () => {
+  it("lint reports the reference with the code and severity of its Relation", async () => {
     expect(readFileSync(dslPath, "utf8")).toContain("- ghost");
     await handlers.lint(dslPath, { format: "json" }, {});
 

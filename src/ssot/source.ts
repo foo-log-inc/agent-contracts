@@ -44,6 +44,21 @@ const CONTRACT_DOCUMENTS: Readonly<Record<string, unknown>> = Object.fromEntries
     .map(([path, text]) => [path, parseYaml(text, path)[0]]),
 );
 
+/** The `x-diagnostics` of each Contract by its id: how the violations of the Contract become diagnostics (src/ssot/diagnostics.ts). */
+const DECLARATIONS: ReadonlyMap<string, unknown> = new Map(
+  Object.values(CONTRACT_DOCUMENTS).flatMap((doc) => {
+    const contract = doc as { id?: unknown; "x-diagnostics"?: unknown };
+    return typeof contract.id === "string" && contract["x-diagnostics"] !== undefined
+      ? [[contract.id, contract["x-diagnostics"]] as const]
+      : [];
+  }),
+);
+
+/** The `x-diagnostics` member of the Contract with this id (`<id>` or `<id>@<version>`); undefined when it declares none. */
+export function diagnosticsDeclarationOf(contract: string): unknown {
+  return DECLARATIONS.get(contract.split("@")[0]);
+}
+
 function contractOf(binding: Binding): string {
   return binding.contract.split("@")[0];
 }

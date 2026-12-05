@@ -24,3 +24,16 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  scopeAgents: { target: agent.agent, via: /scope/agents, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in agents' }
+  scopeTasks: { target: agent.task, via: /scope/tasks, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in tasks' }
+  scopeTools: { target: agent.tool, via: /scope/tools, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in tools' }
+  scopeArtifacts: { target: agent.artifact, via: /scope/artifacts, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in artifacts' }
+  scopeWorkflows: { target: agent.workflow-ref, via: /scope/workflows, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
+x-diagnostics:
+  relations:
+    scopeAgents: [{ commands: [validate, lint], path: array }]
+    scopeTasks: [{ commands: [validate, lint], path: array }]
+    scopeTools: [{ commands: [validate, lint], path: array }]
+    scopeArtifacts: [{ commands: [validate, lint], path: array }]
+    scopeWorkflows: [{ commands: [validate, lint], path: array }]

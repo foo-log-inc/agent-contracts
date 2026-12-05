@@ -72,3 +72,8 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  exposedArtifacts: { target: agent.artifact, via: /team_interface/exposes/artifacts, cardinality: many, code: team-interface-artifact-not-found, message: 'Reference "{value}" not found in artifacts' }
+x-diagnostics:
+  relations:
+    exposedArtifacts: [{ commands: [validate, lint], path: as-is }]

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../src/types.js";
-import { dslOf } from "./support/dsl.js";
-import { checkReferences } from "../src/validator/reference-resolver.js";
+import { dslOf, referenceDiagnosticsOf } from "./support/dsl.js";
 import { lint } from "../src/linter/linter.js";
 import {
   entityGuardrailUndefinedRule,
@@ -302,21 +301,21 @@ describe("context builders include relatedGuardrails", () => {
   });
 });
 
-// -- checkReferences --
+// -- reference diagnostics --
 
-describe("checkReferences entity guardrail refs", () => {
-  it("reports invalid guardrail reference on agent", () => {
+describe("reference diagnostics entity guardrail refs", () => {
+  it("reports invalid guardrail reference on agent", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["nonexistent"] } },
     });
-    const diags = checkReferences(dsl);
+    const diags = await referenceDiagnosticsOf(dsl);
     const found = diags.filter((d) => d.code === "entity-guardrail-ref-not-found");
     expect(found).toHaveLength(1);
     expect(found[0].path).toBe("agents.a1.guardrails");
     expect(found[0].message).toContain("nonexistent");
   });
 
-  it("reports invalid guardrail reference on task", () => {
+  it("reports invalid guardrail reference on task", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       tasks: {
@@ -328,24 +327,24 @@ describe("checkReferences entity guardrail refs", () => {
       },
       handoff_types: { h: { version: 1, schema: {} }, r: { version: 1, schema: {} } },
     });
-    const diags = checkReferences(dsl);
+    const diags = await referenceDiagnosticsOf(dsl);
     const found = diags.filter((d) => d.code === "entity-guardrail-ref-not-found");
     expect(found).toHaveLength(1);
     expect(found[0].path).toBe("tasks.t1.guardrails");
   });
 
-  it("reports invalid guardrail reference on tool", () => {
+  it("reports invalid guardrail reference on tool", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: { t1: { kind: "cli", invokable_by: ["a1"], guardrails: ["bad"] } },
     });
-    const diags = checkReferences(dsl);
+    const diags = await referenceDiagnosticsOf(dsl);
     const found = diags.filter((d) => d.code === "entity-guardrail-ref-not-found");
     expect(found).toHaveLength(1);
     expect(found[0].path).toBe("tools.t1.guardrails");
   });
 
-  it("reports invalid guardrail reference on artifact", () => {
+  it("reports invalid guardrail reference on artifact", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -355,18 +354,18 @@ describe("checkReferences entity guardrail refs", () => {
         },
       },
     });
-    const diags = checkReferences(dsl);
+    const diags = await referenceDiagnosticsOf(dsl);
     const found = diags.filter((d) => d.code === "entity-guardrail-ref-not-found");
     expect(found).toHaveLength(1);
     expect(found[0].path).toBe("artifacts.art1.guardrails");
   });
 
-  it("passes when guardrail references are valid", () => {
+  it("passes when guardrail references are valid", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const diags = checkReferences(dsl);
+    const diags = await referenceDiagnosticsOf(dsl);
     const found = diags.filter((d) => d.code === "entity-guardrail-ref-not-found");
     expect(found).toHaveLength(0);
   });

@@ -7,8 +7,8 @@ import { stringify, parse as parseYaml } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
 import { loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../config/index.js";
 import { resolve, substituteVars, resolveBound } from "../resolver/index.js";
-import { expandDefaults } from "../ssot/index.js";
-import { validateSchema, checkReferences, validateHandoffSchemas } from "../validator/index.js";
+import { expandDefaults, type Command } from "../ssot/index.js";
+import { validateSchema, checkReferences, validateHandoffSchemas, type DiagnosticMessage, type SchemaValidationResult } from "../validator/index.js";
 import { lint } from "../linter/index.js";
 import {
   renderFromConfig,
@@ -38,6 +38,14 @@ import { buildCoverageReport, formatCoverageText } from "../artifact-coverage/re
 import type { ArtifactCoverageReport } from "../artifact-coverage/types.js";
 
 const DIR_DEFAULT = "agent-contracts.yaml";
+
+/**
+ * The reference diagnostics of a DSL that passed the structure checks: the unresolved references (the Relations of
+ * the Contracts) that `command` reports, then the checks of the values that the references name.
+ */
+function referenceDiagnostics(result: SchemaValidationResult, command: Command): DiagnosticMessage[] {
+  return [...result.references[command], ...checkReferences(result.data!)];
+}
 
 // ─── resolve ────────────────────────────────────────────────────
 
@@ -124,7 +132,7 @@ const handleValidate: CommandHandlers["validate"] = async (dir, opts) => {
           continue;
         }
 
-        const refDiags = checkReferences(schemaResult.data!);
+        const refDiags = referenceDiagnostics(schemaResult, "validate");
         const handoffDiags = validateHandoffSchemas(schemaResult.data!);
         const allDiags = [...refDiags, ...handoffDiags, ...schemaWarnings];
         if (allDiags.length > 0) {
@@ -170,7 +178,7 @@ const handleValidate: CommandHandlers["validate"] = async (dir, opts) => {
       return;
     }
 
-    const refDiags = checkReferences(schemaResult.data!);
+    const refDiags = referenceDiagnostics(schemaResult, "validate");
     const handoffDiags = validateHandoffSchemas(schemaResult.data!);
     const allDiags = [...refDiags, ...handoffDiags, ...schemaWarnings];
     const hasWarnings = allDiags.some(
@@ -230,7 +238,7 @@ const handleLint: CommandHandlers["lint"] = async (dir, opts) => {
         }
 
         const tsDiagnostics = lint(schemaResult.data!);
-        const refDiags = checkReferences(schemaResult.data!);
+        const refDiags = referenceDiagnostics(schemaResult, "lint");
         const diagnostics = [...tsDiagnostics, ...refDiags, ...schemaWarnings];
         if (diagnostics.length > 0) {
           allClean = false;
@@ -272,7 +280,7 @@ const handleLint: CommandHandlers["lint"] = async (dir, opts) => {
     }
 
     const tsDiagnostics = lint(schemaResult.data!);
-    const refDiags = checkReferences(schemaResult.data!);
+    const refDiags = referenceDiagnostics(schemaResult, "lint");
     const diagnostics = [...tsDiagnostics, ...refDiags, ...schemaWarnings];
     if (diagnostics.length > 0) {
       const output = formatDiagnostics(diagnostics, {
@@ -351,7 +359,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
           continue;
         }
 
-        const refDiags = checkReferences(schemaResult.data!);
+        const refDiags = referenceDiagnostics(schemaResult, "validate");
         const handoffDiags = validateHandoffSchemas(schemaResult.data!);
         const allRefDiags = [...refDiags, ...handoffDiags, ...schemaWarnings];
         if (allRefDiags.length > 0) {
@@ -438,7 +446,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
       return;
     }
 
-    const refDiags = checkReferences(schemaResult.data!);
+    const refDiags = referenceDiagnostics(schemaResult, "validate");
     const handoffDiags = validateHandoffSchemas(schemaResult.data!);
     const allRefDiags = [...refDiags, ...handoffDiags, ...schemaWarnings];
     if (allRefDiags.length > 0) {
