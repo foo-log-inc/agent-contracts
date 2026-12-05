@@ -467,7 +467,7 @@ export function buildArtifactContext(
     const steps = task.execution_steps ?? [];
     for (const step of steps) {
       if (
-        (step as unknown as Record<string, unknown>)["produces_artifact"] === artifactId
+        step.produces_artifact === artifactId
       ) {
         createdInWorkflows.push(task.workflow);
         break;

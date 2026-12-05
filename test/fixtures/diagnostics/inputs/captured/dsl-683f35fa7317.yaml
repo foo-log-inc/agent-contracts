@@ -50,7 +50,7 @@ tools:
     output_artifacts: []
     invokable_by:
       - a1
-    cli_contract: /Users/ogawa/Work/my-libs/.lead-records/contracts-common-1204/agent-stage1234/tmp.1BXwzN1E9t/capture/test/fixtures/cli-contracts/speckeeper-cli-contract.yaml
+    cli_contract: ../cli-contracts/speckeeper-cli-contract.yaml
     artifact_bindings:
       spec-source: spec
     side_effects: []

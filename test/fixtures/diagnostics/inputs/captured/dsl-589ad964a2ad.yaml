@@ -36,7 +36,7 @@ tools:
     kind: component
     invokable_by:
       - a1
-    component_contract: /Users/ogawa/Work/my-libs/.lead-records/contracts-common-1204/agent-stage1234/tmp.1BXwzN1E9t/capture/test/fixtures/component-contracts/review-component.yaml
+    component_contract: ../component-contracts/review-component.yaml
     command: review
     artifact_bindings:
       source-diff: diff

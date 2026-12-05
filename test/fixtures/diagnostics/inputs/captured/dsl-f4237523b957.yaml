@@ -50,7 +50,7 @@ tools:
     output_artifacts: []
     invokable_by:
       - a1
-    component_contract: /Users/ogawa/Work/my-libs/.lead-records/contracts-common-1204/agent-stage1234/tmp.1BXwzN1E9t/capture/test/fixtures/component-contracts/review-component.yaml
+    component_contract: ../component-contracts/review-component.yaml
     artifact_bindings:
       source-diff: diff
       review-report: report

@@ -1,0 +1,1832 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "version",
+    "system"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "extends": {
+      "type": "string"
+    },
+    "system": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/System"
+        }
+      ]
+    },
+    "agents": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/Agent"
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/Task"
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/Artifact"
+      }
+    },
+    "tools": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/Tool"
+      }
+    },
+    "validations": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/Validation"
+      }
+    },
+    "handoff_types": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/HandoffType"
+      }
+    },
+    "team_interface": {
+      "type": "object",
+      "required": [
+        "version"
+      ],
+      "properties": {
+        "version": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string"
+        },
+        "accepts": {
+          "type": "object",
+          "required": [
+            "workflows"
+          ],
+          "properties": {
+            "workflows": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/TeamInterfaceAcceptWorkflow"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        "exposes": {
+          "type": "object",
+          "required": [
+            "artifacts"
+          ],
+          "properties": {
+            "artifacts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "imports": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/TeamImport"
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/Workflow"
+      }
+    },
+    "policies": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/Policy"
+      }
+    },
+    "guardrails": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/Guardrail"
+      }
+    },
+    "guardrail_policies": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": {
+        "$ref": "#/$defs/GuardrailPolicy"
+      }
+    },
+    "components": {
+      "type": "object",
+      "default": {
+        "schemas": {}
+      },
+      "properties": {
+        "schemas": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "object"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "extensions": {
+      "type": "object",
+      "default": {},
+      "patternProperties": {
+        "^x-": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/XExtensionDecl"
+            }
+          ]
+        }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "not": {},
+        "allOf": [
+          {
+            "$ref": "#/$defs/XExtensionDecl"
+          }
+        ]
+      }
+    },
+    "extensions_strict": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Agent": {
+      "type": "object",
+      "required": [
+        "role_name",
+        "purpose"
+      ],
+      "properties": {
+        "role_name": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "own_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "can_read_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "can_write_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "can_execute_tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "can_perform_validations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "can_invoke_agents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "can_return_handoffs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "dispatch_only": {
+          "type": "boolean"
+        },
+        "mode": {
+          "enum": [
+            "read-only",
+            "read-write"
+          ]
+        },
+        "responsibilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          }
+        },
+        "anti_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "escalation_criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EscalationCriterion"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "list": {
+                "enum": [
+                  "agents",
+                  "workflow",
+                  "validations",
+                  "guardrails"
+                ]
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false
+          }
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Prerequisite"
+          }
+        },
+        "guardrails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "memory": {
+          "type": "object",
+          "properties": {
+            "resumable": {
+              "type": "boolean"
+            },
+            "ref_required": {
+              "type": "boolean"
+            },
+            "emits_memory_ref": {
+              "type": "boolean"
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Artifact": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "producers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "editors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "consumers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "required_validations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "visibility": {
+          "type": "string"
+        },
+        "classification": {
+          "type": "string"
+        },
+        "guardrails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "authority": {
+          "enum": [
+            "canonical",
+            "derived",
+            "generated",
+            "control"
+          ]
+        },
+        "path_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "manual_edit": {
+          "enum": [
+            "allowed",
+            "discouraged",
+            "forbidden"
+          ]
+        },
+        "change_control": {
+          "enum": [
+            "none",
+            "approval-required",
+            "regeneration-required"
+          ]
+        },
+        "derived_from": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Command": {
+      "type": "object",
+      "required": [
+        "command",
+        "category"
+      ],
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "reads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "writes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "purpose": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "EscalationCriterion": {
+      "type": "object",
+      "required": [
+        "condition",
+        "action"
+      ],
+      "properties": {
+        "condition": {
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "stop_and_report",
+            "report_to_architect",
+            "wait_for_approval"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "ExecutionStep": {
+      "type": "object",
+      "required": [
+        "id",
+        "action"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "abort_on_failure": {
+          "type": "boolean"
+        },
+        "uses_tool": {
+          "type": "string"
+        },
+        "produces_artifact": {
+          "type": "string"
+        },
+        "reads_artifact": {
+          "type": "string"
+        },
+        "validates_artifact": {
+          "type": "string"
+        },
+        "validation_kind": {
+          "enum": [
+            "schema",
+            "mechanical",
+            "semantic",
+            "approval",
+            "provenance",
+            "traceability",
+            "fidelity"
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skip_condition": {
+          "type": "string"
+        },
+        "wait_for_approval": {
+          "type": "boolean"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Guardrail": {
+      "type": "object",
+      "required": [
+        "description",
+        "scope"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "agents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tasks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "artifacts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "workflows": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "exemptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "GuardrailPolicy": {
+      "type": "object",
+      "required": [
+        "rules"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "guardrail",
+              "severity",
+              "action"
+            ],
+            "properties": {
+              "guardrail": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "mandatory",
+                  "warning",
+                  "info"
+                ]
+              },
+              "action": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "block",
+                      "warn",
+                      "shadow",
+                      "info"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "default",
+                      "when"
+                    ],
+                    "properties": {
+                      "default": {
+                        "enum": [
+                          "block",
+                          "warn",
+                          "shadow",
+                          "info"
+                        ]
+                      },
+                      "when": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "enum": [
+                            "block",
+                            "warn",
+                            "shadow",
+                            "info"
+                          ]
+                        }
+                      }
+                    },
+                    "patternProperties": {
+                      "^x-": {}
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "allow_override": {
+                "type": "boolean",
+                "default": false
+              },
+              "override_requires": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "escalation": {
+                "type": "object",
+                "required": [
+                  "target"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "string"
+                  },
+                  "condition": {
+                    "type": "string"
+                  }
+                },
+                "patternProperties": {
+                  "^x-": {}
+                },
+                "additionalProperties": false
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "HandoffType": {
+      "type": "object",
+      "required": [
+        "version",
+        "schema"
+      ],
+      "properties": {
+        "version": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "object"
+        },
+        "example": {
+          "type": "object"
+        },
+        "target_agent": {
+          "type": "string"
+        },
+        "workflow_phase": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Policy": {
+      "type": "object",
+      "required": [
+        "when"
+      ],
+      "properties": {
+        "when": {
+          "type": "object",
+          "properties": {
+            "artifact_type": {
+              "type": "string"
+            },
+            "workflow": {
+              "type": "string"
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        "requires_validations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Prerequisite": {
+      "type": "object",
+      "required": [
+        "action",
+        "target",
+        "required"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "read",
+            "execute"
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Rule": {
+      "type": "object",
+      "required": [
+        "id",
+        "description",
+        "severity"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "mandatory",
+            "recommended",
+            "optional"
+          ]
+        },
+        "detection_method": {
+          "type": "string"
+        },
+        "escalation": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "System": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "default_workflow_order"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "default_workflow_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "list": {
+                "enum": [
+                  "agents",
+                  "workflow",
+                  "validations",
+                  "guardrails"
+                ]
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false
+          }
+        },
+        "context_loading": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Task": {
+      "type": "object",
+      "required": [
+        "description",
+        "target_agent",
+        "workflow",
+        "input_artifacts",
+        "invocation_handoff",
+        "result_handoff"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "target_agent": {
+          "type": "string"
+        },
+        "allowed_from_agents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "workflow": {
+          "type": "string"
+        },
+        "input_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "invocation_handoff": {
+          "type": "string"
+        },
+        "result_handoff": {
+          "type": "string"
+        },
+        "default_priority": {
+          "type": "string"
+        },
+        "responsibilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "execution_steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExecutionStep"
+          }
+        },
+        "completion_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          }
+        },
+        "anti_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "escalation_criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EscalationCriterion"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "list": {
+                "enum": [
+                  "agents",
+                  "workflow",
+                  "validations",
+                  "guardrails"
+                ]
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false
+          }
+        },
+        "validations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "guardrails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "model_class": {
+          "description": "Capability class of the agent that performs a task or evaluates a gate.",
+          "enum": [
+            "fast",
+            "standard",
+            "thinking"
+          ]
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "TeamImport": {
+      "type": "object",
+      "required": [
+        "interface"
+      ],
+      "properties": {
+        "interface": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "TeamInterfaceAcceptWorkflow": {
+      "type": "object",
+      "required": [
+        "input_handoff",
+        "output_handoff"
+      ],
+      "properties": {
+        "internal_workflow": {
+          "type": "string"
+        },
+        "input_handoff": {
+          "type": "string"
+        },
+        "output_handoff": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Tool": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "extends": {
+          "type": "string"
+        },
+        "command": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "input_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "output_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "invokable_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "cli_contract": {
+          "type": "string"
+        },
+        "component_contract": {
+          "type": "string"
+        },
+        "artifact_bindings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "side_effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "commands": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Command"
+          }
+        },
+        "guardrails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Validation": {
+      "type": "object",
+      "required": [
+        "target_artifact",
+        "kind",
+        "blocking"
+      ],
+      "properties": {
+        "target_artifact": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "schema",
+            "mechanical",
+            "semantic",
+            "approval",
+            "provenance",
+            "traceability",
+            "fidelity"
+          ]
+        },
+        "executor_type": {
+          "enum": [
+            "tool",
+            "agent"
+          ]
+        },
+        "executor": {
+          "type": "string"
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "produces_evidence": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "Workflow": {
+      "type": "object",
+      "required": [
+        "steps"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "entry_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorkflowStep"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "list": {
+                "enum": [
+                  "agents",
+                  "workflow",
+                  "validations",
+                  "guardrails"
+                ]
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false
+          }
+        },
+        "external_participants": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "actor",
+                  "participant"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "WorkflowStep": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "task",
+            "from_agent"
+          ],
+          "properties": {
+            "type": {
+              "const": "delegate"
+            },
+            "description": {
+              "type": "string"
+            },
+            "task": {
+              "type": "string"
+            },
+            "from_agent": {
+              "type": "string"
+            },
+            "group": {
+              "type": "string"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "max_retries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_follow_ups": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retry": {
+              "type": "object",
+              "required": [
+                "condition",
+                "fix_task"
+              ],
+              "properties": {
+                "condition": {
+                  "type": "string"
+                },
+                "fix_task": {
+                  "type": "string"
+                },
+                "revalidate_task": {
+                  "type": "string"
+                }
+              },
+              "patternProperties": {
+                "^x-": {}
+              },
+              "additionalProperties": false
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "gate_kind"
+          ],
+          "properties": {
+            "type": {
+              "const": "gate"
+            },
+            "description": {
+              "type": "string"
+            },
+            "gate_kind": {
+              "type": "string"
+            },
+            "model_class": {
+              "description": "Capability class of the agent that performs a task or evaluates a gate.",
+              "enum": [
+                "fast",
+                "standard",
+                "thinking"
+              ]
+            },
+            "group": {
+              "type": "string"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Deprecated; use delegate for task execution and gate for review steps.",
+          "type": "object",
+          "required": [
+            "type",
+            "handoff_kind"
+          ],
+          "properties": {
+            "type": {
+              "const": "handoff"
+            },
+            "description": {
+              "type": "string"
+            },
+            "handoff_kind": {
+              "type": "string"
+            },
+            "task": {
+              "type": "string"
+            },
+            "from_agent": {
+              "type": "string"
+            },
+            "group": {
+              "type": "string"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "retry": {
+              "type": "object",
+              "required": [
+                "condition",
+                "fix_task"
+              ],
+              "properties": {
+                "condition": {
+                  "type": "string"
+                },
+                "fix_task": {
+                  "type": "string"
+                },
+                "revalidate_task": {
+                  "type": "string"
+                }
+              },
+              "patternProperties": {
+                "^x-": {}
+              },
+              "additionalProperties": false
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Deprecated; use task.validations instead.",
+          "type": "object",
+          "required": [
+            "type",
+            "validation"
+          ],
+          "properties": {
+            "type": {
+              "const": "validation"
+            },
+            "description": {
+              "type": "string"
+            },
+            "validation": {
+              "type": "string"
+            },
+            "group": {
+              "type": "string"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "branches"
+          ],
+          "not": {
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "routing_key"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "on"
+                  ]
+                }
+              }
+            ]
+          },
+          "properties": {
+            "type": {
+              "const": "decision"
+            },
+            "description": {
+              "type": "string"
+            },
+            "on": {
+              "type": "string",
+              "description": "Deprecated; use routing_key."
+            },
+            "routing_key": {
+              "type": "string"
+            },
+            "branches": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "group": {
+              "type": "string"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "to_team",
+            "workflow",
+            "handoff",
+            "expects"
+          ],
+          "properties": {
+            "type": {
+              "const": "team_task"
+            },
+            "description": {
+              "type": "string"
+            },
+            "to_team": {
+              "type": "string"
+            },
+            "workflow": {
+              "type": "string"
+            },
+            "handoff": {
+              "type": "string"
+            },
+            "expects": {
+              "type": "string"
+            },
+            "group": {
+              "type": "string"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "A verification step that loops back to an earlier step until the goal converges.",
+          "type": "object",
+          "required": [
+            "type",
+            "task",
+            "from_agent",
+            "loop_to",
+            "max_iterations"
+          ],
+          "properties": {
+            "type": {
+              "const": "evaluate"
+            },
+            "description": {
+              "type": "string"
+            },
+            "task": {
+              "type": "string"
+            },
+            "from_agent": {
+              "type": "string"
+            },
+            "evaluator_agent": {
+              "type": "string"
+            },
+            "loop_to": {
+              "type": "string"
+            },
+            "max_iterations": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "inject_as": {
+              "type": "string"
+            },
+            "on_exhausted": {
+              "enum": [
+                "fail_partial",
+                "escalate",
+                "abort"
+              ]
+            },
+            "group": {
+              "type": "string"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "XExtensionDecl": {
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "items": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "root",
+              "system",
+              "agent",
+              "task",
+              "execution_step",
+              "artifact",
+              "tool",
+              "tool_command",
+              "validation",
+              "handoff_type",
+              "workflow",
+              "workflow_step",
+              "policy",
+              "guardrail",
+              "guardrail_policy",
+              "rule",
+              "escalation_criterion",
+              "prerequisite"
+            ]
+          }
+        },
+        "schema": {
+          "type": "object"
+        },
+        "required": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    }
+  }
+}

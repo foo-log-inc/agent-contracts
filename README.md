@@ -360,7 +360,7 @@ Design regressions become testable.
 * **`resolve --expand-defaults`** to materialize all defaults of the Contract Schemas in output
 * **DSL completeness scoring** with 7 dimensions, text/JSON output, and `--threshold` CI gate
 * **LLM-based semantic audit** — design coherence, prompt fidelity, and completeness checks via Claude, OpenAI, Gemini, or Cursor adapters
-* **JSON Schema for editor support and external tooling**
+* **JSON Schema for editor support and external tooling** — `schemas/dsl.schema.json` is generated from the Contracts in `contracts/` by `npm run schema:generate` (`ssot-contracts schema --contract agent.dsl`); `npm run schema:check` verifies that the committed file is current
 * **CI-friendly workflow checks**
 
 ---

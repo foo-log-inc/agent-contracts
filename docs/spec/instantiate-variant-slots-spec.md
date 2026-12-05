@@ -257,7 +257,7 @@ resolveToolExtends (tools map 内の extends chain)
   ↓
 substituteVars (${vars.*} 置換)
   ↓
-expandDefaults (optional — Zod defaults を展開)
+expandDefaults (optional — Contract の default と compose.defaults が与える既定値を展開)
   ↓
 → Resolved DSL（agent-contracts 単体の完全定義）
 ```
