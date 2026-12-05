@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 import { lint } from "../../src/linter/linter.js";
 import { validationCoverageRule } from "../../src/linter/rules/validation-coverage.js";
 import { toolExecutionRule } from "../../src/linter/rules/tool-execution.js";
@@ -18,11 +19,11 @@ const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 
 function loadDsl(rel: string): Dsl {
   const data = parseYaml(readFileSync(join(fixturesDir, rel), "utf8"));
-  return DslSchema.parse(data);
+  return dslOf(data);
 }
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     ...partial,
@@ -341,7 +342,7 @@ describe("taskAgentBindingRule", () => {
 
 describe("mergeIntegrityRule", () => {
   it("detects duplicate phases in default_workflow_order", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement", "implement"] },
     });

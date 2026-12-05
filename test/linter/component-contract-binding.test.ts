@@ -1,13 +1,14 @@
 import { resolve, join } from "node:path";
 import { describe, it, expect } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 import { componentContractBindingRule } from "../../src/linter/rules/component-contract-binding.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 const reviewComponent = join(fixturesDir, "component-contracts/review-component.yaml");
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     ...partial,

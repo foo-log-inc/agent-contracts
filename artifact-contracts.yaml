@@ -62,6 +62,12 @@ artifacts:
     authority: canonical
     path_patterns: ["src/validator/**/*.ts"]
 
+  ssot-module:
+    type: source
+    description: "The route to ssot-contracts — checks a document against the Contracts and reads it with the defaults of their Schemas"
+    authority: canonical
+    path_patterns: ["src/ssot/**/*.ts"]
+
   linter-module:
     type: source
     description: "Semantic lint rules"

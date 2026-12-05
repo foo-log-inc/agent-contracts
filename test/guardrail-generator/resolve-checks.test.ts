@@ -1,14 +1,10 @@
 import { describe, it, expect } from "vitest";
-import {
-  DslSchema,
-  type Dsl,
-  type SoftwareBinding,
-  type GuardrailPolicy,
-} from "../../src/schema/index.js";
+import { type Dsl, type SoftwareBinding, type GuardrailPolicy } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 import { resolveChecks } from "../../src/guardrail-generator/resolve-checks.js";
 
 function makeDsl(overrides: Partial<Dsl>): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "sys", name: "Sys", default_workflow_order: [] },
     agents: {},

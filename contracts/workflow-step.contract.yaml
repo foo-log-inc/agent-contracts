@@ -1,7 +1,7 @@
 id: agent.workflow-step
 version: 1.0.0
 typeName: WorkflowStep
-authority: A step of a workflow. The `type` member selects the shape of the step.
+authority: A step of a workflow. The `type` member selects the shape of the step; only the shape of that type is checked, so that a fault is reported once, at the member that carries it.
 schema:
   $defs:
     retry:
@@ -13,101 +13,138 @@ schema:
         revalidate_task: { type: string }
       patternProperties: { "^x-": {} }
       additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
   type: object
   required: [type]
-  oneOf:
-    - type: object
-      required: [type, task, from_agent]
-      properties:
-        type: { const: delegate }
-        description: { type: string }
-        task: { type: string }
-        from_agent: { type: string }
-        group: { type: string }
-        depends_on: { type: array, items: { type: string } }
-        max_retries: { type: integer, minimum: 0 }
-        max_follow_ups: { type: integer, minimum: 0 }
-        retry: { $ref: "#/$defs/retry" }
-      patternProperties: { "^x-": {} }
-      additionalProperties: false
-    - type: object
-      required: [type, gate_kind]
-      properties:
-        type: { const: gate }
-        description: { type: string }
-        gate_kind: { type: string }
-        model_class: { $ref: "common.yaml#/$defs/modelClass" }
-        group: { type: string }
-        depends_on: { type: array, items: { type: string } }
-      patternProperties: { "^x-": {} }
-      additionalProperties: false
-    - description: Deprecated; use delegate for task execution and gate for review steps.
-      type: object
-      required: [type, handoff_kind]
-      properties:
-        type: { const: handoff }
-        description: { type: string }
-        handoff_kind: { type: string }
-        task: { type: string }
-        from_agent: { type: string }
-        group: { type: string }
-        depends_on: { type: array, items: { type: string } }
-        retry: { $ref: "#/$defs/retry" }
-      patternProperties: { "^x-": {} }
-      additionalProperties: false
-    - description: Deprecated; use task.validations instead.
-      type: object
-      required: [type, validation]
-      properties:
-        type: { const: validation }
-        description: { type: string }
-        validation: { type: string }
-        group: { type: string }
-        depends_on: { type: array, items: { type: string } }
-      patternProperties: { "^x-": {} }
-      additionalProperties: false
-    - type: object
-      required: [type, branches]
-      anyOf:
-        - { required: [routing_key] }
-        - { required: [on] }
-      properties:
-        type: { const: decision }
-        description: { type: string }
-        on: { type: string, description: "Deprecated; use routing_key." }
-        routing_key: { type: string }
-        branches: { type: object, additionalProperties: { type: array, items: { type: string } } }
-        group: { type: string }
-        depends_on: { type: array, items: { type: string } }
-      patternProperties: { "^x-": {} }
-      additionalProperties: false
-    - type: object
-      required: [type, to_team, workflow, handoff, expects]
-      properties:
-        type: { const: team_task }
-        description: { type: string }
-        to_team: { type: string }
-        workflow: { type: string }
-        handoff: { type: string }
-        expects: { type: string }
-        group: { type: string }
-        depends_on: { type: array, items: { type: string } }
-      patternProperties: { "^x-": {} }
-      additionalProperties: false
-    - description: A verification step that loops back to an earlier step until the goal converges.
-      type: object
-      required: [type, task, from_agent, loop_to, max_iterations]
-      properties:
-        type: { const: evaluate }
-        description: { type: string }
-        task: { type: string }
-        from_agent: { type: string }
-        evaluator_agent: { type: string }
-        loop_to: { type: string }
-        max_iterations: { type: integer, minimum: 1, maximum: 10 }
-        inject_as: { type: string }
-        on_exhausted: { enum: [fail_partial, escalate, abort] }
-        group: { type: string }
-        depends_on: { type: array, items: { type: string } }
-      patternProperties: { "^x-": {} }
-      additionalProperties: false
+  properties:
+    type: { enum: [delegate, gate, handoff, validation, decision, team_task, evaluate] }
+  # `allOf` and `if` only summarize the faults of the shape of the type, which are reported one by one: they are information.
+  x-ssot-violation: { keyword: allOf, severity: info }
+  allOf:
+    - if: { required: [type], properties: { type: { const: delegate } } }
+      x-ssot-violation: { keyword: if, severity: info }
+      then:
+        type: object
+        required: [type, task, from_agent]
+        properties:
+          type: { const: delegate }
+          description: { type: string }
+          task: { type: string }
+          from_agent: { type: string }
+          group: { type: string }
+          depends_on: { type: array, items: { type: string } }
+          max_retries: { type: integer, minimum: 0 }
+          max_follow_ups: { type: integer, minimum: 0 }
+          retry: { $ref: "#/$defs/retry" }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+    - if: { required: [type], properties: { type: { const: gate } } }
+      x-ssot-violation: { keyword: if, severity: info }
+      then:
+        type: object
+        required: [type, gate_kind]
+        properties:
+          type: { const: gate }
+          description: { type: string }
+          gate_kind: { type: string }
+          model_class: { $ref: "common.yaml#/$defs/modelClass" }
+          group: { type: string }
+          depends_on: { type: array, items: { type: string } }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+    - if: { required: [type], properties: { type: { const: handoff } } }
+      x-ssot-violation: { keyword: if, severity: info }
+      then:
+        description: Deprecated; use delegate for task execution and gate for review steps.
+        type: object
+        required: [type, handoff_kind]
+        properties:
+          type: { const: handoff }
+          description: { type: string }
+          handoff_kind: { type: string }
+          task: { type: string }
+          from_agent: { type: string }
+          group: { type: string }
+          depends_on: { type: array, items: { type: string } }
+          retry: { $ref: "#/$defs/retry" }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+    - if: { required: [type], properties: { type: { const: validation } } }
+      x-ssot-violation: { keyword: if, severity: info }
+      then:
+        description: Deprecated; use task.validations instead.
+        type: object
+        required: [type, validation]
+        properties:
+          type: { const: validation }
+          description: { type: string }
+          validation: { type: string }
+          group: { type: string }
+          depends_on: { type: array, items: { type: string } }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+    - if: { required: [type], properties: { type: { const: decision } } }
+      x-ssot-violation: { keyword: if, severity: info }
+      then:
+        type: object
+        required: [type, branches]
+        # `routing_key` (or the deprecated `on`) names the key that selects a branch: a decision without either routes nothing.
+        not:
+          allOf:
+            - { not: { required: [routing_key] } }
+            - { not: { required: [on] } }
+        properties:
+          type: { const: decision }
+          description: { type: string }
+          on: { type: string, description: "Deprecated; use routing_key." }
+          routing_key: { type: string }
+          branches: { type: object, additionalProperties: { type: array, items: { type: string } } }
+          group: { type: string }
+          depends_on: { type: array, items: { type: string } }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+        x-ssot-violation:
+          - { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+          - { keyword: not, code: decision-missing-routing-key, message: 'Decision step requires "routing_key" (or deprecated "on"). Prefer "routing_key".' }
+    - if: { required: [type], properties: { type: { const: team_task } } }
+      x-ssot-violation: { keyword: if, severity: info }
+      then:
+        type: object
+        required: [type, to_team, workflow, handoff, expects]
+        properties:
+          type: { const: team_task }
+          description: { type: string }
+          to_team: { type: string }
+          workflow: { type: string }
+          handoff: { type: string }
+          expects: { type: string }
+          group: { type: string }
+          depends_on: { type: array, items: { type: string } }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+    - if: { required: [type], properties: { type: { const: evaluate } } }
+      x-ssot-violation: { keyword: if, severity: info }
+      then:
+        description: A verification step that loops back to an earlier step until the goal converges.
+        type: object
+        required: [type, task, from_agent, loop_to, max_iterations]
+        properties:
+          type: { const: evaluate }
+          description: { type: string }
+          task: { type: string }
+          from_agent: { type: string }
+          evaluator_agent: { type: string }
+          loop_to: { type: string }
+          max_iterations: { type: integer, minimum: 1, maximum: 10 }
+          inject_as: { type: string }
+          on_exhausted: { enum: [fail_partial, escalate, abort] }
+          group: { type: string }
+          depends_on: { type: array, items: { type: string } }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }

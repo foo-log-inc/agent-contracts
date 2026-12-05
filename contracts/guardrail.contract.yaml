@@ -17,8 +17,10 @@ schema:
         workflows: { type: array, items: { type: string } }
       patternProperties: { "^x-": {} }
       additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
     rationale: { type: string }
     tags: { type: array, items: { type: string }, default: [] }
     exemptions: { type: array, items: { type: string } }
   patternProperties: { "^x-": {} }
   additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }

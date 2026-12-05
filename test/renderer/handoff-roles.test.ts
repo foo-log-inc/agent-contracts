@@ -2,7 +2,8 @@ import { readFileSync, rmSync, existsSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, it, expect, afterAll } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 import { buildPerAgentContext } from "../../src/renderer/context.js";
 import { renderFromConfig } from "../../src/renderer/renderer.js";
 import type { ResolvedRenderTarget } from "../../src/config/types.js";
@@ -17,7 +18,7 @@ afterAll(() => {
 });
 
 function makeDsl(): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["impl"] },
     components: {

@@ -17,12 +17,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { LoadedBinding } from "../../src/config/binding-loader.js";
 import type { ResolvedConfig } from "../../src/config/types.js";
 import { generateGuardrails } from "../../src/guardrail-generator/generator.js";
-import {
-  DslSchema,
-  SoftwareBindingSchema,
-  type Dsl,
-  type SoftwareBinding,
-} from "../../src/schema/index.js";
+import { SoftwareBindingSchema, type Dsl, type SoftwareBinding } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -41,7 +37,7 @@ async function newTmpDir(): Promise<string> {
 }
 
 function minimalDsl(overrides: Partial<Record<string, unknown>> = {}): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "sys", name: "System", default_workflow_order: [] },
     guardrails: { gr1: { description: "g1", scope: {} } },

@@ -3,7 +3,8 @@ import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 import { buildGlobalContext, buildPerAgentContext, buildWorkflowContext } from "../../src/renderer/context.js";
 import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";
 import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
@@ -22,7 +23,7 @@ beforeAll(() => {
   const data = parseYaml(
     readFileSync(join(fixturesDir, "full/agent-contracts.yaml"), "utf8"),
   );
-  fullDsl = DslSchema.parse(data);
+  fullDsl = dslOf(data);
 });
 
 afterAll(() => {
@@ -68,7 +69,7 @@ describe("buildPerAgentContext", () => {
   });
 
   it("preserves example field on relatedHandoffTypes entries", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: {
@@ -97,7 +98,7 @@ describe("buildPerAgentContext", () => {
   });
 
   it("extractSchemaFieldNames handles allOf schemas", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: {
@@ -158,7 +159,7 @@ describe("buildPerAgentContext", () => {
   });
 
   it("rules merge: task rule with same id overrides agent rule", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: {
@@ -305,7 +306,7 @@ describe("renderFromConfig", () => {
   });
 
   it("omits relatedArtifacts section when agent has no related artifacts", async () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: { a1: { role_name: "R", purpose: "P" } },
@@ -400,7 +401,7 @@ describe("skip_empty", () => {
     }
   });
 
-  const dslWithXScript = DslSchema.parse({
+  const dslWithXScript = dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["w"] },
     agents: {
@@ -560,7 +561,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("includes description in workflow Note when present", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["build"] },
       agents: {
@@ -598,7 +599,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("handles handoff step without task (task-less handoff)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["flow"] },
       agents: {
@@ -619,7 +620,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits external_participants as actor/participant in External box", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["flow"] },
       agents: {
@@ -665,7 +666,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits par block for grouped steps", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["audit"] },
       agents: {
@@ -710,7 +711,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits delegate step with task and result arrows", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["build"] },
       agents: {
@@ -750,7 +751,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits gate step as self-note on last from_agent", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["review"] },
       agents: {
@@ -790,7 +791,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits retry block for delegate step", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["build"] },
       agents: {
@@ -828,7 +829,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits par block for grouped delegate steps", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["audit"] },
       agents: {
@@ -881,7 +882,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("separates read-only agents into Audit box", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["check"] },
       agents: {
@@ -934,7 +935,7 @@ describe("generateOverviewFlowchart", () => {
 
 describe("linter: artifact-ownership", () => {
   it("warns when agent produces artifact but is not in producers/editors", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
       agents: {
@@ -968,7 +969,7 @@ describe("linter: artifact-ownership", () => {
 
 describe("linter: tool-commands", () => {
   it("errors when command reads non-existent artifact", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
       agents: {
@@ -992,7 +993,7 @@ describe("linter: tool-commands", () => {
   });
 
   it("warns when command writes artifact not in output_artifacts", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
       agents: {
@@ -1026,7 +1027,7 @@ describe("renderFromConfig with bindings", () => {
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "{{#if guardrailEnforcement}}HAS_ENFORCEMENT{{else}}NO_ENFORCEMENT{{/if}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       guardrails: {
@@ -1070,7 +1071,7 @@ describe("renderFromConfig with bindings", () => {
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "{{#if guardrailEnforcement}}HAS{{else}}NONE{{/if}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     });
@@ -1093,7 +1094,7 @@ describe("guardrailCoverageMatrix helper", () => {
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "{{{guardrailCoverageMatrix}}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       guardrails: {
@@ -1130,7 +1131,7 @@ describe("guardrailCoverageMatrix helper", () => {
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "START{{{guardrailCoverageMatrix}}}END", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     });
@@ -1234,7 +1235,7 @@ describe("renderFromConfig output path containment", () => {
   });
 
   it("fails without writing outside the output pattern prefix", async () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       agents: { "../escaped/dummy": { role_name: "D", purpose: "P" } },
@@ -1264,7 +1265,7 @@ describe("renderFromConfig dryRun", () => {
   });
 
   it("does not delete an existing file for skip_empty", async () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       agents: { dev: { role_name: "Dev", purpose: "P", can_execute_tools: ["without-script"] } },
@@ -1303,7 +1304,7 @@ describe("renderFromConfig - unresolved path skipping", () => {
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "content for {{agent.id}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       agents: {
@@ -1330,7 +1331,7 @@ describe("renderFromConfig - unresolved path skipping", () => {
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "hi {{agent.id}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       agents: {

@@ -1,11 +1,9 @@
-import Handlebars from "handlebars";
 import type { Helper } from "ssot-contracts/render";
 import type { Dsl } from "../schema/index.js";
 import { resolveAllOf } from "../schema/index.js";
 import { buildWorkflowContext } from "../renderer/context.js";
 import { generateSequenceDiagram } from "../renderer/sequence-diagram.js";
 import { generateOverviewFlowchart } from "../renderer/overview-flowchart.js";
-import { toYamlString, toJsonString, toYamlFrontmatter } from "../renderer/serialization.js";
 import { resolveHandoffPayload, buildHandoffEnvelope } from "../renderer/handoff-payload.js";
 
 /**
@@ -17,15 +15,6 @@ export const templateHelpers: Record<string, Helper> = {};
 function registerHelper(name: string, helper: Helper): void {
   templateHelpers[name] = helper;
 }
-
-registerHelper("eq", (a: unknown, b: unknown) => a === b);
-
-registerHelper("notEmpty", (obj: unknown) => {
-  if (!obj || typeof obj !== "object") return false;
-  return Object.keys(obj as Record<string, unknown>).length > 0;
-});
-
-registerHelper("inc", (val: number) => val + 1);
 
 interface PayloadFieldInfo {
   name: string;
@@ -57,18 +46,6 @@ registerHelper(
   },
 );
 
-registerHelper("yamlBlock", (obj: unknown): string => {
-  return toYamlString(obj);
-});
-
-registerHelper("jsonBlock", (obj: unknown): string => {
-  return toJsonString(obj);
-});
-
-registerHelper("yamlFrontmatter", (obj: unknown): string => {
-  return toYamlFrontmatter(obj);
-});
-
 registerHelper(
   "handoffPayload",
   (handoffType: Record<string, unknown> | null | undefined) => {
@@ -89,20 +66,6 @@ registerHelper(
 );
 
 registerHelper(
-  "join",
-  (arr: unknown, separator: unknown): string => {
-    if (!Array.isArray(arr)) return "";
-    const sep = typeof separator === "string" ? separator : ", ";
-    return arr.join(sep);
-  },
-);
-
-registerHelper("contains", (arr: unknown, value: unknown): boolean => {
-  if (!Array.isArray(arr)) return false;
-  return arr.includes(value);
-});
-
-registerHelper(
   "groupBy",
   (arr: unknown, key: string): Record<string, unknown[]> => {
     if (!Array.isArray(arr)) return {};
@@ -118,22 +81,6 @@ registerHelper(
 );
 
 registerHelper(
-  "keys",
-  (obj: unknown): string[] => {
-    if (!obj || typeof obj !== "object") return [];
-    return Object.keys(obj as Record<string, unknown>);
-  },
-);
-
-registerHelper(
-  "values",
-  (obj: unknown): unknown[] => {
-    if (!obj || typeof obj !== "object") return [];
-    return Object.values(obj as Record<string, unknown>);
-  },
-);
-
-registerHelper(
   "filterByField",
   (arr: unknown, field: string, value: unknown): unknown[] => {
     if (!Array.isArray(arr)) return [];
@@ -142,35 +89,6 @@ registerHelper(
     );
   },
 );
-
-registerHelper("not", (value: unknown): boolean => !value);
-
-registerHelper("or", (...args: unknown[]): boolean => {
-  const _options = args.pop();
-  return args.some((a) => !!a);
-});
-
-registerHelper("coalesce", (...args: unknown[]): unknown => {
-  const _options = args.pop();
-  return args.find((a) => a != null && a !== false && a !== "");
-});
-
-registerHelper("and", (...args: unknown[]): boolean => {
-  const _options = args.pop();
-  return args.every((a) => !!a);
-});
-
-registerHelper("gt", (a: number, b: number): boolean => a > b);
-
-registerHelper("gte", (a: number, b: number): boolean => a >= b);
-
-registerHelper("lt", (a: number, b: number): boolean => a < b);
-
-registerHelper("size", (obj: unknown): number => {
-  if (Array.isArray(obj)) return obj.length;
-  if (obj && typeof obj === "object") return Object.keys(obj as Record<string, unknown>).length;
-  return 0;
-});
 
 registerHelper(
   "sequenceDiagram",
@@ -262,25 +180,5 @@ registerHelper(
     });
 
     return [header, divider, ...rows].join("\n");
-  },
-);
-
-registerHelper("defaultTo", (value: unknown, fallback: unknown): unknown => value ?? fallback);
-
-registerHelper("json", (value: unknown) => {
-  return new Handlebars.SafeString(JSON.stringify(value, null, 2));
-});
-
-// Expands the placeholders of a reporting command: {{expand pattern key=value}}
-registerHelper(
-  "expand",
-  (pattern: string, options: Handlebars.HelperOptions) => {
-    if (typeof pattern !== "string") return "";
-    const hash = options.hash as Record<string, string>;
-    let result = pattern;
-    for (const [key, val] of Object.entries(hash)) {
-      result = result.replace(new RegExp(`\\{\\{${key}\\}\\}`, "g"), String(val));
-    }
-    return new Handlebars.SafeString(result);
   },
 );

@@ -2,10 +2,8 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { stat } from "node:fs/promises";
 import { parse as parseYaml } from "yaml";
-import {
-  SoftwareBindingSchema,
-  type SoftwareBinding,
-} from "../schema/index.js";
+import type { SoftwareBinding } from "../schema/index.js";
+import { checkDocument } from "../ssot/index.js";
 import { ConfigLoadError } from "./loader.js";
 import { mergeBinding } from "./binding-merger.js";
 
@@ -119,10 +117,10 @@ export async function loadBindings(
     const raw = await loadRawBinding(filePath);
     const merged = await resolveBindingExtends(raw, filePath, new Set([filePath]));
 
-    const result = SoftwareBindingSchema.safeParse(merged);
-    if (!result.success) {
-      const issues = result.error.issues
-        .map((i) => `  ${i.path.join(".")}: ${i.message}`)
+    const checked = await checkDocument("binding", merged);
+    if (checked.value === undefined) {
+      const issues = checked.diagnostics
+        .map((d) => `  ${d.path}: ${d.message}`)
         .join("\n");
       throw new ConfigLoadError(
         `Invalid binding schema in ${filePath}:\n${issues}`,
@@ -130,7 +128,7 @@ export async function loadBindings(
       );
     }
 
-    results.push({ filePath, binding: result.data });
+    results.push({ filePath, binding: checked.value as SoftwareBinding });
   }
   return results;
 }

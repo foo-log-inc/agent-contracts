@@ -13,6 +13,6 @@ describe("embedded-assets: the embedded Contracts, Renderer Contracts and templa
   it("every Contract file and the binding of contracts/ are embedded", () => {
     expect(Object.keys(CONTRACTS)).toContain("contracts/ssot.config.yaml");
     expect(Object.keys(CONTRACTS)).toContain("contracts/common.yaml");
-    expect(Object.keys(CONTRACTS).filter((p) => p.endsWith(".contract.yaml")).length).toBeGreaterThanOrEqual(25);
+    expect(Object.keys(CONTRACTS).filter((p) => p.endsWith(".contract.yaml")).length).toBeGreaterThanOrEqual(23);
   });
 });

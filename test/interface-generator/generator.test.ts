@@ -5,7 +5,8 @@ import { parse as parseYaml } from "yaml";
 import { describe, expect, it, vi } from "vitest";
 import { generateInterface, defaultInterfaceOutput } from "../../src/interface-generator/index.js";
 import { runGenerateInterfaceCli } from "../../src/cli/commands/generate-interface.js";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 
 function dslWithInterface(overrides: Partial<Record<string, unknown>> = {}): Dsl {
   const base = {
@@ -53,7 +54,7 @@ function dslWithInterface(overrides: Partial<Record<string, unknown>> = {}): Dsl
       constraints: ["must include acceptance_criteria"],
     },
   };
-  return DslSchema.parse({ ...base, ...overrides } as Record<string, unknown>);
+  return dslOf({ ...base, ...overrides } as Record<string, unknown>);
 }
 
 describe("generateInterface", () => {
@@ -104,7 +105,7 @@ describe("generateInterface", () => {
   });
 
   it("throws when DSL has no team_interface", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
     });

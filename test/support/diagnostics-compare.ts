@@ -11,6 +11,11 @@ import { elementPositionOf } from "./contracts.js";
  * 4. The order of the diagnostics and 5. their messages are not compared.
  * A row is (code or ruleId, path, severity).
  *
+ * A required member that is missing belongs to the element that lacks it: zod reports it at the member (the message
+ * ends with "received undefined"), JSON Schema at the element (the path of the parent). The comparison takes the
+ * element for both, so that the position of the row is the same whichever processor reports it (the same rule as
+ * test/contracts.test.ts).
+ *
  * A pair whose command failed before producing a diagnostics array (error text) is equal to its baseline when it
  * failed in the same way: both have no array and the same exit code.
  */
@@ -45,10 +50,15 @@ export function elementPosition(path: string): string {
   return elementPositionOf(path);
 }
 
+/** The path without its last token (`a.b[0].c` → `a.b[0]`, `a.b[0]` → `a.b`, `a` → ""). */
+function parentPath(path: string): string {
+  return path.replace(/(\[\d+\]|\.?[^.[\]]+)$/, "");
+}
+
 export function rowsOf(entry: Entry): Row[] {
   return (entry.diagnostics ?? []).map((d) => ({
     id: d.code ?? d.ruleId ?? "",
-    path: d.path,
+    path: d.code === SCHEMA_CODE && d.message.endsWith("received undefined") ? parentPath(d.path) : d.path,
     severity: d.severity ?? "",
   }));
 }

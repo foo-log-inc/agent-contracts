@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 import { buildNavigationIndex } from "../../src/navigation-index/builder.js";
 import { buildEntityContext } from "../../src/renderer/renderer.js";
 import { loadDsl } from "../../src/loader/loader.js";
@@ -13,7 +14,7 @@ const speckeeperCliContract = resolve(
 );
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "test-system", name: "Test System", default_workflow_order: ["implement"] },
     ...partial,

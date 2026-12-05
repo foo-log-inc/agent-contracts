@@ -65,7 +65,11 @@ export const XExtensionDeclSchema = z.object({
 });
 export type XExtensionDecl = z.infer<typeof XExtensionDeclSchema>;
 
-export const DslSchema = z
+/**
+ * The zod shape of a DSL, kept only to derive the TypeScript type `Dsl` until the types are generated from the
+ * Contracts. Nothing validates with it: the structure of a DSL is checked by the Contracts of contracts/.
+ */
+export const DslShape = z
   .object({
     version: z.literal(1),
     extends: z.string().optional(),
@@ -91,4 +95,4 @@ export const DslSchema = z
     extensions_strict: z.boolean().default(false),
   })
   .passthrough();
-export type Dsl = z.infer<typeof DslSchema>;
+export type Dsl = z.infer<typeof DslShape>;

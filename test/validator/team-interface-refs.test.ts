@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DslSchema } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 import { checkReferences } from "../../src/validator/reference-resolver.js";
 
 const handoff = { version: 1, schema: { type: "object" } };
@@ -77,7 +77,7 @@ function buildBaseDsl() {
 
 describe("checkReferences team_interface and team_task", () => {
   it("has no diagnostics for team_interface with valid internal refs", () => {
-    const dsl = DslSchema.parse(buildBaseDsl());
+    const dsl = dslOf(buildBaseDsl());
     expect(checkReferences(dsl)).toEqual([]);
   });
 
@@ -95,7 +95,7 @@ describe("checkReferences team_interface and team_task", () => {
         },
       },
     };
-    const dsl = DslSchema.parse(raw);
+    const dsl = dslOf(raw);
     const diagnostics = checkReferences(dsl);
     expect(diagnostics.some((d) => d.code === "team-interface-workflow-not-found")).toBe(true);
   });
@@ -114,7 +114,7 @@ describe("checkReferences team_interface and team_task", () => {
         },
       },
     };
-    const dsl = DslSchema.parse(raw);
+    const dsl = dslOf(raw);
     const diagnostics = checkReferences(dsl);
     expect(diagnostics.some((d) => d.code === "team-interface-handoff-not-found")).toBe(true);
   });
@@ -134,13 +134,13 @@ describe("checkReferences team_interface and team_task", () => {
       },
       exposes: { artifacts: ["ghost-artifact"] },
     };
-    const dsl = DslSchema.parse(raw);
+    const dsl = dslOf(raw);
     const diagnostics = checkReferences(dsl);
     expect(diagnostics.some((d) => d.code === "team-interface-artifact-not-found")).toBe(true);
   });
 
   it("has no diagnostics for team_task step when imports and handoffs are valid", () => {
-    const dsl = DslSchema.parse(buildBaseDsl());
+    const dsl = dslOf(buildBaseDsl());
     const teamTaskDiags = checkReferences(dsl).filter((d) =>
       d.path.includes("steps[0]"),
     );
@@ -150,7 +150,7 @@ describe("checkReferences team_interface and team_task", () => {
   it("reports team-task-missing-imports when dsl.imports is absent", () => {
     const raw = buildBaseDsl();
     delete (raw as { imports?: unknown }).imports;
-    const dsl = DslSchema.parse(raw);
+    const dsl = dslOf(raw);
     const diagnostics = checkReferences(dsl);
     expect(diagnostics.some((d) => d.code === "team-task-missing-imports")).toBe(true);
   });
@@ -158,7 +158,7 @@ describe("checkReferences team_interface and team_task", () => {
   it("reports team-import-not-found for team_task to_team not in imports", () => {
     const raw = buildBaseDsl();
     raw.imports = { other_team: { interface: "./other.yaml" } };
-    const dsl = DslSchema.parse(raw);
+    const dsl = dslOf(raw);
     const diagnostics = checkReferences(dsl);
     expect(diagnostics.some((d) => d.code === "team-import-not-found")).toBe(true);
   });
@@ -179,7 +179,7 @@ describe("checkReferences team_interface and team_task", () => {
         ],
       },
     };
-    const dsl = DslSchema.parse(raw);
+    const dsl = dslOf(raw);
     const diagnostics = checkReferences(dsl);
     const handoffRefs = diagnostics.filter(
       (d) => d.code === "reference-not-found" && d.path.includes("handoff"),
@@ -201,7 +201,7 @@ describe("checkReferences team_interface and team_task", () => {
         ],
       },
     };
-    const dsl2 = DslSchema.parse(raw2);
+    const dsl2 = dslOf(raw2);
     const diagnostics2 = checkReferences(dsl2);
     expect(
       diagnostics2.some(

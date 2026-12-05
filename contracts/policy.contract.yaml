@@ -13,7 +13,9 @@ schema:
         workflow: { type: string }
       patternProperties: { "^x-": {} }
       additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
     requires_validations: { type: array, items: { type: string } }
     requires: { type: array, items: { type: string } }
   patternProperties: { "^x-": {} }
   additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }

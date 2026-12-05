@@ -27,7 +27,7 @@ const stubConfig: ResolvedConfig = {
 describe("runAudit adapter options", () => {
   it("runs the audit agent without tools", async () => {
     const resolved = await resolveDsl(minimalDsl);
-    const schema = validateSchema(resolved.data);
+    const schema = await validateSchema(resolved.data);
     if (!schema.success || !schema.data) throw new Error("schema validation failed");
 
     await runAudit(schema.data, stubConfig, { adapter: "claude" }, {

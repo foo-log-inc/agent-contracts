@@ -7,7 +7,6 @@ import {
   AgentSchema,
   AppendOperatorSchema,
   ArtifactSchema,
-  DslSchema,
   EscalationCriterionSchema,
   ExecutionStepSchema,
   HandoffTypeSchema,
@@ -30,6 +29,8 @@ import {
   ContextTypeSchema,
   ITERABLE_CONTEXT_TYPES,
 } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
+import { schemaErrorsOf } from "../support/contracts.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -460,8 +461,8 @@ describe("schema default values", () => {
     expect(w.entry_conditions).toEqual([]);
   });
 
-  it("defaults DslSchema collection fields when omitted", () => {
-    const d = DslSchema.parse({
+  it("defaults the collection fields of a DSL when omitted", () => {
+    const d = dslOf({
       version: 1,
       system: minimalValidSystem,
     });
@@ -924,32 +925,28 @@ describe("merge operator schemas", () => {
   });
 });
 
-describe("DslSchema with fixture YAMLs", () => {
-  it("parses minimal fixture", () => {
+describe("the Contracts of a DSL with fixture YAMLs", () => {
+  it("accepts the minimal fixture", async () => {
     const data = loadYaml("minimal/agent-contracts.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(true);
-    if (r.success) {
-      expect(r.data.version).toBe(1);
-      expect(r.data.system.id).toBe("minimal-system");
-    }
+    expect(await schemaErrorsOf("dsl", data)).toEqual([]);
+    const d = dslOf(data);
+    expect(d.version).toBe(1);
+    expect(d.system.id).toBe("minimal-system");
   });
 
-  it("parses full fixture including x- properties", () => {
+  it("accepts the full fixture including x- properties", async () => {
     const data = loadYaml("full/agent-contracts.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(true);
-    if (r.success) {
-      const arch = r.data.agents["main-architect"];
-      expect(arch).toBeDefined();
-      expect(
-        (arch as Record<string, unknown> | undefined)?.["x-identity"],
-      ).toBeDefined();
-      expect(r.data.extends).toBe("@agent-contracts/base-team");
-    }
+    expect(await schemaErrorsOf("dsl", data)).toEqual([]);
+    const d = dslOf(data);
+    const arch = d.agents["main-architect"];
+    expect(arch).toBeDefined();
+    expect(
+      (arch as Record<string, unknown> | undefined)?.["x-identity"],
+    ).toBeDefined();
+    expect(d.extends).toBe("@agent-contracts/base-team");
   });
 
-  it("rejects invalid fixtures with parse errors", () => {
+  it("rejects invalid fixtures with violations of a Schema", async () => {
     const invalidDir = join(fixturesDir, "invalid");
     const skipFiles = new Set(["bad-yaml-syntax.yaml"]);
     const files = readdirSync(invalidDir).filter(
@@ -958,60 +955,43 @@ describe("DslSchema with fixture YAMLs", () => {
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
       const data = loadYaml(join("invalid", file));
-      const r = DslSchema.safeParse(data);
-      expect(r.success, `expected ${file} to fail validation`).toBe(false);
+      expect((await schemaErrorsOf("dsl", data)).length, `expected ${file} to fail validation`).toBeGreaterThan(0);
     }
   });
 
-  it("invalid-enum fixture fails on validation kind", () => {
+  it("invalid-enum fixture fails on validation kind", async () => {
     const data = loadYaml("invalid/invalid-enum.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(false);
-    if (!r.success) {
-      const paths = r.error.issues.map((i) => i.path.join("."));
-      expect(paths.some((p) => p.includes("kind"))).toBe(true);
-    }
+    const found = await schemaErrorsOf("dsl", data);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.some((v) => v.path.includes("kind"))).toBe(true);
   });
 
-  it("missing-required fixture fails on agent fields", () => {
+  it("missing-required fixture fails on agent fields", async () => {
     const data = loadYaml("invalid/missing-required.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(false);
-    if (!r.success) {
-      const paths = r.error.issues.map((i) => i.path.join("."));
-      expect(
-        paths.some(
-          (p) =>
-            p.includes("role_name") ||
-            p.includes("purpose") ||
-            p.includes("agents"),
-        ),
-      ).toBe(true);
-    }
+    const found = await schemaErrorsOf("dsl", data);
+    expect(found.length).toBeGreaterThan(0);
+    expect(
+      found.some(
+        (v) =>
+          v.path.includes("role_name") ||
+          v.path.includes("purpose") ||
+          v.path.includes("agents"),
+      ),
+    ).toBe(true);
   });
 
-  it("missing-version fixture fails", () => {
+  it("missing-version fixture fails", async () => {
     const data = loadYaml("invalid/missing-version.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(false);
-    if (!r.success) {
-      const paths = r.error.issues.map((i) => i.path.join("."));
-      expect(paths.some((p) => p === "version" || p.endsWith(".version"))).toBe(
-        true,
-      );
-    }
+    const found = await schemaErrorsOf("dsl", data);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.some((v) => v.path === "" || v.path === "/version")).toBe(true);
   });
 
-  it("bad-type fixture fails (version must be number literal 1)", () => {
+  it("bad-type fixture fails (version must be number literal 1)", async () => {
     const data = loadYaml("invalid/bad-type.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(false);
-    if (!r.success) {
-      const paths = r.error.issues.map((i) => i.path.join("."));
-      expect(paths.some((p) => p === "version" || p.endsWith(".version"))).toBe(
-        true,
-      );
-    }
+    const found = await schemaErrorsOf("dsl", data);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.some((v) => v.path === "/version")).toBe(true);
   });
 });
 
@@ -1159,9 +1139,9 @@ describe("TeamImportSchema", () => {
   });
 });
 
-describe("DslSchema with team_interface and imports", () => {
+describe("a DSL with team_interface and imports", () => {
   it("parses DSL with team_interface", () => {
-    const d = DslSchema.parse({
+    const d = dslOf({
       version: 1,
       system: minimalValidSystem,
       team_interface: {
@@ -1181,7 +1161,7 @@ describe("DslSchema with team_interface and imports", () => {
   });
 
   it("parses DSL with imports", () => {
-    const d = DslSchema.parse({
+    const d = dslOf({
       version: 1,
       system: minimalValidSystem,
       imports: {
@@ -1196,7 +1176,7 @@ describe("DslSchema with team_interface and imports", () => {
   });
 
   it("omits team_interface and imports when absent", () => {
-    const d = DslSchema.parse({
+    const d = dslOf({
       version: 1,
       system: minimalValidSystem,
     });
@@ -1316,7 +1296,7 @@ describe("generated JSON Schema (dsl.schema.json)", () => {
   });
 
   it("parses DSL with components.schemas", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: minimalValidSystem,
       components: {
@@ -1333,7 +1313,7 @@ describe("generated JSON Schema (dsl.schema.json)", () => {
   });
 
   it("defaults components to empty schemas", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: minimalValidSystem,
     });

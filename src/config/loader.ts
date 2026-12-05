@@ -1,8 +1,9 @@
 import { readFile, access } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { parse as parseYaml } from "yaml";
+import { checkDocument } from "../ssot/index.js";
 import {
-  AgentContractsConfigSchema,
+  type AgentContractsConfig,
   type ResolvedArtifactBinding,
   type ResolvedConfig,
   type ResolvedTeamConfig,
@@ -130,10 +131,10 @@ export async function loadConfig(
     );
   }
 
-  const result = AgentContractsConfigSchema.safeParse(raw);
-  if (!result.success) {
-    const issues = result.error.issues
-      .map((i) => `  ${i.path.join(".")}: ${i.message}`)
+  const checked = await checkDocument("config", raw);
+  if (checked.value === undefined) {
+    const issues = checked.diagnostics
+      .map((d) => `  ${d.path}: ${d.message}`)
       .join("\n");
     throw new ConfigLoadError(
       `Invalid config in ${targetPath}:\n${issues}`,
@@ -142,7 +143,7 @@ export async function loadConfig(
   }
 
   const configDir = dirname(targetPath);
-  const config = result.data;
+  const config = checked.value as AgentContractsConfig;
 
   const renders = config.renders.map((r) => ({
     ...r,

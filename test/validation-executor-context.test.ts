@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { DslSchema, type Dsl } from "../src/schema/index.js";
+import { type Dsl } from "../src/schema/index.js";
+import { dslOf } from "./support/dsl.js";
 import { lint } from "../src/linter/linter.js";
 import { validationExecutorNoContextRule } from "../src/linter/rules/validation-executor-no-context.js";
 import { resolveEntityValidations } from "../src/renderer/context.js";
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     ...partial,

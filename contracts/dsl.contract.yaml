@@ -29,6 +29,7 @@ schema:
             workflows: { type: object }
           patternProperties: { "^x-": {} }
           additionalProperties: false
+          x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
         exposes:
           type: object
           required: [artifacts]
@@ -36,9 +37,11 @@ schema:
             artifacts: { type: array, items: { type: string } }
           patternProperties: { "^x-": {} }
           additionalProperties: false
+          x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
         constraints: { type: array, items: { type: string } }
       patternProperties: { "^x-": {} }
       additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
     imports: { type: object }
     workflow: { type: object, default: {} }
     policies: { type: object, default: {} }
@@ -54,11 +57,14 @@ schema:
           additionalProperties: { type: object }
       patternProperties: { "^x-": {} }
       additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
     extensions:
       type: object
       default: {}
       patternProperties: { "^x-": { type: object } }
       additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: x-extension-key-prefix, message: 'Extension key "{key}" must start with "x-" prefix.' }
     extensions_strict: { type: boolean, default: false }
   patternProperties: { "^x-": {} }
   additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }

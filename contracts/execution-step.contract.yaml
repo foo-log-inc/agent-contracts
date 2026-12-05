@@ -21,3 +21,4 @@ schema:
     wait_for_approval: { type: boolean }
   patternProperties: { "^x-": {} }
   additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }

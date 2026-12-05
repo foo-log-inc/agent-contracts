@@ -25,6 +25,7 @@ schema:
                   when: { type: object, additionalProperties: { enum: [block, warn, shadow, info] } }
                 patternProperties: { "^x-": {} }
                 additionalProperties: false
+                x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
           allow_override: { type: boolean, default: false }
           override_requires: { type: array, items: { type: string } }
           escalation:
@@ -35,7 +36,10 @@ schema:
               condition: { type: string }
             patternProperties: { "^x-": {} }
             additionalProperties: false
+            x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
         patternProperties: { "^x-": {} }
         additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
   patternProperties: { "^x-": {} }
   additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }

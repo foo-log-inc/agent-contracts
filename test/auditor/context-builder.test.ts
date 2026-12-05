@@ -16,7 +16,7 @@ const stubConfig: ResolvedConfig = {
 
 async function loadDsl() {
   const resolved = await resolveDsl(minimalDsl);
-  const schema = validateSchema(resolved.data);
+  const schema = await validateSchema(resolved.data);
   if (!schema.success || !schema.data) throw new Error("schema validation failed");
   return schema.data;
 }

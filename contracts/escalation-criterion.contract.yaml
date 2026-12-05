@@ -10,3 +10,4 @@ schema:
     action: { enum: [stop_and_report, report_to_architect, wait_for_approval] }
   patternProperties: { "^x-": {} }
   additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }

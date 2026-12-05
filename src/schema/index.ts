@@ -41,7 +41,6 @@ export {
 } from "./context-type.js";
 export {
   ComponentsSchema,
-  DslSchema,
   SCOPE_NODE_TYPES,
   ScopeNodeTypeSchema,
   XExtensionDeclSchema,

@@ -11,8 +11,8 @@ import { contractIds, elementOf, tokensOf, violationsOf, documentSource, type Do
 
 /**
  * The structural Contracts of contracts/ (a Schema and a typeName each) accept and reject the same documents as the
- * zod schemas that src/validator/schema-validator.ts applies, for every input of the diagnostics baseline
- * (test/fixtures/diagnostics/). An input is compared by the positions of the elements that carry a violation (the
+ * zod schemas that the code before the replacement applied (the rows of the diagnostics baseline recorded from it),
+ * for every input of the diagnostics baseline (test/fixtures/diagnostics/). An input is compared by the positions of the elements that carry a violation (the
  * path of a violation cut at the longest select pattern of contracts/ssot.config.yaml, or the top-level member):
  * zod and JSON Schema report one fault at different paths and in different numbers, but the element that carries
  * it does not depend on the processor. A member that is missing is reported by zod at the member and by JSON
@@ -35,21 +35,14 @@ interface DeclaredDifference {
   reason: string;
 }
 
-const DECLARED_DIFFERENCES: DeclaredDifference[] = [
-  {
-    input: "captured:dsl-f768f8fc0421",
-    side: "contract",
-    position: "extensions/0",
-    reason:
-      "`extensions` is an array where a map is expected. zod reports the section; the binding selects every member of the section, so the element of the array is an Instance of agent.extension that violates its Schema as well.",
-  },
-];
+/** The binding selects the members of `extensions` whose name starts with `x-`: the other members, and the elements of an array in the place of the map, are faults of the section that holds them, reported there. */
+const DECLARED_DIFFERENCES: DeclaredDifference[] = [];
 
 describe("contracts: every Contract resolves", () => {
   const source = directorySource(ROOT);
 
   it("every contract resolves", () => {
-    expect(contractIds().length).toBeGreaterThanOrEqual(25);
+    expect(contractIds().length).toBeGreaterThanOrEqual(23);
     for (const id of contractIds()) {
       const resolved = resolve(source, { contract: id });
       expect(resolved.id, id).toBe(id);

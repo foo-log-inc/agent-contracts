@@ -1,25 +1,12 @@
 import { parse } from "yaml";
-import { memorySource, validate, type SpecSource } from "ssot-contracts";
+import { validate } from "ssot-contracts";
 import { CONTRACTS } from "../../src/generated/embedded-assets/index.js";
+import { documentSource, selectsOf, type DocumentKind } from "../../src/ssot/source.js";
 
 /**
- * The embedded Contracts (contracts/) as a source of ssot-contracts, and the positions of the elements they bind.
+ * The embedded Contracts (contracts/) as a source of ssot-contracts (src/ssot/source.ts), and the positions of the
+ * elements they bind.
  */
-
-interface Binding {
-  files?: string[];
-  contract: string;
-  select?: string;
-  id?: string;
-  scope?: string;
-}
-
-interface Config {
-  contracts: string[];
-  instances: Binding[];
-}
-
-export const CONFIG = parse(CONTRACTS["contracts/ssot.config.yaml"]) as Config;
 
 /** The ids of all Contracts of contracts/ (the `id` of every *.contract.yaml). */
 export function contractIds(): string[] {
@@ -29,31 +16,15 @@ export function contractIds(): string[] {
     .sort();
 }
 
-export type DocumentKind = "dsl" | "config" | "binding";
-
-const DOCUMENT_CONTRACT: Partial<Record<DocumentKind, string>> = {
-  config: "agent.config",
-  binding: "agent.binding",
-};
-
-function belongsTo(kind: DocumentKind, binding: Binding): boolean {
-  const contract = binding.contract.split("@")[0];
-  const documentContracts = Object.values(DOCUMENT_CONTRACT);
-  return kind === "dsl" ? !documentContracts.includes(contract) : contract === DOCUMENT_CONTRACT[kind];
-}
-
-/** A source that holds the embedded Contracts and one document, bound by the Instances of its kind. */
-export function documentSource(kind: DocumentKind, document: unknown): SpecSource {
-  const file = "document.yaml";
-  const files: Record<string, unknown> = { ...CONTRACTS, [file]: JSON.parse(JSON.stringify(document)) };
-  const instances = CONFIG.instances.filter((b) => belongsTo(kind, b)).map((b) => ({ ...b, files: [file] }));
-  return memorySource({ config: { contracts: CONFIG.contracts, instances } as never, files });
-}
+export { documentSource, type DocumentKind };
 
 export interface Violation {
   contract: string;
   instance: string;
   kind: string;
+  severity: string;
+  code?: string;
+  keyword?: string;
   path: string;
   reason: string;
 }
@@ -65,6 +36,9 @@ export async function violationsOf(kind: DocumentKind, document: unknown): Promi
     contract: v.contract,
     instance: v.instance,
     kind: v.kind,
+    severity: v.severity,
+    ...(v.code === undefined ? {} : { code: v.code }),
+    ...(v.keyword === undefined ? {} : { keyword: v.keyword }),
     path: v.path ?? "",
     reason: v.reason,
   }));
@@ -79,7 +53,7 @@ export function tokensOf(path: string): string[] {
   return path.replace(/\[(\d+)\]/g, ".$1").split(".");
 }
 
-const SELECTS: string[][] = CONFIG.instances.flatMap((b) => (b.select ? [tokensOf(b.select)] : []));
+const SELECTS: string[][] = selectsOf("dsl").map(tokensOf);
 
 function matches(pattern: string[], tokens: string[]): boolean {
   return pattern.length <= tokens.length && pattern.every((p, i) => p === "*" || p === tokens[i]);
@@ -97,4 +71,9 @@ export function elementOf(tokens: string[]): string[] {
 /** The position in the notation of the diagnostics: `agents.impl`, `workflow.w1.steps[0]`. */
 export function elementPositionOf(path: string): string {
   return elementOf(tokensOf(path)).reduce((text, token) => (/^\d+$/.test(token) ? `${text}[${token}]` : text === "" ? token : `${text}.${token}`), "");
+}
+
+/** The violations of a document that make it invalid: the errors of its Schemas (the summaries declared as information and the IDs, which are not authored, are left out). */
+export async function schemaErrorsOf(kind: DocumentKind, document: unknown): Promise<Violation[]> {
+  return (await violationsOf(kind, document)).filter((v) => v.kind === "schema" && v.severity === "error");
 }

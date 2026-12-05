@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 import { validateSchema } from "../../src/validator/schema-validator.js";
 import { checkReferences } from "../../src/validator/reference-resolver.js";
 import { validateHandoffSchemas } from "../../src/validator/handoff-schema-validator.js";
-import { DslSchema } from "../../src/schema/index.js";
+import { dslOf } from "../support/dsl.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 
@@ -14,30 +14,30 @@ function loadFixture(rel: string): Record<string, unknown> {
 }
 
 describe("validateSchema", () => {
-  it("succeeds on valid minimal fixture", () => {
+  it("succeeds on valid minimal fixture", async () => {
     const data = loadFixture("minimal/agent-contracts.yaml");
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(result.diagnostics).toHaveLength(0);
   });
 
-  it("succeeds on valid full fixture", () => {
+  it("succeeds on valid full fixture", async () => {
     const data = loadFixture("full/agent-contracts.yaml");
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
   });
 
-  it("returns diagnostics for invalid schema", () => {
+  it("returns diagnostics for invalid schema", async () => {
     const data = loadFixture("invalid/missing-required.yaml");
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.length).toBeGreaterThan(0);
     expect(result.diagnostics[0].code).toBe("schema-validation");
   });
 
-  it("passes x- prefix properties through", () => {
+  it("passes x- prefix properties through", async () => {
     const data = loadFixture("full/agent-contracts.yaml");
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     if (result.data) {
       const arch = result.data.agents["main-architect"];
@@ -45,7 +45,7 @@ describe("validateSchema", () => {
     }
   });
 
-  it("accepts model_class on a gate step as a declared property", () => {
+  it("accepts model_class on a gate step as a declared property", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -53,11 +53,11 @@ describe("validateSchema", () => {
         wf: { steps: [{ type: "gate", gate_kind: "audit-result", model_class: "fast" }] },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.diagnostics.filter((d) => d.code === "unknown-property")).toEqual([]);
   });
 
-  it("rejects non-x- custom properties", () => {
+  it("rejects non-x- custom properties", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -65,13 +65,13 @@ describe("validateSchema", () => {
         a: { role_name: "R", purpose: "P", custom_field: "bad" },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "unknown-property")).toBe(true);
     expect(result.diagnostics.some((d) => d.message.includes("custom_field"))).toBe(true);
   });
 
-  it("allows x- properties in nested workflow steps", () => {
+  it("allows x- properties in nested workflow steps", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -83,11 +83,11 @@ describe("validateSchema", () => {
         },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
   });
 
-  it("rejects non-x- custom properties in nested workflow steps", () => {
+  it("rejects non-x- custom properties in nested workflow steps", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -99,13 +99,13 @@ describe("validateSchema", () => {
         },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "unknown-property")).toBe(true);
     expect(result.diagnostics.some((d) => d.message.includes("bad_prop"))).toBe(true);
   });
 
-  it("allows x- properties in nested agent rules", () => {
+  it("allows x- properties in nested agent rules", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -119,11 +119,11 @@ describe("validateSchema", () => {
         },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
   });
 
-  it("rejects non-x- custom properties in nested agent rules", () => {
+  it("rejects non-x- custom properties in nested agent rules", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -137,13 +137,13 @@ describe("validateSchema", () => {
         },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "unknown-property")).toBe(true);
     expect(result.diagnostics.some((d) => d.message.includes("bad_field"))).toBe(true);
   });
 
-  it("rejects non-x- custom properties in nested execution steps", () => {
+  it("rejects non-x- custom properties in nested execution steps", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -162,7 +162,7 @@ describe("validateSchema", () => {
         },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "unknown-property")).toBe(true);
     expect(result.diagnostics.some((d) => d.message.includes("typo_field"))).toBe(true);
@@ -172,14 +172,14 @@ describe("validateSchema", () => {
 describe("checkReferences", () => {
   it("returns no reference-not-found diagnostics for full fixture", () => {
     const data = loadFixture("full/agent-contracts.yaml");
-    const parsed = DslSchema.parse(data);
+    const parsed = dslOf(data);
     const diagnostics = checkReferences(parsed);
     const refErrors = diagnostics.filter((d) => d.code === "reference-not-found");
     expect(refErrors).toHaveLength(0);
   });
 
   it("detects non-existent agent reference in artifact.owner", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       agents: { a1: { role_name: "R", purpose: "P" } },
@@ -200,7 +200,7 @@ describe("checkReferences", () => {
   });
 
   it("detects non-existent tool in agent.can_execute_tools", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       agents: {
@@ -212,7 +212,7 @@ describe("checkReferences", () => {
   });
 
   it("detects non-existent tool in tool.extends", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       tools: {
@@ -231,7 +231,7 @@ describe("checkReferences", () => {
   });
 
   it("detects non-existent agent in task.target_agent", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: { a1: { role_name: "R", purpose: "P" } },
@@ -256,7 +256,7 @@ describe("checkReferences", () => {
   });
 
   it("detects non-existent task in delegate workflow step", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: { a1: { role_name: "R", purpose: "P" } },
@@ -273,7 +273,7 @@ describe("checkReferences", () => {
   });
 
   it("detects non-existent agent in delegate workflow step", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: { a1: { role_name: "R", purpose: "P" } },
@@ -290,7 +290,7 @@ describe("checkReferences", () => {
   });
 
   it("detects non-existent handoff_type in gate workflow step", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       workflow: {
@@ -306,7 +306,7 @@ describe("checkReferences", () => {
   });
 
   it("detects non-existent validation in task.validations", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: { a1: { role_name: "R", purpose: "P" } },
@@ -332,7 +332,7 @@ describe("checkReferences", () => {
   });
 
   it("detects non-existent validation in workflow step", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       workflow: {
@@ -348,7 +348,7 @@ describe("checkReferences", () => {
   });
 
   it("detects artifact owner without read permission (artifact-owner-no-read)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
       agents: { owner: { role_name: "R", purpose: "P", can_read_artifacts: ["other-art"] } },
@@ -369,7 +369,7 @@ describe("checkReferences", () => {
   });
 
   it("allows artifact owner with read permission (no artifact-owner-no-read)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
       agents: { owner: { role_name: "R", purpose: "P", can_read_artifacts: ["art1"] } },
@@ -389,7 +389,7 @@ describe("checkReferences", () => {
   });
 
   it("detects tool validation executor with empty invokable_by (validation-executor-unreachable)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
       agents: { a1: { role_name: "R", purpose: "P", can_read_artifacts: ["art1"] } },
@@ -421,7 +421,7 @@ describe("checkReferences", () => {
   });
 
   it("detects result_handoff not in target agent can_return_handoffs (result-handoff-not-returnable)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
       agents: {
@@ -449,7 +449,7 @@ describe("checkReferences", () => {
   });
 
   it("detects input_artifact not in target agent can_read_artifacts (input-artifact-not-readable)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
       agents: {
@@ -482,7 +482,7 @@ describe("checkReferences", () => {
   });
 
   it("detects read-only agent with non-empty can_write_artifacts (readonly-agent-has-writes)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
       agents: {
@@ -498,7 +498,7 @@ describe("checkReferences", () => {
   });
 
   it("detects prerequisite target not in can_read_artifacts (prerequisite-not-readable)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
       agents: {
@@ -515,7 +515,7 @@ describe("checkReferences", () => {
   });
 
   it("detects schema required field missing from properties (schema-required-not-in-properties)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       handoff_types: {
@@ -534,7 +534,7 @@ describe("checkReferences", () => {
   });
 
   it("detects schema property with empty enum (schema-empty-enum)", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       handoff_types: {
@@ -554,7 +554,7 @@ describe("checkReferences", () => {
   });
 
   it("returns no diagnostics when all new integrity rules are satisfied", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["p"] },
       agents: {
@@ -582,7 +582,7 @@ describe("checkReferences", () => {
 
 describe("validateHandoffSchemas", () => {
   it("passes for valid JSON Schema in handoff_types", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       handoff_types: {
@@ -601,7 +601,7 @@ describe("validateHandoffSchemas", () => {
   });
 
   it("passes for empty schema", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       handoff_types: { h: { version: 1, schema: {} } },
@@ -611,7 +611,7 @@ describe("validateHandoffSchemas", () => {
   });
 
   it("detects invalid JSON Schema", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       handoff_types: {
@@ -627,7 +627,7 @@ describe("validateHandoffSchemas", () => {
   });
 
   it("passes for schema with allOf", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       handoff_types: {
@@ -649,7 +649,7 @@ describe("validateHandoffSchemas", () => {
 
 describe("checkReferences — guardrail scope and policy references", () => {
   it("detects non-existent agent in guardrail scope", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       guardrails: {
@@ -662,7 +662,7 @@ describe("checkReferences — guardrail scope and policy references", () => {
   });
 
   it("detects non-existent task in guardrail scope", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       guardrails: {
@@ -675,7 +675,7 @@ describe("checkReferences — guardrail scope and policy references", () => {
   });
 
   it("detects non-existent tool in guardrail scope", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       guardrails: {
@@ -688,7 +688,7 @@ describe("checkReferences — guardrail scope and policy references", () => {
   });
 
   it("detects non-existent artifact in guardrail scope", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       guardrails: {
@@ -701,7 +701,7 @@ describe("checkReferences — guardrail scope and policy references", () => {
   });
 
   it("detects non-existent workflow in guardrail scope", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       guardrails: {
@@ -714,7 +714,7 @@ describe("checkReferences — guardrail scope and policy references", () => {
   });
 
   it("detects guardrail policy rule referencing non-existent guardrail", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       guardrail_policies: {
@@ -729,7 +729,7 @@ describe("checkReferences — guardrail scope and policy references", () => {
   });
 
   it("returns no guardrail diagnostics when all references are valid", () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w1"] },
       agents: {
@@ -810,7 +810,7 @@ describe("checkReferences — guardrail scope and policy references", () => {
 });
 
 describe("validateSchema — decision step routing_key", () => {
-  it("accepts decision step with routing_key", () => {
+  it("accepts decision step with routing_key", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -822,11 +822,11 @@ describe("validateSchema — decision step routing_key", () => {
         },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
   });
 
-  it("accepts decision step with deprecated on", () => {
+  it("accepts decision step with deprecated on", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -838,11 +838,11 @@ describe("validateSchema — decision step routing_key", () => {
         },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
   });
 
-  it("rejects decision step with neither on nor routing_key", () => {
+  it("rejects decision step with neither on nor routing_key", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -854,7 +854,7 @@ describe("validateSchema — decision step routing_key", () => {
         },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "decision-missing-routing-key")).toBe(true);
   });
@@ -888,7 +888,7 @@ function minimalDsl(overrides: Record<string, unknown> = {}): Record<string, unk
 }
 
 describe("validateSchema — extension validation", () => {
-  it("emits extension-scope-mismatch when extension scope is Agent but used on Task", () => {
+  it("emits extension-scope-mismatch when extension scope is Agent but used on Task", async () => {
     const data = minimalDsl({
       "extensions": {
         "x-only-agent": { type: "string", scope: ["agent"] },
@@ -906,12 +906,12 @@ describe("validateSchema — extension validation", () => {
         },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "extension-scope-mismatch")).toBe(true);
   });
 
-  it("emits extension-scope-mismatch for x-* on WorkflowStep when scope excludes it", () => {
+  it("emits extension-scope-mismatch for x-* on WorkflowStep when scope excludes it", async () => {
     const data = minimalDsl({
       "extensions": {
         "x-agent-only": { type: "string", scope: ["agent"] },
@@ -922,12 +922,12 @@ describe("validateSchema — extension validation", () => {
         },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "extension-scope-mismatch")).toBe(true);
   });
 
-  it("allows extension with scope Agent on Agent node", () => {
+  it("allows extension with scope Agent on Agent node", async () => {
     const data = minimalDsl({
       "extensions": {
         "x-only-agent": { type: "string", scope: ["agent"] },
@@ -936,12 +936,12 @@ describe("validateSchema — extension validation", () => {
         a1: { role_name: "R", purpose: "P", "x-only-agent": "ok" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(result.diagnostics.filter((d) => d.code === "extension-scope-mismatch")).toHaveLength(0);
   });
 
-  it("emits extension-schema-violation when value breaks declared JSON Schema", () => {
+  it("emits extension-schema-violation when value breaks declared JSON Schema", async () => {
     const data = minimalDsl({
       "extensions": {
         "x-label": { type: "string", schema: { type: "string", minLength: 1 } },
@@ -950,12 +950,12 @@ describe("validateSchema — extension validation", () => {
         a1: { role_name: "R", purpose: "P", "x-label": "" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "extension-schema-violation")).toBe(true);
   });
 
-  it("emits extension-schema-violation when declaration has invalid JSON Schema", () => {
+  it("emits extension-schema-violation when declaration has invalid JSON Schema", async () => {
     const data = minimalDsl({
       "extensions": {
         "x-bad": { type: "string", schema: { type: "invalid-type" } },
@@ -964,12 +964,12 @@ describe("validateSchema — extension validation", () => {
         a1: { role_name: "R", purpose: "P", "x-bad": "anything" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "extension-schema-violation")).toBe(true);
   });
 
-  it("passes when extension value conforms to declared schema", () => {
+  it("passes when extension value conforms to declared schema", async () => {
     const data = minimalDsl({
       "extensions": {
         "x-label": { type: "string", schema: { type: "string", minLength: 1 } },
@@ -978,11 +978,11 @@ describe("validateSchema — extension validation", () => {
         a1: { role_name: "R", purpose: "P", "x-label": "ok" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
   });
 
-  it("emits extension-required-missing when required Artifact-scoped extension is absent", () => {
+  it("emits extension-required-missing when required Artifact-scoped extension is absent", async () => {
     const data = minimalDsl({
       artifacts: {
         art1: {
@@ -998,12 +998,12 @@ describe("validateSchema — extension validation", () => {
         "x-art-meta": { type: "string", required: true, scope: ["artifact"] },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "extension-required-missing")).toBe(true);
   });
 
-  it("passes when required Artifact-scoped extension is present on all artifacts", () => {
+  it("passes when required Artifact-scoped extension is present on all artifacts", async () => {
     const data = minimalDsl({
       artifacts: {
         art1: {
@@ -1029,12 +1029,12 @@ describe("validateSchema — extension validation", () => {
         "x-art-meta": { type: "string", required: true, scope: ["artifact"] },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(result.diagnostics.filter((d) => d.code === "extension-required-missing")).toHaveLength(0);
   });
 
-  it("warns with undeclared-extension for x-* key not listed in extensions", () => {
+  it("warns with undeclared-extension for x-* key not listed in extensions", async () => {
     const data = minimalDsl({
       agents: {
         a1: { role_name: "R", purpose: "P", "x-mystery": true },
@@ -1043,13 +1043,13 @@ describe("validateSchema — extension validation", () => {
         "x-known": { type: "string" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(result.diagnostics.some((d) => d.code === "undeclared-extension")).toBe(true);
     expect(result.diagnostics.find((d) => d.code === "undeclared-extension")?.severity).toBe("warning");
   });
 
-  it("does not set success false when only undeclared-extension warnings exist", () => {
+  it("does not set success false when only undeclared-extension warnings exist", async () => {
     const data = minimalDsl({
       agents: {
         a1: { role_name: "R", purpose: "P", "x-not-listed": "v" },
@@ -1058,29 +1058,29 @@ describe("validateSchema — extension validation", () => {
         "x-other": { type: "string" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(result.diagnostics.some((d) => d.code === "undeclared-extension")).toBe(true);
   });
 
-  it("accepts extension declaration entries with only type, items, and description", () => {
+  it("accepts extension declaration entries with only type, items, and description", async () => {
     const data = minimalDsl({
       "extensions": {
         "x-flags": { type: "array", items: "string", description: "flags" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(result.diagnostics.filter((d) => d.code.startsWith("extension-"))).toHaveLength(0);
   });
 
-  it("skips extension validation when extensions declarations are absent even if x-* properties exist", () => {
+  it("skips extension validation when extensions declarations are absent even if x-* properties exist", async () => {
     const data = minimalDsl({
       agents: {
         a1: { role_name: "R", purpose: "P", "x-freeform": "yes" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(
       result.diagnostics.filter(
@@ -1095,7 +1095,7 @@ describe("validateSchema — extension validation", () => {
 });
 
 describe("validateSchema — extensions_strict mode", () => {
-  it("promotes undeclared-extension from warning to error when extensions_strict is true", () => {
+  it("promotes undeclared-extension from warning to error when extensions_strict is true", async () => {
     const data = minimalDsl({
       "extensions": { "x-known": { type: "string" } },
       "extensions_strict": true,
@@ -1103,14 +1103,14 @@ describe("validateSchema — extensions_strict mode", () => {
         a1: { role_name: "R", purpose: "P", "x-unknown": "val" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     const diag = result.diagnostics.find((d) => d.code === "undeclared-extension");
     expect(diag).toBeDefined();
     expect(diag!.severity).toBeUndefined();
   });
 
-  it("keeps undeclared-extension as warning when extensions_strict is false", () => {
+  it("keeps undeclared-extension as warning when extensions_strict is false", async () => {
     const data = minimalDsl({
       "extensions": { "x-known": { type: "string" } },
       "extensions_strict": false,
@@ -1118,7 +1118,7 @@ describe("validateSchema — extensions_strict mode", () => {
         a1: { role_name: "R", purpose: "P", "x-unknown": "val" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(
       result.diagnostics.some(
@@ -1127,19 +1127,19 @@ describe("validateSchema — extensions_strict mode", () => {
     ).toBe(true);
   });
 
-  it("reports all x-* as undeclared errors when strict but no extensions declared", () => {
+  it("reports all x-* as undeclared errors when strict but no extensions declared", async () => {
     const data = minimalDsl({
       "extensions_strict": true,
       agents: {
         a1: { role_name: "R", purpose: "P", "x-anything": "val" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "undeclared-extension")).toBe(true);
   });
 
-  it("passes strict mode when all x-* properties are declared", () => {
+  it("passes strict mode when all x-* properties are declared", async () => {
     const data = minimalDsl({
       "extensions": { "x-tag": { type: "string" } },
       "extensions_strict": true,
@@ -1147,14 +1147,14 @@ describe("validateSchema — extensions_strict mode", () => {
         a1: { role_name: "R", purpose: "P", "x-tag": "ok" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(result.diagnostics.filter((d) => d.code === "undeclared-extension")).toHaveLength(0);
   });
 });
 
 describe("validateSchema — extensions key validation", () => {
-  it("accepts extensions with x- prefixed keys", () => {
+  it("accepts extensions with x- prefixed keys", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -1163,11 +1163,11 @@ describe("validateSchema — extensions key validation", () => {
         "x-check-script": { type: "string", description: "Hook check script path" },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
   });
 
-  it("rejects extensions with non-x- prefixed keys", () => {
+  it("rejects extensions with non-x- prefixed keys", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -1175,23 +1175,23 @@ describe("validateSchema — extensions key validation", () => {
         "flags": { type: "array", description: "bad key" },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(result.diagnostics.some((d) => d.code === "x-extension-key-prefix")).toBe(true);
   });
 
-  it("accepts DSL without extensions", () => {
+  it("accepts DSL without extensions", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
   });
 });
 
 describe("validateSchema — deprecated x-extensions aliases", () => {
-  it("accepts x-extensions and emits deprecated-property warning", () => {
+  it("accepts x-extensions and emits deprecated-property warning", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -1199,7 +1199,7 @@ describe("validateSchema — deprecated x-extensions aliases", () => {
         "x-flags": { type: "array", items: "string", description: "flags" },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(
       result.diagnostics.some(
@@ -1219,7 +1219,7 @@ describe("validateSchema — deprecated x-extensions aliases", () => {
     });
   });
 
-  it("accepts x-extensions-strict alias with deprecated-property warning", () => {
+  it("accepts x-extensions-strict alias with deprecated-property warning", async () => {
     const data = minimalDsl({
       extensions: { "x-known": { type: "string" } },
       "x-extensions-strict": true,
@@ -1227,7 +1227,7 @@ describe("validateSchema — deprecated x-extensions aliases", () => {
         a1: { role_name: "R", purpose: "P", "x-known": "ok" },
       },
     });
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(
       result.diagnostics.some(
@@ -1239,7 +1239,7 @@ describe("validateSchema — deprecated x-extensions aliases", () => {
     ).toBe(true);
   });
 
-  it("does not copy x-extensions when extensions is already set", () => {
+  it("does not copy x-extensions when extensions is already set", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -1250,7 +1250,7 @@ describe("validateSchema — deprecated x-extensions aliases", () => {
         "x-from-old": { type: "string", description: "old" },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(true);
     expect(
       result.diagnostics.filter((d) => d.code === "deprecated-property"),
@@ -1262,7 +1262,7 @@ describe("validateSchema — deprecated x-extensions aliases", () => {
 });
 
 describe("validateSchema — tool contract mutual exclusion", () => {
-  it("fails when tool specifies both cli_contract and component_contract", () => {
+  it("fails when tool specifies both cli_contract and component_contract", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
@@ -1274,7 +1274,7 @@ describe("validateSchema — tool contract mutual exclusion", () => {
         },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(
       result.diagnostics.some((d) => d.code === "tool-contract-mutual-exclusion"),
@@ -1288,7 +1288,7 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
     return { role_name: "R", purpose: "P", audit_checklist: ["a", "b"] };
   }
 
-  it("reports unknown-property whether or not the rest of the document validates", () => {
+  it("reports unknown-property whether or not the rest of the document validates", async () => {
     const complete = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -1301,10 +1301,10 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
       tasks: { t1: { description: "d" } }, // missing required task fields
     };
 
-    const onComplete = validateSchema(complete);
-    const onIncomplete = validateSchema(incomplete);
+    const onComplete = await validateSchema(complete);
+    const onIncomplete = await validateSchema(incomplete);
 
-    const undeclared = (r: ReturnType<typeof validateSchema>) =>
+    const undeclared = (r: Awaited<ReturnType<typeof validateSchema>>) =>
       r.diagnostics.filter((d) => d.code === "unknown-property");
 
     expect(undeclared(onComplete).map((d) => d.path)).toEqual([
@@ -1319,7 +1319,7 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
     ).toBe(true);
   });
 
-  it("reports tool-contract-mutual-exclusion on a schema-invalid document", () => {
+  it("reports tool-contract-mutual-exclusion on a schema-invalid document", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S" }, // missing default_workflow_order
@@ -1327,7 +1327,7 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
         t1: { kind: "cli", cli_contract: "cli.yaml", component_contract: "c.yaml" },
       },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(
       result.diagnostics.some((d) => d.code === "schema-validation"),
@@ -1337,13 +1337,13 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
     ).toBe(true);
   });
 
-  it("reports decision-missing-routing-key on a schema-invalid document", () => {
+  it("reports decision-missing-routing-key on a schema-invalid document", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S" }, // missing default_workflow_order
       workflow: { w: { steps: [{ type: "decision" }] } },
     };
-    const result = validateSchema(data);
+    const result = await validateSchema(data);
     expect(result.success).toBe(false);
     expect(
       result.diagnostics.some((d) => d.code === "schema-validation"),
@@ -1353,8 +1353,8 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
     ).toBe(true);
   });
 
-  it("withholds data when the document fails schema validation", () => {
-    const result = validateSchema({
+  it("withholds data when the document fails schema validation", async () => {
+    const result = await validateSchema({
       version: 1,
       system: { id: "s", name: "S" },
       agents: { reviewer: agentWithUndeclaredKey() },
@@ -1374,8 +1374,8 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
     ["schema not an object", { "x-foo": { type: "string", schema: "nope" } }],
     ["required not a boolean", { "x-foo": { type: "string", required: "yes" } }],
     ["declaration list, not a map", ["x-foo"]],
-  ])("survives a malformed extension declaration: %s", (_label, extensions) => {
-    const result = validateSchema({
+  ])("survives a malformed extension declaration: %s", async (_label, extensions) => {
+    const result = await validateSchema({
       version: 1,
       system: { id: "s", name: "S" }, // missing default_workflow_order
       extensions,
@@ -1393,8 +1393,8 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
     ).toEqual([]);
   });
 
-  it("still treats an empty declared scope as every node type", () => {
-    const result = validateSchema({
+  it("still treats an empty declared scope as every node type", async () => {
+    const result = await validateSchema({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       extensions: { "x-everywhere": { type: "string", required: true, scope: [] } },
@@ -1408,7 +1408,7 @@ describe("validateSchema — semantic checks run alongside schema-validation", (
 
 describe("checkReferences — workflow handoff steps and nested handoff schemas", () => {
   function makeDsl(partial: Record<string, unknown>) {
-    return DslSchema.parse({
+    return dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       ...partial,
