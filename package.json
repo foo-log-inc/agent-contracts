@@ -27,7 +27,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "npm run generate:cli && npm run generate:docs && tsup",
+    "build": "npm run generate:cli && npm run generate:docs && npm run generate:render-assets && tsup",
     "clean": "rm -rf dist",
     "test": "vitest run",
     "test:unit": "vitest run",
@@ -35,6 +35,7 @@
     "lint": "eslint src/ test/",
     "typecheck": "tsc --noEmit",
     "generate:schema": "tsx scripts/generate-json-schema.ts",
+    "generate:render-assets": "tsx scripts/generate-render-assets.ts --write",
     "generate:cli": "cli-contracts generate typescript",
     "generate:docs": "cli-contracts docs",
     "prepublishOnly": "npm run clean && npm run build && npm run bundle:min",

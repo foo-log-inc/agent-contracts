@@ -11,27 +11,19 @@
 | Total dimensions | {{data.total_dimensions}} |
 | PASS | {{data.pass_count}} |
 | MISS | {{data.miss_count}} |
-| PARTIAL | {{defaultTo data.partial_count 0}} |
-{{#if data.critical_gaps}}
+| PARTIAL | {{defaultTo data.partial_count 0}} |{{#if data.critical_gaps}}
 
 ### Critical Gaps
 
 | Severity | Dimension | Agent | Gap Type |
-|----------|-----------|-------|----------|
-{{#each data.critical_gaps}}
-| {{defaultTo severity "?"}} | {{defaultTo dimension "?"}} | {{defaultTo agent "system"}} | {{defaultTo gap_type "?"}} |
-{{/each}}
-{{/if}}
-{{#if data.recommendations}}
+|----------|-----------|-------|----------|{{#each data.critical_gaps}}
+| {{defaultTo severity "?"}} | {{defaultTo dimension "?"}} | {{defaultTo agent "system"}} | {{defaultTo gap_type "?"}} |{{/each}}{{/if}}{{#if data.recommendations}}
 
 ### Recommendations
 
 | Priority | Description | Fix Type |
-|----------|-------------|----------|
-{{#each data.recommendations}}
-| {{defaultTo priority "?"}} | {{defaultTo description ""}} | {{defaultTo fix_type "?"}} |
-{{/each}}
-{{~/if}}
+|----------|-------------|----------|{{#each data.recommendations}}
+| {{defaultTo priority "?"}} | {{defaultTo description ""}} | {{defaultTo fix_type "?"}} |{{/each}}{{/if}}
 {{~else}}
 
 *No structured data returned*
