@@ -1,4 +1,5 @@
 import type { Entry } from "../../scripts/diagnostics-baseline.js";
+import { elementPositionOf } from "./contracts.js";
 
 /**
  * Comparison of the diagnostics of one (input, command) pair with its baseline.
@@ -39,9 +40,9 @@ export interface DeclaredDifference extends Difference {
 
 export const SCHEMA_CODE = "schema-validation";
 
-/** Position of the element a schema-validation row reports; the path of the row until the Contract declares the positions. */
+/** Position of the element a schema-validation row reports: the path cut at the longest select pattern of contracts/ssot.config.yaml. */
 export function elementPosition(path: string): string {
-  return path;
+  return elementPositionOf(path);
 }
 
 export function rowsOf(entry: Entry): Row[] {

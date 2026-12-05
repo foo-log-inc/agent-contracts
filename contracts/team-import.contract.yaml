@@ -1,0 +1,12 @@
+id: agent.team-import
+version: 1.0.0
+typeName: TeamImport
+authority: An entity of the imports section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [interface]
+  properties:
+    interface: { type: string }
+    version: { type: string }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

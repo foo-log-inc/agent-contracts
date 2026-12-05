@@ -1,0 +1,13 @@
+id: agent.prerequisite
+version: 1.0.0
+typeName: Prerequisite
+authority: A prerequisite of an agent.
+schema:
+  type: object
+  required: [action, target, required]
+  properties:
+    action: { enum: [read, execute] }
+    target: { type: string }
+    required: { type: boolean }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

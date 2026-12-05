@@ -1,0 +1,17 @@
+id: agent.rule
+version: 1.0.0
+typeName: Rule
+authority: A rule of an agent or of a task.
+schema:
+  type: object
+  required: [id, description, severity]
+  properties:
+    id: { type: string }
+    name: { type: string }
+    description: { type: string }
+    severity: { enum: [mandatory, recommended, optional] }
+    detection_method: { type: string }
+    escalation: { type: string }
+    ref: { type: string }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

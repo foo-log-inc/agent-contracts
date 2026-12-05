@@ -1,0 +1,41 @@
+id: agent.guardrail-policy
+version: 1.0.0
+typeName: GuardrailPolicy
+authority: An entity of the guardrail_policies section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [rules]
+  properties:
+    description: { type: string }
+    rules:
+      type: array
+      items:
+        type: object
+        required: [guardrail, severity, action]
+        properties:
+          guardrail: { type: string }
+          severity: { enum: [critical, mandatory, warning, info] }
+          action:
+            oneOf:
+              - { enum: [block, warn, shadow, info] }
+              - type: object
+                required: [default, when]
+                properties:
+                  default: { enum: [block, warn, shadow, info] }
+                  when: { type: object, additionalProperties: { enum: [block, warn, shadow, info] } }
+                patternProperties: { "^x-": {} }
+                additionalProperties: false
+          allow_override: { type: boolean, default: false }
+          override_requires: { type: array, items: { type: string } }
+          escalation:
+            type: object
+            required: [target]
+            properties:
+              target: { type: string }
+              condition: { type: string }
+            patternProperties: { "^x-": {} }
+            additionalProperties: false
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

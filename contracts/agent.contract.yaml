@@ -1,0 +1,38 @@
+id: agent.agent
+version: 1.0.0
+typeName: Agent
+authority: An entity of the agents section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [role_name, purpose]
+  properties:
+    role_name: { type: string }
+    purpose: { type: string }
+    own_artifacts: { type: array, items: { type: string }, default: [] }
+    can_read_artifacts: { type: array, items: { type: string }, default: [] }
+    can_write_artifacts: { type: array, items: { type: string }, default: [] }
+    can_execute_tools: { type: array, items: { type: string }, default: [] }
+    can_perform_validations: { type: array, items: { type: string }, default: [] }
+    can_invoke_agents: { type: array, items: { type: string }, default: [] }
+    can_return_handoffs: { type: array, items: { type: string }, default: [] }
+    dispatch_only: { type: boolean }
+    mode: { enum: [read-only, read-write] }
+    responsibilities: { type: array, items: { type: string } }
+    constraints: { type: array, items: { type: string } }
+    rules: { type: array }
+    anti_patterns: { type: array, items: { type: string } }
+    escalation_criteria: { type: array }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/section" } }
+    prerequisites: { type: array }
+    guardrails: { type: array, items: { type: string } }
+    memory:
+      type: object
+      properties:
+        resumable: { type: boolean }
+        ref_required: { type: boolean }
+        emits_memory_ref: { type: boolean }
+      patternProperties: { "^x-": {} }
+      additionalProperties: false
+    effects: { type: array, items: { type: string } }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

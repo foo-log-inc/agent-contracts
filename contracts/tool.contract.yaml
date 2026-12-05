@@ -1,0 +1,22 @@
+id: agent.tool
+version: 1.0.0
+typeName: Tool
+authority: An entity of the tools section of an agent-contracts DSL document.
+schema:
+  type: object
+  properties:
+    kind: { type: string }
+    extends: { type: string }
+    command: { type: string }
+    description: { type: string }
+    input_artifacts: { type: array, items: { type: string }, default: [] }
+    output_artifacts: { type: array, items: { type: string }, default: [] }
+    invokable_by: { type: array, items: { type: string }, default: [] }
+    cli_contract: { type: string }
+    component_contract: { type: string }
+    artifact_bindings: { type: object, additionalProperties: { type: string }, default: {} }
+    side_effects: { type: array, items: { type: string }, default: [] }
+    commands: { type: array, default: [] }
+    guardrails: { type: array, items: { type: string } }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

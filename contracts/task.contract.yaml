@@ -1,0 +1,30 @@
+id: agent.task
+version: 1.0.0
+typeName: Task
+authority: An entity of the tasks section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [description, target_agent, workflow, input_artifacts, invocation_handoff, result_handoff]
+  properties:
+    description: { type: string }
+    target_agent: { type: string }
+    allowed_from_agents: { type: array, items: { type: string }, default: [] }
+    workflow: { type: string }
+    input_artifacts: { type: array, items: { type: string } }
+    invocation_handoff: { type: string }
+    result_handoff: { type: string }
+    default_priority: { type: string }
+    responsibilities: { type: array, items: { type: string } }
+    constraints: { type: array, items: { type: string } }
+    execution_steps: { type: array }
+    completion_criteria: { type: array, items: { type: string } }
+    rules: { type: array }
+    anti_patterns: { type: array, items: { type: string } }
+    escalation_criteria: { type: array }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/section" } }
+    validations: { type: array, items: { type: string }, default: [] }
+    guardrails: { type: array, items: { type: string } }
+    model_class: { $ref: "common.yaml#/$defs/modelClass" }
+    effects: { type: array, items: { type: string } }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

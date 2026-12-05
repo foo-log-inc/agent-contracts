@@ -1,6 +1,6 @@
 import { parse } from "yaml";
 import { createRenderRuntime, type RendererContract } from "ssot-contracts/render";
-import { RENDERER_CONTRACTS, TEMPLATES } from "../generated/render-assets/index.js";
+import { RENDERER_CONTRACTS, TEMPLATES } from "../generated/embedded-assets/index.js";
 import { templateHelpers } from "./helpers.js";
 import { validateSchema } from "./validate.js";
 

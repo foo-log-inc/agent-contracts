@@ -1,0 +1,5 @@
+id: agent.state
+version: 1.0.0
+typeName: State
+authority: A state name of system.states.
+schema: { type: string }

@@ -1,0 +1,80 @@
+id: agent.config
+version: 1.0.0
+typeName: AgentContractsConfig
+authority: The configuration file of agent-contracts (agent-contracts.config.yaml). Members that the Schema does not name are accepted and ignored, as the loader has always done.
+schema:
+  $defs:
+    artifactBinding:
+      oneOf:
+        - { type: string }
+        - type: object
+          required: [source]
+          properties:
+            source: { type: string }
+            mappings: { type: object, additionalProperties: { type: string } }
+    team:
+      type: object
+      properties:
+        dsl: { type: string }
+        bindings: { type: array, items: { type: string }, default: [] }
+        vars: { type: object, additionalProperties: { type: string } }
+        paths: { type: object, additionalProperties: { type: string } }
+        active_guardrail_policy: { type: string }
+        interface_output: { type: string }
+        artifact_binding: { $ref: "#/$defs/artifactBinding" }
+    teamWithDsl:
+      allOf:
+        - { $ref: "#/$defs/team" }
+        - { required: [dsl] }
+  type: object
+  properties:
+    dsl: { type: string }
+    vars: { type: object, additionalProperties: { type: string } }
+    renders:
+      type: array
+      default: []
+      items:
+        type: object
+        required: [template, context, output]
+        properties:
+          template: { type: string }
+          context: { $ref: "common.yaml#/$defs/contextType" }
+          output: { type: string }
+          include: { type: array, items: { type: string } }
+          exclude: { type: array, items: { type: string } }
+          skip_empty: { type: boolean }
+        not:
+          required: [include, exclude]
+        if:
+          required: [context]
+          properties: { context: { const: system } }
+        then:
+          not:
+            anyOf:
+              - { required: [include] }
+              - { required: [exclude] }
+    bindings: { type: array, items: { type: string }, default: [] }
+    active_guardrail_policy: { type: string }
+    paths: { type: object, additionalProperties: { type: string } }
+    teams:
+      type: object
+      properties:
+        _defaults: { $ref: "#/$defs/team" }
+      additionalProperties: { $ref: "#/$defs/teamWithDsl" }
+    audit:
+      type: object
+      properties:
+        adapter: { type: string }
+        model: { type: string }
+        temperature: { type: number, minimum: 0, maximum: 2 }
+        cache_dir: { type: string }
+    artifact_coverage:
+      type: object
+      properties:
+        exclude_patterns: { type: array, items: { type: string }, default: [] }
+    artifact_binding: { $ref: "#/$defs/artifactBinding" }
+  not:
+    required: [dsl, teams]
+  anyOf:
+    - { required: [dsl] }
+    - { required: [teams] }

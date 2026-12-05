@@ -1,0 +1,30 @@
+id: agent.artifact
+version: 1.0.0
+typeName: Artifact
+authority: An entity of the artifacts section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [type]
+  properties:
+    type: { type: string }
+    description: { type: string }
+    owner: { type: string }
+    producers: { type: array, items: { type: string }, default: [] }
+    editors: { type: array, items: { type: string }, default: [] }
+    consumers: { type: array, items: { type: string }, default: [] }
+    states: { type: array, items: { type: string }, default: [] }
+    required_validations: { type: array, items: { type: string }, default: [] }
+    visibility: { type: string }
+    classification: { type: string }
+    guardrails: { type: array, items: { type: string } }
+    authority: { enum: [canonical, derived, generated, control] }
+    path_patterns: { type: array, items: { type: string } }
+    exclude_patterns: { type: array, items: { type: string } }
+    manual_edit: { enum: [allowed, discouraged, forbidden] }
+    change_control: { enum: [none, approval-required, regeneration-required] }
+    derived_from:
+      oneOf:
+        - { type: string }
+        - { type: array, items: { type: string } }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

@@ -1,0 +1,28 @@
+id: agent.workflow
+version: 1.0.0
+typeName: Workflow
+authority: An entity of the workflow section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [steps]
+  properties:
+    description: { type: string }
+    entry_conditions: { type: array, items: { type: string }, default: [] }
+    trigger: { type: string }
+    steps: { type: array }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/section" } }
+    external_participants:
+      type: array
+      default: []
+      items:
+        type: object
+        required: [id, kind, label]
+        properties:
+          id: { type: string }
+          kind: { enum: [actor, participant] }
+          label: { type: string }
+          description: { type: string }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

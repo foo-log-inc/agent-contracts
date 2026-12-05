@@ -1,0 +1,19 @@
+id: agent.policy
+version: 1.0.0
+typeName: Policy
+authority: An entity of the policies section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [when]
+  properties:
+    when:
+      type: object
+      properties:
+        artifact_type: { type: string }
+        workflow: { type: string }
+      patternProperties: { "^x-": {} }
+      additionalProperties: false
+    requires_validations: { type: array, items: { type: string } }
+    requires: { type: array, items: { type: string } }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

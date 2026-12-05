@@ -1,0 +1,33 @@
+# The binding of an agent-contracts DSL document: the document itself and each entity of its sections as an Instance
+# of its own Contract. Every Instance has scope document, so that the IDs are those of the document.
+# The files named here are the default names; a run replaces `files` by the document it validates.
+# Paths are relative to the root of a run (the repository root holds contracts/).
+contracts: [contracts]
+instances:
+  - { files: [agent-contracts.yaml], contract: agent.dsl@1.0.0, scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.system@1.0.0, select: /system, id: system, scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.state@1.0.0, select: /system/states/*, id: "{value}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.workflow-ref@1.0.0, select: /system/default_workflow_order/*, id: "{value}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.agent@1.0.0, select: /agents/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.rule@1.0.0, select: /agents/*/rules/*, id: "agents.{1}.{2}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.escalation-criterion@1.0.0, select: /agents/*/escalation_criteria/*, id: "agents.{1}.{2}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.prerequisite@1.0.0, select: /agents/*/prerequisites/*, id: "{1}.{2}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.task@1.0.0, select: /tasks/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.rule@1.0.0, select: /tasks/*/rules/*, id: "tasks.{1}.{2}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.escalation-criterion@1.0.0, select: /tasks/*/escalation_criteria/*, id: "tasks.{1}.{2}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.execution-step@1.0.0, select: /tasks/*/execution_steps/*, id: "{1}.{2}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.artifact@1.0.0, select: /artifacts/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.tool@1.0.0, select: /tools/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.tool-command@1.0.0, select: /tools/*/commands/*, id: "{1}.{2}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.validation@1.0.0, select: /validations/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.handoff-type@1.0.0, select: /handoff_types/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.workflow@1.0.0, select: /workflow/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.workflow-step@1.0.0, select: /workflow/*/steps/*, id: "{1}.{2}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.policy@1.0.0, select: /policies/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.guardrail@1.0.0, select: /guardrails/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.guardrail-policy@1.0.0, select: /guardrail_policies/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.team-import@1.0.0, select: /imports/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.team-workflow@1.0.0, select: /team_interface/accepts/workflows/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.yaml], contract: agent.extension@1.0.0, select: /extensions/*, id: "{1}", scope: document }
+  - { files: [agent-contracts.config.yaml], contract: agent.config@1.0.0, scope: document }
+  - { files: [binding.yaml], contract: agent.binding@1.0.0, scope: document }

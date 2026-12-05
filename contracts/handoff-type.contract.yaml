@@ -1,0 +1,16 @@
+id: agent.handoff-type
+version: 1.0.0
+typeName: HandoffType
+authority: An entity of the handoff_types section of an agent-contracts DSL document. `schema` is the JSON Schema of the message; `example` is a sample message.
+schema:
+  type: object
+  required: [version, schema]
+  properties:
+    version: { type: number }
+    description: { type: string }
+    schema: { type: object }
+    example: { type: object }
+    target_agent: { type: string }
+    workflow_phase: { type: string }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

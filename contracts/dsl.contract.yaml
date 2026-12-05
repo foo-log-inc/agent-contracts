@@ -1,0 +1,64 @@
+id: agent.dsl
+version: 1.0.0
+typeName: Dsl
+authority: The top level of an agent-contracts DSL document. The entities of each section are the Instances of their own Contracts; this Schema checks the members of the document and that each section is an object.
+identity: /system/id
+schema:
+  type: object
+  required: [version, system]
+  properties:
+    version: { const: 1 }
+    extends: { type: string }
+    system: { type: object }
+    agents: { type: object, default: {} }
+    tasks: { type: object, default: {} }
+    artifacts: { type: object, default: {} }
+    tools: { type: object, default: {} }
+    validations: { type: object, default: {} }
+    handoff_types: { type: object, default: {} }
+    team_interface:
+      type: object
+      required: [version]
+      properties:
+        version: { type: number }
+        description: { type: string }
+        accepts:
+          type: object
+          required: [workflows]
+          properties:
+            workflows: { type: object }
+          patternProperties: { "^x-": {} }
+          additionalProperties: false
+        exposes:
+          type: object
+          required: [artifacts]
+          properties:
+            artifacts: { type: array, items: { type: string } }
+          patternProperties: { "^x-": {} }
+          additionalProperties: false
+        constraints: { type: array, items: { type: string } }
+      patternProperties: { "^x-": {} }
+      additionalProperties: false
+    imports: { type: object }
+    workflow: { type: object, default: {} }
+    policies: { type: object, default: {} }
+    guardrails: { type: object, default: {} }
+    guardrail_policies: { type: object, default: {} }
+    components:
+      type: object
+      default: { schemas: {} }
+      properties:
+        schemas:
+          type: object
+          default: {}
+          additionalProperties: { type: object }
+      patternProperties: { "^x-": {} }
+      additionalProperties: false
+    extensions:
+      type: object
+      default: {}
+      patternProperties: { "^x-": { type: object } }
+      additionalProperties: false
+    extensions_strict: { type: boolean, default: false }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

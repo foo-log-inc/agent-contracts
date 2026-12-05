@@ -1,0 +1,23 @@
+id: agent.execution-step
+version: 1.0.0
+typeName: ExecutionStep
+authority: An execution step of a task.
+schema:
+  type: object
+  required: [id, action]
+  properties:
+    id: { type: string }
+    action: { type: string }
+    description: { type: string }
+    required: { type: boolean }
+    abort_on_failure: { type: boolean }
+    uses_tool: { type: string }
+    produces_artifact: { type: string }
+    reads_artifact: { type: string }
+    validates_artifact: { type: string }
+    validation_kind: { $ref: "common.yaml#/$defs/validationKind" }
+    depends_on: { type: array, items: { type: string } }
+    skip_condition: { type: string }
+    wait_for_approval: { type: boolean }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

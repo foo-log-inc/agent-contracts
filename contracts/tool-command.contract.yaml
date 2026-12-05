@@ -1,0 +1,15 @@
+id: agent.tool-command
+version: 1.0.0
+typeName: Command
+authority: A command of a tool.
+schema:
+  type: object
+  required: [command, category]
+  properties:
+    command: { type: string }
+    category: { type: string }
+    reads: { type: array, items: { type: string }, default: [] }
+    writes: { type: array, items: { type: string }, default: [] }
+    purpose: { type: string }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

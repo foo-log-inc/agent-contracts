@@ -1,0 +1,17 @@
+id: agent.validation
+version: 1.0.0
+typeName: Validation
+authority: An entity of the validations section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [target_artifact, kind, blocking]
+  properties:
+    target_artifact: { type: string }
+    kind: { $ref: "common.yaml#/$defs/validationKind" }
+    executor_type: { enum: [tool, agent] }
+    executor: { type: string }
+    blocking: { type: boolean }
+    produces_evidence: { type: string }
+    description: { type: string }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

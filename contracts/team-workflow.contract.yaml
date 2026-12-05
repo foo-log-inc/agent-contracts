@@ -1,0 +1,14 @@
+id: agent.team-workflow
+version: 1.0.0
+typeName: TeamInterfaceAcceptWorkflow
+authority: A workflow that the team interface accepts (team_interface.accepts.workflows).
+schema:
+  type: object
+  required: [input_handoff, output_handoff]
+  properties:
+    internal_workflow: { type: string }
+    input_handoff: { type: string }
+    output_handoff: { type: string }
+    description: { type: string }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

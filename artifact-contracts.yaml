@@ -31,6 +31,13 @@ artifacts:
     change_control: approval-required
     path_patterns: ["dsl_base/**/*.yaml"]
 
+  contract-definitions:
+    type: config
+    description: "ssot-contracts Contracts of the DSL, the config and the bindings (Schema and typeName), and their binding"
+    authority: canonical
+    change_control: approval-required
+    path_patterns: ["contracts/**/*.yaml"]
+
   schema-module:
     type: source
     description: "Zod schema definitions for DSL validation"

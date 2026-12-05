@@ -1,0 +1,5 @@
+id: agent.workflow-ref
+version: 1.0.0
+typeName: WorkflowRef
+authority: A workflow name of system.default_workflow_order.
+schema: { type: string }

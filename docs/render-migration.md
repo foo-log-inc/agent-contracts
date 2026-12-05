@@ -364,4 +364,4 @@ git grep -n -E "Handlebars|from \"handlebars\"|registerHelper|\.compile\(" -- sr
 
 ### 9.3 埋め込みの資産
 
-`renderers/`・`templates/` は、単一ファイルのバンドルに含めるため `src/generated/render-assets/index.ts` に埋め込む。`npm run generate:render-assets` で生成し、`test/render-assets.test.ts` が元のファイルとの一致を確認する。
+`contracts/`・`renderers/`・`templates/` は、単一ファイルのバンドルに含めるため `src/generated/embedded-assets/index.ts` に埋め込む。`npm run generate:embedded-assets` で生成し、`test/embedded-assets.test.ts` が元のファイルとの一致を確認する。

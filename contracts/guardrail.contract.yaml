@@ -1,0 +1,24 @@
+id: agent.guardrail
+version: 1.0.0
+typeName: Guardrail
+authority: An entity of the guardrails section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [description, scope]
+  properties:
+    description: { type: string }
+    scope:
+      type: object
+      properties:
+        agents: { type: array, items: { type: string } }
+        tasks: { type: array, items: { type: string } }
+        tools: { type: array, items: { type: string } }
+        artifacts: { type: array, items: { type: string } }
+        workflows: { type: array, items: { type: string } }
+      patternProperties: { "^x-": {} }
+      additionalProperties: false
+    rationale: { type: string }
+    tags: { type: array, items: { type: string }, default: [] }
+    exemptions: { type: array, items: { type: string } }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

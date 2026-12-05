@@ -1,0 +1,19 @@
+id: agent.extension
+version: 1.0.0
+typeName: XExtensionDecl
+authority: A declaration of a project-specific `x-*` extension member (the extensions section).
+schema:
+  type: object
+  required: [type]
+  properties:
+    type: { type: string }
+    items: { type: string }
+    description: { type: string }
+    scope:
+      type: array
+      items:
+        enum: [root, system, agent, task, execution_step, artifact, tool, tool_command, validation, handoff_type, workflow, workflow_step, policy, guardrail, guardrail_policy, rule, escalation_criterion, prerequisite]
+    schema: { type: object }
+    required: { type: boolean, default: false }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

@@ -1,0 +1,16 @@
+id: agent.system
+version: 1.0.0
+typeName: System
+authority: The system section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [id, name, default_workflow_order]
+  properties:
+    id: { type: string }
+    name: { type: string }
+    default_workflow_order: { type: array }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/section" } }
+    context_loading: { type: object, additionalProperties: { type: array, items: { type: string } } }
+    states: { type: array, default: [] }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false

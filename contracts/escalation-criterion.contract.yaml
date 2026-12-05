@@ -1,0 +1,12 @@
+id: agent.escalation-criterion
+version: 1.0.0
+typeName: EscalationCriterion
+authority: An escalation criterion of an agent or of a task.
+schema:
+  type: object
+  required: [condition, action]
+  properties:
+    condition: { type: string }
+    action: { enum: [stop_and_report, report_to_architect, wait_for_approval] }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
