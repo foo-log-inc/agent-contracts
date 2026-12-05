@@ -36,27 +36,47 @@ const FILE = "document.yaml";
 
 /**
  * The Contract files as documents, parsed once: the Contracts are embedded constants, and a source reads a value
- * that is not text as one document without parsing it again (the parse of 23 Contracts dominates the cost of a check).
+ * that is not text as one document without parsing it again (the parse of the Contracts dominates the cost of a
+ * check). A file that is not YAML (the source that a Behavior takes with `sourceRef`) stays text.
  */
 const CONTRACT_DOCUMENTS: Readonly<Record<string, unknown>> = Object.fromEntries(
   Object.entries(CONTRACTS)
     .filter(([path]) => path !== "contracts/ssot.config.yaml")
-    .map(([path, text]) => [path, parseYaml(text, path)[0]]),
+    .map(([path, text]) => [path, path.endsWith(".yaml") ? parseYaml(text, path)[0] : text]),
 );
 
-/** The `x-diagnostics` of each Contract by its id: how the violations of the Contract become diagnostics (src/ssot/diagnostics.ts). */
-const DECLARATIONS: ReadonlyMap<string, unknown> = new Map(
-  Object.values(CONTRACT_DOCUMENTS).flatMap((doc) => {
-    const contract = doc as { id?: unknown; "x-diagnostics"?: unknown };
-    return typeof contract.id === "string" && contract["x-diagnostics"] !== undefined
-      ? [[contract.id, contract["x-diagnostics"]] as const]
-      : [];
-  }),
+interface DeclaredContract {
+  id?: unknown;
+  extends?: unknown;
+  "x-diagnostics"?: Record<string, unknown>;
+}
+
+const DECLARED_CONTRACTS: ReadonlyMap<string, DeclaredContract> = new Map(
+  Object.values(CONTRACT_DOCUMENTS).flatMap((doc) =>
+    typeof doc === "object" && doc !== null && typeof (doc as DeclaredContract).id === "string"
+      ? [[(doc as DeclaredContract).id as string, doc as DeclaredContract] as const]
+      : [],
+  ),
 );
 
-/** The `x-diagnostics` member of the Contract with this id (`<id>` or `<id>@<version>`); undefined when it declares none. */
-export function diagnosticsDeclarationOf(contract: string): unknown {
-  return DECLARATIONS.get(contract.split("@")[0]);
+/**
+ * The `x-diagnostics` of the Contract with this id (`<id>` or `<id>@<version>`): how the violations of the Contract
+ * become diagnostics (src/ssot/diagnostics.ts). A Contract that extends another one has the declarations of its
+ * ancestors, which it may replace by name (`relations`, `behaviors`) or as a whole (`identity`).
+ */
+export function diagnosticsDeclarationOf(contract: string): Record<string, unknown> {
+  const declared = DECLARED_CONTRACTS.get(contract.split("@")[0]);
+  if (declared === undefined) return {};
+  const parentId = typeof declared.extends === "string" ? declared.extends : undefined;
+  const inherited = parentId === undefined ? {} : diagnosticsDeclarationOf(parentId);
+  const own = declared["x-diagnostics"] ?? {};
+  const merged: Record<string, unknown> = { ...inherited, ...own };
+  for (const key of ["relations", "behaviors"]) {
+    if (inherited[key] !== undefined || own[key] !== undefined) {
+      merged[key] = { ...(inherited[key] as object | undefined), ...(own[key] as object | undefined) };
+    }
+  }
+  return merged;
 }
 
 function contractOf(binding: Binding): string {

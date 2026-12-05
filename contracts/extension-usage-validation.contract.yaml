@@ -1,0 +1,12 @@
+id: agent.extension-usage-validation
+version: 1.0.0
+typeName: ValidationExtensionUsage
+authority: An extension member (`x-*`) of a validation of a DSL document.
+extends: agent.extension-usage@1.0.0
+behaviors:
+  nodeType:
+    kind: operation
+    modifiers: [override]
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "validation"; }

@@ -35,8 +35,20 @@ interface DeclaredDifference {
   reason: string;
 }
 
-/** The binding selects the members of `extensions` whose name starts with `x-`: the other members, and the elements of an array in the place of the map, are faults of the section that holds them, reported there. */
-const DECLARED_DIFFERENCES: DeclaredDifference[] = [];
+/**
+ * The binding of a declaration of an extension selects every member of `extensions`, and `*` of a select pattern also
+ * selects the elements of an array. A document that gives a list in the place of the map has the fault at `extensions`
+ * (zod and the Schema of the document say so), and each element is an Instance of its own that a binding with `members`
+ * cannot take when it is not an object (src/ssot/index.ts, validateTolerant): a fault of the element as well.
+ */
+const DECLARED_DIFFERENCES: DeclaredDifference[] = [
+  {
+    input: "captured:dsl-f768f8fc0421",
+    side: "contract",
+    position: "extensions/0",
+    reason: "The element of the list that stands for the map `extensions` is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own.",
+  },
+];
 
 describe("contracts: every Contract resolves", () => {
   const source = directorySource(ROOT);
@@ -57,7 +69,7 @@ describe("contracts: every Contract resolves", () => {
     );
     for (const id of bound) expect(ids.has(id), id).toBe(true);
     // The Contracts that only declare a type (their Schemas are those the bound Contracts check) have no Instance.
-    const typeOnly = ["agent.workflow-step-types"];
+    const typeOnly = ["agent.extension-usage", "agent.workflow-step-types"];
     expect([...ids].filter((id) => !bound.includes(id))).toEqual(typeOnly);
   });
 });

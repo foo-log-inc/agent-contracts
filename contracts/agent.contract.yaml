@@ -47,7 +47,34 @@ relations:
   canInvokeAgents: { target: agent.agent, via: /can_invoke_agents, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
   canReturnHandoffs: { target: agent.handoff-type, via: /can_return_handoffs, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
   guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  readonlyAgentHasNoWrites:
+    kind: invariant
+    code: readonly-agent-has-writes
+    description: A read-only agent has no can_write_artifacts.
+    source: |
+      @behavior static readonlyAgentHasNoWrites(self: Self): VerdictWithItems {
+        const writes: string[] = self.can_write_artifacts ?? [];
+        return self.mode === "read-only" && writes.length > 0
+          ? { valid: false, reason: "", items: [{ path: "/can_write_artifacts", reason: "Agent has mode \"read-only\" but can_write_artifacts is not empty" }] }
+          : { valid: true, reason: "", items: [] as VerdictItem[] };
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "agent"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
+  behaviors:
+    readonlyAgentHasNoWrites: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
   relations:
     ownArtifacts: [{ commands: [validate, lint], path: array }]
     canReadArtifacts: [{ commands: [validate, lint], path: array }]

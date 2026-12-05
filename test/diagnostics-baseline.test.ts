@@ -91,7 +91,7 @@ describe("diagnostics baseline: the diagnostics equal the baseline", () => {
     const pairs = new Set(baseline.entries.map((e) => pairKey(e.input, e.command)));
     for (const d of declared) {
       expect(pairs.has(pairKey(d.input, d.command)), `${d.input} ${d.command} is not in the baseline`).toBe(true);
-      expect(["D-1", "D-2", "D-3"]).toContain(d.category);
+      expect(["D-1", "D-2", "D-3", "D-4"]).toContain(d.category);
       expect(d.reason.length).toBeGreaterThan(0);
     }
   });

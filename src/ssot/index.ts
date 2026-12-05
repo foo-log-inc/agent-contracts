@@ -1,6 +1,7 @@
-import { loadInstances, resolve, validate, type SpecSource } from "ssot-contracts";
+import { loadInstances, resolve, ResolveError, validate, type ErrorEntry, type SpecSource, type ValidateReport } from "ssot-contracts";
 import { orderByContract } from "./order.js";
-import { diagnosticsOf, referencesOf, SCHEMA_VALIDATION, type Command, type StructureDiagnostic } from "./diagnostics.js";
+import { compiledBehaviors } from "../generated/behaviors/index.js";
+import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type StructureDiagnostic } from "./diagnostics.js";
 import { DOCUMENT_CONTRACT, documentSource, type DocumentKind } from "./source.js";
 
 /**
@@ -34,7 +35,8 @@ function documentValue(kind: DocumentKind, source: SpecSource): unknown {
   const whole = instances.find((i) => i.contract.id === wanted);
   if (whole === undefined) throw new Error(`The Contracts of agent-contracts bind no Instance of ${wanted}`);
   const schemas = new Map<string, Record<string, unknown>>();
-  for (const instance of instances) schemas.set(instance.pointer, schemaOf(instance.contract.id, source));
+  // Two Instances may name the same element (agent.extension and agent.extension-name): the Contract that comes first in the binding states its members.
+  for (const instance of instances) if (!schemas.has(instance.pointer)) schemas.set(instance.pointer, schemaOf(instance.contract.id, source));
   return orderByContract(whole.value, schemas);
 }
 
@@ -44,10 +46,10 @@ export function applyDefaults(kind: DocumentKind, document: unknown): unknown {
 }
 
 export interface DocumentCheck {
-  /** The structural faults of the document (and its warnings), in no particular order. */
+  /** The faults of the structure of the document (and its warnings): Schemas, extensions, the exclusion of the contracts of a tool. In no particular order. */
   diagnostics: StructureDiagnostic[];
   /**
-   * The unresolved references of the document, for each command that reports them. A document with a structural
+   * The faults of the references of the document (unresolved references, and values that references name), for each command that reports them. A document with a structural
    * fault (an error of `diagnostics`) is reported by `diagnostics` alone: its references are not read.
    */
   references: Record<Command, StructureDiagnostic[]>;
@@ -60,13 +62,70 @@ export interface DocumentCheck {
   value: unknown;
 }
 
+export interface Validated {
+  report: ValidateReport;
+  source: SpecSource;
+  /** The document that the report is about: the one given, with the elements that a binding could not take replaced (see `validateTolerant`). */
+  document: unknown;
+  /** The faults of the elements that were replaced, as the Schema of their Contract would report them (`pointer`: the element in the document given). */
+  faults: { pointer: string; message: string }[];
+}
+
+/** The position of the document that the error of an Instance names (`<location>#<JSON Pointer>`). */
+function pointerOf(error: ErrorEntry): string[] {
+  const at = (error.path ?? "").indexOf("#");
+  const pointer = at < 0 ? "" : error.path!.slice(at + 1);
+  return pointer === "" ? [] : pointer.slice(1).split("/").map((raw) => raw.replace(/~1/g, "/").replace(/~0/g, "~"));
+}
+
+/**
+ * Validates `document` against the Contracts of `kind`. A binding of contracts/ that adds a member to the elements it
+ * selects (`members`: the name of the element, which a Behavior reads) cannot take an element that is not an object, or
+ * an object that already has the member: ssot-contracts stops with a `member-conflict` before it checks anything.
+ * That is a fault of the document, not of the Contracts, and the other faults of the document are still to be
+ * reported. So each such element is replaced by an empty object (or loses the member) and reported as the fault of
+ * its Schema (`schema-validation`), and the document is validated again.
+ */
+export async function validateTolerant(kind: DocumentKind, document: unknown): Promise<Validated> {
+  const faults: Validated["faults"] = [];
+  let current = document;
+  for (;;) {
+    const source = documentSource(kind, current);
+    try {
+      // The Behaviors of the Contracts are generated at build time (npm run behaviors:compile): running them needs
+      // neither `typescript` nor behavior-contracts' CLI.
+      return { report: await validate(source, {}, { behaviors: compiledBehaviors }), source, document: current, faults };
+    } catch (error) {
+      if (!(error instanceof ResolveError) || error.errors.length === 0 || error.errors.some((e) => e.code !== "member-conflict")) throw error;
+      const next = structuredClone(current) as unknown;
+      for (const entry of error.errors) {
+        const tokens = pointerOf(entry);
+        const reserved = /already has the member '([^']+)'/.exec(entry.message)?.[1];
+        let holder = next as Record<string, unknown>;
+        for (const token of tokens.slice(0, -1)) holder = holder[token] as Record<string, unknown>;
+        const last = tokens[tokens.length - 1];
+        if (reserved === undefined) holder[last] = {};
+        else delete (holder[last] as Record<string, unknown>)[reserved];
+        faults.push({
+          pointer: "/" + tokens.map((t) => t.replace(/~/g, "~0").replace(/\//g, "~1")).join("/"),
+          message: reserved === undefined ? "Invalid input: expected object" : `The member "${reserved}" is reserved for the name of the element`,
+        });
+      }
+      current = next;
+    }
+  }
+}
+
 /** Checks `document` against the Contracts of its kind. */
 export async function checkDocument(kind: DocumentKind, document: unknown): Promise<DocumentCheck> {
-  const source = documentSource(kind, document);
-  const report = await validate(source);
-  const diagnostics = diagnosticsOf(report.violations, document);
+  const { report, source, document: checked, faults } = await validateTolerant(kind, document);
+  // The replacement of an element (an empty object) breaks the Schema of its Contract as well (a missing required member): those violations are the replacement's, the fault of the element is the one that `faults` names.
+  const own = report.violations.filter((v) => !(v.kind === "schema" && faults.some((f) => v.path === f.pointer || (v.path ?? "").startsWith(`${f.pointer}/`))));
+  const found = diagnosticsOf(own, checked);
+  const replaced: StructureDiagnostic[] = faults.map((f) => ({ path: diagnosticPath(f.pointer, document), message: f.message, code: SCHEMA_VALIDATION }));
+  const diagnostics = [...found.diagnostics, ...replaced];
   const sound = diagnostics.every((d) => d.severity === "warning");
-  const references = sound ? referencesOf(report.violations, document) : { validate: [], lint: [] };
+  const references = sound ? found.references : { validate: [], lint: [] };
   const failed = diagnostics.some((d) => d.code === SCHEMA_VALIDATION && d.severity !== "warning");
   return { diagnostics, references, value: failed ? undefined : documentValue(kind, source) };
 }

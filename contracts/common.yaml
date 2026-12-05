@@ -18,3 +18,26 @@ $defs:
     patternProperties: { "^x-": {} }
     additionalProperties: false
     x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+  Rule:
+    type: object
+    required: [id, description, severity]
+    properties:
+      id: { type: string }
+      name: { type: string }
+      description: { type: string }
+      severity: { enum: [mandatory, recommended, optional] }
+      detection_method: { type: string }
+      escalation: { type: string }
+      ref: { type: string }
+    patternProperties: { "^x-": {} }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+  EscalationCriterion:
+    type: object
+    required: [condition, action]
+    properties:
+      condition: { type: string }
+      action: { enum: [stop_and_report, report_to_architect, wait_for_approval] }
+    patternProperties: { "^x-": {} }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }

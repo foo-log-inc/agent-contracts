@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 import { resolve as resolveDsl } from "../../src/resolver/index.js";
-import { validateSchema } from "../../src/validator/index.js";
+import { validateSchema } from "../../src/ssot/validate.js";
 import { buildAuditContext } from "../../src/auditor/context-builder.js";
 import type { ResolvedConfig } from "../../src/config/types.js";
 

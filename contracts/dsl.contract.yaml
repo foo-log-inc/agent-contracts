@@ -61,8 +61,8 @@ schema:
     extensions:
       type: object
       default: {}
-      # That every declaration is an object is checked here (and only here: agent.extension, the Contract of a declaration, has no `type`).
-      patternProperties: { "^x-": { type: object, x-ssot-type: agent.extension } }
+      # That every declaration is an object is checked by agent.extension, the Contract of a declaration (`type: object`), once.
+      patternProperties: { "^x-": { x-ssot-type: agent.extension } }
       additionalProperties:
         type: object
         not: {}
@@ -74,6 +74,21 @@ schema:
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
   exposedArtifacts: { target: agent.artifact, via: /team_interface/exposes/artifacts, cardinality: many, code: team-interface-artifact-not-found, message: 'Reference "{value}" not found in artifacts' }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "root"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
   relations:
     exposedArtifacts: [{ commands: [validate, lint], path: as-is }]

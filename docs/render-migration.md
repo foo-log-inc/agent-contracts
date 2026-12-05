@@ -364,4 +364,4 @@ git grep -n -E "Handlebars|from \"handlebars\"|registerHelper|\.compile\(" -- sr
 
 ### 9.3 埋め込みの資産
 
-`contracts/`・`renderers/`・`templates/` は、単一ファイルのバンドルに含めるため `src/generated/embedded-assets/index.ts` に埋め込む。`npm run generate:embedded-assets` で生成し、`test/embedded-assets.test.ts` が元のファイルとの一致を確認する。
+`contracts/`（`*.yaml` と、Behavior が `sourceRef` で取り込む `*.ts`）・`renderers/`・`templates/` は、単一ファイルのバンドルに含めるため `src/generated/embedded-assets/index.ts` に埋め込む。`npm run generate:embedded-assets` で生成し、`test/embedded-assets.test.ts` が元のファイルとの一致を確認する。Contract の Behavior（invariant・operation）は、実行時に `typescript` を要しないよう、`npm run behaviors:compile` が `src/generated/behaviors/` に生成した JavaScript を `src/ssot/` が `validate` に渡す。`npm run behaviors:check` と `test/behaviors.test.ts` が Contract との一致を確認する。

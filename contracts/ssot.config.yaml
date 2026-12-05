@@ -10,13 +10,11 @@ instances:
   - { files: [agent-contracts.yaml], contract: agent.agent@1.0.0, select: /agents/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.rule@1.0.0, select: /agents/*/rules/*, id: "agents.{1}.{2}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.escalation-criterion@1.0.0, select: /agents/*/escalation_criteria/*, id: "agents.{1}.{2}", scope: document, compose: { defaults: true } }
-  - { files: [agent-contracts.yaml], contract: agent.prerequisite@1.0.0, select: /agents/*/prerequisites/*, id: "{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.prerequisite@1.0.0, select: /agents/*/prerequisites/*, id: "{1}.{2}", members: { x-ssot-agent: "{1}" }, scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.task@1.0.0, select: /tasks/*, id: "{1}", scope: document, compose: { defaults: true } }
-  - { files: [agent-contracts.yaml], contract: agent.rule@1.0.0, select: /tasks/*/rules/*, id: "tasks.{1}.{2}", scope: document, compose: { defaults: true } }
-  - { files: [agent-contracts.yaml], contract: agent.escalation-criterion@1.0.0, select: /tasks/*/escalation_criteria/*, id: "tasks.{1}.{2}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.execution-step@1.0.0, select: /tasks/*/execution_steps/*, id: "{1}.{2}", scope: document, compose: { defaults: true } }
-  - { files: [agent-contracts.yaml], contract: agent.artifact@1.0.0, select: /artifacts/*, id: "{1}", scope: document, compose: { defaults: true } }
-  - { files: [agent-contracts.yaml], contract: agent.tool@1.0.0, select: /tools/*, id: "{1}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.artifact@1.0.0, select: /artifacts/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.tool@1.0.0, select: /tools/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.tool-command@1.0.0, select: /tools/*/commands/*, id: "{1}.{2}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.validation@1.0.0, select: /validations/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.handoff-type@1.0.0, select: /handoff_types/*, id: "{1}", scope: document, compose: { defaults: true } }
@@ -27,6 +25,25 @@ instances:
   - { files: [agent-contracts.yaml], contract: agent.guardrail-policy@1.0.0, select: /guardrail_policies/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.team-import@1.0.0, select: /imports/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.team-workflow@1.0.0, select: /team_interface/accepts/workflows/*, id: "{1}", scope: document, compose: { defaults: true } }
-  - { files: [agent-contracts.yaml], contract: agent.extension@1.0.0, select: /extensions/*, id: "{1}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension@1.0.0, select: /extensions/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-name@1.0.0, select: /extensions/x-*, id: "{1}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-root@1.0.0, select: /x-*, id: "root.{1}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-system@1.0.0, select: /system/x-*, id: "system.{1}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-agent@1.0.0, select: /agents/*/x-*, id: "agent.{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-rule@1.0.0, select: /agents/*/rules/*/x-*, id: "rule.{1}.{2}.{3}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-escalation-criterion@1.0.0, select: /agents/*/escalation_criteria/*/x-*, id: "escalation_criterion.{1}.{2}.{3}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-prerequisite@1.0.0, select: /agents/*/prerequisites/*/x-*, id: "prerequisite.{1}.{2}.{3}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-task@1.0.0, select: /tasks/*/x-*, id: "task.{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-execution-step@1.0.0, select: /tasks/*/execution_steps/*/x-*, id: "execution_step.{1}.{2}.{3}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-artifact@1.0.0, select: /artifacts/*/x-*, id: "artifact.{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-tool@1.0.0, select: /tools/*/x-*, id: "tool.{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-tool-command@1.0.0, select: /tools/*/commands/*/x-*, id: "tool_command.{1}.{2}.{3}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-validation@1.0.0, select: /validations/*/x-*, id: "validation.{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-handoff-type@1.0.0, select: /handoff_types/*/x-*, id: "handoff_type.{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-workflow@1.0.0, select: /workflow/*/x-*, id: "workflow.{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-workflow-step@1.0.0, select: /workflow/*/steps/*/x-*, id: "workflow_step.{1}.{2}.{3}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-policy@1.0.0, select: /policies/*/x-*, id: "policy.{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-guardrail@1.0.0, select: /guardrails/*/x-*, id: "guardrail.{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-guardrail-policy@1.0.0, select: /guardrail_policies/*/x-*, id: "guardrail_policy.{1}.{2}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.config.yaml], contract: agent.config@1.0.0, id: config, scope: document, compose: { defaults: true } }
   - { files: [binding.yaml], contract: agent.binding@1.0.0, id: binding, scope: document, compose: { defaults: true } }

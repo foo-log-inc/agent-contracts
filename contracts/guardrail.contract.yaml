@@ -30,7 +30,22 @@ relations:
   scopeTools: { target: agent.tool, via: /scope/tools, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in tools' }
   scopeArtifacts: { target: agent.artifact, via: /scope/artifacts, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in artifacts' }
   scopeWorkflows: { target: agent.workflow-ref, via: /scope/workflows, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "guardrail"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
   relations:
     scopeAgents: [{ commands: [validate, lint], path: array }]
     scopeTasks: [{ commands: [validate, lint], path: array }]

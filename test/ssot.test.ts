@@ -146,6 +146,7 @@ describe("src/ssot: the unresolved references the Relations of the Contracts rep
   it("a step that names a task that the document lacks is reported, and a document whose references all resolve has none", async () => {
     expect(await referencesOf(document())).toEqual(["reference-not-found workflow.w.steps[0].task"]);
     const resolved = document({
+      agents: { a: { role_name: "A", purpose: "p", can_return_handoffs: ["h"] } },
       tasks: {
         t: {
           description: "d",
@@ -219,5 +220,44 @@ describe("src/ssot: the unresolved references the Relations of the Contracts rep
     const checked = await checkDocument("dsl", doc);
     expect(checked.diagnostics.map((d) => d.code)).toEqual(["unknown-property"]);
     expect(checked.references).toEqual({ validate: [], lint: [] });
+  });
+});
+
+describe("src/ssot: an element that a binding with `members` cannot take", () => {
+  // The bindings of the artifacts, the tools, the declarations of the extensions and the prerequisites add a member
+  // that holds the name of the element (`x-ssot-id`, `x-ssot-agent`), which the invariants read. ssot-contracts stops
+  // with a member-conflict when the element is not an object, or already has the member.
+
+  it("an element that is not an object is one schema-validation at the element, and the other faults of the document are still reported", async () => {
+    const doc = document({
+      agents: { a: { role_name: "A", purpose: "p", surprise: 1, prerequisites: ["read art"] } },
+      artifacts: { empty: null, text: "spec" },
+      tools: { broken: 5 },
+      extensions: { "x-null": null, "x-text": "string" },
+    });
+    expect(await rowsOf(doc)).toEqual([
+      "schema-validation agents.a.prerequisites[0]",
+      "schema-validation artifacts.empty",
+      "schema-validation artifacts.text",
+      "schema-validation extensions.x-null",
+      "schema-validation extensions.x-text",
+      "schema-validation tools.broken",
+      "unknown-property agents.a.surprise",
+    ]);
+    expect((await checkDocument("dsl", doc)).value).toBeUndefined();
+  });
+
+  it("an element that has the member of its name already is one schema-validation at the element", async () => {
+    const doc = document({ artifacts: { a: { type: "code", "x-ssot-id": "mine" } } });
+    const checked = await checkDocument("dsl", doc);
+    expect(checked.diagnostics.map((d) => `${d.code} ${d.path}`)).toEqual(["schema-validation artifacts.a"]);
+    expect(checked.value).toBeUndefined();
+  });
+
+  it("the document the caller gave is not changed", async () => {
+    const doc = document({ artifacts: { empty: null } });
+    const before = JSON.stringify(doc);
+    await checkDocument("dsl", doc);
+    expect(JSON.stringify(doc)).toBe(before);
   });
 });

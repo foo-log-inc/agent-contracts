@@ -1,1 +1,338 @@
-[]
+[
+  {
+    "input": "captured:dsl-0ef299c4a5ed",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items/properties/kind/enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-0ef299c4a5ed",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-0ef299c4a5ed",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-0ef299c4a5ed",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema.properties.findings.items.properties.kind.enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-262e12fd032a",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/properties/status/enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-262e12fd032a",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.properties.status.enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-7a226fc8008c",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/properties/status/enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-7a226fc8008c",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.properties.status.enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-c95a099da0e1",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items/properties/kind/enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-c95a099da0e1",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-c95a099da0e1",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-c95a099da0e1",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema.properties.findings.items.properties.kind.enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-f768f8fc0421",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "schema-validation",
+      "path": "extensions[0]",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "`*` of the select of the declarations of `extensions` also selects the elements of an array: the element of the list that stands for the map is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own, besides the fault of `extensions` that the old code reports."
+  },
+  {
+    "input": "captured:dsl-f768f8fc0421",
+    "command": "lint",
+    "kind": "extra",
+    "row": {
+      "id": "schema-validation",
+      "path": "extensions[0]",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "`*` of the select of the declarations of `extensions` also selects the elements of an array: the element of the list that stands for the map is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own, besides the fault of `extensions` that the old code reports."
+  }
+]

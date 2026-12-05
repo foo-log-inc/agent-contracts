@@ -15,3 +15,63 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  schemaIsValid:
+    kind: invariant
+    code: invalid-handoff-schema
+    description: The schema of the handoff is a valid JSON Schema (draft-07 unless it names another dialect). A fault is reported once, where it is; the schemas that contain it (the problems at their ancestors) are not reported again.
+    source: |
+      @behavior static schemaIsValid(self: Self): VerdictWithItems {
+        const problems: SchemaProblem[] = Std.metaSchemaProblems(self.schema, "draft-07");
+        const items: VerdictItem[] = problems
+          .filter((p) => !problems.some((q) => q.path.startsWith(p.path + "/")))
+          .map((p) => ({ path: "/schema" + p.path, reason: "Invalid JSON Schema: " + p.reason }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  requiredNamesAreProperties:
+    kind: invariant
+    code: schema-required-not-in-properties
+    description: Every name in `required` of the schema of the handoff, and of its nested object schemas, is a key of the `properties` beside it.
+    source: |
+      @behavior static requiredNamesAreProperties(self: Self): VerdictWithItems {
+        const items: VerdictItem[] = Std.schemaLint(self.schema)
+          .filter((f) => f.code === "required-not-in-properties")
+          .map((f) => ({ path: "/schema" + f.path, reason: "Handoff schema required field is not a key in schema.properties" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  noEmptyEnum:
+    kind: invariant
+    code: schema-empty-enum
+    description: No schema of the handoff has an empty `enum`.
+    source: |
+      @behavior static noEmptyEnum(self: Self): VerdictWithItems {
+        const items: VerdictItem[] = Std.schemaLint(self.schema)
+          .filter((f) => f.code === "empty-enum")
+          .map((f) => ({ path: "/schema" + f.path, reason: "Handoff schema property has an empty enum" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "handoff_type"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    schemaIsValid: [{ commands: [validate], stage: reference, path: as-is }]
+    requiredNamesAreProperties: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    noEmptyEnum: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]

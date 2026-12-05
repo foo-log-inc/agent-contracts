@@ -22,8 +22,34 @@ const ruleTable = JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", 
 interface ContractFile {
   id: string;
   relations?: Record<string, { code?: string; message?: string; target?: string; severity?: string }>;
-  "x-diagnostics"?: { relations?: Record<string, { commands: string[]; path: string }[]> };
+  "x-diagnostics"?: { relations?: Record<string, { commands?: string[]; stage?: string; path: string }[]> };
 }
+
+
+/** The Relations of a Contract that report an unresolved reference as a fault of the references: the others read (severity none) or report a fault of the structure (the extensions, stage schema). */
+function reported(relations: NonNullable<ContractFile["relations"]>, contract: ContractFile): NonNullable<ContractFile["relations"]> {
+  return Object.fromEntries(
+    Object.entries(relations).filter(([name, r]) => r.severity !== "none" && contract["x-diagnostics"]?.relations?.[name]?.[0]?.stage !== "schema"),
+  );
+}
+
+/** The entries of `x-diagnostics.relations` of the Relations that report a fault of the references. */
+function reportedDiagnostics(contract: ContractFile): NonNullable<NonNullable<ContractFile["x-diagnostics"]>["relations"]> {
+  return Object.fromEntries(Object.entries(contract["x-diagnostics"]?.relations ?? {}).filter(([, entries]) => entries[0]?.stage !== "schema"));
+}
+
+/** The codes of the checks of the values that references name (the invariants of the Contracts), which a document that breaks a reference may break as well. */
+const VALUE_CHECK_CODES = [
+  "artifact-owner-no-read",
+  "validation-executor-unreachable",
+  "result-handoff-not-returnable",
+  "input-artifact-not-readable",
+  "readonly-agent-has-writes",
+  "prerequisite-not-readable",
+  "schema-required-not-in-properties",
+  "schema-empty-enum",
+  "invalid-handoff-schema",
+];
 
 const contracts = new Map(
   Object.entries(CONTRACTS)
@@ -53,7 +79,7 @@ describe("reference checks: every reference check has its Relation", () => {
   });
 
   it("the Contracts declare no Relation that the table does not name", () => {
-    const declared = [...contracts.values()].flatMap((c) => Object.keys(c.relations ?? {}).map((name) => relationKey(c.id, name)));
+    const declared = [...contracts.values()].flatMap((c) => Object.keys(reported(c.relations ?? {}, c)).map((name) => relationKey(c.id, name)));
     expect(declared.sort()).toEqual(table.map((r) => relationKey(r.contract, r.relation)).sort());
   });
 
@@ -63,11 +89,11 @@ describe("reference checks: every reference check has its Relation", () => {
       expect(entries, relationKey(row.contract, row.relation)).toBeDefined();
       expect(entries!.length, relationKey(row.contract, row.relation)).toBeGreaterThan(0);
       for (const entry of entries!) {
-        expect(entry.commands.sort(), relationKey(row.contract, row.relation)).toEqual(["lint", "validate"]);
+        expect(entry.commands!.sort(), relationKey(row.contract, row.relation)).toEqual(["lint", "validate"]);
         expect(entry.path, relationKey(row.contract, row.relation)).toMatch(/^(as-is|array|parent:\d+|append:.+)$/);
       }
     }
-    const named = [...contracts.values()].flatMap((c) => Object.keys(c["x-diagnostics"]?.relations ?? {}).map((name) => relationKey(c.id, name)));
+    const named = [...contracts.values()].flatMap((c) => Object.keys(reportedDiagnostics(c)).map((name) => relationKey(c.id, name)));
     expect(named.sort()).toEqual(table.map((r) => relationKey(r.contract, r.relation)).sort());
   });
 
@@ -88,8 +114,9 @@ describe("reference checks: each Relation reports its reference at the position 
     expect(checked.diagnostics).toEqual([]);
     const expected = [{ code: row.code, path: row.path }];
     for (const command of ["validate", "lint"] as const) {
-      expect(checked.references[command].map((d) => ({ code: d.code, path: d.path })), command).toEqual(expected);
-      expect(checked.references[command][0].severity).toBe("error");
+      const unresolved = checked.references[command].filter((d) => !VALUE_CHECK_CODES.includes(d.code));
+      expect(unresolved.map((d) => ({ code: d.code, path: d.path })), command).toEqual(expected);
+      expect(unresolved[0].severity).toBe("error");
     }
   });
 });

@@ -2,8 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect } from "vitest";
-import { validateSchema } from "../../src/validator/schema-validator.js";
-import { validateHandoffSchemas } from "../../src/validator/handoff-schema-validator.js";
+import { validateSchema } from "../../src/ssot/validate.js";
 import { dslOf, referenceDiagnosticsOf } from "../support/dsl.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
@@ -529,7 +528,7 @@ describe("reference diagnostics", () => {
     });
     const diagnostics = await referenceDiagnosticsOf(dsl);
     expect(diagnostics.some((d) => d.code === "schema-required-not-in-properties")).toBe(true);
-    expect(diagnostics.some((d) => d.message.includes("missingKey"))).toBe(true);
+    expect(diagnostics.filter((d) => d.code === "schema-required-not-in-properties").map((d) => d.path)).toEqual(["handoff_types.h.schema.required[0]"]);
   });
 
   it("detects schema property with empty enum (schema-empty-enum)", async () => {
@@ -579,8 +578,8 @@ describe("reference diagnostics", () => {
   });
 });
 
-describe("validateHandoffSchemas", () => {
-  it("passes for valid JSON Schema in handoff_types", () => {
+describe("the schemas of the handoff types (invalid-handoff-schema)", () => {
+  it("passes for valid JSON Schema in handoff_types", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -595,21 +594,21 @@ describe("validateHandoffSchemas", () => {
         },
       },
     });
-    const diagnostics = validateHandoffSchemas(dsl);
+    const diagnostics = (await referenceDiagnosticsOf(dsl)).filter((d) => d.code === "invalid-handoff-schema");
     expect(diagnostics).toHaveLength(0);
   });
 
-  it("passes for empty schema", () => {
+  it("passes for empty schema", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       handoff_types: { h: { version: 1, schema: {} } },
     });
-    const diagnostics = validateHandoffSchemas(dsl);
+    const diagnostics = (await referenceDiagnosticsOf(dsl)).filter((d) => d.code === "invalid-handoff-schema");
     expect(diagnostics).toHaveLength(0);
   });
 
-  it("detects invalid JSON Schema", () => {
+  it("detects invalid JSON Schema", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -620,12 +619,12 @@ describe("validateHandoffSchemas", () => {
         },
       },
     });
-    const diagnostics = validateHandoffSchemas(dsl);
+    const diagnostics = (await referenceDiagnosticsOf(dsl)).filter((d) => d.code === "invalid-handoff-schema");
     expect(diagnostics.length).toBeGreaterThan(0);
     expect(diagnostics[0].code).toBe("invalid-handoff-schema");
   });
 
-  it("passes for schema with allOf", () => {
+  it("passes for schema with allOf", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -641,7 +640,7 @@ describe("validateHandoffSchemas", () => {
         },
       },
     });
-    const diagnostics = validateHandoffSchemas(dsl);
+    const diagnostics = (await referenceDiagnosticsOf(dsl)).filter((d) => d.code === "invalid-handoff-schema");
     expect(diagnostics).toHaveLength(0);
   });
 });
@@ -1455,16 +1454,16 @@ describe("reference diagnostics — workflow handoff steps and nested handoff sc
         },
       },
     });
-    expect(await referenceDiagnosticsOf(dsl)).toEqual([
+    expect((await referenceDiagnosticsOf(dsl)).filter((d) => d.code !== "invalid-handoff-schema")).toEqual([
       {
         path: "handoff_types.report.schema.properties.details.required[1]",
-        message: 'Handoff schema required field "ghost" is not a key in schema.properties',
+        message: "Handoff schema required field is not a key in schema.properties",
         code: "schema-required-not-in-properties",
         severity: "error",
       },
       {
         path: "handoff_types.report.schema.properties.findings.items.properties.kind",
-        message: 'Handoff schema property "kind" has an empty enum',
+        message: "Handoff schema property has an empty enum",
         code: "schema-empty-enum",
         severity: "error",
       },

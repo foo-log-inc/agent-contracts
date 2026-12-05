@@ -1,18 +1,22 @@
 id: agent.rule
 version: 1.0.0
 typeName: Rule
-authority: A rule of an agent or of a task.
-schema:
-  type: object
-  required: [id, description, severity]
-  properties:
-    id: { type: string }
-    name: { type: string }
-    description: { type: string }
-    severity: { enum: [mandatory, recommended, optional] }
-    detection_method: { type: string }
-    escalation: { type: string }
-    ref: { type: string }
-  patternProperties: { "^x-": {} }
-  additionalProperties: false
-  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+authority: A rule of an agent. The Schema of a rule is common.yaml#/$defs/Rule, which the rules of a task share; only the rules of an agent are Instances, because only they carry extensions.
+schema: { $ref: "common.yaml#/$defs/Rule" }
+relations:
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "rule"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]

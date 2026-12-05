@@ -1,0 +1,12 @@
+id: agent.extension-usage-prerequisite
+version: 1.0.0
+typeName: PrerequisiteExtensionUsage
+authority: An extension member (`x-*`) of a prerequisite of a DSL document.
+extends: agent.extension-usage@1.0.0
+behaviors:
+  nodeType:
+    kind: operation
+    modifiers: [override]
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "prerequisite"; }

@@ -6,6 +6,7 @@ schema:
   type: object
   required: [type]
   properties:
+    x-ssot-id: { type: string }
     type: { type: string }
     description: { type: string }
     owner: { type: string }
@@ -36,7 +37,55 @@ relations:
   consumers: { target: agent.agent, via: /consumers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
   requiredValidations: { target: agent.validation, via: /required_validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
   guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+behaviors:
+  ownerCanRead:
+    kind: invariant
+    code: artifact-owner-no-read
+    description: When the owner agent lists any artifact in can_read_artifacts, the artifact is one of them.
+    source: |
+      @behavior static ownerCanRead(self: Self, owner: Agent | null): VerdictWithItems {
+        const readable: string[] = owner === null ? [] : (owner.can_read_artifacts ?? []);
+        return readable.length === 0 || readable.includes(self["x-ssot-id"] ?? "")
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: [{ path: "/owner", reason: "Agent owns artifact \"" + (self["x-ssot-id"] ?? "") + "\" but cannot read it (missing from can_read_artifacts)" }] };
+      }
+  requiredValidationsAreReachable:
+    kind: invariant
+    code: validation-executor-unreachable
+    description: A validation that the artifact requires and whose executor is a tool names a tool that has agents in invokable_by.
+    source: |
+      @behavior static requiredValidationsAreReachable(self: Self, requiredValidations: Validation[], allTools: Tool[]): VerdictWithItems {
+        const walked: { next: Int; items: VerdictItem[] } = requiredValidations.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, v) => ({
+            next: acc.next + 1,
+            items: v.executor_type === "tool" && (v.executor ?? "") !== "" && allTools.some((t) => (t["x-ssot-id"] ?? "") === (v.executor ?? "") && (t.invokable_by ?? []).length === 0)
+              ? [...acc.items, { path: `/required_validations/${acc.next as Int}`, reason: "Validation uses tool \"" + (v.executor ?? "") + "\" which has no agents in invokable_by" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "artifact"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
+  behaviors:
+    ownerCanRead: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    requiredValidationsAreReachable: [{ commands: [validate, lint], stage: reference, path: array }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
   relations:
     owner: [{ commands: [validate, lint], path: as-is }]
     producers: [{ commands: [validate, lint], path: array }]

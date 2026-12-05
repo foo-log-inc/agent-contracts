@@ -31,6 +31,7 @@ export interface Agent {
 }
 
 export interface Artifact {
+  "x-ssot-id"?: string;
   type: string;
   description?: string;
   owner?: string;
@@ -205,12 +206,6 @@ export interface Dsl {
   [key: `x-${string}`]: unknown;
 }
 
-export interface EscalationCriterion {
-  condition: string;
-  action: "stop_and_report" | "report_to_architect" | "wait_for_approval";
-  [key: `x-${string}`]: unknown;
-}
-
 export interface ExecutionStep {
   id: string;
   action: string;
@@ -229,6 +224,7 @@ export interface ExecutionStep {
 }
 
 export interface XExtensionDecl {
+  "x-ssot-id"?: string;
   type: string;
   items?: string;
   description?: string;
@@ -237,6 +233,44 @@ export interface XExtensionDecl {
   required: boolean;
   [key: `x-${string}`]: unknown;
 }
+
+export type ExtensionName = unknown;
+
+export type AgentExtensionUsage = unknown;
+
+export type ArtifactExtensionUsage = unknown;
+
+export type EscalationCriterionExtensionUsage = unknown;
+
+export type ExecutionStepExtensionUsage = unknown;
+
+export type GuardrailExtensionUsage = unknown;
+
+export type GuardrailPolicyExtensionUsage = unknown;
+
+export type HandoffTypeExtensionUsage = unknown;
+
+export type PolicyExtensionUsage = unknown;
+
+export type PrerequisiteExtensionUsage = unknown;
+
+export type RootExtensionUsage = unknown;
+
+export type RuleExtensionUsage = unknown;
+
+export type SystemExtensionUsage = unknown;
+
+export type TaskExtensionUsage = unknown;
+
+export type ToolExtensionUsage = unknown;
+
+export type ToolCommandExtensionUsage = unknown;
+
+export type ValidationExtensionUsage = unknown;
+
+export type WorkflowExtensionUsage = unknown;
+
+export type WorkflowStepExtensionUsage = unknown;
 
 export interface Guardrail {
   description: string;
@@ -300,20 +334,10 @@ export interface Policy {
 }
 
 export interface Prerequisite {
+  "x-ssot-agent"?: string;
   action: "read" | "execute";
   target: string;
   required: boolean;
-  [key: `x-${string}`]: unknown;
-}
-
-export interface Rule {
-  id: string;
-  name?: string;
-  description: string;
-  severity: "mandatory" | "recommended" | "optional";
-  detection_method?: string;
-  escalation?: string;
-  ref?: string;
   [key: `x-${string}`]: unknown;
 }
 
@@ -368,6 +392,7 @@ export interface TeamInterfaceAcceptWorkflow {
 }
 
 export interface Tool {
+  "x-ssot-id"?: string;
   kind?: string;
   extends?: string;
   command?: string;
@@ -483,6 +508,12 @@ export interface DelegateStep {
   [key: `x-${string}`]: unknown;
 }
 
+export interface EscalationCriterion {
+  condition: string;
+  action: "stop_and_report" | "report_to_architect" | "wait_for_approval";
+  [key: `x-${string}`]: unknown;
+}
+
 export interface EvaluateStep {
   type: "evaluate";
   description?: string;
@@ -547,6 +578,17 @@ export interface Retry {
   condition: string;
   fix_task: string;
   revalidate_task?: string;
+  [key: `x-${string}`]: unknown;
+}
+
+export interface Rule {
+  id: string;
+  name?: string;
+  description: string;
+  severity: "mandatory" | "recommended" | "optional";
+  detection_method?: string;
+  escalation?: string;
+  ref?: string;
   [key: `x-${string}`]: unknown;
 }
 

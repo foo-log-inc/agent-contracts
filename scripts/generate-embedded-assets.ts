@@ -14,9 +14,9 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const target = join(root, "src", "generated", "embedded-assets", "index.ts");
 
-function readAssets(directory: string, extension: string): Array<[string, string]> {
+function readAssets(directory: string, ...extensions: string[]): Array<[string, string]> {
   return readdirSync(join(root, directory))
-    .filter((name) => name.endsWith(extension))
+    .filter((name) => extensions.some((extension) => name.endsWith(extension)))
     .sort()
     .map((name) => [`${directory}/${name}`, readFileSync(join(root, directory, name), "utf8")]);
 }
@@ -33,9 +33,9 @@ export function embeddedAssetsModule(): string {
     " * Regenerate via: npm run generate:embedded-assets",
     " */",
     "",
-    "/** The Contracts and the files they read (contracts/*.yaml: *.contract.yaml, common.yaml, ssot.config.yaml), by path. */",
+    "/** The Contracts and the files they read (contracts/*.yaml: *.contract.yaml, common.yaml, ssot.config.yaml; contracts/*.ts: the sources that a Behavior takes with `sourceRef`), by path. */",
     "export const CONTRACTS: Readonly<Record<string, string>> = {",
-    entries(readAssets("contracts", ".yaml")),
+    entries(readAssets("contracts", ".yaml", ".ts")),
     "};",
     "",
     "/** The Renderer Contracts (renderers/*.yaml), by path. */",

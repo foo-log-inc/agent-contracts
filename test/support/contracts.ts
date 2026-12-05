@@ -1,5 +1,5 @@
 import { parse } from "yaml";
-import { validate } from "ssot-contracts";
+import { validateTolerant } from "../../src/ssot/index.js";
 import { CONTRACTS } from "../../src/generated/embedded-assets/index.js";
 import { documentSource, selectsOf, type DocumentKind } from "../../src/ssot/source.js";
 
@@ -29,10 +29,10 @@ export interface Violation {
   reason: string;
 }
 
-/** The violations of the Contracts in a document, as ssot-contracts reports them. */
+/** The violations of the Contracts in a document, as ssot-contracts reports them (an element that a binding cannot take, validateTolerant, is a violation of kind schema). */
 export async function violationsOf(kind: DocumentKind, document: unknown): Promise<Violation[]> {
-  const report = await validate(documentSource(kind, document));
-  return (report.violations as unknown as Violation[]).map((v) => ({
+  const { report, faults } = await validateTolerant(kind, document);
+  const reported = (report.violations as unknown as Violation[]).map((v) => ({
     contract: v.contract,
     instance: v.instance,
     kind: v.kind,
@@ -42,6 +42,8 @@ export async function violationsOf(kind: DocumentKind, document: unknown): Promi
     path: v.path ?? "",
     reason: v.reason,
   }));
+  const replaced = faults.map((f) => ({ contract: "", instance: "", kind: "schema", severity: "error", path: f.pointer, reason: f.message }));
+  return [...reported, ...replaced];
 }
 
 // ─── positions of elements ─────────────────────────────────────────────────

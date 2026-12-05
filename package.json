@@ -28,7 +28,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "npm run generate:cli && npm run generate:docs && npm run generate:embedded-assets && npm run types:generate && npm run schema:generate && tsup",
+    "build": "npm run generate:cli && npm run generate:docs && npm run generate:embedded-assets && npm run behaviors:compile && npm run types:generate && npm run schema:generate && tsup",
     "clean": "rm -rf dist",
     "test": "vitest run",
     "test:unit": "vitest run",
@@ -40,6 +40,8 @@
     "schema:generate": "ssot-contracts schema --contract agent.dsl --out schemas/dsl.schema.json",
     "schema:check": "ssot-contracts schema --contract agent.dsl --out schemas/dsl.schema.json --check",
     "generate:embedded-assets": "tsx scripts/generate-embedded-assets.ts --write",
+    "behaviors:compile": "tsx scripts/compile-behaviors.ts",
+    "behaviors:check": "tsx scripts/compile-behaviors.ts --check",
     "baseline:diagnostics": "tsx scripts/diagnostics-baseline.ts --out test/fixtures/diagnostics/baseline.json",
     "generate:cli": "cli-contracts generate typescript",
     "generate:docs": "cli-contracts docs",

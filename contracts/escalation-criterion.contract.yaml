@@ -1,13 +1,22 @@
 id: agent.escalation-criterion
 version: 1.0.0
 typeName: EscalationCriterion
-authority: An escalation criterion of an agent or of a task.
-schema:
-  type: object
-  required: [condition, action]
-  properties:
-    condition: { type: string }
-    action: { enum: [stop_and_report, report_to_architect, wait_for_approval] }
-  patternProperties: { "^x-": {} }
-  additionalProperties: false
-  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+authority: An escalation criterion of an agent. The Schema is common.yaml#/$defs/EscalationCriterion, which the escalation criteria of a task share; only those of an agent are Instances, because only they carry extensions.
+schema: { $ref: "common.yaml#/$defs/EscalationCriterion" }
+relations:
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "escalation_criterion"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]

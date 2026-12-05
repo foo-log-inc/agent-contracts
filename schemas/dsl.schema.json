@@ -180,12 +180,7 @@
       "default": {},
       "patternProperties": {
         "^x-": {
-          "type": "object",
-          "allOf": [
-            {
-              "$ref": "#/$defs/XExtensionDecl"
-            }
-          ]
+          "$ref": "#/$defs/XExtensionDecl"
         }
       },
       "additionalProperties": {
@@ -386,6 +381,9 @@
         "type"
       ],
       "properties": {
+        "x-ssot-id": {
+          "type": "string"
+        },
         "type": {
           "type": "string"
         },
@@ -881,6 +879,9 @@
         "required"
       ],
       "properties": {
+        "x-ssot-agent": {
+          "type": "string"
+        },
         "action": {
           "enum": [
             "read",
@@ -1078,7 +1079,43 @@
         "rules": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Rule"
+            "type": "object",
+            "required": [
+              "id",
+              "description",
+              "severity"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "mandatory",
+                  "recommended",
+                  "optional"
+                ]
+              },
+              "detection_method": {
+                "type": "string"
+              },
+              "escalation": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false
           }
         },
         "anti_patterns": {
@@ -1090,7 +1127,27 @@
         "escalation_criteria": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/EscalationCriterion"
+            "type": "object",
+            "required": [
+              "condition",
+              "action"
+            ],
+            "properties": {
+              "condition": {
+                "type": "string"
+              },
+              "action": {
+                "enum": [
+                  "stop_and_report",
+                  "report_to_architect",
+                  "wait_for_approval"
+                ]
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false
           }
         },
         "sections": {
@@ -1201,6 +1258,9 @@
     "Tool": {
       "type": "object",
       "properties": {
+        "x-ssot-id": {
+          "type": "string"
+        },
         "kind": {
           "type": "string"
         },
@@ -1777,10 +1837,14 @@
       ]
     },
     "XExtensionDecl": {
+      "type": "object",
       "required": [
         "type"
       ],
       "properties": {
+        "x-ssot-id": {
+          "type": "string"
+        },
         "type": {
           "type": "string"
         },

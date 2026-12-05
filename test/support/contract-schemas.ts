@@ -18,7 +18,7 @@ const FILE = "instance.yaml";
 const CONTRACT_DOCUMENTS: Readonly<Record<string, unknown>> = Object.fromEntries(
   Object.entries(CONTRACTS)
     .filter(([path]) => path !== "contracts/ssot.config.yaml")
-    .map(([path, text]) => [path, parseYaml(text, path)[0]]),
+    .map(([path, text]) => [path, path.endsWith(".yaml") ? parseYaml(text, path)[0] : text]),
 );
 
 export interface SchemaIssue {

@@ -3,8 +3,10 @@ version: 1.0.0
 typeName: XExtensionDecl
 authority: A declaration of a project-specific `x-*` extension member (the extensions section).
 schema:
+  type: object
   required: [type]
   properties:
+    x-ssot-id: { type: string }
     type: { type: string }
     items: { type: string }
     description: { type: string }

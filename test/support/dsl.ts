@@ -1,6 +1,6 @@
 import type { Dsl } from "../../src/types.js";
 import { applyDefaults } from "../../src/ssot/index.js";
-import { checkReferences, validateSchema, type DiagnosticMessage } from "../../src/validator/index.js";
+import { validateSchema, type DiagnosticMessage } from "../../src/ssot/validate.js";
 
 /**
  * A DSL value with the defaults of the Schemas of the Contracts applied (the typed value that the code under test
@@ -20,5 +20,5 @@ export async function referenceDiagnosticsOf(dsl: Dsl): Promise<DiagnosticMessag
   if (!result.success) {
     throw new Error(`The DSL does not pass the structure checks: ${JSON.stringify(result.diagnostics)}`);
   }
-  return [...result.references.validate, ...checkReferences(result.data!)];
+  return result.references.validate;
 }

@@ -36,13 +36,19 @@ artifacts:
     description: "ssot-contracts Contracts of the DSL, the config and the bindings (Schema and typeName), and their binding"
     authority: canonical
     change_control: approval-required
-    path_patterns: ["contracts/**/*.yaml"]
+    path_patterns: ["contracts/**/*.yaml", "contracts/*.ts"]
 
   generated-contract-types:
     type: generated-code
     description: "TypeScript types generated from the Contracts of contracts/ (ssot-contracts types)"
     authority: generated
     path_patterns: ["src/generated/contract-types.ts"]
+
+  generated-behaviors:
+    type: generated-code
+    description: "The invariants and operations of the Contracts as JavaScript modules, run by src/ssot/ without typescript (npm run behaviors:compile)"
+    authority: generated
+    path_patterns: ["src/generated/behaviors/**"]
 
   loader-module:
     type: source
@@ -55,12 +61,6 @@ artifacts:
     description: "Resolvers — tool extends, artifact binding, bound DSL"
     authority: canonical
     path_patterns: ["src/resolver/**/*.ts"]
-
-  validator-module:
-    type: source
-    description: "Schema validation and reference resolution"
-    authority: canonical
-    path_patterns: ["src/validator/**/*.ts"]
 
   ssot-module:
     type: source
@@ -189,6 +189,11 @@ trace:
       to: generated-contract-types
       resolver: codegen
       description: "ssot-contracts types generates the TypeScript types from the Contracts"
+    - id: contracts-to-behaviors
+      from: contract-definitions
+      to: generated-behaviors
+      resolver: codegen
+      description: "ssot-contracts compile-behaviors generates the Behaviors of the Contracts"
     - id: source-to-tests
       from: contract-definitions
       to: test-suite

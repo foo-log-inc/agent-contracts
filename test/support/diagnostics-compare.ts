@@ -39,7 +39,7 @@ export interface Difference {
 
 /** A difference the ssot-contracts rules make unavoidable, declared with its category and reason. */
 export interface DeclaredDifference extends Difference {
-  category: "D-1" | "D-2" | "D-3";
+  category: "D-1" | "D-2" | "D-3" | "D-4";
   reason: string;
 }
 

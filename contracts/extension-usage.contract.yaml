@@ -1,0 +1,88 @@
+id: agent.extension-usage
+version: 1.0.0
+typeName: ExtensionUsage
+authority: >-
+  The value of one extension member (`x-*`) of an element of a DSL document, as an Instance. The Contracts of the node types
+  (agent.extension-usage-<node type>) extend it and implement `nodeType`; each is bound to the `x-*` members of the elements of
+  its node type. The value is any JSON value; its Relations and invariants check it against the declaration in `extensions`.
+schema: {}
+relations:
+  # The declaration of the extension, which the name of the member (`key: true`, the position of the Instance) names.
+  # `x-extensions` and `x-extensions-strict` are the deprecated spellings of the members that declare extensions, not extensions.
+  decl:
+    target: agent.extension
+    via: ""
+    key: true
+    cardinality: one
+    optional: true
+    severity: none
+    when: { value: { not: { enum: [x-extensions, x-extensions-strict] } } }
+  undeclaredStrict:
+    target: agent.extension-name
+    via: ""
+    key: true
+    cardinality: one
+    optional: true
+    severity: error
+    when:
+      document: { required: [extensions_strict], properties: { extensions_strict: { const: true } } }
+      value: { not: { enum: [x-extensions, x-extensions-strict] } }
+    code: undeclared-extension
+    message: 'Extension "{value}" is not declared in extensions.'
+  undeclaredLoose:
+    target: agent.extension-name
+    via: ""
+    key: true
+    cardinality: one
+    optional: true
+    severity: warning
+    when:
+      document: { required: [extensions], properties: { extensions_strict: { not: { const: true } }, extensions: { type: object, minProperties: 1 } } }
+      value: { not: { enum: [x-extensions, x-extensions-strict] } }
+    code: undeclared-extension
+    message: 'Extension "{value}" is not declared in extensions.'
+behaviors:
+  nodeType:
+    kind: operation
+    modifiers: [abstract]
+    description: The node type that the scope of an extension names; the Contract of the node type implements it.
+    source: |
+      @behavior static nodeType(self: Self): string;
+  inScope:
+    kind: invariant
+    code: extension-scope-mismatch
+    description: The scope of the declaration of the extension names the node type of the element that carries it (no scope means every node type).
+    source: |
+      @behavior static inScope(self: Self, decl: XExtensionDecl | null): Verdict {
+        const scope: string[] = decl === null ? [] : (decl.scope ?? []);
+        const name: string = decl === null ? "" : (decl["x-ssot-id"] ?? "");
+        return scope.length === 0 || scope.includes(this.nodeType(self))
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Extension \"" + name + "\" is not allowed on " + this.nodeType(self) + " (declared scope: " + scope.join(", ") + ")." };
+      }
+  matchesDeclaredSchema:
+    kind: invariant
+    code: extension-schema-violation
+    description: The value of the extension satisfies the JSON Schema that its declaration gives (a value on a node type out of the scope is not checked; the scope is reported instead).
+    source: |
+      @behavior static matchesDeclaredSchema(self: Self, decl: XExtensionDecl | null): Verdict {
+        const scope: string[] = decl === null ? [] : (decl.scope ?? []);
+        const name: string = decl === null ? "" : (decl["x-ssot-id"] ?? "");
+        const schema: WireValue = decl === null ? self : decl.schema;
+        const checked: boolean = decl !== null && Wire.typeOf(schema) === "object" && (scope.length === 0 || scope.includes(this.nodeType(self)));
+        const invalid: string = Std.metaSchemaProblems(schema, "draft-07").map((p) => p.reason).join("; ");
+        const mismatch: string = Std.schemaProblems(schema, self).map((p) => p.reason).join("; ");
+        return !checked || (invalid.length === 0 && mismatch.length === 0)
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: invalid.length > 0
+              ? "Extension \"" + name + "\" has invalid JSON Schema in declaration: " + invalid
+              : "Extension \"" + name + "\" value does not match declared schema: " + mismatch };
+      }
+x-diagnostics:
+  # The undeclared extensions are faults of the structure that validate reports with the other structural faults, and a warning does not stop the references from being checked.
+  relations:
+    undeclaredStrict: [{ stage: schema, path: as-is }]
+    undeclaredLoose: [{ stage: schema, path: as-is }]
+  behaviors:
+    inScope: [{ stage: schema, path: as-is }]
+    matchesDeclaredSchema: [{ stage: schema, path: as-is }]

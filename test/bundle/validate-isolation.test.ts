@@ -1,0 +1,61 @@
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { execSync, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+
+/**
+ * The single-file bundle validates a DSL in a directory that has no node_modules, and its invariants (the Behaviors of
+ * the Contracts, generated at build time into src/generated/behaviors/ and bundled) run without `typescript`: the
+ * process runs with a hook (test/support/forbid-typescript.mjs) that makes the resolution of `typescript` fail.
+ */
+const ROOT = join(__dirname, "..", "..");
+const FORBID = join(ROOT, "test", "support", "forbid-typescript.mjs");
+
+describe("bundle validate without node_modules", () => {
+  let dir: string;
+
+  beforeAll(() => {
+    execSync("node esbuild.bundle.mjs", { cwd: ROOT, stdio: "pipe" });
+    dir = mkdtempSync(join(tmpdir(), "agent-contracts-validate-"));
+    cpSync(join(ROOT, "dist", "agent-contracts.bundle.mjs"), join(dir, "agent-contracts.bundle.mjs"));
+    cpSync(join(ROOT, "sample", "agent-contracts.yaml"), join(dir, "sample.yaml"));
+    for (const name of ["schema-stage", "reference-stage"]) {
+      cpSync(join(ROOT, "test", "fixtures", "lazy-typescript", `${name}.yaml`), join(dir, `${name}.yaml`));
+    }
+  }, 60_000);
+
+  afterAll(() => {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
+  const validate = (file: string): { status: number | null; stdout: string; stderr: string } =>
+    spawnSync(process.execPath, ["--import", FORBID, "agent-contracts.bundle.mjs", "validate", file], { cwd: dir, encoding: "utf8" });
+
+  it("has no node_modules next to it", () => {
+    expect(existsSync(join(dir, "node_modules"))).toBe(false);
+  });
+
+  it("validates the sample", () => {
+    const result = validate("sample.yaml");
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("Validation passed.");
+  });
+
+  it("reports the faults of the structure that the invariants find (stage schema)", () => {
+    const result = validate("schema-stage.yaml");
+    expect(result.status).toBe(1);
+    for (const code of ["tool-contract-mutual-exclusion", "extension-scope-mismatch", "extension-schema-violation", "extension-required-missing", "undeclared-extension"]) {
+      expect(result.stderr, code).toContain(code);
+    }
+  });
+
+  it("reports the faults of the references that the invariants find (stage reference)", () => {
+    const result = validate("reference-stage.yaml");
+    expect(result.status).toBe(1);
+    for (const code of ["readonly-agent-has-writes", "artifact-owner-no-read", "prerequisite-not-readable", "result-handoff-not-returnable", "input-artifact-not-readable", "validation-executor-unreachable", "invalid-handoff-schema"]) {
+      expect(result.stderr, code).toContain(code);
+    }
+  });
+});

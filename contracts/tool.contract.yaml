@@ -5,6 +5,7 @@ authority: An entity of the tools section of an agent-contracts DSL document.
 schema:
   type: object
   properties:
+    x-ssot-id: { type: string }
     kind: { type: string }
     extends: { type: string }
     command: { type: string }
@@ -26,7 +27,33 @@ relations:
   invokableBy: { target: agent.agent, via: /invokable_by, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
   artifactBindings: { target: agent.artifact, via: /artifact_bindings/*, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
   guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  oneContractReference:
+    kind: invariant
+    code: tool-contract-mutual-exclusion
+    description: A tool names a CLI contract or a component contract, not both.
+    source: |
+      @behavior static oneContractReference(self: Self): Verdict {
+        return (self.cli_contract ?? "").length > 0 && (self.component_contract ?? "").length > 0
+          ? { valid: false, reason: "Tool cannot specify both \"cli_contract\" and \"component_contract\". Use one contract reference." }
+          : { valid: true, reason: "" };
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "tool"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
+  behaviors:
+    oneContractReference: [{ stage: schema, path: as-is }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
   relations:
     extends: [{ commands: [validate, lint], path: as-is }]
     invokableBy: [{ commands: [validate, lint], path: array }]

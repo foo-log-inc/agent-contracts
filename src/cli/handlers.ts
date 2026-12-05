@@ -7,8 +7,8 @@ import { stringify, parse as parseYaml } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
 import { loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../config/index.js";
 import { resolve, substituteVars, resolveBound } from "../resolver/index.js";
-import { expandDefaults, type Command } from "../ssot/index.js";
-import { validateSchema, checkReferences, validateHandoffSchemas, type DiagnosticMessage, type SchemaValidationResult } from "../validator/index.js";
+import { expandDefaults } from "../ssot/index.js";
+import { validateSchema } from "../ssot/validate.js";
 import { lint } from "../linter/index.js";
 import {
   renderFromConfig,
@@ -38,14 +38,6 @@ import { buildCoverageReport, formatCoverageText } from "../artifact-coverage/re
 import type { ArtifactCoverageReport } from "../artifact-coverage/types.js";
 
 const DIR_DEFAULT = "agent-contracts.yaml";
-
-/**
- * The reference diagnostics of a DSL that passed the structure checks: the unresolved references (the Relations of
- * the Contracts) that `command` reports, then the checks of the values that the references name.
- */
-function referenceDiagnostics(result: SchemaValidationResult, command: Command): DiagnosticMessage[] {
-  return [...result.references[command], ...checkReferences(result.data!)];
-}
 
 // ─── resolve ────────────────────────────────────────────────────
 
@@ -132,9 +124,8 @@ const handleValidate: CommandHandlers["validate"] = async (dir, opts) => {
           continue;
         }
 
-        const refDiags = referenceDiagnostics(schemaResult, "validate");
-        const handoffDiags = validateHandoffSchemas(schemaResult.data!);
-        const allDiags = [...refDiags, ...handoffDiags, ...schemaWarnings];
+        const refDiags = schemaResult.references.validate;
+        const allDiags = [...refDiags, ...schemaWarnings];
         if (allDiags.length > 0) {
           allTeamsFullyClean = false;
           const output = formatDiagnostics(allDiags, {
@@ -145,7 +136,7 @@ const handleValidate: CommandHandlers["validate"] = async (dir, opts) => {
           const hasWarnings = allDiags.some(
             (d) => "severity" in d && d.severity === "warning",
           );
-          if (refDiags.length > 0 || handoffDiags.length > 0 || (opts.strict && hasWarnings)) {
+          if (refDiags.length > 0 || (opts.strict && hasWarnings)) {
             hasErrors = true;
           }
         }
@@ -178,9 +169,8 @@ const handleValidate: CommandHandlers["validate"] = async (dir, opts) => {
       return;
     }
 
-    const refDiags = referenceDiagnostics(schemaResult, "validate");
-    const handoffDiags = validateHandoffSchemas(schemaResult.data!);
-    const allDiags = [...refDiags, ...handoffDiags, ...schemaWarnings];
+    const refDiags = schemaResult.references.validate;
+    const allDiags = [...refDiags, ...schemaWarnings];
     const hasWarnings = allDiags.some(
       (d) => "severity" in d && d.severity === "warning",
     );
@@ -190,7 +180,7 @@ const handleValidate: CommandHandlers["validate"] = async (dir, opts) => {
         quiet: !!opts.quiet,
       });
       if (output) process.stderr.write(output + "\n");
-      if (refDiags.length > 0 || handoffDiags.length > 0 || (opts.strict && hasWarnings)) {
+      if (refDiags.length > 0 || (opts.strict && hasWarnings)) {
         process.exitCode = 1;
         return;
       }
@@ -238,7 +228,7 @@ const handleLint: CommandHandlers["lint"] = async (dir, opts) => {
         }
 
         const tsDiagnostics = lint(schemaResult.data!);
-        const refDiags = referenceDiagnostics(schemaResult, "lint");
+        const refDiags = schemaResult.references.lint;
         const diagnostics = [...tsDiagnostics, ...refDiags, ...schemaWarnings];
         if (diagnostics.length > 0) {
           allClean = false;
@@ -280,7 +270,7 @@ const handleLint: CommandHandlers["lint"] = async (dir, opts) => {
     }
 
     const tsDiagnostics = lint(schemaResult.data!);
-    const refDiags = referenceDiagnostics(schemaResult, "lint");
+    const refDiags = schemaResult.references.lint;
     const diagnostics = [...tsDiagnostics, ...refDiags, ...schemaWarnings];
     if (diagnostics.length > 0) {
       const output = formatDiagnostics(diagnostics, {
@@ -359,9 +349,8 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
           continue;
         }
 
-        const refDiags = referenceDiagnostics(schemaResult, "validate");
-        const handoffDiags = validateHandoffSchemas(schemaResult.data!);
-        const allRefDiags = [...refDiags, ...handoffDiags, ...schemaWarnings];
+        const refDiags = schemaResult.references.validate;
+        const allRefDiags = [...refDiags, ...schemaWarnings];
         if (allRefDiags.length > 0) {
           const output = formatDiagnostics(allRefDiags, {
             format: (opts.format ?? "text") as OutputFormat,
@@ -446,9 +435,8 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
       return;
     }
 
-    const refDiags = referenceDiagnostics(schemaResult, "validate");
-    const handoffDiags = validateHandoffSchemas(schemaResult.data!);
-    const allRefDiags = [...refDiags, ...handoffDiags, ...schemaWarnings];
+    const refDiags = schemaResult.references.validate;
+    const allRefDiags = [...refDiags, ...schemaWarnings];
     if (allRefDiags.length > 0) {
       const output = formatDiagnostics(allRefDiags, {
         format: (opts.format ?? "text") as OutputFormat,

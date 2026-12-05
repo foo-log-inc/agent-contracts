@@ -18,9 +18,9 @@ schema:
     constraints: { type: array, items: { type: string } }
     execution_steps: { type: array, items: { x-ssot-type: agent.execution-step } }
     completion_criteria: { type: array, items: { type: string } }
-    rules: { type: array, items: { x-ssot-type: agent.rule } }
+    rules: { type: array, items: { $ref: "common.yaml#/$defs/Rule" } }
     anti_patterns: { type: array, items: { type: string } }
-    escalation_criteria: { type: array, items: { x-ssot-type: agent.escalation-criterion } }
+    escalation_criteria: { type: array, items: { $ref: "common.yaml#/$defs/EscalationCriterion" } }
     sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
     validations: { type: array, items: { type: string }, default: [] }
     guardrails: { type: array, items: { type: string } }
@@ -38,7 +38,56 @@ relations:
   inputArtifacts: { target: agent.artifact, via: /input_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
   validations: { target: agent.validation, via: /validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
   guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  resultHandoffIsReturnable:
+    kind: invariant
+    code: result-handoff-not-returnable
+    description: The result handoff of the task is in can_return_handoffs of its target agent.
+    source: |
+      @behavior static resultHandoffIsReturnable(self: Self, targetAgent: Agent): VerdictWithItems {
+        const handoff: string = self.result_handoff ?? "";
+        return (targetAgent.can_return_handoffs ?? []).includes(handoff)
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: [{ path: "/result_handoff", reason: "Task result_handoff \"" + handoff + "\" is not in target agent \"" + self.target_agent + "\" can_return_handoffs" }] };
+      }
+  inputArtifactsAreReadable:
+    kind: invariant
+    code: input-artifact-not-readable
+    description: When the target agent lists any artifact in can_read_artifacts, every input artifact of the task is one of them.
+    source: |
+      @behavior static inputArtifactsAreReadable(self: Self, targetAgent: Agent): VerdictWithItems {
+        const readable: string[] = targetAgent.can_read_artifacts ?? [];
+        const inputs: string[] = self.input_artifacts ?? [];
+        const walked: { next: Int; items: VerdictItem[] } = inputs.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, input) => ({
+            next: acc.next + 1,
+            items: readable.length > 0 && !readable.includes(input)
+              ? [...acc.items, { path: `/input_artifacts/${acc.next as Int}`, reason: "Input artifact \"" + input + "\" is not in target agent \"" + self.target_agent + "\" can_read_artifacts" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "task"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
+  behaviors:
+    resultHandoffIsReturnable: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    inputArtifactsAreReadable: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
   relations:
     targetAgent: [{ commands: [validate, lint], path: as-is }]
     allowedFromAgents: [{ commands: [validate, lint], path: array }]

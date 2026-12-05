@@ -32,7 +32,22 @@ relations:
     when: { instance: { required: [executor_type, executor], properties: { executor_type: { const: agent }, executor: { type: string, minLength: 1 } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in agents'
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "validation"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
   relations:
     targetArtifact: [{ commands: [validate, lint], path: as-is }]
     executorTool: [{ commands: [validate, lint], path: as-is }]

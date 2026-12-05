@@ -46,7 +46,8 @@ export function diagnosticPath(pointer: string, document: unknown): string {
 }
 
 /**
- * How a Relation shows its position in the diagnostics (`x-diagnostics.relations.<name>[].path`):
+ * How a violation shows its position in the diagnostics (`path` of an entry of `x-diagnostics.relations` and
+ * `x-diagnostics.behaviors`):
  * - `as-is`: the position of the violation;
  * - `array`: the array that holds the reference (the position without the index of the reference);
  * - `parent:<n>`: the position without its last n tokens;
@@ -70,69 +71,89 @@ function shapedNotation(pointer: string, mode: string, document: unknown): strin
   throw new Error(`Unknown path "${mode}" in x-diagnostics (as-is, array, parent:<n>, append:<member>)`);
 }
 
-interface RelationDiagnostic {
-  commands: Command[];
+/**
+ * How one violation of a Relation or of an invariant becomes a diagnostic (an entry of `x-diagnostics.relations.<name>`
+ * or `x-diagnostics.behaviors.<name>` of the Contract):
+ * - `stage`: `schema` (a fault of the structure: reported with the structural faults of the document, and an error
+ *   among them stops the references from being checked) or `reference` (the default for a Relation; reported only for
+ *   a document without a structural fault, in the output of the `commands`);
+ * - `commands`: the commands whose output holds the diagnostic (`reference` only);
+ * - `path`: the notation of the position (see `shapedNotation`).
+ */
+interface ViolationDiagnostic {
+  stage?: "schema" | "reference";
+  commands?: Command[];
   path: string;
 }
 
 interface DiagnosticsDeclaration {
-  relations?: Record<string, RelationDiagnostic[]>;
+  relations?: Record<string, ViolationDiagnostic[]>;
+  behaviors?: Record<string, ViolationDiagnostic[]>;
   identity?: "ignore";
 }
 
 function declarationOf(contract: string): DiagnosticsDeclaration {
-  return (diagnosticsDeclarationOf(contract) ?? {}) as DiagnosticsDeclaration;
+  return diagnosticsDeclarationOf(contract) as DiagnosticsDeclaration;
+}
+
+function violationDeclarations(v: Violation): ViolationDiagnostic[] {
+  const declaration = declarationOf(v.contract);
+  const name = v.kind === "relation" ? v.relation : v.behavior;
+  const declared = (v.kind === "relation" ? declaration.relations : declaration.behaviors)?.[name ?? ""];
+  if (declared === undefined || v.code === undefined) {
+    throw new Error(`The ${v.kind === "relation" ? "Relation" : "invariant"} ${v.contract} ${name} declares no x-diagnostics and no code (contracts/)`);
+  }
+  return declared;
 }
 
 /**
- * The diagnostics of the violations of the Contracts in `document` other than the unresolved references (those are
- * `referencesOf`). The code, the message and the severity of a violation are what the Contract declares
- * (`x-ssot-violation`); a violation without a declared code is a `schema-validation`.
+ * The diagnostics of the violations of the Contracts in `document`, in two groups. The code, the message and the
+ * severity of a violation are what the Contract declares (`x-ssot-violation` of a Schema, `code` of a Relation or an
+ * invariant); a violation of a Schema without a declared code is a `schema-validation`. The position and the stage
+ * are the `x-diagnostics` of the Contract of the violation.
+ *
+ * - `diagnostics`: the faults of the structure: the violations of Schemas, and those of Relations and invariants
+ *   that declare the stage `schema` (the extensions, the exclusion of the contracts of a tool).
+ * - `references`: for each command, the faults of the references: the unresolved references and the invariants that
+ *   read the values the references name.
  *
  * A violation of severity info is not a diagnostic of the document: the Contract declares the summaries of a fault
  * that is reported where it is (the `allOf` and `if` of the steps of a workflow) as information. A violation of
  * identity of a Contract that declares `identity: ignore` is not one either (a name that the order of the workflows
  * lists twice is one name for validate).
  */
-export function diagnosticsOf(violations: ValidateReport["violations"], document: unknown): StructureDiagnostic[] {
-  return violations
-    .filter((v) => v.severity !== "info" && v.kind !== "relation")
-    .filter((v) => !(v.kind === "identity" && declarationOf(v.contract).identity === "ignore"))
-    .map((v) => ({
-      path: diagnosticPath(v.path ?? "", document),
-      message: v.reason,
-      code: v.code ?? SCHEMA_VALIDATION,
-      ...(v.severity === "warning" ? { severity: "warning" as const } : {}),
-    }));
-}
-
-function relationDeclarations(v: Violation): RelationDiagnostic[] {
-  const declared = declarationOf(v.contract).relations?.[v.relation ?? ""];
-  if (declared === undefined || v.code === undefined) {
-    throw new Error(`The Relation ${v.contract} ${v.relation} declares no x-diagnostics and no code (contracts/)`);
-  }
-  return declared;
-}
-
-/**
- * The diagnostics of the unresolved references of `document`, for each command that reports them. The code, the
- * message and the severity are those of the Relation; the position and the commands are the `x-diagnostics` of the
- * Contract of the Relation.
- */
-export function referencesOf(violations: ValidateReport["violations"], document: unknown): Record<Command, StructureDiagnostic[]> {
-  const found: Record<Command, StructureDiagnostic[]> = { validate: [], lint: [] };
+export function diagnosticsOf(
+  violations: ValidateReport["violations"],
+  document: unknown,
+): { diagnostics: StructureDiagnostic[]; references: Record<Command, StructureDiagnostic[]> } {
+  const diagnostics: StructureDiagnostic[] = [];
+  const references: Record<Command, StructureDiagnostic[]> = { validate: [], lint: [] };
   for (const v of violations) {
-    if (v.kind !== "relation" || v.severity === "info") continue;
-    for (const declaration of relationDeclarations(v)) {
-      for (const command of declaration.commands) {
-        found[command].push({
-          path: shapedNotation(v.path ?? "", declaration.path, document),
-          message: v.reason,
-          code: v.code!,
-          severity: v.severity === "warning" ? "warning" : "error",
-        });
+    if (v.severity === "info") continue;
+    if (v.kind === "identity" && declarationOf(v.contract).identity === "ignore") continue;
+    const severity = v.severity === "warning" ? ("warning" as const) : undefined;
+    if (v.kind !== "relation" && v.kind !== "invariant") {
+      diagnostics.push({
+        path: diagnosticPath(v.path ?? "", document),
+        message: v.reason,
+        code: v.code ?? SCHEMA_VALIDATION,
+        ...(severity === undefined ? {} : { severity }),
+      });
+      continue;
+    }
+    for (const declaration of violationDeclarations(v)) {
+      const diagnostic: StructureDiagnostic = {
+        path: shapedNotation(v.path ?? "", declaration.path, document),
+        message: v.reason,
+        code: v.code!,
+        ...(severity === undefined ? {} : { severity }),
+      };
+      if ((declaration.stage ?? "reference") === "schema") {
+        diagnostics.push(diagnostic);
+      } else {
+        for (const command of declaration.commands ?? []) references[command].push({ ...diagnostic, severity: severity ?? "error" });
       }
     }
   }
-  return found;
+  return { diagnostics, references };
 }
