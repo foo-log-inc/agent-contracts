@@ -19,3 +19,20 @@ schema:
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+inverseRelations:
+  usages: { source: agent.extension-usage, relation: decl }
+behaviors:
+  isUsed:
+    kind: invariant
+    severity: warning
+    code: extension-declared-unused
+    description: Some element of the document carries the extension.
+    source: |
+      @behavior static isUsed(self: Self, usages: ExtensionUsage[]): Verdict {
+        return usages.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Extension \"" + (self["x-ssot-id"] ?? "") + "\" is declared but never used on any entity" };
+      }
+x-diagnostics:
+  behaviors:
+    isUsed: [{ commands: [lint], stage: reference, path: as-is }]

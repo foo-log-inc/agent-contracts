@@ -7,6 +7,10 @@ schema:
   required: [type]
   properties:
     type: { enum: [delegate, gate, handoff, validation, decision, team_task, evaluate] }
+    # The members that the lint rules of the decision step read; the shape of the type states them.
+    on: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/on" }
+    routing_key: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/routing_key" }
+    branches: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/branches" }
   # `allOf` and `if` only summarize the faults of the shape of the type, which are reported one by one: they are information.
   x-ssot-violation: { keyword: allOf, severity: info }
   allOf:
@@ -114,6 +118,35 @@ relations:
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
+  decisionOnHasRoutingKey:
+    kind: invariant
+    severity: warning
+    code: yaml-reserved-key-safety
+    description: A decision step names its routing key by routing_key, not by the member `on` (a YAML 1.1 reserved word).
+    source: |
+      @behavior static decisionOnHasRoutingKey(self: Self): VerdictWithItems {
+        return self.type === "decision" && self.on !== null && self.routing_key === null
+          ? { valid: false, reason: "", items: [{ path: "/on", reason: "Field name \"on\" is a YAML 1.1 reserved word and may be interpreted as boolean true by some parsers. Use \"routing_key\" instead." }] }
+          : { valid: true, reason: "", items: [] as VerdictItem[] };
+      }
+  branchKeysAreNotYamlBooleans:
+    kind: invariant
+    severity: warning
+    code: yaml-reserved-key-safety
+    description: No branch key of a decision step is a YAML 1.1 reserved word (on, off, yes, no, true, false, y, n in any case).
+    source: |
+      @behavior static branchKeysAreNotYamlBooleans(self: Self): VerdictWithItems {
+        const branches: Record<string, string[]> = self.branches ?? {};
+        const items: VerdictItem[] = Object.keys(branches)
+          .filter((key) => self.type === "decision" && /^([oO][nN]|[oO][fF][fF]|[yY][eE][sS]|[nN][oO]|[tT][rR][uU][eE]|[fF][aA][lL][sS][eE]|[yY]|[nN])$/.test(key))
+          .map((key) => ({
+            path: "/branches/" + [...key].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+            reason: "Branch key \"" + key + "\" is a YAML 1.1 reserved word and may be interpreted as a boolean by some parsers. Consider quoting or renaming.",
+          }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.
@@ -127,6 +160,8 @@ behaviors:
 x-diagnostics:
   behaviors:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    decisionOnHasRoutingKey: [{ commands: [lint], stage: reference, path: as-is }]
+    branchKeysAreNotYamlBooleans: [{ commands: [lint], stage: reference, path: as-is }]
   relations:
     delegateTask: [{ commands: [validate, lint], path: as-is }]
     delegateFromAgent: [{ commands: [validate, lint], path: as-is }]

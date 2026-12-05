@@ -6,7 +6,7 @@ export interface StructureDiagnostic {
   path: string;
   message: string;
   code: string;
-  severity?: "error" | "warning";
+  severity?: "error" | "warning" | "info";
 }
 
 /** The commands whose output holds the diagnostics of the references. */
@@ -78,11 +78,14 @@ function shapedNotation(pointer: string, mode: string, document: unknown): strin
  *   among them stops the references from being checked) or `reference` (the default for a Relation; reported only for
  *   a document without a structural fault, in the output of the `commands`);
  * - `commands`: the commands whose output holds the diagnostic (`reference` only);
+ * - `code`: the code of the diagnostic when it is not the code of the Relation or the invariant (a lint rule that
+ *   reports a fault another check reports as well, under the id of the rule);
  * - `path`: the notation of the position (see `shapedNotation`).
  */
 interface ViolationDiagnostic {
   stage?: "schema" | "reference";
   commands?: Command[];
+  code?: string;
   path: string;
 }
 
@@ -117,8 +120,9 @@ function violationDeclarations(v: Violation): ViolationDiagnostic[] {
  * - `references`: for each command, the faults of the references: the unresolved references and the invariants that
  *   read the values the references name.
  *
- * A violation of severity info is not a diagnostic of the document: the Contract declares the summaries of a fault
- * that is reported where it is (the `allOf` and `if` of the steps of a workflow) as information. A violation of
+ * A violation of a Schema of severity info is not a diagnostic of the document: the Contract declares the summaries of
+ * a fault that is reported where it is (the `allOf` and `if` of the steps of a workflow) as information. A Relation or
+ * an invariant of severity info is a diagnostic of severity info (a lint rule of that severity). A violation of
  * identity of a Contract that declares `identity: ignore` is not one either (a name that the order of the workflows
  * lists twice is one name for validate).
  */
@@ -129,10 +133,11 @@ export function diagnosticsOf(
   const diagnostics: StructureDiagnostic[] = [];
   const references: Record<Command, StructureDiagnostic[]> = { validate: [], lint: [] };
   for (const v of violations) {
-    if (v.severity === "info") continue;
+    const declared = v.kind === "relation" || v.kind === "invariant";
+    if (v.severity === "info" && !declared) continue;
     if (v.kind === "identity" && declarationOf(v.contract).identity === "ignore") continue;
-    const severity = v.severity === "warning" ? ("warning" as const) : undefined;
-    if (v.kind !== "relation" && v.kind !== "invariant") {
+    const severity = v.severity === "warning" || v.severity === "info" ? v.severity : undefined;
+    if (!declared) {
       diagnostics.push({
         path: diagnosticPath(v.path ?? "", document),
         message: v.reason,
@@ -145,7 +150,7 @@ export function diagnosticsOf(
       const diagnostic: StructureDiagnostic = {
         path: shapedNotation(v.path ?? "", declaration.path, document),
         message: v.reason,
-        code: v.code!,
+        code: declaration.code ?? v.code!,
         ...(severity === undefined ? {} : { severity }),
       };
       if ((declaration.stage ?? "reference") === "schema") {

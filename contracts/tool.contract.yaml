@@ -27,9 +27,49 @@ relations:
   invokableBy: { target: agent.agent, via: /invokable_by, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
   artifactBindings: { target: agent.artifact, via: /artifact_bindings/*, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
   guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
+  controlArtifactsHavePathPatterns:
+    kind: invariant
+    severity: info
+    code: config-path-consistency
+    description: Every artifact of authority control that a slot of the tool binds lists path_patterns.
+    source: |
+      @behavior static controlArtifactsHavePathPatterns(self: Self, allArtifacts: Artifact[]): VerdictWithItems {
+        const bindings: Record<string, string> = self.artifact_bindings ?? {};
+        const items: VerdictItem[] = Object.keys(bindings)
+          .filter((slot) => allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === bindings[slot] && a.authority === "control" && (a.path_patterns ?? []).length === 0))
+          .map((slot) => ({
+            path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+            reason: "Config artifact \"" + bindings[slot] + "\" has no path_patterns; consider adding them for path-based lookup",
+          }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  invokersCanExecute:
+    kind: invariant
+    severity: warning
+    code: tool-execution
+    description: Every agent that the tool lists in invokable_by lists the tool in can_execute_tools.
+    source: |
+      @behavior static invokersCanExecute(self: Self, invokableBy: Agent[]): VerdictWithItems {
+        const id: string = self["x-ssot-id"] ?? "";
+        const walked: { next: Int; items: VerdictItem[] } = invokableBy.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, agent) => ({
+            next: acc.next + 1,
+            items: !(agent.can_execute_tools ?? []).includes(id)
+              ? [...acc.items, { path: `/invokable_by/${acc.next as Int}`, reason: "Tool \"" + id + "\" has invokable_by \"" + (agent["x-ssot-id"] ?? "") + "\" but agent's can_execute_tools does not include \"" + id + "\"" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
   oneContractReference:
     kind: invariant
     code: tool-contract-mutual-exclusion
@@ -54,8 +94,10 @@ x-diagnostics:
   behaviors:
     oneContractReference: [{ stage: schema, path: as-is }]
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    controlArtifactsHavePathPatterns: [{ commands: [lint], stage: reference, path: as-is }]
+    invokersCanExecute: [{ commands: [lint], stage: reference, path: array }]
   relations:
     extends: [{ commands: [validate, lint], path: as-is }]
     invokableBy: [{ commands: [validate, lint], path: array }]
     artifactBindings: [{ commands: [validate, lint], path: "parent:1" }]
-    guardrails: [{ commands: [validate, lint], path: array }]
+    guardrails: [{ commands: [validate, lint], path: array }, { commands: [lint], code: entity-guardrail-undefined, path: array }]

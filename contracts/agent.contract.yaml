@@ -6,6 +6,7 @@ schema:
   type: object
   required: [role_name, purpose]
   properties:
+    x-ssot-id: { type: string }
     role_name: { type: string }
     purpose: { type: string }
     own_artifacts: { type: array, items: { type: string }, default: [] }
@@ -49,7 +50,99 @@ relations:
   guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  tasks: { source: agent.task, relation: targetAgent }
+  executedValidations: { source: agent.validation, relation: executorAgent }
 behaviors:
+  ownedArtifactsAreReadable:
+    kind: invariant
+    severity: warning
+    code: artifact-ownership-consistency
+    description: Every artifact the agent owns is one it can read.
+    source: |
+      @behavior static ownedArtifactsAreReadable(self: Self): VerdictWithItems {
+        const readable: string[] = self.can_read_artifacts ?? [];
+        const walked: { next: Int; items: VerdictItem[] } = (self.own_artifacts ?? []).reduce(
+          (acc: { next: Int; items: VerdictItem[] }, art) => ({
+            next: acc.next + 1,
+            items: readable.includes(art)
+              ? acc.items
+              : [...acc.items, { path: `/own_artifacts/${acc.next as Int}`, reason: "Agent \"" + (self["x-ssot-id"] ?? "") + "\" owns artifact \"" + art + "\" but does not include it in can_read_artifacts" }],
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  resumableAgentEmitsMemoryRef:
+    kind: invariant
+    severity: warning
+    code: memory-consistency
+    description: A resumable agent declares emits_memory_ref.
+    source: |
+      @behavior static resumableAgentEmitsMemoryRef(self: Self): VerdictWithItems {
+        return (self.memory?.resumable ?? false) && !(self.memory?.emits_memory_ref ?? false)
+          ? { valid: false, reason: "", items: [{ path: "/memory", reason: "Agent \"" + (self["x-ssot-id"] ?? "") + "\" declares memory.resumable but does not declare emits_memory_ref — resumed sessions will not produce a memory_ref for downstream continuation" }] }
+          : { valid: true, reason: "", items: [] as VerdictItem[] };
+      }
+  memoryRefRequiresResumable:
+    kind: invariant
+    severity: error
+    code: memory-consistency
+    description: An agent that requires a memory_ref is resumable.
+    source: |
+      @behavior static memoryRefRequiresResumable(self: Self): VerdictWithItems {
+        return (self.memory?.ref_required ?? false) && !(self.memory?.resumable ?? false)
+          ? { valid: false, reason: "", items: [{ path: "/memory", reason: "Agent \"" + (self["x-ssot-id"] ?? "") + "\" declares memory.ref_required but resumable is not true — ref_required requires resumable capability" }] }
+          : { valid: true, reason: "", items: [] as VerdictItem[] };
+      }
+  hasTask:
+    kind: invariant
+    severity: warning
+    code: task-agent-binding
+    description: Some task has the agent as its target, unless the agent only dispatches.
+    source: |
+      @behavior static hasTask(self: Self, tasks: Task[]): Verdict {
+        return (self.dispatch_only ?? false) || tasks.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Agent \"" + (self["x-ssot-id"] ?? "") + "\" has no tasks assigned (target_agent). Consider adding dispatch_only if intentional." };
+      }
+  executableToolsAllowInvocation:
+    kind: invariant
+    severity: warning
+    code: tool-execution
+    description: Every tool the agent can execute that lists invokable_by lists the agent.
+    source: |
+      @behavior static executableToolsAllowInvocation(self: Self, canExecuteTools: Tool[]): VerdictWithItems {
+        const walked: { next: Int; items: VerdictItem[] } = canExecuteTools.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, tool) => ({
+            next: acc.next + 1,
+            items: (tool.invokable_by ?? []).length > 0 && !(tool.invokable_by ?? []).includes(self["x-ssot-id"] ?? "")
+              ? [...acc.items, { path: `/can_execute_tools/${acc.next as Int}`, reason: "Agent \"" + (self["x-ssot-id"] ?? "") + "\" has can_execute_tools \"" + (tool["x-ssot-id"] ?? "") + "\" but tool's invokable_by does not include \"" + (self["x-ssot-id"] ?? "") + "\"" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  performedValidationsAreListed:
+    kind: invariant
+    severity: warning
+    code: validation-executor-no-context
+    description: Every validation that names the agent as its executor is in can_perform_validations.
+    source: |
+      @behavior static performedValidationsAreListed(self: Self, executedValidations: Validation[]): VerdictWithItems {
+        const listed: string[] = self.can_perform_validations ?? [];
+        const items: VerdictItem[] = executedValidations
+          .filter((v) => !listed.includes(v["x-ssot-id"] ?? ""))
+          .map((v) => ({ path: "/can_perform_validations", reason: "Validation \"" + (v["x-ssot-id"] ?? "") + "\" is executed by agent \"" + (self["x-ssot-id"] ?? "") + "\" but is not listed in can_perform_validations, so it will be missing from that agent's prompt context" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
   readonlyAgentHasNoWrites:
     kind: invariant
     code: readonly-agent-has-writes
@@ -75,6 +168,12 @@ x-diagnostics:
   behaviors:
     readonlyAgentHasNoWrites: [{ commands: [validate, lint], stage: reference, path: as-is }]
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    ownedArtifactsAreReadable: [{ commands: [lint], stage: reference, path: array }]
+    resumableAgentEmitsMemoryRef: [{ commands: [lint], stage: reference, path: as-is }]
+    memoryRefRequiresResumable: [{ commands: [lint], stage: reference, path: as-is }]
+    hasTask: [{ commands: [lint], stage: reference, path: as-is }]
+    executableToolsAllowInvocation: [{ commands: [lint], stage: reference, path: array }]
+    performedValidationsAreListed: [{ commands: [lint], stage: reference, path: as-is }]
   relations:
     ownArtifacts: [{ commands: [validate, lint], path: array }]
     canReadArtifacts: [{ commands: [validate, lint], path: array }]
@@ -83,4 +182,4 @@ x-diagnostics:
     canPerformValidations: [{ commands: [validate, lint], path: array }]
     canInvokeAgents: [{ commands: [validate, lint], path: array }]
     canReturnHandoffs: [{ commands: [validate, lint], path: array }]
-    guardrails: [{ commands: [validate, lint], path: array }]
+    guardrails: [{ commands: [validate, lint], path: array }, { commands: [lint], code: entity-guardrail-undefined, path: array }]

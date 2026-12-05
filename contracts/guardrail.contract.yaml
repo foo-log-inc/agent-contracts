@@ -6,6 +6,7 @@ schema:
   type: object
   required: [description, scope]
   properties:
+    x-ssot-id: { type: string }
     description: { type: string }
     scope:
       type: object
@@ -32,7 +33,38 @@ relations:
   scopeWorkflows: { target: agent.workflow-ref, via: /scope/workflows, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  referencedByAgents: { source: agent.agent, relation: guardrails }
+  referencedByTasks: { source: agent.task, relation: guardrails }
+  referencedByTools: { source: agent.tool, relation: guardrails }
+  referencedByArtifacts: { source: agent.artifact, relation: guardrails }
+  policies: { source: agent.guardrail-policy, relation: ruleGuardrails }
 behaviors:
+  isBound:
+    kind: invariant
+    severity: warning
+    code: guardrail-orphaned
+    description: An entity references the guardrail, or its scope names an entity.
+    source: |
+      @behavior static isBound(self: Self, referencedByAgents: Agent[], referencedByTasks: Task[], referencedByTools: Tool[], referencedByArtifacts: Artifact[]): Verdict {
+        const scoped: boolean = (self.scope.agents ?? []).length > 0 || (self.scope.tasks ?? []).length > 0 || (self.scope.tools ?? []).length > 0
+          || (self.scope.artifacts ?? []).length > 0 || (self.scope.workflows ?? []).length > 0;
+        const referenced: boolean = referencedByAgents.length > 0 || referencedByTasks.length > 0 || referencedByTools.length > 0 || referencedByArtifacts.length > 0;
+        return referenced || scoped
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Guardrail \"" + (self["x-ssot-id"] ?? "") + "\" is not referenced by any entity and has no scope bindings" };
+      }
+  hasPolicyRule:
+    kind: invariant
+    severity: warning
+    code: guardrail-no-policy-rule
+    description: A policy rule of guardrail_policies references the guardrail.
+    source: |
+      @behavior static hasPolicyRule(self: Self, policies: GuardrailPolicy[]): Verdict {
+        return policies.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Guardrail \"" + (self["x-ssot-id"] ?? "") + "\" is not referenced by any policy rule in guardrail_policies" };
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.
@@ -46,6 +78,8 @@ behaviors:
 x-diagnostics:
   behaviors:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    isBound: [{ commands: [lint], stage: reference, path: as-is }]
+    hasPolicyRule: [{ commands: [lint], stage: reference, path: as-is }]
   relations:
     scopeAgents: [{ commands: [validate, lint], path: array }]
     scopeTasks: [{ commands: [validate, lint], path: array }]

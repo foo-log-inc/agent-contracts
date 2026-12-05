@@ -6,6 +6,7 @@ schema:
   type: object
   required: [description, target_agent, workflow, input_artifacts, invocation_handoff, result_handoff]
   properties:
+    x-ssot-id: { type: string }
     description: { type: string }
     target_agent: { type: string }
     allowed_from_agents: { type: array, items: { type: string }, default: [] }
@@ -38,9 +39,152 @@ relations:
   inputArtifacts: { target: agent.artifact, via: /input_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
   validations: { target: agent.validation, via: /validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
   guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  # The target agent where a check reads it only when it exists (the unresolved reference is reported by targetAgent).
+  targetAgentIfAny: { target: agent.agent, via: /target_agent, cardinality: one, optional: true, severity: none }
+  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  # The steps of the task (the member `execution_steps` holds them as values; each is also an Instance of agent.execution-step, which names its task).
+  steps: { source: agent.execution-step, relation: task }
 behaviors:
+  stepsProducingAreWritableByTarget:
+    kind: invariant
+    severity: warning
+    code: artifact-ownership
+    description: An artifact that lists producers or editors and that a step produces lists the target agent among them.
+    source: |
+      @behavior static stepsProducingAreWritableByTarget(self: Self, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.produces_artifact ?? "") !== "" && allArtifacts.some((a) =>
+            (a["x-ssot-id"] ?? "") === (step.produces_artifact ?? "")
+            && ((a.producers ?? []).length > 0 || (a.editors ?? []).length > 0)
+            && !(a.producers ?? []).includes(self.target_agent) && !(a.editors ?? []).includes(self.target_agent)))
+          .map((step) => ({ path: "/execution_steps", reason: "Agent \"" + self.target_agent + "\" produces artifact \"" + (step.produces_artifact ?? "") + "\" but is not listed in its producers or editors" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  stepsReadingAreReadableByTarget:
+    kind: invariant
+    severity: warning
+    code: artifact-ownership
+    description: An artifact that states ownership (owner, producers, editors or consumers) and that a step reads lists the target agent among its producers, editors or consumers.
+    source: |
+      @behavior static stepsReadingAreReadableByTarget(self: Self, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.reads_artifact ?? "") !== "" && allArtifacts.some((a) =>
+            (a["x-ssot-id"] ?? "") === (step.reads_artifact ?? "")
+            && ((a.owner ?? "") !== "" || (a.producers ?? []).length > 0 || (a.editors ?? []).length > 0 || (a.consumers ?? []).length > 0)
+            && !(a.consumers ?? []).includes(self.target_agent) && !(a.producers ?? []).includes(self.target_agent) && !(a.editors ?? []).includes(self.target_agent)))
+          .map((step) => ({ path: "/execution_steps", reason: "Agent \"" + self.target_agent + "\" reads artifact \"" + (step.reads_artifact ?? "") + "\" but is not listed in its producers, editors, or consumers" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  allowedFromAgentsCanInvokeTarget:
+    kind: invariant
+    severity: error
+    code: task-agent-binding
+    description: Every agent the task is allowed from (other than the target agent) lists the target agent in can_invoke_agents.
+    source: |
+      @behavior static allowedFromAgentsCanInvokeTarget(self: Self, allowedFromAgents: Agent[]): VerdictWithItems {
+        const walked: { next: Int; items: VerdictItem[] } = allowedFromAgents.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, from) => ({
+            next: acc.next + 1,
+            items: (from["x-ssot-id"] ?? "") !== self.target_agent && !(from.can_invoke_agents ?? []).includes(self.target_agent)
+              ? [...acc.items, { path: `/allowed_from_agents/${acc.next as Int}`, reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" allows \"" + (from["x-ssot-id"] ?? "") + "\" but agent's can_invoke_agents does not include target \"" + self.target_agent + "\"" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  stepsToolsAreExecutableByTarget:
+    kind: invariant
+    severity: error
+    code: task-agent-binding
+    description: Every tool a step uses is in can_execute_tools of the target agent.
+    source: |
+      @behavior static stepsToolsAreExecutableByTarget(self: Self, targetAgent: Agent, steps: ExecutionStep[]): VerdictWithItems {
+        const executable: string[] = targetAgent.can_execute_tools ?? [];
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.uses_tool ?? "") !== "" && !executable.includes(step.uses_tool ?? ""))
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step uses_tool \"" + (step.uses_tool ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_execute_tools" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  stepsToolsAllowTarget:
+    kind: invariant
+    severity: warning
+    code: task-agent-binding
+    description: Every tool a step uses that lists invokable_by lists the target agent.
+    source: |
+      @behavior static stepsToolsAllowTarget(self: Self, targetAgent: Agent, steps: ExecutionStep[], allTools: Tool[]): VerdictWithItems {
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.uses_tool ?? "") !== "" && allTools.some((t) =>
+            (t["x-ssot-id"] ?? "") === (step.uses_tool ?? "") && (t.invokable_by ?? []).length > 0 && !(t.invokable_by ?? []).includes(self.target_agent)))
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step uses_tool \"" + (step.uses_tool ?? "") + "\" but tool's invokable_by does not include \"" + self.target_agent + "\"" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  stepsProduceWritableByTarget:
+    kind: invariant
+    severity: error
+    code: task-agent-binding
+    description: When the target agent lists can_write_artifacts, every artifact a step produces is one of them.
+    source: |
+      @behavior static stepsProduceWritableByTarget(self: Self, targetAgent: Agent, steps: ExecutionStep[]): VerdictWithItems {
+        const writable: string[] = targetAgent.can_write_artifacts ?? [];
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.produces_artifact ?? "") !== "" && writable.length > 0 && !writable.includes(step.produces_artifact ?? ""))
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step produces_artifact \"" + (step.produces_artifact ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_write_artifacts" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  stepsReadReadableByTarget:
+    kind: invariant
+    severity: error
+    code: task-agent-binding
+    description: When the target agent lists can_read_artifacts, every artifact a step reads is one of them.
+    source: |
+      @behavior static stepsReadReadableByTarget(self: Self, targetAgent: Agent, steps: ExecutionStep[]): VerdictWithItems {
+        const readable: string[] = targetAgent.can_read_artifacts ?? [];
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.reads_artifact ?? "") !== "" && readable.length > 0 && !readable.includes(step.reads_artifact ?? ""))
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step reads_artifact \"" + (step.reads_artifact ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_read_artifacts" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  producedArtifactsAreValidated:
+    kind: invariant
+    severity: warning
+    code: task-output-validation-completeness
+    description: Every artifact the task produces (a step produces it, or the target agent can write it) that lists required_validations has them in the validations of the task.
+    source: |
+      @behavior static producedArtifactsAreValidated(self: Self, targetAgentIfAny: Agent | null, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
+        const produced: string[] = [
+          ...steps.map((step) => step.produces_artifact ?? ""),
+          ...(targetAgentIfAny === null ? [] as string[] : (targetAgentIfAny.can_write_artifacts ?? [])),
+        ];
+        const own: string[] = self.validations ?? [];
+        const items: VerdictItem[] = allArtifacts
+          .filter((a) => produced.includes(a["x-ssot-id"] ?? "") && (a.required_validations ?? []).filter((v) => !own.includes(v)).length > 0)
+          .map((a) => ({
+            path: "/target_agent",
+            reason: "Task produces artifact \"" + (a["x-ssot-id"] ?? "") + "\" which requires validations [" + (a.required_validations ?? []).filter((v) => !own.includes(v)).join(", ") + "] but task.validations does not include them",
+          }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
   resultHandoffIsReturnable:
     kind: invariant
     code: result-handoff-not-returnable
@@ -85,9 +229,17 @@ behaviors:
     sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
   behaviors:
-    resultHandoffIsReturnable: [{ commands: [validate, lint], stage: reference, path: as-is }]
-    inputArtifactsAreReadable: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    resultHandoffIsReturnable: [{ commands: [validate, lint], stage: reference, path: as-is }, { commands: [lint], code: task-agent-binding, path: as-is }]
+    inputArtifactsAreReadable: [{ commands: [validate, lint], stage: reference, path: as-is }, { commands: [lint], code: task-agent-binding, path: array }]
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    stepsProducingAreWritableByTarget: [{ commands: [lint], stage: reference, path: as-is }]
+    stepsReadingAreReadableByTarget: [{ commands: [lint], stage: reference, path: as-is }]
+    allowedFromAgentsCanInvokeTarget: [{ commands: [lint], stage: reference, path: array }]
+    stepsToolsAreExecutableByTarget: [{ commands: [lint], stage: reference, path: as-is }, { commands: [lint], code: tool-execution, path: as-is }]
+    stepsToolsAllowTarget: [{ commands: [lint], stage: reference, path: as-is }]
+    stepsProduceWritableByTarget: [{ commands: [lint], stage: reference, path: as-is }]
+    stepsReadReadableByTarget: [{ commands: [lint], stage: reference, path: as-is }]
+    producedArtifactsAreValidated: [{ commands: [lint], stage: reference, path: "parent:1" }]
   relations:
     targetAgent: [{ commands: [validate, lint], path: as-is }]
     allowedFromAgents: [{ commands: [validate, lint], path: array }]
@@ -96,4 +248,4 @@ x-diagnostics:
     resultHandoff: [{ commands: [validate, lint], path: as-is }]
     inputArtifacts: [{ commands: [validate, lint], path: array }]
     validations: [{ commands: [validate, lint], path: array }]
-    guardrails: [{ commands: [validate, lint], path: array }]
+    guardrails: [{ commands: [validate, lint], path: array }, { commands: [lint], code: entity-guardrail-undefined, path: array }]

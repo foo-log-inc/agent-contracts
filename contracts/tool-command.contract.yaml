@@ -6,6 +6,7 @@ schema:
   type: object
   required: [command, category]
   properties:
+    x-ssot-tool: { type: string }
     command: { type: string }
     category: { type: string }
     reads: { type: array, items: { type: string }, default: [] }
@@ -15,9 +16,34 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
+  tool: { target: agent.tool, via: /x-ssot-tool, cardinality: one, severity: none }
+  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  reads: { target: agent.artifact, via: /reads, cardinality: many, code: tool-commands, message: 'Reference "{value}" not found in artifacts' }
+  writes: { target: agent.artifact, via: /writes, cardinality: many, code: tool-commands, message: 'Reference "{value}" not found in artifacts' }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
+  writesAreOutputs:
+    kind: invariant
+    severity: warning
+    code: tool-commands
+    description: Every existing artifact that the command writes is in the output_artifacts of its tool.
+    source: |
+      @behavior static writesAreOutputs(self: Self, tool: Tool | null, allArtifacts: Artifact[]): VerdictWithItems {
+        const outputs: string[] = tool === null ? [] as string[] : (tool.output_artifacts ?? []);
+        const walked: { next: Int; items: VerdictItem[] } = (self.writes ?? []).reduce(
+          (acc: { next: Int; items: VerdictItem[] }, ref) => ({
+            next: acc.next + 1,
+            items: !outputs.includes(ref) && allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === ref)
+              ? [...acc.items, { path: `/writes/${acc.next as Int}`, reason: "Command \"" + self.command + "\" writes artifact \"" + ref + "\" but tool's output_artifacts does not include it" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.
@@ -31,3 +57,7 @@ behaviors:
 x-diagnostics:
   behaviors:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    writesAreOutputs: [{ commands: [lint], stage: reference, path: "parent:3" }]
+  relations:
+    reads: [{ commands: [lint], path: "parent:3" }]
+    writes: [{ commands: [lint], path: "parent:3" }]

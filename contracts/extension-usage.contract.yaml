@@ -41,6 +41,19 @@ relations:
       value: { not: { enum: [x-extensions, x-extensions-strict] } }
     code: undeclared-extension
     message: 'Extension "{value}" is not declared in extensions.'
+  # The lint rule extension-undeclared-usage: a document that declares extensions suggests declaring the one that an element carries.
+  undeclaredInfo:
+    target: agent.extension-name
+    via: ""
+    key: true
+    cardinality: one
+    optional: true
+    severity: info
+    when:
+      document: { required: [extensions], properties: { extensions: { type: object, minProperties: 1 } } }
+      value: { not: { enum: [x-extensions, x-extensions-strict] } }
+    code: extension-undeclared-usage
+    message: 'Extension "{value}" is used but not declared in extensions — consider adding a declaration'
 behaviors:
   nodeType:
     kind: operation
@@ -83,6 +96,7 @@ x-diagnostics:
   relations:
     undeclaredStrict: [{ stage: schema, path: as-is }]
     undeclaredLoose: [{ stage: schema, path: as-is }]
+    undeclaredInfo: [{ commands: [lint], stage: reference, path: as-is }]
   behaviors:
     inScope: [{ stage: schema, path: as-is }]
     matchesDeclaredSchema: [{ stage: schema, path: as-is }]

@@ -6,6 +6,7 @@ schema:
   type: object
   required: [target_artifact, kind, blocking]
   properties:
+    x-ssot-id: { type: string }
     target_artifact: { type: string }
     kind: { $ref: "common.yaml#/$defs/ValidationKind" }
     executor_type: { enum: [tool, agent] }
@@ -32,9 +33,45 @@ relations:
     when: { instance: { required: [executor_type, executor], properties: { executor_type: { const: agent }, executor: { type: string, minLength: 1 } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in agents'
+  # The tool that a validation names as its executor, as a warning of lint: a tool that is not defined puts the validation in no prompt context.
+  executorToolDefined:
+    target: agent.tool
+    via: /executor
+    cardinality: one
+    severity: warning
+    when: { instance: { required: [executor_type, executor], properties: { executor_type: { const: tool }, executor: { type: string, minLength: 1 } } } }
+    code: validation-executor-no-context
+    message: 'Validation references tool executor "{value}" which is not defined in tools'
+  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  stepReferences: { source: agent.workflow-step, relation: validation }
+  taskReferences: { source: agent.task, relation: validations }
 behaviors:
+  executorToolIsExecutable:
+    kind: invariant
+    severity: error
+    code: tool-execution
+    description: Some agent can execute the tool that the validation names as its executor.
+    source: |
+      @behavior static executorToolIsExecutable(self: Self, allAgents: Agent[]): Verdict {
+        const tool: string = self.executor ?? "";
+        return self.executor_type !== "tool" || tool === "" || allAgents.some((a) => (a.can_execute_tools ?? []).includes(tool))
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Validation \"" + (self["x-ssot-id"] ?? "") + "\" has executor_type=tool (executor: \"" + tool + "\") but no agent can execute this tool" };
+      }
+  blockingIsReferenced:
+    kind: invariant
+    severity: warning
+    code: validation-coverage
+    description: A blocking validation is referenced by a workflow step or a task.
+    source: |
+      @behavior static blockingIsReferenced(self: Self, stepReferences: WorkflowStepBase[], taskReferences: Task[]): Verdict {
+        return self.blocking !== true || stepReferences.length > 0 || taskReferences.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Blocking validation \"" + (self["x-ssot-id"] ?? "") + "\" is not referenced in any workflow step or task" };
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.
@@ -48,7 +85,10 @@ behaviors:
 x-diagnostics:
   behaviors:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    executorToolIsExecutable: [{ commands: [lint], stage: reference, path: as-is }]
+    blockingIsReferenced: [{ commands: [lint], stage: reference, path: as-is }]
   relations:
+    executorToolDefined: [{ commands: [lint], path: as-is }]
     targetArtifact: [{ commands: [validate, lint], path: as-is }]
     executorTool: [{ commands: [validate, lint], path: as-is }]
     executorAgent: [{ commands: [validate, lint], path: as-is }]

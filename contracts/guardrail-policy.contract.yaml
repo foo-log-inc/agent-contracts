@@ -45,6 +45,7 @@ schema:
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
   ruleGuardrails: { target: agent.guardrail, via: /rules/*/guardrail, cardinality: many, code: guardrail-policy-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  actionStates: { target: agent.state, via: /rules/*/action/when/*, key: true, cardinality: many, code: guardrail-policy-action-state-undefined, message: 'Policy rule references state "{value}" in action.when, but it is not declared in system.states' }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
@@ -63,3 +64,4 @@ x-diagnostics:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
   relations:
     ruleGuardrails: [{ commands: [validate, lint], path: as-is }]
+    actionStates: [{ commands: [lint], path: as-is }]

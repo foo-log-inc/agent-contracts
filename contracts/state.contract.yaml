@@ -1,0 +1,25 @@
+id: agent.state
+version: 1.0.0
+typeName: State
+authority: A state in system.states. It is an Instance (the ID is the state) because the policies refer to the states by these names (the `when` of an action).
+schema:
+  type: string
+inverseRelations:
+  usedBy: { source: agent.guardrail-policy, relation: actionStates }
+behaviors:
+  isReferenced:
+    kind: invariant
+    severity: info
+    code: system-states-unused
+    description: A policy rule names the state in the `when` of its action.
+    source: |
+      @behavior static isReferenced(self: Self, usedBy: GuardrailPolicy[]): Verdict {
+        return usedBy.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "State \"" + self + "\" is declared in system.states but not referenced by any policy rule action.when" };
+      }
+x-diagnostics:
+  # A state listed twice is not a fault of the structure that validate reports (the list is read as a set).
+  identity: ignore
+  behaviors:
+    isReferenced: [{ commands: [lint], stage: reference, path: "parent:1" }]

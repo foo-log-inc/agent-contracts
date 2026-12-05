@@ -37,10 +37,144 @@ relations:
   consumers: { target: agent.agent, via: /consumers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
   requiredValidations: { target: agent.validation, via: /required_validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
   guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  derivedFromOne:
+    target: agent.artifact
+    via: /derived_from
+    cardinality: one
+    when: { instance: { required: [derived_from], properties: { derived_from: { type: string, minLength: 1 } } } }
+    code: artifact-dataflow
+    message: 'derived_from references non-existent artifact "{value}"'
+  derivedFromMany:
+    target: agent.artifact
+    via: /derived_from
+    cardinality: many
+    when: { instance: { required: [derived_from], properties: { derived_from: { type: array } } } }
+    code: artifact-dataflow
+    message: 'derived_from references non-existent artifact "{value}"'
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  validations: { source: agent.validation, relation: targetArtifact }
 behaviors:
+  consumersCanRead:
+    kind: invariant
+    severity: error
+    code: artifact-dataflow
+    description: Every consumer agent of the artifact has access to it (it reads, writes or owns it).
+    source: |
+      @behavior static consumersCanRead(self: Self, consumers: Agent[]): VerdictWithItems {
+        const id: string = self["x-ssot-id"] ?? "";
+        const walked: { next: Int; items: VerdictItem[] } = consumers.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, agent) => ({
+            next: acc.next + 1,
+            items: !(agent.can_read_artifacts ?? []).includes(id) && !(agent.can_write_artifacts ?? []).includes(id) && !(agent.own_artifacts ?? []).includes(id)
+              ? [...acc.items, { path: `/consumers/${acc.next as Int}`, reason: "Agent \"" + (agent["x-ssot-id"] ?? "") + "\" consumes artifact \"" + id + "\" but lacks read access (can_read_artifacts)" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  ownerListsIt:
+    kind: invariant
+    severity: warning
+    code: artifact-ownership-consistency
+    description: The agent named by the deprecated owner lists the artifact in own_artifacts.
+    source: |
+      @behavior static ownerListsIt(self: Self, owner: Agent | null): VerdictWithItems {
+        return owner !== null && !(owner.own_artifacts ?? []).includes(self["x-ssot-id"] ?? "")
+          ? { valid: false, reason: "", items: [{ path: "/owner", reason: "Artifact \"" + (self["x-ssot-id"] ?? "") + "\" has deprecated owner \"" + (self.owner ?? "") + "\" but agent does not list it in own_artifacts" }] }
+          : { valid: true, reason: "", items: [] as VerdictItem[] };
+      }
+  requiredValidationsTargetThis:
+    kind: invariant
+    severity: error
+    code: artifact-required-validation-wiring
+    description: Every required validation has this artifact as its target.
+    source: |
+      @behavior static requiredValidationsTargetThis(self: Self, requiredValidations: Validation[]): VerdictWithItems {
+        const id: string = self["x-ssot-id"] ?? "";
+        const walked: { next: Int; items: VerdictItem[] } = requiredValidations.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, v) => ({
+            next: acc.next + 1,
+            items: v.target_artifact !== id
+              ? [...acc.items, { path: `/required_validations/${acc.next as Int}`, reason: "required_validation \"" + (v["x-ssot-id"] ?? "") + "\" has target_artifact \"" + v.target_artifact + "\" instead of \"" + id + "\"" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  deprecatedOwnershipFields:
+    kind: invariant
+    severity: warning
+    code: deprecated-ownership-fields
+    description: The artifact states ownership on the agents (own_artifacts, can_write_artifacts, can_read_artifacts), not by owner, producers, editors and consumers.
+    source: |
+      @behavior static deprecatedOwnershipFields(self: Self): VerdictWithItems {
+        const id: string = self["x-ssot-id"] ?? "";
+        const note: string = ". Declare ownership on agents via own_artifacts, can_write_artifacts, and can_read_artifacts instead.";
+        const items: VerdictItem[] = [
+          ...((self.owner ?? "") !== "" ? [{ path: "/owner", reason: "Artifact \"" + id + "\" uses deprecated field \"owner\"" + note }] : [] as VerdictItem[]),
+          ...((self.producers ?? []).length > 0 ? [{ path: "/producers", reason: "Artifact \"" + id + "\" uses deprecated field \"producers\"" + note }] : [] as VerdictItem[]),
+          ...((self.editors ?? []).length > 0 ? [{ path: "/editors", reason: "Artifact \"" + id + "\" uses deprecated field \"editors\"" + note }] : [] as VerdictItem[]),
+          ...((self.consumers ?? []).length > 0 ? [{ path: "/consumers", reason: "Artifact \"" + id + "\" uses deprecated field \"consumers\"" + note }] : [] as VerdictItem[]),
+        ];
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  editorsNotEmpty:
+    kind: invariant
+    severity: info
+    code: artifact-editors-not-empty
+    description: An artifact that uses a deprecated ownership field lists editors.
+    source: |
+      @behavior static editorsNotEmpty(self: Self): VerdictWithItems {
+        const used: boolean = (self.owner ?? "") !== "" || (self.producers ?? []).length > 0 || (self.editors ?? []).length > 0 || (self.consumers ?? []).length > 0;
+        return used && (self.editors ?? []).length === 0
+          ? { valid: false, reason: "", items: [{ path: "/editors", reason: "editors must not be empty" }] }
+          : { valid: true, reason: "", items: [] as VerdictItem[] };
+      }
+  hasValidation:
+    kind: invariant
+    severity: warning
+    code: validation-coverage
+    description: Some validation has the artifact as its target.
+    source: |
+      @behavior static hasValidation(self: Self, validations: Validation[]): Verdict {
+        return validations.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + (self["x-ssot-id"] ?? "") + "\" has no validations defined" };
+      }
+  strictTypeHasMechanicalValidation:
+    kind: invariant
+    severity: warning
+    code: validation-coverage
+    description: A code, config or schema artifact that has validations has a mechanical or schema validation.
+    source: |
+      @behavior static strictTypeHasMechanicalValidation(self: Self, validations: Validation[]): Verdict {
+        const strict: boolean = self.type === "code" || self.type === "config" || self.type === "schema";
+        return validations.length === 0 || !strict || validations.some((v) => v.kind === "mechanical" || v.kind === "schema")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + (self["x-ssot-id"] ?? "") + "\" (type: " + self.type + ") lacks mechanical or schema validation" };
+      }
+  requiredValidationsNotEmpty:
+    kind: invariant
+    severity: warning
+    code: validation-coverage
+    description: The artifact lists required_validations.
+    source: |
+      @behavior static requiredValidationsNotEmpty(self: Self): Verdict {
+        return (self.required_validations ?? []).length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + (self["x-ssot-id"] ?? "") + "\" has empty required_validations" };
+      }
   ownerCanRead:
     kind: invariant
     code: artifact-owner-no-read
@@ -86,10 +220,20 @@ x-diagnostics:
     ownerCanRead: [{ commands: [validate, lint], stage: reference, path: as-is }]
     requiredValidationsAreReachable: [{ commands: [validate, lint], stage: reference, path: array }]
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    consumersCanRead: [{ commands: [lint], stage: reference, path: array }]
+    ownerListsIt: [{ commands: [lint], stage: reference, path: as-is }]
+    requiredValidationsTargetThis: [{ commands: [lint], stage: reference, path: "parent:2" }]
+    deprecatedOwnershipFields: [{ commands: [lint], stage: reference, path: as-is }]
+    editorsNotEmpty: [{ commands: [lint], stage: reference, path: as-is }]
+    hasValidation: [{ commands: [lint], stage: reference, path: as-is }]
+    strictTypeHasMechanicalValidation: [{ commands: [lint], stage: reference, path: as-is }]
+    requiredValidationsNotEmpty: [{ commands: [lint], stage: reference, path: as-is }]
   relations:
+    derivedFromOne: [{ commands: [lint], path: as-is }]
+    derivedFromMany: [{ commands: [lint], path: array }]
     owner: [{ commands: [validate, lint], path: as-is }]
     producers: [{ commands: [validate, lint], path: array }]
     editors: [{ commands: [validate, lint], path: array }]
     consumers: [{ commands: [validate, lint], path: array }]
-    requiredValidations: [{ commands: [validate, lint], path: array }]
-    guardrails: [{ commands: [validate, lint], path: array }]
+    requiredValidations: [{ commands: [validate, lint], path: array }, { commands: [lint], code: artifact-required-validation-wiring, path: "parent:2" }]
+    guardrails: [{ commands: [validate, lint], path: array }, { commands: [lint], code: entity-guardrail-undefined, path: array }]
