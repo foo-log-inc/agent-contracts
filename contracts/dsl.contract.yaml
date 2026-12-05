@@ -9,13 +9,13 @@ schema:
   properties:
     version: { const: 1 }
     extends: { type: string }
-    system: { type: object }
-    agents: { type: object, default: {} }
-    tasks: { type: object, default: {} }
-    artifacts: { type: object, default: {} }
-    tools: { type: object, default: {} }
-    validations: { type: object, default: {} }
-    handoff_types: { type: object, default: {} }
+    system: { type: object, x-ssot-type: agent.system }
+    agents: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.agent } }
+    tasks: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.task } }
+    artifacts: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.artifact } }
+    tools: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.tool } }
+    validations: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.validation } }
+    handoff_types: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.handoff-type } }
     team_interface:
       type: object
       required: [version]
@@ -26,7 +26,7 @@ schema:
           type: object
           required: [workflows]
           properties:
-            workflows: { type: object }
+            workflows: { type: object, additionalProperties: { x-ssot-type: agent.team-workflow } }
           patternProperties: { "^x-": {} }
           additionalProperties: false
           x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
@@ -42,11 +42,11 @@ schema:
       patternProperties: { "^x-": {} }
       additionalProperties: false
       x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
-    imports: { type: object }
-    workflow: { type: object, default: {} }
-    policies: { type: object, default: {} }
-    guardrails: { type: object, default: {} }
-    guardrail_policies: { type: object, default: {} }
+    imports: { type: object, additionalProperties: { x-ssot-type: agent.team-import } }
+    workflow: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.workflow } }
+    policies: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.policy } }
+    guardrails: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.guardrail } }
+    guardrail_policies: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.guardrail-policy } }
     components:
       type: object
       default: { schemas: {} }
@@ -62,10 +62,11 @@ schema:
       type: object
       default: {}
       # That every declaration is an object is checked here (and only here: agent.extension, the Contract of a declaration, has no `type`).
-      patternProperties: { "^x-": { type: object } }
+      patternProperties: { "^x-": { type: object, x-ssot-type: agent.extension } }
       additionalProperties:
         type: object
         not: {}
+        x-ssot-type: agent.extension
         x-ssot-violation: { keyword: not, code: x-extension-key-prefix, message: 'Extension key "{key}" must start with "x-" prefix.' }
     extensions_strict: { type: boolean, default: false }
   patternProperties: { "^x-": {} }

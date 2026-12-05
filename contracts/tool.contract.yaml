@@ -16,7 +16,7 @@ schema:
     component_contract: { type: string }
     artifact_bindings: { type: object, additionalProperties: { type: string }, default: {} }
     side_effects: { type: array, items: { type: string }, default: [] }
-    commands: { type: array, default: [] }
+    commands: { type: array, default: [], items: { x-ssot-type: agent.tool-command } }
     guardrails: { type: array, items: { type: string } }
   patternProperties: { "^x-": {} }
   additionalProperties: false

@@ -1287,9 +1287,9 @@ In `patch` mode, the generator reads the existing `hooks.json`, adds entries to 
 
 ## 12. JSON Schema Updates
 
-The `scripts/generate-json-schema.ts` script generates `schemas/dsl.schema.json` from the Zod `DslSchema`. Since `guardrails` and `guardrail_policies` are added to `DslSchema`, they are automatically included in the generated JSON Schema.
+The Schema of the DSL is defined by the Contracts in `contracts/` (`contracts/dsl.contract.yaml` for the document, one `*.contract.yaml` per section entity). `guardrails` and `guardrail_policies` are members of `contracts/dsl.contract.yaml`, and their entities are checked by `contracts/guardrail.contract.yaml` and `contracts/guardrail-policy.contract.yaml`. The types (`src/generated/contract-types.ts`) are generated from these Contracts by `npm run types:generate` (`npm run types:check` verifies that the committed file is current).
 
-Additionally, a new schema file `schemas/binding.schema.json` should be generated from `SoftwareBindingSchema` to enable IDE validation for binding YAML files.
+The software binding is defined by `contracts/binding.contract.yaml` in the same way (type `SoftwareBinding`).
 
 ---
 

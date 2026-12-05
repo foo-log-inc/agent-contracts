@@ -130,7 +130,7 @@ export function buildEntityContext(
     case "system":
       return buildSystemContext(dsl);
     case "navigation_index":
-      return buildNavigationIndex(dsl) as unknown as Record<string, unknown>;
+      return buildNavigationIndex(dsl);
   }
 }
 
@@ -185,7 +185,7 @@ export async function renderFromConfig(
       const ctx =
         target.context === "system"
           ? buildSystemContext(dsl, options)
-          : (buildNavigationIndex(dsl) as unknown as Record<string, unknown>);
+          : buildNavigationIndex(dsl);
       const output = renderTemplate(templateContent, ctx);
       if (await emitRenderedOutput(target.output, output, target.skip_empty, options?.dryRun)) {
         outputFiles.push(target.output);
@@ -254,7 +254,7 @@ export async function checkDriftFromConfig(
       const ctx =
         target.context === "system"
           ? buildSystemContext(dsl, options)
-          : (buildNavigationIndex(dsl) as unknown as Record<string, unknown>);
+          : buildNavigationIndex(dsl);
       const expected = renderTemplate(templateContent, ctx);
       await checkExpectedVsExisting(expected, target.output, target.skip_empty, diffs);
     } else {

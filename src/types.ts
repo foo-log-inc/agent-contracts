@@ -2,39 +2,26 @@
  * The types of an agent-contracts DSL document, of the configuration and of a software binding.
  *
  * The type of each element is generated from its Contract (contracts/, `npm run types:generate`: the Schema is the
- * only definition of a member). This module is where the names are given to the consumers and where the members
- * that hold elements of another Contract are typed: the Schema of a Contract does not check what the Contract of
- * the element checks (an element is the Instance of its own Contract and is checked there, once), so the generated
- * type of a member such as `Agent["rules"]` is `unknown[]` and the element type is named here.
+ * only definition of a member, and a member that holds elements of another Contract names the Contract with
+ * `x-ssot-type`). This module re-exports the generated types and gives the names of the members that the consumers
+ * name.
  */
 import type {
   AgentContractsConfig,
-  Agent as GeneratedAgent,
   Check,
-  Command,
-  Dsl as GeneratedDsl,
-  EscalationCriterion,
-  ExecutionStep,
+  Dsl,
   Guardrail,
   GuardrailPolicy,
-  HandoffType,
-  Artifact,
   Policy,
-  Prerequisite,
-  Rule,
-  System,
-  Task as GeneratedTask,
-  TeamImport,
-  TeamInterfaceAcceptWorkflow,
-  Tool as GeneratedTool,
-  Validation,
-  Workflow as GeneratedWorkflow,
-  WorkflowStep,
   SoftwareBinding,
+  System,
+  Workflow,
+  Agent,
   XExtensionDecl,
 } from "./generated/contract-types.js";
 
 export type {
+  Agent,
   AgentContractsConfig,
   ArtifactBindingConfig,
   Artifact,
@@ -43,6 +30,7 @@ export type {
   ContextType,
   DecisionStep,
   DelegateStep,
+  Dsl,
   EscalationCriterion,
   EvaluateStep,
   EventMappingLink,
@@ -61,64 +49,24 @@ export type {
   Section,
   SoftwareBinding,
   System,
+  Task,
   TeamConfig,
   TeamImport,
   TeamInterfaceAcceptWorkflow,
   TeamTaskStep,
+  Tool,
   Validation,
   ValidationKind,
   ValidationStep,
+  Workflow,
   WorkflowStep,
   XExtensionDecl,
 } from "./generated/contract-types.js";
 
-/** `T` with the members of `E` retyped. A member of `E` that `T` does not have is a type error. */
-type Retyped<T, E extends { [K in keyof E]: K extends keyof T ? unknown : never }> = Omit<T, keyof E> & E;
-
-export type Agent = Retyped<
-  GeneratedAgent,
-  { rules?: Rule[]; escalation_criteria?: EscalationCriterion[]; prerequisites?: Prerequisite[] }
->;
-
-export type Task = Retyped<
-  GeneratedTask,
-  { execution_steps?: ExecutionStep[]; rules?: Rule[]; escalation_criteria?: EscalationCriterion[] }
->;
-
-export type Tool = Retyped<GeneratedTool, { commands: Command[] }>;
-
-export type Workflow = Retyped<GeneratedWorkflow, { steps: WorkflowStep[] }>;
-
-type GeneratedTeamInterface = NonNullable<GeneratedDsl["team_interface"]>;
-
-export type TeamInterface = Retyped<
-  GeneratedTeamInterface,
-  { accepts?: Retyped<NonNullable<GeneratedTeamInterface["accepts"]>, { workflows: Record<string, TeamInterfaceAcceptWorkflow> }> }
->;
-
-export type Dsl = Retyped<
-  GeneratedDsl,
-  {
-    system: System;
-    agents: Record<string, Agent>;
-    tasks: Record<string, Task>;
-    artifacts: Record<string, Artifact>;
-    tools: Record<string, Tool>;
-    validations: Record<string, Validation>;
-    handoff_types: Record<string, HandoffType>;
-    team_interface?: TeamInterface;
-    imports?: Record<string, TeamImport>;
-    workflow: Record<string, Workflow>;
-    policies: Record<string, Policy>;
-    guardrails: Record<string, Guardrail>;
-    guardrail_policies: Record<string, GuardrailPolicy>;
-    extensions: Record<string, XExtensionDecl>;
-  }
->;
-
 // The members of a Contract's type that the consumers name.
-export type ExternalParticipant = NonNullable<GeneratedWorkflow["external_participants"]>[number];
-export type MemoryCapability = NonNullable<GeneratedAgent["memory"]>;
+export type TeamInterface = NonNullable<Dsl["team_interface"]>;
+export type ExternalParticipant = NonNullable<Workflow["external_participants"]>[number];
+export type MemoryCapability = NonNullable<Agent["memory"]>;
 export type Components = Dsl["components"];
 export type ScopeNodeType = NonNullable<XExtensionDecl["scope"]>[number];
 export type ContextLoading = System["context_loading"];

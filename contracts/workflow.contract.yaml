@@ -9,7 +9,7 @@ schema:
     description: { type: string }
     entry_conditions: { type: array, items: { type: string }, default: [] }
     trigger: { type: string }
-    steps: { type: array }
+    steps: { type: array, items: { x-ssot-type: agent.workflow-step-types } }
     sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
     external_participants:
       type: array

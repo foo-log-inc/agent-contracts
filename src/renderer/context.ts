@@ -127,7 +127,7 @@ export interface PerHandoffTypeContext {
 export interface PerWorkflowContext {
   workflow: Workflow & { id: string };
   relatedAgents: Dsl["agents"];
-  relatedTasks: Array<(Task & Record<string, unknown>) & { id: string }>;
+  relatedTasks: Array<Task & { id: string }>;
   relatedTools: Dsl["tools"];
   relatedArtifacts: Dsl["artifacts"];
   relatedValidations: Dsl["validations"];
@@ -193,9 +193,9 @@ export interface DelegatableTaskView {
 }
 
 export interface PerAgentContext {
-  agent: (Agent & Record<string, unknown>) & { id: string };
-  tasks: Array<(Task & Record<string, unknown>) & { id: string }>;
-  receivableTasks: Array<(Task & Record<string, unknown>) & { id: string }>;
+  agent: Agent & { id: string };
+  tasks: Array<Task & { id: string }>;
+  receivableTasks: Array<Task & { id: string }>;
   delegatableTasks: DelegatableTaskView[];
   relatedArtifacts: Dsl["artifacts"];
   relatedTools: Dsl["tools"];
@@ -575,7 +575,7 @@ export function buildWorkflowContext(
 
   const relatedTasks = Object.entries(dsl.tasks)
     .filter(([id, t]) => t.workflow === workflowId || stepReferencedTaskIds.has(id))
-    .map(([id, t]) => ({ ...t, id }) as (Task & Record<string, unknown>) & { id: string });
+    .map(([id, t]) => ({ ...t, id }) as Task & { id: string });
 
   const agentIds = new Set<string>();
   for (const task of relatedTasks) {
@@ -824,7 +824,7 @@ function buildHandoffRoleView(
 function buildHandoffRoles(
   dsl: Dsl,
   agentId: string,
-  receivableTasks: Array<(Task & Record<string, unknown>) & { id: string }>,
+  receivableTasks: Array<Task & { id: string }>,
   delegatableTasks: DelegatableTaskView[],
 ): { producer: HandoffRoleView[]; consumer: HandoffRoleView[] } {
   const producer = new Map<string, HandoffRoleView>();
@@ -910,7 +910,7 @@ export function buildPerAgentContext(
   const agentId = agent.id;
   const receivableTasks = Object.entries(dsl.tasks)
     .filter(([, t]) => t.target_agent === agentId)
-    .map(([id, t]) => ({ ...t, id }) as (Task & Record<string, unknown>) & { id: string });
+    .map(([id, t]) => ({ ...t, id }) as Task & { id: string });
   const delegatableTasks = buildDelegatableTasks(dsl, agentId);
 
   const artifactIds = new Set([

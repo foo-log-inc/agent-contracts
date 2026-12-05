@@ -19,11 +19,11 @@ schema:
     mode: { enum: [read-only, read-write] }
     responsibilities: { type: array, items: { type: string } }
     constraints: { type: array, items: { type: string } }
-    rules: { type: array }
+    rules: { type: array, items: { x-ssot-type: agent.rule } }
     anti_patterns: { type: array, items: { type: string } }
-    escalation_criteria: { type: array }
+    escalation_criteria: { type: array, items: { x-ssot-type: agent.escalation-criterion } }
     sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
-    prerequisites: { type: array }
+    prerequisites: { type: array, items: { x-ssot-type: agent.prerequisite } }
     guardrails: { type: array, items: { type: string } }
     memory:
       type: object

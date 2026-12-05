@@ -10,7 +10,7 @@ export const memoryConsistencyRule: LintRule = {
     const diagnostics: LintDiagnostic[] = [];
 
     for (const [agentId, agent] of Object.entries(dsl.agents)) {
-      const memory = (agent as Record<string, unknown>).memory as
+      const memory = agent.memory as
         | { resumable?: boolean; ref_required?: boolean; emits_memory_ref?: boolean }
         | undefined;
       if (!memory) continue;

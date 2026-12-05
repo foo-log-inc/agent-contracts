@@ -395,8 +395,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
             : resolved.data;
           const schemaResult = await validateSchema(data);
           if (!schemaResult.success || !schemaResult.data) continue;
-          const dsl = schemaResult.data as Record<string, unknown>;
-          const imports = dsl.imports as Record<string, { interface?: string }> | undefined;
+          const imports = schemaResult.data.imports;
           if (!imports) continue;
           for (const [importName, importDef] of Object.entries(imports)) {
             const interfacePathRel = importDef?.interface;

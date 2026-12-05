@@ -596,7 +596,7 @@ export async function generateGuardrails(
         const baseCtx =
           context === "system"
             ? buildSystemContext(dsl)
-            : (buildNavigationIndex(dsl) as unknown as Record<string, unknown>);
+            : buildNavigationIndex(dsl);
         const mergedCtx = { ...baseCtx, vars, paths, binding, resolved_checks: checkResult.resolved };
         const rendered = renderTemplate(templateContent, mergedCtx);
 

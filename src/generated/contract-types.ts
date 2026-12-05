@@ -14,11 +14,11 @@ export interface Agent {
   mode?: "read-only" | "read-write";
   responsibilities?: string[];
   constraints?: string[];
-  rules?: unknown[];
+  rules?: Rule[];
   anti_patterns?: string[];
-  escalation_criteria?: unknown[];
+  escalation_criteria?: EscalationCriterion[];
   sections?: Section[];
-  prerequisites?: unknown[];
+  prerequisites?: Prerequisite[];
   guardrails?: string[];
   memory?: {
     resumable?: boolean;
@@ -141,18 +141,32 @@ export interface AgentContractsConfig {
 export interface Dsl {
   version: 1;
   extends?: string;
-  system: Record<string, unknown>;
-  agents: Record<string, unknown>;
-  tasks: Record<string, unknown>;
-  artifacts: Record<string, unknown>;
-  tools: Record<string, unknown>;
-  validations: Record<string, unknown>;
-  handoff_types: Record<string, unknown>;
+  system: System;
+  agents: {
+    [key: string]: Agent;
+  };
+  tasks: {
+    [key: string]: Task;
+  };
+  artifacts: {
+    [key: string]: Artifact;
+  };
+  tools: {
+    [key: string]: Tool;
+  };
+  validations: {
+    [key: string]: Validation;
+  };
+  handoff_types: {
+    [key: string]: HandoffType;
+  };
   team_interface?: {
     version: number;
     description?: string;
     accepts?: {
-      workflows: Record<string, unknown>;
+      workflows: {
+        [key: string]: TeamInterfaceAcceptWorkflow;
+      };
       [key: `x-${string}`]: unknown;
     };
     exposes?: {
@@ -162,11 +176,21 @@ export interface Dsl {
     constraints?: string[];
     [key: `x-${string}`]: unknown;
   };
-  imports?: Record<string, unknown>;
-  workflow: Record<string, unknown>;
-  policies: Record<string, unknown>;
-  guardrails: Record<string, unknown>;
-  guardrail_policies: Record<string, unknown>;
+  imports?: {
+    [key: string]: TeamImport;
+  };
+  workflow: {
+    [key: string]: Workflow;
+  };
+  policies: {
+    [key: string]: Policy;
+  };
+  guardrails: {
+    [key: string]: Guardrail;
+  };
+  guardrail_policies: {
+    [key: string]: GuardrailPolicy;
+  };
   components: {
     schemas: {
       [key: string]: Record<string, unknown>;
@@ -174,8 +198,8 @@ export interface Dsl {
     [key: `x-${string}`]: unknown;
   };
   extensions: {
-    [key: string]: Record<string, unknown>;
-    [key: `x-${string}`]: Record<string, unknown>;
+    [key: string]: XExtensionDecl;
+    [key: `x-${string}`]: XExtensionDecl;
   };
   extensions_strict: boolean;
   [key: `x-${string}`]: unknown;
@@ -316,11 +340,11 @@ export interface Task {
   default_priority?: string;
   responsibilities?: string[];
   constraints?: string[];
-  execution_steps?: unknown[];
+  execution_steps?: ExecutionStep[];
   completion_criteria?: string[];
-  rules?: unknown[];
+  rules?: Rule[];
   anti_patterns?: string[];
-  escalation_criteria?: unknown[];
+  escalation_criteria?: EscalationCriterion[];
   sections?: Section[];
   validations: string[];
   guardrails?: string[];
@@ -357,7 +381,7 @@ export interface Tool {
     [key: string]: string;
   };
   side_effects: string[];
-  commands: unknown[];
+  commands: Command[];
   guardrails?: string[];
   [key: `x-${string}`]: unknown;
 }
@@ -386,7 +410,7 @@ export interface Workflow {
   description?: string;
   entry_conditions: string[];
   trigger?: string;
-  steps: unknown[];
+  steps: WorkflowStep[];
   sections?: Section[];
   external_participants: {
     id: string;

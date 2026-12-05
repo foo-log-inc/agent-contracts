@@ -278,7 +278,7 @@ function defaultProperties(
  * Schemas of the Contracts (contracts/); the DSL itself is not checked here
  * (`validate` is the check).
  */
-export function buildNavigationIndex(input: Record<string, unknown>): ProjectNavigationIndex {
+export function buildNavigationIndex(input: Partial<Dsl>): ProjectNavigationIndex {
   const dsl = applyDefaults("dsl", input) as Dsl;
   const resolvedTools = resolveToolExtends(dsl.tools);
   const allLinks: ToolArtifactLink[] = [];
