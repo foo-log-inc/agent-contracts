@@ -2,10 +2,11 @@
 # of its own Contract. Every Instance has scope document, so that the IDs are those of the document.
 # The files named here are the default names; a run replaces `files` by the document it validates.
 # Paths are relative to the root of a run (the repository root holds contracts/).
-# A run adds to `compose` the values of the run (src/ssot/source.ts): `vars` (the vars of the configuration), the
-# `overlay` of the artifact registry of the configuration (src/ssot/index.ts), and `defaults`. The bindings of one
-# file have one `compose` (the file is composed once), so the bindings of a DSL document name the `compose` of its
-# first binding.
+# A run reads a document in two steps (src/ssot/source.ts): the file is composed as `compose` declares, without its
+# `rename`, with the values of the run added (`vars`, the vars of the configuration, and the `overlay` of the artifact
+# registry of the configuration, src/ssot/index.ts); the composed document is then checked with the `rename` of
+# `compose` and `defaults`. The bindings of one file have one `compose` (the file is composed once), so the bindings of
+# a DSL document name the `compose` of its first binding.
 contracts: [contracts]
 instances:
   - files: [agent-contracts.yaml]
@@ -36,6 +37,12 @@ instances:
             commands: empty
             guardrails: absent
           default: replace
+      # The deprecated names of the members that declare the extensions are read as their new names, each with a
+      # warning. The names are read in the composed document that is checked (src/ssot/source.ts), not in each file
+      # that the composition reads.
+      rename:
+        - { from: /x-extensions, to: /extensions, severity: warning, code: deprecated-property }
+        - { from: /x-extensions-strict, to: /extensions_strict, severity: warning, code: deprecated-property }
   - { files: [agent-contracts.yaml], contract: agent.system@1.0.0, select: /system, id: system, scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.workflow-ref@1.0.0, select: /system/default_workflow_order/*, id: "{value}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.state@1.0.0, select: /system/states/*, id: "{value}", scope: document, compose: *dsl }
@@ -105,3 +112,5 @@ instances:
       extends: /extends
       entry: [binding.yaml, binding.yml]
       packages: true
+      # The renders of the binding follow those of the binding it extends.
+      merge: { /renders: concat }

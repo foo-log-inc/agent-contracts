@@ -210,9 +210,6 @@
         "purpose"
       ],
       "properties": {
-        "x-ssot-id": {
-          "type": "string"
-        },
         "role_name": {
           "type": "string"
         },
@@ -384,9 +381,6 @@
         "type"
       ],
       "properties": {
-        "x-ssot-id": {
-          "type": "string"
-        },
         "type": {
           "type": "string"
         },
@@ -503,9 +497,6 @@
         "category"
       ],
       "properties": {
-        "x-ssot-tool": {
-          "type": "string"
-        },
         "command": {
           "type": "string"
         },
@@ -565,9 +556,6 @@
         "action"
       ],
       "properties": {
-        "x-ssot-task": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -631,9 +619,6 @@
         "scope"
       ],
       "properties": {
-        "x-ssot-id": {
-          "type": "string"
-        },
         "description": {
           "type": "string"
         },
@@ -891,9 +876,6 @@
         "required"
       ],
       "properties": {
-        "x-ssot-agent": {
-          "type": "string"
-        },
         "action": {
           "enum": [
             "read",
@@ -1033,9 +1015,6 @@
         "result_handoff"
       ],
       "properties": {
-        "x-ssot-id": {
-          "type": "string"
-        },
         "description": {
           "type": "string"
         },
@@ -1273,9 +1252,6 @@
     "Tool": {
       "type": "object",
       "properties": {
-        "x-ssot-id": {
-          "type": "string"
-        },
         "kind": {
           "type": "string"
         },
@@ -1356,9 +1332,6 @@
         "blocking"
       ],
       "properties": {
-        "x-ssot-id": {
-          "type": "string"
-        },
         "target_artifact": {
           "type": "string"
         },
@@ -1860,9 +1833,6 @@
         "type"
       ],
       "properties": {
-        "x-ssot-id": {
-          "type": "string"
-        },
         "type": {
           "type": "string"
         },

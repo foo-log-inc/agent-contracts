@@ -6,35 +6,25 @@ schema:
   type: object
   required: [type]
   properties:
-    x-ssot-workflow: { type: string }
     type: { enum: [delegate, gate, handoff, validation, decision, team_task, evaluate] }
     # The members that the lint rules of the decision step read; the shape of the type states them.
     on: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/on" }
     routing_key: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/routing_key" }
     branches: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/branches" }
-  # `allOf` and `if` only summarize the faults of the shape of the type, which are reported one by one: they are information.
-  x-ssot-violation: { keyword: allOf, severity: info }
   allOf:
     - if: { required: [type], properties: { type: { const: delegate } } }
-      x-ssot-violation: { keyword: if, severity: info }
       then: { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep" }
     - if: { required: [type], properties: { type: { const: gate } } }
-      x-ssot-violation: { keyword: if, severity: info }
       then: { $ref: "workflow-step-shapes.yaml#/$defs/GateStep" }
     - if: { required: [type], properties: { type: { const: handoff } } }
-      x-ssot-violation: { keyword: if, severity: info }
       then: { $ref: "workflow-step-shapes.yaml#/$defs/HandoffStep" }
     - if: { required: [type], properties: { type: { const: validation } } }
-      x-ssot-violation: { keyword: if, severity: info }
       then: { $ref: "workflow-step-shapes.yaml#/$defs/ValidationStep" }
     - if: { required: [type], properties: { type: { const: decision } } }
-      x-ssot-violation: { keyword: if, severity: info }
       then: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep" }
     - if: { required: [type], properties: { type: { const: team_task } } }
-      x-ssot-violation: { keyword: if, severity: info }
       then: { $ref: "workflow-step-shapes.yaml#/$defs/TeamTaskStep" }
     - if: { required: [type], properties: { type: { const: evaluate } } }
-      x-ssot-violation: { keyword: if, severity: info }
       then: { $ref: "workflow-step-shapes.yaml#/$defs/EvaluateStep" }
 relations:
   delegateTask:

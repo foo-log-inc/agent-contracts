@@ -6,7 +6,6 @@ schema:
   type: object
   required: [target_artifact, kind, blocking]
   properties:
-    x-ssot-id: { type: string }
     target_artifact: { type: string }
     kind: { $ref: "common.yaml#/$defs/ValidationKind" }
     executor_type: { enum: [tool, agent] }

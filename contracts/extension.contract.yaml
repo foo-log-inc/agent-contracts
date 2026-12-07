@@ -6,7 +6,6 @@ schema:
   type: object
   required: [type]
   properties:
-    x-ssot-id: { type: string }
     type: { type: string }
     items: { type: string }
     description: { type: string }

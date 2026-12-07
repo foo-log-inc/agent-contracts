@@ -5,7 +5,6 @@ authority: An entity of the tools section of an agent-contracts DSL document.
 schema:
   type: object
   properties:
-    x-ssot-id: { type: string }
     kind: { type: string }
     extends: { type: string }
     command: { type: string }

@@ -6,7 +6,6 @@ schema:
   type: object
   required: [role_name, purpose]
   properties:
-    x-ssot-id: { type: string }
     role_name: { type: string }
     purpose: { type: string }
     own_artifacts: { type: array, items: { type: string }, default: [] }

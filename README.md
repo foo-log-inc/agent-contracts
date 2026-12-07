@@ -1714,7 +1714,7 @@ Merge behavior:
 | `software` | Project wins |
 | `guardrail_impl` | Map merge by guardrail ID (new IDs added; same ID deep-merged) |
 | `outputs` | Map merge by output ID (project overrides base) |
-| `renders` | Project replaces base (use `$append` / `$prepend` to add to the base renders) |
+| `renders` | Array concatenation (base renders + project renders); `$replace` replaces the base renders |
 | `reporting` | Deep merge (project fields override base) |
 | other fields | Deep merge for objects; project wins for other values |
 

@@ -12,8 +12,8 @@ import { CONTRACTS, RENDERER_CONTRACTS } from "../generated/embedded-assets/inde
  * (an absolute path, a path outside the working directory). A document is either a file of the disk, read and
  * composed as the `compose` of its bindings declares (fileSource: its `$ref`s, its parents, its `$clone`s, the
  * inheritance of its tools, the vars), or a value, the content of a file of the working directory (a mount of one
- * file) that is checked as it is given, with the `default` of the Schemas applied (documentSource): a document is
- * composed once, when it is read from its file. A file that the document names (the cli_contract and
+ * file) that is checked as it is given, with the old names of its members read as the new ones and the `default` of
+ * the Schemas applied (documentSource): a document is composed once, when it is read from its file. A file that the document names (the cli_contract and
  * component_contract of a tool, `format: pointer` Relations) is read relative to the directory of the document: the
  * directory of the file, or the working directory for a value.
  */
@@ -169,6 +169,15 @@ function sourceOf(
   });
 }
 
+/**
+ * The `compose` of a document that is checked: the old names of its members read as the new ones (the `rename` of the
+ * declared `compose`) and the `default` of the Schemas applied. The rest of the declared `compose` is that of a file
+ * (fileSource).
+ */
+function checkCompose({ rename }: Compose): Compose {
+  return { ...(rename === undefined ? {} : { rename }), defaults: true };
+}
+
 /** The path of the document of `documentSource`: the file DOCUMENT_FILE of the working directory, relative to the root. */
 function documentFile(): string {
   const at = fromRoot(process.cwd());
@@ -178,10 +187,10 @@ function documentFile(): string {
 /**
  * A source with the embedded Contracts and `document` (at the working directory), bound by the Instances of `kind`.
  * The document is checked as it is given (the composition that the bindings declare is that of a file, fileSource),
- * with the `default` of the Schemas applied.
+ * with the old names of its members read as the new ones and the `default` of the Schemas applied (checkCompose).
  */
 export function documentSource(kind: DocumentKind, document: unknown): SpecSource {
-  return sourceOf((b) => belongsTo(kind, b), documentFile(), () => ({ defaults: true }), { value: document });
+  return sourceOf((b) => belongsTo(kind, b), documentFile(), checkCompose, { value: document });
 }
 
 /** The output of an operation of the Instances of a Contract (one JSON array, in the order of the Instances), at `output`. */
@@ -196,20 +205,20 @@ export interface OperationOutput {
  * `content` option returns each output (rendered by the JSON Renderer Contract) and writes nothing.
  */
 export function operationSource(document: unknown, outputs: readonly OperationOutput[]): SpecSource {
-  return sourceOf((b) => belongsTo("dsl", b), documentFile(), () => ({ defaults: true }), { value: document }, outputs);
+  return sourceOf((b) => belongsTo("dsl", b), documentFile(), checkCompose, { value: document }, outputs);
 }
 
 /**
  * A source with the embedded Contracts and the file `path` (absolute, or relative to the working directory) of the
  * disk, bound as the document of `kind` as a whole (the binding that composes the file; the elements are bound when
  * the composed value is checked, documentSource) and composed as its `compose` declares, with the values of the run
- * (`run`: the `vars` of a DSL, the `overlay` of its artifact registry) added. The `default` of the Schemas is not
- * applied: the value is the document as it is composed. `file` is the path of the file relative to the root of the
- * source.
+ * (`run`: the `vars` of a DSL, the `overlay` of its artifact registry) added. The `rename` of the `compose` and the
+ * `default` of the Schemas are not applied (checkCompose applies them when the composed value is checked): the value
+ * is the document as it is composed. `file` is the path of the file relative to the root of the source.
  */
 export function fileSource(kind: DocumentKind, path: string, run: Compose = {}): { source: SpecSource; file: string } {
   const file = fromRoot(path);
-  return { source: sourceOf((b) => contractOf(b) === DOCUMENT_CONTRACT[kind], file, (declared) => ({ ...declared, ...run })), file };
+  return { source: sourceOf((b) => contractOf(b) === DOCUMENT_CONTRACT[kind], file, ({ rename: _rename, ...declared }) => ({ ...declared, ...run })), file };
 }
 
 /** The path of `path` (absolute, or relative to the working directory) relative to the root of a source, as a `compose` names a file. */

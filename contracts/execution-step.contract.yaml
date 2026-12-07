@@ -6,7 +6,6 @@ schema:
   type: object
   required: [id, action]
   properties:
-    x-ssot-task: { type: string }
     id: { type: string }
     action: { type: string }
     description: { type: string }

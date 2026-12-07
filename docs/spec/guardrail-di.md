@@ -1074,7 +1074,7 @@ The resolved DSL contains both `no-force-push` (from base) and `english-only-cod
 
 Binding files support their own `extends` field, mirroring the DSL-level `extends` mechanism. This allows organizations to define shared base bindings (e.g., common guardrail implementations for Cursor or Git) and let individual projects extend them with project-specific additions or overrides.
 
-**Status**: The composition of ssot-contracts (the `compose` of the binding of agent.binding in `contracts/ssot.config.yaml`: `extends: /extends`, `entry: [binding.yaml, binding.yml]`, `packages: true`; docs/composition.md of ssot-contracts), read by `loadBindings` (`src/ssot/config.ts`).
+**Status**: The composition of ssot-contracts (the `compose` of the binding of agent.binding in `contracts/ssot.config.yaml`: `extends: /extends`, `entry: [binding.yaml, binding.yml]`, `packages: true`, `merge: { /renders: concat }`; docs/composition.md of ssot-contracts), read by `loadBindings` (`src/ssot/config.ts`).
 
 #### 10.2.1 Resolution Pipeline
 
@@ -1099,7 +1099,7 @@ The project is laid over the base by the merge of the composition of ssot-contra
 | `version` | Project wins (scalar override) |
 | `guardrail_impl` | **Map merge** by guardrail ID. New IDs from the project are added. Same IDs are deep-merged (project fields override base fields within each guardrail entry). Merge operators (`$append`, `$prepend`, `$insert_after`, `$replace`, `$remove`) are supported on `checks` arrays when `extends` is present. |
 | `outputs` | **Map merge** by output ID. New output IDs from the project are added. Same IDs are deep-merged (project fields override base fields). |
-| `renders` | **Replace**. The project's array replaces the base's; `$append` and `$prepend` add to the base's array, `$remove` removes its entries by `id`. If only the base has `renders`, it is inherited as-is. |
+| `renders` | **Concatenation** (`merge: { /renders: concat }` of the `compose`). The base's entries, then the project's. A merge operator is applied instead of the concatenation: `$replace` replaces the base's array, `$append` and `$prepend` add to it, `$remove` removes its entries by `id`. If only the base has `renders`, it is inherited as-is. |
 | `reporting` | **Deep merge**. Project fields override base fields recursively. If only the base has `reporting`, it is inherited as-is. |
 | other fields (`x-*`, etc.) | **Deep merge** for objects; project wins for other values; base keys not in the project are preserved. |
 | `extends` | Stripped from the final merged result. |

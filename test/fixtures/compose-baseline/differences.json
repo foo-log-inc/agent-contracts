@@ -12,12 +12,5 @@
     "it": "loadBindings > throws ConfigLoadError for invalid YAML syntax",
     "actual": "error [\"yaml-error\",\"not-json-compatible\"]",
     "reason": "The binding file (`:` / `  :` / `   {{{{`) is a fault of the YAML syntax for both (yaml-error); the reader of ssot-contracts reports, for the same text, a second fault as well: the flow mapping whose key is a mapping is not a JSON value (not-json-compatible). The loader before stopped at the first fault of the YAML parser."
-  },
-  {
-    "case": 160,
-    "fn": "mergeBinding",
-    "it": "mergeBinding > concatenates renders arrays from base and project",
-    "actual": "value",
-    "reason": "mergeBinding concatenated the renders of the base and of the binding that extends it (the array section of the binding merger). The extends of a binding is now the composition of ssot-contracts, whose merge replaces an array by the array of the child (docs/composition.md of ssot-contracts, merge): the renders of the binding replace those of the base, and `renders: { $append: [...] }` adds to them. The composition of ssot-contracts has no declaration that concatenates the arrays of a member on extends."
   }
 ]

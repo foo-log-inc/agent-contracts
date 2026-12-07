@@ -6,7 +6,6 @@ schema:
   type: object
   required: [action, target, required]
   properties:
-    x-ssot-agent: { type: string }
     action: { enum: [read, execute] }
     target: { type: string }
     required: { type: boolean }

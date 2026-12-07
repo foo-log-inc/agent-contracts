@@ -6,7 +6,6 @@ schema:
   type: object
   required: [description, target_agent, workflow, input_artifacts, invocation_handoff, result_handoff]
   properties:
-    x-ssot-id: { type: string }
     description: { type: string }
     target_agent: { type: string }
     allowed_from_agents: { type: array, items: { type: string }, default: [] }

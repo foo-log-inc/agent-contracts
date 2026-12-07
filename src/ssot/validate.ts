@@ -23,36 +23,12 @@ export interface SchemaValidationResult {
 
 /**
  * Checks a DSL against the Contracts of contracts/ (src/ssot/): the structure, the extensions, the references and the
- * values that they name. The deprecated spellings `x-extensions` and `x-extensions-strict` are the members
- * `extensions` and `extensions_strict` when the DSL does not hold those (a warning for each, and the member is added to
- * `data`): the Contracts bind the declarations of `extensions`, so an alias of the member has to be applied to the
- * document before it is bound, which no Contract states.
+ * values that they name. The deprecated names of the members that declare the extensions are read as their new names
+ * (`compose.rename` of the DSL binding in contracts/ssot.config.yaml), each with a warning.
  */
 export async function validateSchema(data: Record<string, unknown>): Promise<SchemaValidationResult> {
-  const deprecationWarnings: DiagnosticMessage[] = [];
-
-  if ("x-extensions" in data && !("extensions" in data)) {
-    data["extensions"] = data["x-extensions"];
-    deprecationWarnings.push({
-      path: "x-extensions",
-      message: '"x-extensions" is deprecated. Use "extensions" instead.',
-      code: "deprecated-property",
-      severity: "warning",
-    });
-  }
-
-  if ("x-extensions-strict" in data && !("extensions_strict" in data)) {
-    data["extensions_strict"] = data["x-extensions-strict"];
-    deprecationWarnings.push({
-      path: "x-extensions-strict",
-      message: '"x-extensions-strict" is deprecated. Use "extensions_strict" instead.',
-      code: "deprecated-property",
-      severity: "warning",
-    });
-  }
-
   const structure = await checkDocument("dsl", data);
-  const diagnostics = [...deprecationWarnings, ...structure.diagnostics];
+  const diagnostics = structure.diagnostics;
 
   if (structure.value === undefined) return { success: false, diagnostics, references: structure.references, lint: structure.lint };
 

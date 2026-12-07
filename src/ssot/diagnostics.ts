@@ -135,17 +135,17 @@ function violationDeclarations(v: Violation): ViolationDiagnostic[] {
  * are the `x-diagnostics` of the Contract of the violation.
  *
  * - `diagnostics`: the faults of the structure: the violations of Schemas, and those of Relations and invariants
- *   that declare the stage `schema` (the extensions, the exclusion of the contracts of a tool).
+ *   that declare the stage `schema` (the extensions, the exclusion of the contracts of a tool), and the findings of the
+ *   composition (the deprecated names of members).
  * - `references`: for each command, the faults of the references: the unresolved references and the invariants that
  *   read the values the references name.
  * - `lint`: the diagnostics of the lint rules that the Contracts state (the Relations and invariants of stage `lint`).
  *
- * A violation of a Schema of severity info is not a diagnostic of the document: the Contract declares the summaries of
- * a fault that is reported where it is (the `allOf` and `if` of the steps of a workflow) as information. A Relation or
- * an invariant of severity info is a diagnostic of severity info (a lint rule of that severity). A violation of
- * identity of a Contract that declares `identity: ignore` is not one either (a name that the order of the workflows
- * lists twice is one name for validate). Nor is the violation of an inverse Relation (a referring Instance that breaks
- * its Schema): the violation of that Schema is the fault, an error that stops the references from being reported.
+ * A Relation or an invariant of severity info is a diagnostic of severity info (a lint rule of that severity). A
+ * violation of identity of a Contract that declares `identity: ignore` is not a diagnostic of the document (a name that
+ * the order of the workflows lists twice is one name for validate). Nor is the violation of an inverse Relation (a
+ * referring Instance that breaks its Schema): the violation of that Schema is the fault, an error that stops the
+ * references from being reported.
  */
 export function diagnosticsOf(
   violations: ValidateReport["violations"],
@@ -156,13 +156,15 @@ export function diagnosticsOf(
   const lint: LintDiagnostic[] = [];
   for (const v of violations) {
     const declared = v.kind === "relation" || v.kind === "invariant";
-    if (v.severity === "info" && !declared) continue;
     if (v.kind === "identity" && declarationOf(v.contract).identity === "ignore") continue;
     if (v.kind === "relation" && isInverseRelationOf(v.contract, v.relation ?? "")) continue;
     const severity = v.severity === "warning" || v.severity === "info" ? v.severity : undefined;
     if (!declared) {
+      // A finding of the composition (a member read under its new name, `compose.rename`) is at the member of the
+      // document: where it was written (its origin), not where the composed value holds it.
+      const pointer = v.kind === "composition" ? (v.origin?.path ?? v.path) : v.path;
       diagnostics.push({
-        path: diagnosticPath(v.path ?? "", document),
+        path: diagnosticPath(pointer ?? "", document),
         message: v.reason,
         code: v.code ?? SCHEMA_VALIDATION,
         ...(severity === undefined ? {} : { severity }),
