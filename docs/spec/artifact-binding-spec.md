@@ -48,7 +48,7 @@ SoftwareBinding = {
   outputs?: Record<name, BindingOutput>;                       // target に "{var}" テンプレート
   renders?, reporting?
 }
-Check = { matcher?: command_regex | content_regex | file_glob; script?; message? }
+Check = { matcher?: command_regex | content_regex | file_glob | assignment_scope; script?; message? }
 ```
 
 抽象 guardrail ID に対して、**具体的な matcher（正規表現・glob）や script** を与えるのは

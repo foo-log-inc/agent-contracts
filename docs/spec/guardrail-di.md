@@ -494,10 +494,17 @@ const FileGlobMatcherSchema = z.object({
   pattern: z.string(),
 });
 
+const AssignmentScopeMatcherSchema = z.object({
+  type: z.literal("assignment_scope"),
+  op: z.enum(["push", "reset_hard", "branch_delete", "merge"]),
+  scope_file: z.string(),
+});
+
 const MatcherSchema = z.discriminatedUnion("type", [
   CommandRegexMatcherSchema,
   ContentRegexMatcherSchema,
   FileGlobMatcherSchema,
+  AssignmentScopeMatcherSchema,
 ]);
 
 // --- Check: detection logic only ---

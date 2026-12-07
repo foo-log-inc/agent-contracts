@@ -324,6 +324,33 @@ describe("MatcherSchema", () => {
     }
   });
 
+  it("parses assignment_scope matcher", () => {
+    const m = MatcherSchema.parse({
+      type: "assignment_scope",
+      op: "push",
+      scope_file: ".agent-state/scope.json",
+    });
+    expect(m.type).toBe("assignment_scope");
+    if (m.type === "assignment_scope") {
+      expect(m.op).toBe("push");
+      expect(m.scope_file).toBe(".agent-state/scope.json");
+    }
+  });
+
+  it("rejects assignment_scope matcher with invalid op", () => {
+    const r = MatcherSchema.safeParse({
+      type: "assignment_scope",
+      op: "rebase",
+      scope_file: "s.json",
+    });
+    expect(r.success).toBe(false);
+  });
+
+  it("rejects assignment_scope matcher without scope_file", () => {
+    const r = MatcherSchema.safeParse({ type: "assignment_scope", op: "merge" });
+    expect(r.success).toBe(false);
+  });
+
   it("rejects unknown type", () => {
     const r = MatcherSchema.safeParse({
       type: "unknown_matcher",
