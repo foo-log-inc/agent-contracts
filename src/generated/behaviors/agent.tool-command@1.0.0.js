@@ -17,7 +17,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResultToOutType, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
+import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -33,6 +33,13 @@ for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
 function run_writesAreOutputs(input) {
     // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
     input = { "tool": null, ...input };
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allArtifacts"))
+        input = { ...input, "allArtifacts": materializeAbsentOpt(input["allArtifacts"], { "arr": { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Command", "obj": { "category": "string", "command": "string", "purpose": { "opt": "string" }, "reads": { "opt": { "arr": "string" } }, "writes": { "opt": { "arr": "string" } }, "x-ssot-tool": "string" } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "tool"))
+        input = { ...input, "tool": materializeAbsentOpt(input["tool"], { "opt": { "name": "Tool", "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
     const scope = input;
     // ── op 'n0' (expr) ──
     const r_n0 = conformResultToOutType("n0", ((__lv0) => ((__ls0) => cgp.fold(cgp.obj([["items", () => cgp.arr([])], ["next", () => cgp.numberLit(0)]]), cgp.coalesce(() => cgp.ref(["self", "writes"], __ls0), () => cgp.arr([])), (__fa0, __fe0) => cgp.obj([["items", () => cgp.cond(() => cgp.and(() => cgp.not(cgp.includes(cgp.ref(["$v0"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }))), () => cgp.fold(false, cgp.ref(["allArtifacts"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.or(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e1", "x-ssot-id"], { ...{ ...__ls0, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), () => ""), cgp.ref(["$e0"], { ...{ ...__ls0, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })), () => cgp.ref(["$a1"], { ...{ ...__ls0, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })))), () => cgp.arrConcat([cgp.ref(["$a0", "items"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.obj([["path", () => cgp.concat(["/writes/", cgp.intToStr(cgp.ref(["$a0", "next"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }))])], ["reason", () => cgp.concat(["Command \"", cgp.ref(["self", "command"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), "\" writes artifact \"", cgp.ref(["$e0"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), "\" but tool's output_artifacts does not include it"])]])])]), () => cgp.ref(["$a0", "items"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }))], ["next", () => cgp.add(cgp.ref(["$a0", "next"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), cgp.numberLit(1))]])))({ ...scope, "$v0": __lv0 }))(cgp.cond(() => cgp.eq(cgp.ref(["tool"], scope), null), () => cgp.arr([]), () => cgp.coalesce(() => cgp.ref(["tool", "output_artifacts"], scope), () => cgp.arr([])))), { "obj": { "items": { "arr": { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } } }, "next": "int" } }, false);
@@ -42,19 +49,39 @@ function run_writesAreOutputs(input) {
 async function run_writesAreOutputs_async(input) {
     // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
     input = { "tool": null, ...input };
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allArtifacts"))
+        input = { ...input, "allArtifacts": materializeAbsentOpt(input["allArtifacts"], { "arr": { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Command", "obj": { "category": "string", "command": "string", "purpose": { "opt": "string" }, "reads": { "opt": { "arr": "string" } }, "writes": { "opt": { "arr": "string" } }, "x-ssot-tool": "string" } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "tool"))
+        input = { ...input, "tool": materializeAbsentOpt(input["tool"], { "opt": { "name": "Tool", "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
     const scope = input;
     // ── op 'n0' (expr) ──
     const r_n0 = conformResultToOutType("n0", ((__lv0) => ((__ls0) => cgp.fold(cgp.obj([["items", () => cgp.arr([])], ["next", () => cgp.numberLit(0)]]), cgp.coalesce(() => cgp.ref(["self", "writes"], __ls0), () => cgp.arr([])), (__fa0, __fe0) => cgp.obj([["items", () => cgp.cond(() => cgp.and(() => cgp.not(cgp.includes(cgp.ref(["$v0"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }))), () => cgp.fold(false, cgp.ref(["allArtifacts"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.or(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e1", "x-ssot-id"], { ...{ ...__ls0, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), () => ""), cgp.ref(["$e0"], { ...{ ...__ls0, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })), () => cgp.ref(["$a1"], { ...{ ...__ls0, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })))), () => cgp.arrConcat([cgp.ref(["$a0", "items"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.obj([["path", () => cgp.concat(["/writes/", cgp.intToStr(cgp.ref(["$a0", "next"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }))])], ["reason", () => cgp.concat(["Command \"", cgp.ref(["self", "command"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), "\" writes artifact \"", cgp.ref(["$e0"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), "\" but tool's output_artifacts does not include it"])]])])]), () => cgp.ref(["$a0", "items"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }))], ["next", () => cgp.add(cgp.ref(["$a0", "next"], { ...__ls0, "$a0": __fa0, "$e0": __fe0 }), cgp.numberLit(1))]])))({ ...scope, "$v0": __lv0 }))(cgp.cond(() => cgp.eq(cgp.ref(["tool"], scope), null), () => cgp.arr([]), () => cgp.coalesce(() => cgp.ref(["tool", "output_artifacts"], scope), () => cgp.arr([])))), { "obj": { "items": { "arr": { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } } }, "next": "int" } }, false);
     scope["n0"] = r_n0;
     return cgp.cond(() => cgp.eq(cgp.len(cgp.ref(["n0", "items"], scope)), cgp.numberLit(0)), () => cgp.obj([["items", () => cgp.arr([])], ["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["items", () => cgp.ref(["n0", "items"], scope)], ["reason", () => ""], ["valid", () => false]]));
 }
-function run_nodeType(_input) {
+function run_nodeType(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Command", "obj": { "category": "string", "command": "string", "purpose": { "opt": "string" }, "reads": { "opt": { "arr": "string" } }, "writes": { "opt": { "arr": "string" } }, "x-ssot-tool": "string" } }) };
     return "tool_command";
 }
-async function run_nodeType_async(_input) {
+async function run_nodeType_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Command", "obj": { "category": "string", "command": "string", "purpose": { "opt": "string" }, "reads": { "opt": { "arr": "string" } }, "writes": { "opt": { "arr": "string" } }, "x-ssot-tool": "string" } }) };
     return "tool_command";
 }
 function run_requiredExtensionsPresent(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
+        input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Command", "obj": { "category": "string", "command": "string", "purpose": { "opt": "string" }, "reads": { "opt": { "arr": "string" } }, "writes": { "opt": { "arr": "string" } }, "x-ssot-tool": "string" } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
+        input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
         { id: "n0", parent: null },
         { id: "n1", parent: null },
@@ -66,9 +93,9 @@ function run_requiredExtensionsPresent(input) {
     const scope = () => ({ ...input, ...results });
     const outTypes = {
         "n0": { t: "string", m: true },
-        "n1": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true },
-        "n2": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true },
-        "n3": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true },
+        "n1": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true, p: true },
+        "n2": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true, p: true },
+        "n3": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true, p: true },
         "n4": { t: { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } }, m: true },
     };
     // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
@@ -149,7 +176,7 @@ function run_requiredExtensionsPresent(input) {
                     const el = over[mi];
                     const mscope = () => ({ ...scope(), ["$e4"]: el });
                     void mscope;
-                    collected.push(cgp.obj([["path", () => cgp.concat(["/", cgp.join(cgp.fold(cgp.arr([]), cgp.chars(cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => "")), (__fa0, __fe0) => cgp.arrConcat([cgp.ref(["$a0"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), cgp.arr([cgp.cond(() => cgp.eq(cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), "/"), () => "~1", () => cgp.cond(() => cgp.eq(cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), "~"), () => "~0", () => cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 })))])])), "")])], ["reason", () => cgp.concat(["Required extension \"", cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => ""), "\" is missing on ", "tool_command", "."])]]));
+                    collected.push(cgp.obj([["path", () => cgp.concat(["/", cgp.join(cgp.foldAppend(cgp.arr([]), cgp.chars(cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => "")), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.cond(() => cgp.eq(cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), "/"), () => "~1", () => cgp.cond(() => cgp.eq(cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), "~"), () => "~0", () => cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 })))])]); }), "")])], ["reason", () => cgp.concat(["Required extension \"", cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => ""), "\" is missing on ", "tool_command", "."])]]));
                 }
                 return { ok: collected };
             }
@@ -162,7 +189,7 @@ function run_requiredExtensionsPresent(input) {
         const outcome = f();
         if ("ok" in outcome) {
             const ot = outTypes[op.id];
-            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m);
+            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m, ot.p === true);
         }
         return outcome;
     };
@@ -190,6 +217,13 @@ function run_requiredExtensionsPresent(input) {
     return cgp.cond(() => cgp.eq(cgp.len(cgp.ref(["n4"], scope())), cgp.numberLit(0)), () => cgp.obj([["items", () => cgp.arr([])], ["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["items", () => cgp.ref(["n4"], scope())], ["reason", () => ""], ["valid", () => false]]));
 }
 async function run_requiredExtensionsPresent_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
+        input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Command", "obj": { "category": "string", "command": "string", "purpose": { "opt": "string" }, "reads": { "opt": { "arr": "string" } }, "writes": { "opt": { "arr": "string" } }, "x-ssot-tool": "string" } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
+        input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
         { id: "n0", parent: null },
         { id: "n1", parent: null },
@@ -201,9 +235,9 @@ async function run_requiredExtensionsPresent_async(input) {
     const scope = () => ({ ...input, ...results });
     const outTypes = {
         "n0": { t: "string", m: true },
-        "n1": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true },
-        "n2": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true },
-        "n3": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true },
+        "n1": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true, p: true },
+        "n2": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true, p: true },
+        "n3": { t: { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }, m: true, p: true },
         "n4": { t: { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } }, m: true },
     };
     // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
@@ -284,7 +318,7 @@ async function run_requiredExtensionsPresent_async(input) {
                     const el = over[mi];
                     const mscope = () => ({ ...scope(), ["$e4"]: el });
                     void mscope;
-                    collected.push(cgp.obj([["path", () => cgp.concat(["/", cgp.join(cgp.fold(cgp.arr([]), cgp.chars(cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => "")), (__fa0, __fe0) => cgp.arrConcat([cgp.ref(["$a0"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), cgp.arr([cgp.cond(() => cgp.eq(cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), "/"), () => "~1", () => cgp.cond(() => cgp.eq(cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), "~"), () => "~0", () => cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 })))])])), "")])], ["reason", () => cgp.concat(["Required extension \"", cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => ""), "\" is missing on ", "tool_command", "."])]]));
+                    collected.push(cgp.obj([["path", () => cgp.concat(["/", cgp.join(cgp.foldAppend(cgp.arr([]), cgp.chars(cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => "")), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.cond(() => cgp.eq(cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), "/"), () => "~1", () => cgp.cond(() => cgp.eq(cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 }), "~"), () => "~0", () => cgp.ref(["$e5"], { ...mscope(), "$a0": __fa0, "$e5": __fe0 })))])]); }), "")])], ["reason", () => cgp.concat(["Required extension \"", cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => ""), "\" is missing on ", "tool_command", "."])]]));
                 }
                 return { ok: collected };
             }
@@ -297,7 +331,7 @@ async function run_requiredExtensionsPresent_async(input) {
         const outcome = await f();
         if ("ok" in outcome) {
             const ot = outTypes[op.id];
-            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m);
+            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m, ot.p === true);
         }
         return outcome;
     };
@@ -401,7 +435,7 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:bd86b3fca7e193e65def5a3da71ac423d3ca6b07af61d7b9f5a45c000bbe746c";
+export const digest = "sha256:8cf605de262ee8a94e751c55f8fc699b97257d1180432fc814ed53799657b749";
 export const className = "Command";
 export const methods = [{"method":"writesAreOutputs","behavior":"writesAreOutputs","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.tool-command","version":"1.0.0","digest":"sha256:4b3e0d092be9a0818561a884a18883aa169895f212c0fc3af78c64516a8e1b5f"},"relations":["tool","allArtifacts"],"path":"contracts/tool-command.contract.yaml#/behaviors/writesAreOutputs"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.tool-command","version":"1.0.0","digest":"sha256:4b3e0d092be9a0818561a884a18883aa169895f212c0fc3af78c64516a8e1b5f"},"relations":[],"path":"contracts/tool-command.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.tool-command","version":"1.0.0","digest":"sha256:4b3e0d092be9a0818561a884a18883aa169895f212c0fc3af78c64516a8e1b5f"},"relations":["usedExtensions","allExtensions"],"path":"contracts/tool-command.contract.yaml#/behaviors/requiredExtensionsPresent"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Artifact",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["owner",{"shape":{"kind":"value"},"optional":true}],["producers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["editors",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["consumers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["required_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["visibility",{"shape":{"kind":"value"},"optional":true}],["classification",{"shape":{"kind":"value"},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["authority",{"shape":{"kind":"value"},"optional":true}],["path_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["manual_edit",{"shape":{"kind":"value"},"optional":true}],["change_control",{"shape":{"kind":"value"},"optional":true}],["derived_from",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Command",{"kind":"object","members":[["command",{"shape":{"kind":"value"},"optional":false}],["category",{"shape":{"kind":"value"},"optional":false}],["reads",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["writes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["purpose",{"shape":{"kind":"value"},"optional":true}],["x-ssot-tool",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Tool",{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":true}],["extends",{"shape":{"kind":"value"},"optional":true}],["command",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["output_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["invokable_by",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["cli_contract",{"shape":{"kind":"value"},"optional":true}],["component_contract",{"shape":{"kind":"value"},"optional":true}],["artifact_bindings",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["side_effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["commands",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"Command"}]],"methods":[["Command.writesAreOutputs",{"params":[["self",{"kind":"ref","name":"Self"}],["tool",{"kind":"ref","name":"Tool"}],["allArtifacts",{"kind":"array","element":{"kind":"ref","name":"Artifact"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Command.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["Command.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};

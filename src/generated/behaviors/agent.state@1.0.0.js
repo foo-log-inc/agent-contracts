@@ -17,7 +17,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, codegenPrimitives as cgp } from "behavior-contracts/runtime";
+import { SPEC_VERSIONS, codegenPrimitives as cgp, materializeAbsentOpt } from "behavior-contracts/runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -31,10 +31,16 @@ for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
 }
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_isReferenced(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "usedBy"))
+        input = { ...input, "usedBy": materializeAbsentOpt(input["usedBy"], { "arr": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } } } } }) };
     const scope = input;
     return cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["usedBy"], scope)), cgp.numberLit(0)), () => cgp.obj([["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["reason", () => cgp.concat(["State \"", cgp.ref(["self"], scope), "\" is declared in system.states but not referenced by any policy rule action.when"])], ["valid", () => false]]));
 }
 async function run_isReferenced_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "usedBy"))
+        input = { ...input, "usedBy": materializeAbsentOpt(input["usedBy"], { "arr": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } } } } }) };
     const scope = input;
     return cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["usedBy"], scope)), cgp.numberLit(0)), () => cgp.obj([["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["reason", () => cgp.concat(["State \"", cgp.ref(["self"], scope), "\" is declared in system.states but not referenced by any policy rule action.when"])], ["valid", () => false]]));
 }
@@ -89,7 +95,7 @@ export function typedView_isReferenced(_scope) {
     return __out;
 }
 
-export const digest = "sha256:9fadf4e2e1112e9e679006e091c6fcdf66a40825633f857072f82459b69ef733";
+export const digest = "sha256:2736f981e7f70bd4b462c97fc72383cf87de4f9a54c05339faa43c61e43e679e";
 export const className = "State";
 export const methods = [{"method":"isReferenced","behavior":"isReferenced","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"agent.state","version":"1.0.0","digest":"sha256:5122769841ede1dd62f5eee7495e1858551ddb67e40bbad60392055fa5f8d631"},"relations":["usedBy"],"path":"contracts/state.contract.yaml#/behaviors/isReferenced"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}]],"extends":[]}],["Self",{"kind":"value"}]],"methods":[["State.isReferenced",{"params":[["self",{"kind":"ref","name":"Self"}],["usedBy",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};

@@ -17,7 +17,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResultToOutType, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
+import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -39,18 +39,27 @@ async function run_nodeType_async(_input) {
 function run_inScope(input) {
     // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
     input = { "decl": null, ...input };
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "decl"))
+        input = { ...input, "decl": materializeAbsentOpt(input["decl"], { "opt": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const scope = input;
     return ((__lv0) => ((__ls0) => cgp.cond(() => cgp.or(() => cgp.eq(cgp.len(cgp.ref(["$v0"], __ls0)), cgp.numberLit(0)), () => cgp.includes(cgp.ref(["$v0"], __ls0), "workflow_step")), () => cgp.obj([["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["reason", () => cgp.concat(["Extension \"", cgp.cond(() => cgp.eq(cgp.ref(["decl"], __ls0), null), () => "", () => cgp.coalesce(() => cgp.ref(["decl", "x-ssot-id"], __ls0), () => "")), "\" is not allowed on ", "workflow_step", " (declared scope: ", cgp.join(cgp.ref(["$v0"], __ls0), ", "), ")."])], ["valid", () => false]])))({ ...scope, "$v0": __lv0 }))(cgp.cond(() => cgp.eq(cgp.ref(["decl"], scope), null), () => cgp.arr([]), () => cgp.coalesce(() => cgp.ref(["decl", "scope"], scope), () => cgp.arr([]))));
 }
 async function run_inScope_async(input) {
     // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
     input = { "decl": null, ...input };
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "decl"))
+        input = { ...input, "decl": materializeAbsentOpt(input["decl"], { "opt": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const scope = input;
     return ((__lv0) => ((__ls0) => cgp.cond(() => cgp.or(() => cgp.eq(cgp.len(cgp.ref(["$v0"], __ls0)), cgp.numberLit(0)), () => cgp.includes(cgp.ref(["$v0"], __ls0), "workflow_step")), () => cgp.obj([["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["reason", () => cgp.concat(["Extension \"", cgp.cond(() => cgp.eq(cgp.ref(["decl"], __ls0), null), () => "", () => cgp.coalesce(() => cgp.ref(["decl", "x-ssot-id"], __ls0), () => "")), "\" is not allowed on ", "workflow_step", " (declared scope: ", cgp.join(cgp.ref(["$v0"], __ls0), ", "), ")."])], ["valid", () => false]])))({ ...scope, "$v0": __lv0 }))(cgp.cond(() => cgp.eq(cgp.ref(["decl"], scope), null), () => cgp.arr([]), () => cgp.coalesce(() => cgp.ref(["decl", "scope"], scope), () => cgp.arr([]))));
 }
 function run_matchesDeclaredSchema(h$metaSchemaProblems, h$schemaProblems, input) {
     // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
     input = { "decl": null, ...input };
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "decl"))
+        input = { ...input, "decl": materializeAbsentOpt(input["decl"], { "opt": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
         { id: "n0", parent: null },
         { id: "n1", parent: 0 },
@@ -152,6 +161,9 @@ function run_matchesDeclaredSchema(h$metaSchemaProblems, h$schemaProblems, input
 async function run_matchesDeclaredSchema_async(h$metaSchemaProblems, h$schemaProblems, input) {
     // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
     input = { "decl": null, ...input };
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "decl"))
+        input = { ...input, "decl": materializeAbsentOpt(input["decl"], { "opt": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
         { id: "n0", parent: null },
         { id: "n1", parent: 0 },
@@ -335,7 +347,7 @@ export function typedView_matchesDeclaredSchema(scope) {
     return __out;
 }
 
-export const digest = "sha256:8d8e3ba243ebcfa96c74f278f914504cdc5c09fdede4f3b5298e20a8f530f0d6";
+export const digest = "sha256:36835cd6c4eb81998f1fbf9430192cdc17c2d35d16999967552a269b70e70c88";
 export const className = "WorkflowStepExtensionUsage";
 export const methods = [{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.extension-usage-workflow-step","version":"1.0.0","digest":"sha256:d291b54fa35d9813795c61454c5e645ffef08096958a2170979c7180fea17a54"},"relations":[],"path":"contracts/extension-usage-workflow-step.contract.yaml#/behaviors/nodeType"},{"method":"inScope","behavior":"inScope","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.extension-usage","version":"1.0.0","digest":"sha256:b1d5d301bb9756df0059728921d02399c9b1f551b5e2028c5b8d60c00ab68cd7"},"relations":["decl"],"path":"contracts/extension-usage.contract.yaml#/behaviors/inScope"},{"method":"matchesDeclaredSchema","behavior":"matchesDeclaredSchema","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.extension-usage","version":"1.0.0","digest":"sha256:b1d5d301bb9756df0059728921d02399c9b1f551b5e2028c5b8d60c00ab68cd7"},"relations":["decl"],"path":"contracts/extension-usage.contract.yaml#/behaviors/matchesDeclaredSchema"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ExtensionName",{"kind":"ref","name":"WireValue"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"WireValue"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["WorkflowStepExtensionUsage.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["WorkflowStepExtensionUsage.inScope",{"params":[["self",{"kind":"ref","name":"Self"}],["decl",{"kind":"ref","name":"XExtensionDecl"}]],"result":{"kind":"ref","name":"Verdict"}}],["WorkflowStepExtensionUsage.matchesDeclaredSchema",{"params":[["self",{"kind":"ref","name":"Self"}],["decl",{"kind":"ref","name":"XExtensionDecl"}]],"result":{"kind":"ref","name":"Verdict"}}]]};

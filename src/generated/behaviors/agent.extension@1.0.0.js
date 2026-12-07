@@ -17,7 +17,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, codegenPrimitives as cgp } from "behavior-contracts/runtime";
+import { SPEC_VERSIONS, codegenPrimitives as cgp, materializeAbsentOpt } from "behavior-contracts/runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -31,10 +31,16 @@ for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
 }
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_isUsed(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }) };
     const scope = input;
     return cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["usages"], scope)), cgp.numberLit(0)), () => cgp.obj([["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["reason", () => cgp.concat(["Extension \"", cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope), () => ""), "\" is declared but never used on any entity"])], ["valid", () => false]]));
 }
 async function run_isUsed_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } }) };
     const scope = input;
     return cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["usages"], scope)), cgp.numberLit(0)), () => cgp.obj([["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["reason", () => cgp.concat(["Extension \"", cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope), () => ""), "\" is declared but never used on any entity"])], ["valid", () => false]]));
 }
@@ -89,7 +95,7 @@ export function typedView_isUsed(_scope) {
     return __out;
 }
 
-export const digest = "sha256:8b2cb3c82b81bbe257af2ce385a8bd7da7529364755f679cc55f456bde870df9";
+export const digest = "sha256:c82912dcc5f1add98b9998742d4c69c1adb01c9cc542dab2fedd5f6796868235";
 export const className = "XExtensionDecl";
 export const methods = [{"method":"isUsed","behavior":"isUsed","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.extension","version":"1.0.0","digest":"sha256:7478ccd9d5b3954cb6c451a42a42784e2c655d2cca23cda95de54f1b0af80c0e"},"relations":["usages"],"path":"contracts/extension.contract.yaml#/behaviors/isUsed"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ExtensionUsage",{"kind":"ref","name":"WireValue"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"XExtensionDecl"}]],"methods":[["XExtensionDecl.isUsed",{"params":[["self",{"kind":"ref","name":"Self"}],["usages",{"kind":"array","element":{"kind":"ref","name":"ExtensionUsage"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
