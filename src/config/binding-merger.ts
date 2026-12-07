@@ -1,4 +1,4 @@
-import { mergeSection, type SectionMode } from "../resolver/index.js";
+import { mergeSection, type SectionMode } from "./section-merger.js";
 
 type AnyRecord = Record<string, unknown>;
 

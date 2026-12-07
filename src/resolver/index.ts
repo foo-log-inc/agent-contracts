@@ -1,17 +1,3 @@
-export { resolveBase, resolveLocalBase, BaseResolveError } from "./base-resolver.js";
-export {
-  mergeDsl,
-  mergeSection,
-  mergeEntityMaps,
-  deepMergeEntities,
-  applyArrayMergeOperator,
-  hasOperator,
-  MergeError,
-  type SectionMode,
-} from "./merger.js";
-export { resolve, type ResolveResult } from "./resolve.js";
-export { resolveClone, CloneError } from "./clone.js";
-export { resolveToolExtends, ToolExtendsError } from "./tool-extends.js";
 export {
   resolveAgentEffects,
   resolveTaskEffects,
@@ -22,7 +8,6 @@ export {
   normalizeDerivedFrom,
   type EffectiveEffects,
 } from "./effects.js";
-export { substituteVars, VarsSubstitutionError } from "./substitute-vars.js";
 export {
   resolveArtifactBinding,
   type ArtifactBindingDiagnostic,

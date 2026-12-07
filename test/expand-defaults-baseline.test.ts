@@ -15,6 +15,21 @@ import type { ExpandDefaultsBaseline, ExpandDefaultsEntry } from "../scripts/exp
 const ROOT = join(__dirname, "..");
 const baseline = JSON.parse(readFileSync(join(ROOT, "test", "fixtures", "expand-defaults", "baseline.json"), "utf8")) as ExpandDefaultsBaseline;
 
+/**
+ * The inputs whose DSL has no version 1. The loader before stopped at the version with exit code 1. The version is a
+ * member of the Schema of agent.dsl (docs/composition.md of ssot-contracts: not a check of the composition), which
+ * `validate` checks: `resolve` composes the file and writes it, and --expand-defaults leaves a DSL that breaks a
+ * Schema unchanged.
+ */
+const VERSION_DIFFERENCES = [
+  "captured:dsl-110cf169e3c0",
+  "captured:dsl-98fad4d0c2d8",
+  "captured:dsl-ff0d988cefd9",
+  "fixtures/invalid/bad-type",
+  "fixtures/invalid/missing-version",
+  "fixtures/invalid/wrong-version",
+];
+
 describe("expand-defaults matches the zod defaults", () => {
   let tempDir: string;
   const actual = new Map<string, ExpandDefaultsEntry>();
@@ -46,8 +61,22 @@ describe("expand-defaults matches the zod defaults", () => {
   it.each(baseline.entries.map((e) => [e.input, e] as const))("%s", (_input, entry) => {
     const now = actual.get(entry.input);
     expect(now, "the input is missing from the actual run").toBeDefined();
+    if (VERSION_DIFFERENCES.includes(entry.input)) {
+      expect([entry.exitCode, entry.stdout]).toEqual([1, ""]);
+      expect(now!.exitCode).toBe(0);
+      expect((JSON.parse(now!.stdout) as { version?: unknown }).version).not.toBe(1);
+      return;
+    }
     expect(now!.exitCode).toBe(entry.exitCode);
     expect(now!.stdout).toBe(entry.stdout);
+  });
+
+  it("the inputs whose output differs are exactly those of the version of the DSL", () => {
+    const differing = baseline.entries
+      .filter((e) => actual.get(e.input)?.exitCode !== e.exitCode || actual.get(e.input)?.stdout !== e.stdout)
+      .map((e) => e.input)
+      .sort();
+    expect(differing).toEqual([...VERSION_DIFFERENCES].sort());
   });
 
   it("a changed default is detected (negative control)", () => {

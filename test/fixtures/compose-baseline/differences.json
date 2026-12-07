@@ -1,0 +1,9 @@
+[
+  {
+    "case": 101,
+    "fn": "loadDsl",
+    "it": "loadDsl > single file loading > loads full fixture with x- properties",
+    "actual": "error CompositionFault: [\"extends-unresolved\"]",
+    "reason": "loadDsl read a DSL without its parents ($ref and $refs only); the reading of a DSL is now the one composition (resolveDsl), which reads the parents as well. The fixture extends the package @agent-contracts/base-team, which is not installed: the composition is extends-unresolved, as resolve of the code before was for the same file (BaseResolveError, and the error of validate and lint of fixtures/full in test/fixtures/diagnostics/baseline.json)."
+  }
+]

@@ -1,3 +1,8 @@
+/**
+ * The merge of the sections of a binding file over those of the binding it extends (src/config/binding-merger.ts):
+ * the merge operators ($append, $prepend, $insert_after, $replace, $remove) and the merge of maps, arrays and objects,
+ * section by section. The composition of a DSL is that of ssot-contracts (contracts/ssot.config.yaml).
+ */
 export class MergeError extends Error {
   constructor(message: string) {
     super(message);
@@ -12,7 +17,7 @@ function isRecord(v: unknown): v is AnyRecord {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-export function hasOperator(obj: AnyRecord, path?: string): string | null {
+function hasOperator(obj: AnyRecord, path?: string): string | null {
   const ops = ["$append", "$prepend", "$insert_after", "$replace", "$remove"];
   const found: string[] = [];
   for (const op of ops) {
@@ -35,7 +40,7 @@ function findIndexByIdOrValue(arr: AnyArray, target: string): number {
   });
 }
 
-export function applyArrayMergeOperator(
+function applyArrayMergeOperator(
   baseArray: AnyArray,
   operatorObj: AnyRecord,
   path: string,
@@ -193,7 +198,7 @@ function applyMapMergeOperator(
   }
 }
 
-export function deepMergeEntities(
+function deepMergeEntities(
   base: AnyRecord,
   project: AnyRecord,
   path: string,
@@ -288,7 +293,7 @@ export function mergeSection(
   }
 }
 
-export function mergeEntityMaps(
+function mergeEntityMaps(
   baseMap: AnyRecord,
   projectMap: AnyRecord,
   path: string,
@@ -328,44 +333,5 @@ export function mergeEntityMaps(
     }
   }
 
-  return result;
-}
-
-const DSL_SECTIONS: Record<string, SectionMode> = {
-  agents: "map",
-  tasks: "map",
-  artifacts: "map",
-  tools: "map",
-  validations: "map",
-  handoff_types: "map",
-  imports: "map",
-  workflow: "map",
-  policies: "map",
-  guardrails: "map",
-  guardrail_policies: "map",
-  components: "map",
-  extensions: "map",
-  system: "object",
-};
-
-export function mergeDsl(
-  base: AnyRecord,
-  project: AnyRecord,
-): AnyRecord {
-  const hasExtends = typeof project["extends"] === "string";
-  const result: AnyRecord = { ...base, ...project };
-
-  for (const [section, mode] of Object.entries(DSL_SECTIONS)) {
-    if (project[section] === undefined) continue;
-    result[section] = mergeSection(
-      base[section],
-      project[section],
-      section,
-      hasExtends,
-      mode,
-    );
-  }
-
-  delete result["extends"];
   return result;
 }

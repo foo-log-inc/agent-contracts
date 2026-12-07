@@ -1,6 +1,5 @@
 import type { Dsl, Tool } from "../types.js";
 import { applyDefaults } from "../ssot/index.js";
-import { resolveToolExtends } from "../resolver/tool-extends.js";
 import { loadCliContractSlots, resolveSlotDirection } from "./cli-contract-loader.js";
 import type {
   ArtifactOperation,
@@ -273,17 +272,17 @@ function defaultProperties(
 }
 
 /**
- * Build the navigation index of a DSL, as `loadDsl` / `resolve` return it or
- * as already checked. The sections the DSL omits take the defaults of the
- * Schemas of the Contracts (contracts/); the DSL itself is not checked here
+ * Build the navigation index of a DSL, as `resolveDsl` returns it or as already
+ * checked. The sections the DSL omits take the defaults of the Schemas of the
+ * Contracts (contracts/), and a tool takes the values of the tool it extends (the
+ * `inherit` of contracts/ssot.config.yaml); the DSL itself is not checked here
  * (`validate` is the check).
  */
 export function buildNavigationIndex(input: Partial<Dsl>): ProjectNavigationIndex {
   const dsl = applyDefaults("dsl", input) as Dsl;
-  const resolvedTools = resolveToolExtends(dsl.tools);
   const allLinks: ToolArtifactLink[] = [];
 
-  for (const [toolId, tool] of Object.entries(resolvedTools)) {
+  for (const [toolId, tool] of Object.entries(dsl.tools)) {
     allLinks.push(...extractToolArtifactLinks(toolId, tool));
   }
 
@@ -320,7 +319,7 @@ export function buildNavigationIndex(input: Partial<Dsl>): ProjectNavigationInde
     const processedPairs = new Set<string>();
 
     for (const link of artifactLinks) {
-      const tool = resolvedTools[link.toolId];
+      const tool = dsl.tools[link.toolId];
       if (!tool) continue;
 
       const pairKey = `${link.toolId}:${link.direction}:${link.slot}:${link.command}`;

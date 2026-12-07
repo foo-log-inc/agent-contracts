@@ -6,7 +6,7 @@ import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import { buildNavigationIndex } from "../../src/navigation-index/builder.js";
 import { buildEntityContext } from "../../src/renderer/renderer.js";
-import { loadDsl } from "../../src/loader/loader.js";
+import { resolveDsl } from "../../src/ssot/index.js";
 
 const speckeeperCliContract = resolve(
   import.meta.dirname,
@@ -19,6 +19,18 @@ function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
     system: { id: "test-system", name: "Test System", default_workflow_order: ["implement"] },
     ...partial,
   });
+}
+
+/** makeDsl of the DSL as it is read from a file: composed (a tool takes the values of the tool its `extends` names). */
+function makeComposedDsl(partial: Partial<Record<string, unknown>>): Dsl {
+  const dir = mkdtempSync(join(tmpdir(), "agc-nav-composed-"));
+  try {
+    const file = join(dir, "agent-contracts.yaml");
+    writeFileSync(file, JSON.stringify(partial));
+    return makeDsl(resolveDsl(file).data);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 describe("buildNavigationIndex", () => {
@@ -115,7 +127,7 @@ describe("buildNavigationIndex", () => {
   });
 
   it("falls back to read-only when cli-contract file is unavailable", () => {
-    const dsl = makeDsl({
+    const dsl = makeComposedDsl({
       artifacts: {
         "design-dir": { type: "source", authority: "canonical" },
         "speckeeper-config": { type: "config", authority: "control" },
@@ -162,7 +174,7 @@ describe("buildNavigationIndex", () => {
     };
 
     it("resolves lint command bindings as read from cli-contract effects", () => {
-      const dsl = makeDsl({
+      const dsl = makeComposedDsl({
         artifacts: baseArtifacts,
         tools: {
           base: {
@@ -198,7 +210,7 @@ describe("buildNavigationIndex", () => {
     });
 
     it("resolves build command bindings with read and write from cli-contract effects", () => {
-      const dsl = makeDsl({
+      const dsl = makeComposedDsl({
         artifacts: baseArtifacts,
         tools: {
           base: {
@@ -568,7 +580,7 @@ describe("buildEntityContext with navigation-index", () => {
 });
 
 describe("buildNavigationIndex — a DSL that omits agents, artifacts and tools", () => {
-  it("builds the index from loadDsl output, which the schema has not parsed", async () => {
+  it("builds the index from resolveDsl output, which the schema has not parsed", async () => {
     const dir = mkdtempSync(join(tmpdir(), "agc-nav-standalone-"));
     try {
       writeFileSync(
@@ -587,7 +599,7 @@ describe("buildNavigationIndex — a DSL that omits agents, artifacts and tools"
       writeFileSync(join(dir, "guardrails.yaml"), "{}\n");
       writeFileSync(join(dir, "guardrail-policies.yaml"), "{}\n");
 
-      const { data } = await loadDsl(join(dir, "agent-contracts.yaml"));
+      const { data } = resolveDsl(join(dir, "agent-contracts.yaml"));
       expect(Object.keys(data)).toEqual(["version", "system", "guardrails", "guardrail_policies"]);
 
       const index = buildNavigationIndex(data);

@@ -6,7 +6,6 @@ import {
   isNarrowOnlyOverride,
   resolveTaskEffects,
 } from "../../resolver/effects.js";
-import { resolveToolExtends } from "../../resolver/tool-extends.js";
 import type { LintRule, LintDiagnostic } from "../types.js";
 
 export const artifactDataflowRule: LintRule = {
@@ -16,11 +15,10 @@ export const artifactDataflowRule: LintRule = {
 
   run(dsl: Dsl): LintDiagnostic[] {
     const diagnostics: LintDiagnostic[] = [];
-    const resolvedTools = resolveToolExtends(dsl.tools);
 
     for (const artifactId of Object.keys(dsl.artifacts)) {
-      const producers = collectAgentArtifactProducers(dsl, artifactId, resolvedTools);
-      const consumers = collectAgentArtifactConsumers(dsl, artifactId, resolvedTools);
+      const producers = collectAgentArtifactProducers(dsl, artifactId);
+      const consumers = collectAgentArtifactConsumers(dsl, artifactId);
 
       if (producers.size === 0) {
         diagnostics.push({
@@ -43,7 +41,7 @@ export const artifactDataflowRule: LintRule = {
 
     for (const [agentId, agent] of Object.entries(dsl.agents)) {
       if (!agent.effects || agent.effects.length === 0) continue;
-      const { derived } = resolveAgentEffects(dsl, agentId, resolvedTools);
+      const { derived } = resolveAgentEffects(dsl, agentId);
       if (!isNarrowOnlyOverride(derived, agent.effects)) {
         diagnostics.push({
           ruleId: "artifact-dataflow",
@@ -56,7 +54,7 @@ export const artifactDataflowRule: LintRule = {
 
     for (const [taskId, task] of Object.entries(dsl.tasks)) {
       if (!task.effects || task.effects.length === 0) continue;
-      const { derived } = resolveTaskEffects(dsl, taskId, resolvedTools);
+      const { derived } = resolveTaskEffects(dsl, taskId);
       if (!isNarrowOnlyOverride(derived, task.effects)) {
         diagnostics.push({
           ruleId: "artifact-dataflow",

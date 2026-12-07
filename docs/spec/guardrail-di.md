@@ -1103,7 +1103,7 @@ The `mergeBinding(base, project)` function applies field-specific merge strategi
 | passthrough fields (`x-*`, etc.) | Project wins for same keys; base keys not in the project are preserved. |
 | `extends` | Stripped from the final merged result. |
 
-The merge implementation reuses `mergeEntityMaps` and `deepMergeEntities` from the DSL merger (`src/resolver/merger.ts`), ensuring consistent operator behavior.
+The merge implementation is `src/config/section-merger.ts` (the merge operators and the merge of the map, array and object sections).
 
 **Example — disjoint guardrail_impl (typical project extension):**
 

@@ -2,7 +2,7 @@ import { loadInstances, resolve, ResolveError, validate, type ErrorEntry, type S
 import { orderByContract } from "./order.js";
 import { compiledBehaviors } from "../generated/behaviors/index.js";
 import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type StructureDiagnostic } from "./diagnostics.js";
-import { DOCUMENT_CONTRACT, documentSource, type DocumentKind } from "./source.js";
+import { absolutePath, DOCUMENT_CONTRACT, documentSource, fileSource, type DocumentKind } from "./source.js";
 
 /**
  * The route to ssot-contracts: the files of src/ssot/ are the only ones that import it (the render runtime has its
@@ -12,6 +12,30 @@ import { DOCUMENT_CONTRACT, documentSource, type DocumentKind } from "./source.j
 
 export { selectsOf, type DocumentKind } from "./source.js";
 export { diagnosticPath, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
+
+export interface ResolveResult {
+  /** The composed DSL (the `default` of the Schemas is not applied) */
+  data: Record<string, unknown>;
+  /** The absolute path of the DSL file */
+  projectPath: string;
+  /** The absolute paths of the files the DSL extends, the ancestors first */
+  basePaths: string[];
+}
+
+/**
+ * The DSL of the file at `path` (absolute, or relative to the working directory), composed as contracts/ssot.config.yaml
+ * declares (docs/composition.md of ssot-contracts): its `$ref`s and `$refs`, its parents (`extends`) with their merge
+ * operators, its `$clone`s, the inheritance of its tools, and the `${vars.NAME}` of its strings when `vars` are
+ * given. A fault of the composition is a ResolveError (its `errors` have the codes of ssot-contracts).
+ */
+export function resolveDsl(path: string, vars?: Readonly<Record<string, string>>): ResolveResult {
+  const { source, file } = fileSource("dsl", path, vars);
+  // The source binds the file as the DSL as a whole: an Instance is a YAML document of the file.
+  const instances = loadInstances(source);
+  if (instances.length !== 1) throw new Error(`Expected one YAML document in ${absolutePath(file)}, found ${instances.length}`);
+  const [dsl] = instances;
+  return { data: dsl.value as Record<string, unknown>, projectPath: absolutePath(file), basePaths: dsl.bases.map(absolutePath) };
+}
 
 /** The resolved Schema of each Contract. The Contracts are embedded constants, so a Schema is resolved once per process. */
 const SCHEMAS = new Map<string, Record<string, unknown>>();

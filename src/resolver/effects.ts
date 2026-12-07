@@ -1,5 +1,4 @@
 import type { Dsl, Tool } from "../types.js";
-import { resolveToolExtends } from "./tool-extends.js";
 import { loadCliContractSlots, resolveSlotDirection } from "../navigation-index/cli-contract-loader.js";
 
 export interface EffectiveEffects {
@@ -70,14 +69,13 @@ export function resolveToolEffects(tool: Tool): string[] {
 export function resolveAgentEffects(
   dsl: Dsl,
   agentId: string,
-  resolvedTools?: Record<string, Tool>,
 ): EffectiveEffects {
   const agent = dsl.agents[agentId];
   if (!agent) {
     return { derived: [], effective: [] };
   }
 
-  const tools = resolvedTools ?? resolveToolExtends(dsl.tools);
+  const tools = dsl.tools;
   const derived = new Set<string>();
 
   for (const toolId of agent.can_execute_tools ?? []) {
@@ -95,17 +93,16 @@ export function resolveAgentEffects(
 export function resolveTaskEffects(
   dsl: Dsl,
   taskId: string,
-  resolvedTools?: Record<string, Tool>,
 ): EffectiveEffects {
   const task = dsl.tasks[taskId];
   if (!task) {
     return { derived: [], effective: [] };
   }
 
-  const tools = resolvedTools ?? resolveToolExtends(dsl.tools);
+  const tools = dsl.tools;
   const derived = new Set<string>();
 
-  const agentEffects = resolveAgentEffects(dsl, task.target_agent, tools);
+  const agentEffects = resolveAgentEffects(dsl, task.target_agent);
   for (const effect of agentEffects.derived) {
     derived.add(effect);
   }
@@ -135,10 +132,9 @@ export function isNarrowOnlyOverride(
 export function collectAgentArtifactProducers(
   dsl: Dsl,
   artifactId: string,
-  resolvedTools?: Record<string, Tool>,
 ): Set<string> {
   const producers = new Set<string>();
-  const tools = resolvedTools ?? resolveToolExtends(dsl.tools);
+  const tools = dsl.tools;
 
   for (const [agentId, agent] of Object.entries(dsl.agents)) {
     if (agent.can_write_artifacts.includes(artifactId)) {
@@ -188,10 +184,9 @@ export function collectAgentArtifactProducers(
 export function collectAgentArtifactConsumers(
   dsl: Dsl,
   artifactId: string,
-  resolvedTools?: Record<string, Tool>,
 ): Set<string> {
   const consumers = new Set<string>();
-  const tools = resolvedTools ?? resolveToolExtends(dsl.tools);
+  const tools = dsl.tools;
 
   for (const [agentId, agent] of Object.entries(dsl.agents)) {
     if (agent.can_read_artifacts.includes(artifactId)) {

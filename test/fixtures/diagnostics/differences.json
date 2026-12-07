@@ -1,5 +1,101 @@
 [
   {
+    "input": "captured:dsl-110cf169e3c0",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-110cf169e3c0",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-98fad4d0c2d8",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-98fad4d0c2d8",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-ff0d988cefd9",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-ff0d988cefd9",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/bad-type",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/bad-type",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/missing-version",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/missing-version",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/wrong-version",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/wrong-version",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
     "input": "captured:dsl-0ef299c4a5ed",
     "command": "validate",
     "kind": "missing",

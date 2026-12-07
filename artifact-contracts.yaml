@@ -50,21 +50,15 @@ artifacts:
     authority: generated
     path_patterns: ["src/generated/behaviors/**"]
 
-  loader-module:
-    type: source
-    description: "DSL loader — YAML parsing, $ref resolution, extends merge"
-    authority: canonical
-    path_patterns: ["src/loader/**/*.ts"]
-
   resolver-module:
     type: source
-    description: "Resolvers — tool extends, artifact binding, bound DSL"
+    description: "Resolvers — artifact binding, bound DSL, effects"
     authority: canonical
     path_patterns: ["src/resolver/**/*.ts"]
 
   ssot-module:
     type: source
-    description: "The route to ssot-contracts — checks a document against the Contracts and reads it with the defaults of their Schemas"
+    description: "The route to ssot-contracts — composes a DSL file ($ref, extends, merge operators, $clone, tool extends, vars), checks a document against the Contracts and reads it with the defaults of their Schemas"
     authority: canonical
     path_patterns: ["src/ssot/**/*.ts"]
 

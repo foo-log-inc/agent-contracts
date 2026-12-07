@@ -6,8 +6,8 @@ import { access } from "node:fs/promises";
 import { stringify, parse as parseYaml } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
 import { loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../config/index.js";
-import { resolve, substituteVars, resolveBound } from "../resolver/index.js";
-import { expandDefaults } from "../ssot/index.js";
+import { resolveBound } from "../resolver/index.js";
+import { expandDefaults, resolveDsl } from "../ssot/index.js";
 import { validateSchema } from "../ssot/validate.js";
 import {
   renderFromConfig,
@@ -49,10 +49,7 @@ const handleResolve: CommandHandlers["resolve"] = async (dir, opts) => {
       if (opts.format === "json") {
         const out: Record<string, unknown> = {};
         for (const [teamId, teamConfig] of teamEntries) {
-          const result = await resolve(teamConfig.dsl);
-          let data = teamConfig.vars
-            ? substituteVars(result.data, teamConfig.vars)
-            : result.data;
+          let data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
           if (opts.expandDefaults) data = await expandDefaults(data);
           out[teamId] = data;
         }
@@ -60,10 +57,7 @@ const handleResolve: CommandHandlers["resolve"] = async (dir, opts) => {
       } else {
         for (const [teamId, teamConfig] of teamEntries) {
           process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-          const result = await resolve(teamConfig.dsl);
-          let data = teamConfig.vars
-            ? substituteVars(result.data, teamConfig.vars)
-            : result.data;
+          let data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
           if (opts.expandDefaults) data = await expandDefaults(data);
           process.stdout.write(stringify(data));
         }
@@ -72,10 +66,7 @@ const handleResolve: CommandHandlers["resolve"] = async (dir, opts) => {
     }
 
     const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    const result = await resolve(dslPath);
-    let data = config?.vars
-      ? substituteVars(result.data, config.vars)
-      : result.data;
+    let data = resolveDsl(dslPath, config?.vars).data;
     if (opts.expandDefaults) data = await expandDefaults(data);
 
     if (opts.format === "json") {
@@ -103,10 +94,7 @@ const handleValidate: CommandHandlers["validate"] = async (dir, opts) => {
       let allTeamsFullyClean = true;
       for (const [teamId, teamConfig] of teamEntries) {
         if (!opts.quiet) process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-        const resolved = await resolve(teamConfig.dsl);
-        const data = teamConfig.vars
-          ? substituteVars(resolved.data, teamConfig.vars)
-          : resolved.data;
+        const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
         const schemaResult = await validateSchema(data);
         const schemaWarnings = schemaResult.diagnostics.filter(
           (d) => d.severity === "warning",
@@ -149,10 +137,7 @@ const handleValidate: CommandHandlers["validate"] = async (dir, opts) => {
     }
 
     const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    const resolved = await resolve(dslPath);
-    const data = config?.vars
-      ? substituteVars(resolved.data, config.vars)
-      : resolved.data;
+    const data = resolveDsl(dslPath, config?.vars).data;
     const schemaResult = await validateSchema(data);
     const schemaWarnings = schemaResult.diagnostics.filter(
       (d) => d.severity === "warning",
@@ -206,10 +191,7 @@ const handleLint: CommandHandlers["lint"] = async (dir, opts) => {
       let allClean = true;
       for (const [teamId, teamConfig] of teamEntries) {
         if (!opts.quiet) process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-        const resolved = await resolve(teamConfig.dsl);
-        const data = teamConfig.vars
-          ? substituteVars(resolved.data, teamConfig.vars)
-          : resolved.data;
+        const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
         const schemaResult = await validateSchema(data);
         const schemaWarnings = schemaResult.diagnostics.filter(
           (d) => d.severity === "warning",
@@ -249,10 +231,7 @@ const handleLint: CommandHandlers["lint"] = async (dir, opts) => {
     }
 
     const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    const resolved = await resolve(dslPath);
-    const data = config?.vars
-      ? substituteVars(resolved.data, config.vars)
-      : resolved.data;
+    const data = resolveDsl(dslPath, config?.vars).data;
     const schemaResult = await validateSchema(data);
     const schemaWarnings = schemaResult.diagnostics.filter(
       (d) => d.severity === "warning",
@@ -331,10 +310,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
       const teamEntries = getTeamEntries(config, opts.team);
       for (const [teamId, teamConfig] of teamEntries) {
         if (!opts.quiet) process.stderr.write(`\n--- Team: ${teamId} ---\n`);
-        const resolved = await resolve(teamConfig.dsl);
-        const data = teamConfig.vars
-          ? substituteVars(resolved.data, teamConfig.vars)
-          : resolved.data;
+        const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
 
         const schemaResult = await validateSchema(data);
         const schemaWarnings = schemaResult.diagnostics.filter((d) => d.severity === "warning");
@@ -385,10 +361,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
 
       if (!hasErrors) {
         for (const [teamId, teamConfig] of teamEntries) {
-          const resolved = await resolve(teamConfig.dsl);
-          const data = teamConfig.vars
-            ? substituteVars(resolved.data, teamConfig.vars)
-            : resolved.data;
+          const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
           const schemaResult = await validateSchema(data);
           if (!schemaResult.success || !schemaResult.data) continue;
           const imports = schemaResult.data.imports;
@@ -418,10 +391,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
       return;
     }
 
-    const resolved = await resolve(config.dsl);
-    const data = config.vars
-      ? substituteVars(resolved.data, config.vars)
-      : resolved.data;
+    const data = resolveDsl(config.dsl, config.vars).data;
     const schemaResult = await validateSchema(data);
     const schemaWarnings = schemaResult.diagnostics.filter((d) => d.severity === "warning");
     if (!schemaResult.success) {
@@ -546,10 +516,7 @@ const handleScore: CommandHandlers["score"] = async (dir, opts) => {
       let hasErrors = false;
       for (const [teamId, teamConfig] of teamEntries) {
         process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-        const resolved = await resolve(teamConfig.dsl);
-        const data = teamConfig.vars
-          ? substituteVars(resolved.data, teamConfig.vars)
-          : resolved.data;
+        const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
         const schemaResult = await validateSchema(data);
         if (!schemaResult.success) {
           const issues = schemaResult.diagnostics.map((d) => `  ${d.path}: ${d.message}`).join("\n");
@@ -576,10 +543,7 @@ const handleScore: CommandHandlers["score"] = async (dir, opts) => {
     }
 
     const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    const resolved = await resolve(dslPath);
-    const data = config?.vars
-      ? substituteVars(resolved.data, config.vars)
-      : resolved.data;
+    const data = resolveDsl(dslPath, config?.vars).data;
     const schemaResult = await validateSchema(data);
     if (!schemaResult.success) {
       const issues = schemaResult.diagnostics.map((d) => `  ${d.path}: ${d.message}`).join("\n");
@@ -637,8 +601,7 @@ async function runAuditForDsl(
   auditOpts: { format: AuditOutputFormat; scope?: string; showPrompt: boolean; adapter?: string; model?: string; logFile?: string },
   failOn?: string,
 ): Promise<{ exitCode: number; output: string }> {
-  const resolved = await resolve(dslPath);
-  const data = vars ? substituteVars(resolved.data, vars) : resolved.data;
+  const data = resolveDsl(dslPath, vars).data;
   const schemaResult = await validateSchema(data);
   if (!schemaResult.success) {
     process.stderr.write("Schema validation failed. Run 'agent-contracts validate' first.\n");
@@ -816,10 +779,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       teamLabel: string | undefined,
     ): Promise<boolean> => {
       let exitWithError = false;
-      const resolved = await resolve(teamConfig.dsl);
-      const data = teamConfig.vars
-        ? substituteVars(resolved.data, teamConfig.vars)
-        : resolved.data;
+      const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
       const schemaResult = await validateSchema(data);
       if (!schemaResult.success) {
         process.stderr.write(
@@ -979,8 +939,7 @@ async function buildNavigationIndexForDsl(
   artifactBinding?: { source: string; mappings?: Record<string, string> },
   paths?: Record<string, string>,
 ): Promise<ProjectNavigationIndex> {
-  const resolved = await resolve(dslPath);
-  let data = vars ? substituteVars(resolved.data, vars) : resolved.data;
+  let data = resolveDsl(dslPath, vars).data;
   if (artifactBinding) {
     const boundResult = await resolveBound(data, { artifactBinding, paths });
     data = boundResult.data;

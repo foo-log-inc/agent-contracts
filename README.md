@@ -1125,8 +1125,7 @@ This ensures that merged strings from both base and project are substituted, and
 If a placeholder references an undefined variable, the command exits with an error:
 
 ````
-VarsSubstitutionError: Undefined variable "repo_url" in value "Repository: ${vars.repo_url}"
-  Defined vars: project_name, language
+Error: variable-undefined: the variable "repo_url" of "Repository: ${vars.repo_url}" is not defined in compose.vars (defined: project_name, language)
 ````
 
 ### Notes

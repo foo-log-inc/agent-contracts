@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { describe, it, expect, vi } from "vitest";
-import { resolve as resolveDsl } from "../../src/resolver/index.js";
+import { resolveDsl } from "../../src/ssot/index.js";
 import { validateSchema } from "../../src/ssot/validate.js";
 import { runAudit } from "../../src/auditor/auditor.js";
 import type { ResolvedConfig } from "../../src/config/types.js";
@@ -26,7 +26,7 @@ const stubConfig: ResolvedConfig = {
 
 describe("runAudit adapter options", () => {
   it("runs the audit agent without tools", async () => {
-    const resolved = await resolveDsl(minimalDsl);
+    const resolved = resolveDsl(minimalDsl);
     const schema = await validateSchema(resolved.data);
     if (!schema.success || !schema.data) throw new Error("schema validation failed");
 

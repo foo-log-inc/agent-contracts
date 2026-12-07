@@ -6,7 +6,7 @@ import { directorySource, resolve } from "ssot-contracts";
 import { listInputs, type Baseline, type Input } from "../scripts/diagnostics-baseline.js";
 import { CONTRACTS } from "../src/generated/embedded-assets/index.js";
 import { loadConfig } from "../src/config/index.js";
-import { resolve as resolveDsl, substituteVars } from "../src/resolver/index.js";
+import { resolveDsl } from "../src/ssot/index.js";
 import { contractIds, elementOf, tokensOf, violationsOf, documentSource, type DocumentKind } from "./support/contracts.js";
 
 /**
@@ -48,7 +48,26 @@ const DECLARED_DIFFERENCES: DeclaredDifference[] = [
     position: "extensions/0",
     reason: "The element of the list that stands for the map `extensions` is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own.",
   },
+  ...versionDifferences(),
 ];
+
+/**
+ * The version of the DSL is a member of the Schema of agent.dsl, not a check of the reading of the file (docs/composition.md of
+ * ssot-contracts): the loader before stopped at a DSL without the version 1 before zod read it (no row of a Schema in the
+ * baseline), and the composition reads it, so that the Schemas report the version and every other fault of the document.
+ */
+function versionDifferences(): DeclaredDifference[] {
+  const reason = "The loader before stopped at the version of the DSL before zod read the document; the version is a member of the Schema of agent.dsl.";
+  const faults: [input: string, positions: string[]][] = [
+    ["captured:dsl-110cf169e3c0", ["version"]],
+    ["captured:dsl-98fad4d0c2d8", ["", "agents"]],
+    ["captured:dsl-ff0d988cefd9", ["version"]],
+    ["fixtures/invalid/bad-type", ["version"]],
+    ["fixtures/invalid/missing-version", ["", "agents"]],
+    ["fixtures/invalid/wrong-version", ["version"]],
+  ];
+  return faults.flatMap(([input, positions]) => positions.map((position) => ({ input, side: "contract" as const, position, reason })));
+}
 
 describe("contracts: every Contract resolves", () => {
   const source = directorySource(ROOT);
@@ -111,11 +130,9 @@ async function documentOf(input: Input): Promise<Document | null> {
     if (input.kind === "team") {
       const team = config?.teams?.[input.team!];
       if (!team) return null;
-      const resolved = await resolveDsl(team.dsl);
-      return { kind: "dsl", value: team.vars ? substituteVars(resolved.data, team.vars) : resolved.data };
+      return { kind: "dsl", value: resolveDsl(team.dsl, team.vars).data };
     }
-    const resolved = await resolveDsl(join(ROOT, input.path));
-    return { kind: "dsl", value: config?.vars ? substituteVars(resolved.data, config.vars) : resolved.data };
+    return { kind: "dsl", value: resolveDsl(join(ROOT, input.path), config?.vars).data };
   } catch {
     return null;
   }
