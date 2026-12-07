@@ -16,8 +16,7 @@ import type {
 } from "../types.js";
 import { resolveAllOf } from "../json-schema/resolve-all-of.js";
 import { resolveSchemaRefs } from "../json-schema/resolve-schema-refs.js";
-import { resolveAgentEffects } from "../resolver/effects.js";
-import type { EffectiveEffects } from "../resolver/effects.js";
+import type { DslDerivation, EffectiveEffects } from "../ssot/index.js";
 import type { LoadedBinding } from "../config/binding-loader.js";
 
 export interface GlobalContext {
@@ -906,6 +905,7 @@ function buildDelegatableTasks(
 export function buildPerAgentContext(
   dsl: Dsl,
   agent: Agent & { id: string },
+  derivation: DslDerivation,
 ): PerAgentContext {
   const agentId = agent.id;
   const receivableTasks = Object.entries(dsl.tasks)
@@ -954,7 +954,9 @@ export function buildPerAgentContext(
   const mergedBehavior = mergeBehavioralSpec(agent, rawReceivableTasks);
   const relatedGuardrails = resolveEffectiveGuardrails(dsl, "agents", agentId);
   const relatedValidations = resolveEntityValidations(dsl, "agents", agentId);
-  const effectiveEffects = resolveAgentEffects(dsl, agentId);
+  // The effects of the agent are derived by the Contracts (the operation effectiveEffects of agent.agent).
+  const effectiveEffects = derivation.agentEffects[agentId];
+  if (effectiveEffects === undefined) throw new Error(`The derivation of the DSL has no agent "${agentId}"`);
 
   return {
     agent,

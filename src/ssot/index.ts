@@ -1,8 +1,8 @@
-import { loadInstances, resolve, ResolveError, validate, type ErrorEntry, type SpecSource, type ValidateReport } from "ssot-contracts";
+import { generate, loadInstances, resolve, ResolveError, validate, type ErrorEntry, type SpecSource, type ValidateReport } from "ssot-contracts";
 import { orderByContract } from "./order.js";
 import { compiledBehaviors } from "../generated/behaviors/index.js";
 import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type StructureDiagnostic } from "./diagnostics.js";
-import { absolutePath, DOCUMENT_CONTRACT, documentSource, fileSource, type DocumentKind } from "./source.js";
+import { absolutePath, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, type DocumentKind } from "./source.js";
 
 /**
  * The route to ssot-contracts: the files of src/ssot/ are the only ones that import it (the render runtime has its
@@ -164,4 +164,55 @@ export async function checkDocument(kind: DocumentKind, document: unknown): Prom
 export async function expandDefaults(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const { value } = await checkDocument("dsl", data);
   return value === undefined ? data : (value as Record<string, unknown>);
+}
+
+/** The effects of an agent: those derived from the tools it can execute, its own (the override) and the effective ones. */
+export interface EffectiveEffects {
+  derived: string[];
+  override?: string[];
+  effective: string[];
+}
+
+/** The direction of an artifact_bindings entry of a tool, as the slots of its CLI contract give it. */
+export interface SlotLink {
+  slot: string;
+  artifact: string;
+  direction: "read" | "write";
+}
+
+/**
+ * What the Contracts derive from a DSL for the prompt contexts and the navigation index: the effects of each agent
+ * (the operation effectiveEffects of agent.agent) and the links of the slots of each tool that names a CLI contract
+ * (the operation cliSlots of agent.tool; an empty list for a tool without one).
+ */
+export interface DslDerivation {
+  agentEffects: Record<string, EffectiveEffects>;
+  toolSlots: Record<string, SlotLink[]>;
+}
+
+const AGENT_OUTPUT = ".agent-contracts-embedded/out/agents.json";
+const TOOL_OUTPUT = ".agent-contracts-embedded/out/tools.json";
+
+/**
+ * The derivation of `dsl` (a DSL with the defaults applied, as validateSchema returns it): the outputs of the
+ * operations, which `generate` returns without writing them (`content`). The files that the tools name are read
+ * relative to the working directory, as validate reads them.
+ */
+export async function deriveDsl(dsl: unknown): Promise<DslDerivation> {
+  const source = operationSource(dsl, [
+    { contract: "agent.agent@1.0.0", operation: "effectiveEffects", output: AGENT_OUTPUT },
+    { contract: "agent.tool@1.0.0", operation: "cliSlots", output: TOOL_OUTPUT },
+  ]);
+  const report = await generate(source, { content: true }, { behaviors: compiledBehaviors });
+  const contentOf = (path: string): unknown => {
+    const file = report.files.find((f) => f.path === path);
+    if (file?.content === undefined) throw new Error(`generate returned no content for ${path}`);
+    return JSON.parse(file.content) as unknown;
+  };
+  const agents = contentOf(AGENT_OUTPUT) as ({ agent: string } & EffectiveEffects)[];
+  const tools = contentOf(TOOL_OUTPUT) as { tool: string; links: SlotLink[] }[];
+  return {
+    agentEffects: Object.fromEntries(agents.map(({ agent, ...effects }) => [agent, effects])),
+    toolSlots: Object.fromEntries(tools.map((t) => [t.tool, t.links])),
+  };
 }

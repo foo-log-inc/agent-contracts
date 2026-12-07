@@ -14,6 +14,7 @@ import {
   buildGuardrailPolicyContext,
 } from "../src/renderer/context.js";
 import type { EntityValidationEntry } from "../src/renderer/context.js";
+import { deriveDsl } from "../src/ssot/index.js";
 
 function createMinimalDsl(): Dsl {
   return {
@@ -144,7 +145,7 @@ function createMinimalDsl(): Dsl {
 }
 
 describe("buildSystemContext", () => {
-  it("provides system and full dsl", () => {
+  it("provides system and full dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildSystemContext(dsl);
     expect(ctx.system).toBe(dsl.system);
@@ -154,18 +155,18 @@ describe("buildSystemContext", () => {
 });
 
 describe("buildPerAgentContext", () => {
-  it("includes dsl reference", () => {
+  it("includes dsl reference", async () => {
     const dsl = createMinimalDsl();
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["dev"], id: "dev" });
+    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["dev"], id: "dev" }, await deriveDsl(dsl));
     expect(ctx.dsl).toBe(dsl);
     expect(ctx.agent.id).toBe("dev");
     expect(ctx.receivableTasks.length).toBeGreaterThan(0);
     expect(ctx.relatedTools).toHaveProperty("lint");
   });
 
-  it("includes relatedValidations from can_perform_validations as full entries", () => {
+  it("includes relatedValidations from can_perform_validations as full entries", async () => {
     const dsl = createMinimalDsl();
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["reviewer"], id: "reviewer" });
+    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["reviewer"], id: "reviewer" }, await deriveDsl(dsl));
     expect(ctx.relatedValidations).toHaveLength(1);
     const entry: EntityValidationEntry = ctx.relatedValidations[0];
     expect(entry.validation_id).toBe("code-review");
@@ -175,7 +176,7 @@ describe("buildPerAgentContext", () => {
     expect(entry.blocking).toBe(true);
   });
 
-  it("includes handoff types from delegatable tasks", () => {
+  it("includes handoff types from delegatable tasks", async () => {
     const dsl = createMinimalDsl();
     dsl.handoff_types["delegation-request"] = {
       version: 1,
@@ -206,37 +207,37 @@ describe("buildPerAgentContext", () => {
       can_invoke_agents: ["dev"],
       can_return_handoffs: [],
     };
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["coordinator"], id: "coordinator" });
+    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["coordinator"], id: "coordinator" }, await deriveDsl(dsl));
     expect(ctx.relatedHandoffTypes).toHaveProperty("delegation-request");
     expect(ctx.relatedHandoffTypes).toHaveProperty("delegation-result");
     expect(ctx.delegatableTasks).toHaveLength(1);
     expect(ctx.delegatableTasks[0].id).toBe("delegated-work");
   });
 
-  it("propagates model_class to delegatableTasks", () => {
+  it("propagates model_class to delegatableTasks", async () => {
     const dsl = createMinimalDsl();
     dsl.tasks["implement-feature"].model_class = "thinking";
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["reviewer"], id: "reviewer" });
+    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["reviewer"], id: "reviewer" }, await deriveDsl(dsl));
     const dt = ctx.delegatableTasks.find((t) => t.id === "implement-feature");
     expect(dt).toBeDefined();
     expect(dt!.model_class).toBe("thinking");
   });
 
-  it("omits model_class from delegatableTasks when not set", () => {
+  it("omits model_class from delegatableTasks when not set", async () => {
     const dsl = createMinimalDsl();
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["reviewer"], id: "reviewer" });
+    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["reviewer"], id: "reviewer" }, await deriveDsl(dsl));
     const dt = ctx.delegatableTasks.find((t) => t.id === "implement-feature");
     expect(dt).toBeDefined();
     expect(dt!.model_class).toBeUndefined();
   });
 
-  it("has empty relatedValidations when agent runs no validations", () => {
+  it("has empty relatedValidations when agent runs no validations", async () => {
     const dsl = createMinimalDsl();
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["dev"], id: "dev" });
+    const ctx = buildPerAgentContext(dsl, { ...dsl.agents["dev"], id: "dev" }, await deriveDsl(dsl));
     expect(ctx.relatedValidations).toHaveLength(0);
   });
 
-  it("skips non-existent validation IDs in can_perform_validations", () => {
+  it("skips non-existent validation IDs in can_perform_validations", async () => {
     const dsl = createMinimalDsl();
     const patched = {
       ...dsl,
@@ -245,14 +246,14 @@ describe("buildPerAgentContext", () => {
         dev: { ...dsl.agents.dev, can_perform_validations: ["not-a-validation", "code-review"] },
       },
     };
-    const ctx = buildPerAgentContext(patched, { ...patched.agents["dev"], id: "dev" });
+    const ctx = buildPerAgentContext(patched, { ...patched.agents["dev"], id: "dev" }, await deriveDsl(patched));
     expect(ctx.relatedValidations).toHaveLength(1);
     expect(ctx.relatedValidations[0].validation_id).toBe("code-review");
   });
 });
 
 describe("buildTaskContext", () => {
-  it("provides task with id, target agent, and dsl", () => {
+  it("provides task with id, target agent, and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildTaskContext(dsl, "implement-feature");
     expect(ctx.task.id).toBe("implement-feature");
@@ -262,7 +263,7 @@ describe("buildTaskContext", () => {
     expect(ctx.dsl).toBe(dsl);
   });
 
-  it("includes relatedValidations from task.validations as full entries", () => {
+  it("includes relatedValidations from task.validations as full entries", async () => {
     const dsl = createMinimalDsl();
     const extended = {
       ...dsl,
@@ -290,7 +291,7 @@ describe("buildTaskContext", () => {
     expect(ids).toEqual(["code-review", "pre-merge-check"]);
   });
 
-  it("has empty relatedValidations when task lists no validations", () => {
+  it("has empty relatedValidations when task lists no validations", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildTaskContext(dsl, "review-code");
     expect(ctx.relatedValidations).toHaveLength(0);
@@ -298,7 +299,7 @@ describe("buildTaskContext", () => {
 });
 
 describe("buildArtifactContext", () => {
-  it("provides artifact with id and dsl", () => {
+  it("provides artifact with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildArtifactContext(dsl, "source-code");
     expect(ctx.artifact.id).toBe("source-code");
@@ -306,19 +307,19 @@ describe("buildArtifactContext", () => {
     expect(ctx.dsl).toBe(dsl);
   });
 
-  it("includes relatedTools that reference the artifact as input or output", () => {
+  it("includes relatedTools that reference the artifact as input or output", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildArtifactContext(dsl, "source-code");
     expect(ctx.relatedTools).toHaveProperty("lint");
   });
 
-  it("includes relatedValidations targeting the artifact", () => {
+  it("includes relatedValidations targeting the artifact", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildArtifactContext(dsl, "source-code");
     expect(ctx.relatedValidations).toHaveProperty("code-review");
   });
 
-  it("resolves producer, consumer, and editor agents", () => {
+  it("resolves producer, consumer, and editor agents", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildArtifactContext(dsl, "source-code");
     expect(ctx.producerAgents).toHaveProperty("dev");
@@ -326,7 +327,7 @@ describe("buildArtifactContext", () => {
     expect(ctx.editorAgents).toHaveProperty("dev");
   });
 
-  it("lists workflows where the artifact is written", () => {
+  it("lists workflows where the artifact is written", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildArtifactContext(dsl, "source-code");
     expect(ctx.createdInWorkflows).toContain("implement");
@@ -334,7 +335,7 @@ describe("buildArtifactContext", () => {
 });
 
 describe("buildToolContext", () => {
-  it("provides tool with id and dsl", () => {
+  it("provides tool with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildToolContext(dsl, "lint");
     expect(ctx.tool.id).toBe("lint");
@@ -342,21 +343,21 @@ describe("buildToolContext", () => {
     expect(ctx.dsl).toBe(dsl);
   });
 
-  it("resolves invokableAgents from invokable_by", () => {
+  it("resolves invokableAgents from invokable_by", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildToolContext(dsl, "lint");
     expect(ctx.invokableAgents).toHaveProperty("dev");
     expect(Object.keys(ctx.invokableAgents)).toHaveLength(1);
   });
 
-  it("resolves input and output artifact details", () => {
+  it("resolves input and output artifact details", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildToolContext(dsl, "lint");
     expect(ctx.inputArtifactDetails).toHaveProperty("source-code");
     expect(Object.keys(ctx.outputArtifactDetails)).toHaveLength(0);
   });
 
-  it("includes relatedValidations for validations where this tool is executor", () => {
+  it("includes relatedValidations for validations where this tool is executor", async () => {
     const dsl = createMinimalDsl();
     const extended = {
       ...dsl,
@@ -378,7 +379,7 @@ describe("buildToolContext", () => {
     expect(ctx.relatedValidations[0].target_artifact).toBe("source-code");
   });
 
-  it("has empty relatedValidations when no tool-executor validations reference the tool", () => {
+  it("has empty relatedValidations when no tool-executor validations reference the tool", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildToolContext(dsl, "lint");
     expect(ctx.relatedValidations).toHaveLength(0);
@@ -386,7 +387,7 @@ describe("buildToolContext", () => {
 });
 
 describe("buildValidationContext", () => {
-  it("provides validation with id and dsl", () => {
+  it("provides validation with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildValidationContext(dsl, "code-review");
     expect(ctx.validation.id).toBe("code-review");
@@ -396,7 +397,7 @@ describe("buildValidationContext", () => {
 });
 
 describe("buildHandoffTypeContext", () => {
-  it("provides handoff type with related tasks", () => {
+  it("provides handoff type with related tasks", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildHandoffTypeContext(dsl, "task-request");
     expect(ctx.handoff_type.id).toBe("task-request");
@@ -406,7 +407,7 @@ describe("buildHandoffTypeContext", () => {
 });
 
 describe("buildWorkflowContext", () => {
-  it("provides workflow phase with id and dsl", () => {
+  it("provides workflow phase with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildWorkflowContext(dsl, "plan");
     expect(ctx.workflow.id).toBe("plan");
@@ -414,7 +415,7 @@ describe("buildWorkflowContext", () => {
     expect(ctx.dsl).toBe(dsl);
   });
 
-  it("collects relatedTasks matching the workflow phase", () => {
+  it("collects relatedTasks matching the workflow phase", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildWorkflowContext(dsl, "implement");
     const taskIds = ctx.relatedTasks.map((t) => t.id);
@@ -422,7 +423,7 @@ describe("buildWorkflowContext", () => {
     expect(taskIds).toContain("review-code");
   });
 
-  it("includes tasks referenced by workflow steps even from other phases", () => {
+  it("includes tasks referenced by workflow steps even from other phases", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildWorkflowContext(dsl, "plan");
     const taskIds = ctx.relatedTasks.map((t) => t.id);
@@ -430,32 +431,32 @@ describe("buildWorkflowContext", () => {
     expect(taskIds).not.toContain("review-code");
   });
 
-  it("collects relatedAgents from tasks and workflow steps", () => {
+  it("collects relatedAgents from tasks and workflow steps", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildWorkflowContext(dsl, "implement");
     expect(ctx.relatedAgents).toHaveProperty("dev");
     expect(ctx.relatedAgents).toHaveProperty("reviewer");
   });
 
-  it("collects relatedTools from agents involved in the phase", () => {
+  it("collects relatedTools from agents involved in the phase", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildWorkflowContext(dsl, "implement");
     expect(ctx.relatedTools).toHaveProperty("lint");
   });
 
-  it("collects relatedArtifacts from tasks and agents", () => {
+  it("collects relatedArtifacts from tasks and agents", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildWorkflowContext(dsl, "implement");
     expect(ctx.relatedArtifacts).toHaveProperty("source-code");
   });
 
-  it("collects relatedValidations from workflow steps", () => {
+  it("collects relatedValidations from workflow steps", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildWorkflowContext(dsl, "implement");
     expect(ctx.relatedValidations).toHaveProperty("code-review");
   });
 
-  it("includes agent executor from validation step", () => {
+  it("includes agent executor from validation step", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildWorkflowContext(dsl, "implement");
     expect(ctx.relatedAgents).toHaveProperty("reviewer");
@@ -463,7 +464,7 @@ describe("buildWorkflowContext", () => {
 });
 
 describe("buildPolicyContext", () => {
-  it("provides policy with id and dsl", () => {
+  it("provides policy with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildPolicyContext(dsl, "review-before-merge");
     expect(ctx.policy.id).toBe("review-before-merge");
@@ -473,7 +474,7 @@ describe("buildPolicyContext", () => {
 });
 
 describe("buildGuardrailContext", () => {
-  it("provides guardrail with id and dsl", () => {
+  it("provides guardrail with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildGuardrailContext(dsl, "no-force-push");
     expect(ctx.guardrail.id).toBe("no-force-push");
@@ -483,7 +484,7 @@ describe("buildGuardrailContext", () => {
 });
 
 describe("buildGuardrailPolicyContext", () => {
-  it("provides guardrail_policy with id and dsl", () => {
+  it("provides guardrail_policy with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildGuardrailPolicyContext(dsl, "default");
     expect(ctx.guardrail_policy.id).toBe("default");
@@ -511,21 +512,21 @@ describe("buildSystemContext with bindings", () => {
     };
   }
 
-  it("returns basic context when no bindings provided", () => {
+  it("returns basic context when no bindings provided", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildSystemContext(dsl);
     expect(ctx.guardrailEnforcement).toBeUndefined();
     expect(ctx.bindings).toBeUndefined();
   });
 
-  it("returns basic context when empty bindings provided", () => {
+  it("returns basic context when empty bindings provided", async () => {
     const dsl = createMinimalDsl();
     const ctx = buildSystemContext(dsl, { loadedBindings: [] });
     expect(ctx.guardrailEnforcement).toBeUndefined();
     expect(ctx.bindings).toBeUndefined();
   });
 
-  it("includes bindings in context when provided", () => {
+  it("includes bindings in context when provided", async () => {
     const dsl = createMinimalDsl();
     const lb = createBindingLoadedBinding();
     const ctx = buildSystemContext(dsl, {
@@ -536,7 +537,7 @@ describe("buildSystemContext with bindings", () => {
     expect(ctx.bindings![0].software).toBe("cursor");
   });
 
-  it("builds guardrailEnforcement from policy + bindings", () => {
+  it("builds guardrailEnforcement from policy + bindings", async () => {
     const dsl = createMinimalDsl();
     const lb = createBindingLoadedBinding();
     const ctx = buildSystemContext(dsl, {
@@ -553,7 +554,7 @@ describe("buildSystemContext with bindings", () => {
     expect(entry.trigger).toBe("command_regex");
   });
 
-  it("skips guardrailEnforcement when no active policy", () => {
+  it("skips guardrailEnforcement when no active policy", async () => {
     const dsl = createMinimalDsl();
     const lb = createBindingLoadedBinding();
     const ctx = buildSystemContext(dsl, {
@@ -563,7 +564,7 @@ describe("buildSystemContext with bindings", () => {
     expect(ctx.bindings).toHaveLength(1);
   });
 
-  it("sets trigger to null when no binding implements the guardrail", () => {
+  it("sets trigger to null when no binding implements the guardrail", async () => {
     const dsl = createMinimalDsl();
     const lb = {
       filePath: "/test/binding.yaml",

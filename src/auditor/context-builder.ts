@@ -21,6 +21,7 @@ import {
   expandOutputPath,
 } from "../renderer/renderer.js";
 import type { AuditType } from "./types.js";
+import { deriveDsl, type DslDerivation } from "../ssot/index.js";
 
 interface RenderedFileEntry {
   agent_id: string;
@@ -28,10 +29,10 @@ interface RenderedFileEntry {
   content: string;
 }
 
-function buildAllAgentContexts(dsl: Dsl): Map<string, PerAgentContext> {
+function buildAllAgentContexts(dsl: Dsl, derivation: DslDerivation): Map<string, PerAgentContext> {
   const contexts = new Map<string, PerAgentContext>();
   for (const [agentId, agentDef] of Object.entries(dsl.agents)) {
-    contexts.set(agentId, buildPerAgentContext(dsl, { ...agentDef, id: agentId }));
+    contexts.set(agentId, buildPerAgentContext(dsl, { ...agentDef, id: agentId }, derivation));
   }
   return contexts;
 }
@@ -246,7 +247,7 @@ export async function buildAuditContext(
   sections.push(formatDslOverview(dsl));
 
   if (auditType === "render" || auditType === "prompt") {
-    const agentContexts = buildAllAgentContexts(dsl);
+    const agentContexts = buildAllAgentContexts(dsl, await deriveDsl(dsl));
     const renderedFiles = await loadRenderedFiles(dsl, config.renders);
 
     sections.push("## Agent DSL Definitions");

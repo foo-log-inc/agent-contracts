@@ -7,6 +7,7 @@ import { dslOf } from "../support/dsl.js";
 import { buildPerAgentContext } from "../../src/renderer/context.js";
 import { renderFromConfig } from "../../src/renderer/renderer.js";
 import type { ResolvedRenderTarget } from "../../src/config/types.js";
+import { deriveDsl } from "../../src/ssot/index.js";
 
 const templateDir = join(resolve(import.meta.dirname, "../fixtures"), "templates");
 const outputDir = join(tmpdir(), "agc-handoff-roles-output");
@@ -92,16 +93,16 @@ function makeDsl(): Dsl {
 }
 
 describe("handoff role rendering", () => {
-  it("builds producer and consumer handoff views with resolved schemas", () => {
+  it("builds producer and consumer handoff views with resolved schemas", async () => {
     const dsl = makeDsl();
     const producerCtx = buildPerAgentContext(dsl, {
       ...dsl.agents.producer,
       id: "producer",
-    });
+    }, await deriveDsl(dsl));
     const consumerCtx = buildPerAgentContext(dsl, {
       ...dsl.agents.consumer,
       id: "consumer",
-    });
+    }, await deriveDsl(dsl));
 
     expect(producerCtx.producerHandoffs.some((h) => h.handoffId === "delegation")).toBe(true);
     expect(consumerCtx.consumerHandoffs.some((h) => h.handoffId === "delegation")).toBe(true);

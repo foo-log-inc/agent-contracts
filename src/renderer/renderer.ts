@@ -17,6 +17,7 @@ import {
   buildGuardrailPolicyContext,
 } from "./context.js";
 import { buildNavigationIndex } from "../navigation-index/index.js";
+import { deriveDsl, type DslDerivation } from "../ssot/index.js";
 import { renderTemplate } from "../render-runtime/index.js";
 
 export interface RenderOptions {
@@ -102,12 +103,13 @@ export function buildEntityContext(
   dsl: Dsl,
   context: ContextType,
   entityId: string,
+  derivation: DslDerivation,
 ): Record<string, unknown> {
   switch (context) {
     case "agent": {
       const agentDef = dsl.agents[entityId];
       const agentWithId = { ...agentDef, id: entityId };
-      return buildPerAgentContext(dsl, agentWithId);
+      return buildPerAgentContext(dsl, agentWithId, derivation);
     }
     case "task":
       return buildTaskContext(dsl, entityId);
@@ -130,7 +132,7 @@ export function buildEntityContext(
     case "system":
       return buildSystemContext(dsl);
     case "navigation_index":
-      return buildNavigationIndex(dsl);
+      return buildNavigationIndex(dsl, derivation);
   }
 }
 
@@ -177,6 +179,7 @@ export async function renderFromConfig(
   options?: RenderOptions,
 ): Promise<string[]> {
   const outputFiles: string[] = [];
+  const derivation = await deriveDsl(dsl);
 
   for (const target of renderTargets) {
     const templateContent = await loadTemplate(target.template);
@@ -185,7 +188,7 @@ export async function renderFromConfig(
       const ctx =
         target.context === "system"
           ? buildSystemContext(dsl, options)
-          : buildNavigationIndex(dsl);
+          : buildNavigationIndex(dsl, derivation);
       const output = renderTemplate(templateContent, ctx);
       if (await emitRenderedOutput(target.output, output, target.skip_empty, options?.dryRun)) {
         outputFiles.push(target.output);
@@ -196,7 +199,7 @@ export async function renderFromConfig(
       const ids = filterIds(allIds, target.include, target.exclude);
 
       for (const entityId of ids) {
-        const ctx = buildEntityContext(dsl, target.context, entityId);
+        const ctx = buildEntityContext(dsl, target.context, entityId, derivation);
         const output = renderTemplate(templateContent, ctx);
         const entity = section[entityId] as Record<string, unknown> | undefined;
         const outputPath = expandOutputPath(target.output, target.context, entityId, entity);
@@ -246,6 +249,7 @@ export async function checkDriftFromConfig(
   options?: RenderOptions,
 ): Promise<{ hasDrift: boolean; diffs: string[] }> {
   const diffs: string[] = [];
+  const derivation = await deriveDsl(dsl);
 
   for (const target of renderTargets) {
     const templateContent = await loadTemplate(target.template);
@@ -254,7 +258,7 @@ export async function checkDriftFromConfig(
       const ctx =
         target.context === "system"
           ? buildSystemContext(dsl, options)
-          : buildNavigationIndex(dsl);
+          : buildNavigationIndex(dsl, derivation);
       const expected = renderTemplate(templateContent, ctx);
       await checkExpectedVsExisting(expected, target.output, target.skip_empty, diffs);
     } else {
@@ -263,7 +267,7 @@ export async function checkDriftFromConfig(
       const ids = filterIds(allIds, target.include, target.exclude);
 
       for (const entityId of ids) {
-        const ctx = buildEntityContext(dsl, target.context, entityId);
+        const ctx = buildEntityContext(dsl, target.context, entityId, derivation);
         const expected = renderTemplate(templateContent, ctx);
         const entity = section[entityId] as Record<string, unknown> | undefined;
         const outputPath = expandOutputPath(target.output, target.context, entityId, entity);

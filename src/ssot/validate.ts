@@ -1,5 +1,4 @@
 import type { Dsl } from "../types.js";
-import { lint } from "../linter/linter.js";
 import { checkDocument, type Command, type LintDiagnostic, type StructureDiagnostic } from "./index.js";
 
 export type DiagnosticMessage = StructureDiagnostic;
@@ -16,8 +15,8 @@ export interface SchemaValidationResult {
    */
   references: Record<Command, DiagnosticMessage[]>;
   /**
-   * The diagnostics of the lint rules (lint and check report them): the rules that the Contracts state, then the rules
-   * of src/linter/ that read the whole DSL. Empty when `success` is false, as `references`.
+   * The diagnostics of the lint rules (lint and check report them): the invariants and Relations of the Contracts
+   * that declare the stage `lint`. Empty when `success` is false, as `references`.
    */
   lint: LintDiagnostic[];
 }
@@ -64,6 +63,6 @@ export async function validateSchema(data: Record<string, unknown>): Promise<Sch
     data: value,
     diagnostics,
     references: success ? structure.references : { validate: [], lint: [] },
-    lint: success ? [...structure.lint, ...lint(value)] : [],
+    lint: success ? structure.lint : [],
   };
 }

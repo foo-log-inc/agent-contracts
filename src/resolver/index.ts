@@ -1,14 +1,4 @@
 export {
-  resolveAgentEffects,
-  resolveTaskEffects,
-  resolveToolEffects,
-  isNarrowOnlyOverride,
-  collectAgentArtifactProducers,
-  collectAgentArtifactConsumers,
-  normalizeDerivedFrom,
-  type EffectiveEffects,
-} from "./effects.js";
-export {
   resolveArtifactBinding,
   type ArtifactBindingDiagnostic,
   type ArtifactBindingResult,

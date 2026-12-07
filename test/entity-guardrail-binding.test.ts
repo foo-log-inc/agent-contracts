@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { type Dsl } from "../src/types.js";
 import { dslOf, lintDiagnosticsOf, referenceDiagnosticsOf } from "./support/dsl.js";
 import { score } from "../src/scorer/scorer.js";
+import { deriveDsl } from "../src/ssot/index.js";
 import {
   resolveEffectiveGuardrails,
   buildPerAgentContext,
@@ -21,7 +22,7 @@ function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
 // -- Schema acceptance --
 
 describe("entity guardrails schema field", () => {
-  it("accepts optional guardrails on agents", () => {
+  it("accepts optional guardrails on agents", async () => {
     const dsl = makeDsl({
       agents: {
         a1: { role_name: "R", purpose: "P", guardrails: ["g1"] },
@@ -31,7 +32,7 @@ describe("entity guardrails schema field", () => {
     expect(dsl.agents.a1.guardrails).toEqual(["g1"]);
   });
 
-  it("accepts optional guardrails on tasks", () => {
+  it("accepts optional guardrails on tasks", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       tasks: {
@@ -47,7 +48,7 @@ describe("entity guardrails schema field", () => {
     expect(dsl.tasks.t1.guardrails).toEqual(["g1"]);
   });
 
-  it("accepts optional guardrails on tools", () => {
+  it("accepts optional guardrails on tools", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: { t1: { kind: "cli", invokable_by: ["a1"], guardrails: ["g1"] } },
@@ -56,7 +57,7 @@ describe("entity guardrails schema field", () => {
     expect(dsl.tools.t1.guardrails).toEqual(["g1"]);
   });
 
-  it("accepts optional guardrails on artifacts", () => {
+  it("accepts optional guardrails on artifacts", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -70,7 +71,7 @@ describe("entity guardrails schema field", () => {
     expect(dsl.artifacts.art1.guardrails).toEqual(["g1"]);
   });
 
-  it("defaults to undefined when guardrails not provided", () => {
+  it("defaults to undefined when guardrails not provided", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
@@ -81,7 +82,7 @@ describe("entity guardrails schema field", () => {
 // -- Bidirectional resolution --
 
 describe("resolveEffectiveGuardrails", () => {
-  it("returns entity-side guardrails", () => {
+  it("returns entity-side guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: {} } },
@@ -92,7 +93,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result[0].source).toBe("entity");
   });
 
-  it("returns scope-side guardrails", () => {
+  it("returns scope-side guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       guardrails: { g1: { description: "d", scope: { agents: ["a1"] } } },
@@ -103,7 +104,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result[0].source).toBe("scope");
   });
 
-  it("returns both-side guardrails with source=both", () => {
+  it("returns both-side guardrails with source=both", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: { agents: ["a1"] } } },
@@ -114,7 +115,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result[0].source).toBe("both");
   });
 
-  it("deduplicates union of entity-side and scope-side", () => {
+  it("deduplicates union of entity-side and scope-side", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1", "g2"] } },
       guardrails: {
@@ -132,7 +133,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result.find((e) => e.guardrail_id === "g3")!.source).toBe("scope");
   });
 
-  it("returns empty array when no guardrails", () => {
+  it("returns empty array when no guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
@@ -140,7 +141,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result).toHaveLength(0);
   });
 
-  it("includes policy severity and action when available", () => {
+  it("includes policy severity and action when available", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: {}, rationale: "reason", tags: ["safety"] } },
@@ -155,7 +156,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result[0].tags).toEqual(["safety"]);
   });
 
-  it("passes through conditional policy action", () => {
+  it("passes through conditional policy action", async () => {
     const conditionalAction = {
       default: "block",
       when: { maintenance: "shadow" },
@@ -173,7 +174,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result[0].action).toEqual(conditionalAction);
   });
 
-  it("skips entity references to non-existent guardrails", () => {
+  it("skips entity references to non-existent guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["nonexistent"] } },
     });
@@ -181,7 +182,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result).toHaveLength(0);
   });
 
-  it("works for tasks", () => {
+  it("works for tasks", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       tasks: {
@@ -199,7 +200,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result[0].source).toBe("both");
   });
 
-  it("works for tools", () => {
+  it("works for tools", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: { t1: { kind: "cli", invokable_by: ["a1"], guardrails: ["g1"] } },
@@ -210,7 +211,7 @@ describe("resolveEffectiveGuardrails", () => {
     expect(result[0].source).toBe("entity");
   });
 
-  it("works for artifacts", () => {
+  it("works for artifacts", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -230,18 +231,18 @@ describe("resolveEffectiveGuardrails", () => {
 // -- Context builders with relatedGuardrails --
 
 describe("context builders include relatedGuardrails", () => {
-  it("buildPerAgentContext includes relatedGuardrails", () => {
+  it("buildPerAgentContext includes relatedGuardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: { agents: ["a1"] } } },
     });
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents.a1, id: "a1" });
+    const ctx = buildPerAgentContext(dsl, { ...dsl.agents.a1, id: "a1" }, await deriveDsl(dsl));
     expect(ctx.relatedGuardrails).toHaveLength(1);
     expect(ctx.relatedGuardrails[0].guardrail_id).toBe("g1");
     expect(ctx.relatedGuardrails[0].source).toBe("both");
   });
 
-  it("buildTaskContext includes relatedGuardrails", () => {
+  it("buildTaskContext includes relatedGuardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       tasks: {
@@ -259,7 +260,7 @@ describe("context builders include relatedGuardrails", () => {
     expect(ctx.relatedGuardrails[0].source).toBe("entity");
   });
 
-  it("buildToolContext includes relatedGuardrails", () => {
+  it("buildToolContext includes relatedGuardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: { t1: { kind: "cli", invokable_by: ["a1"] } },
@@ -270,7 +271,7 @@ describe("context builders include relatedGuardrails", () => {
     expect(ctx.relatedGuardrails[0].source).toBe("scope");
   });
 
-  it("buildArtifactContext includes relatedGuardrails", () => {
+  it("buildArtifactContext includes relatedGuardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -286,11 +287,11 @@ describe("context builders include relatedGuardrails", () => {
     expect(ctx.relatedGuardrails[0].source).toBe("entity");
   });
 
-  it("context relatedGuardrails is empty when no guardrails", () => {
+  it("context relatedGuardrails is empty when no guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents.a1, id: "a1" });
+    const ctx = buildPerAgentContext(dsl, { ...dsl.agents.a1, id: "a1" }, await deriveDsl(dsl));
     expect(ctx.relatedGuardrails).toHaveLength(0);
   });
 });
@@ -482,7 +483,7 @@ describe("guardrail-orphaned lint rule", () => {
 // -- Scorer --
 
 describe("entity-guardrail-coverage scorer", () => {
-  it("scores 100% when all entities have guardrails", () => {
+  it("scores 100% when all entities have guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: {} } },
@@ -493,7 +494,7 @@ describe("entity-guardrail-coverage scorer", () => {
     expect(d.recommendations).toHaveLength(0);
   });
 
-  it("scores 0% when no entities have guardrails", () => {
+  it("scores 0% when no entities have guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
@@ -503,7 +504,7 @@ describe("entity-guardrail-coverage scorer", () => {
     expect(d.recommendations[0]).toContain("agents.a1");
   });
 
-  it("counts scope-side guardrails as coverage", () => {
+  it("counts scope-side guardrails as coverage", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       guardrails: { g1: { description: "d", scope: { agents: ["a1"] } } },
@@ -513,14 +514,14 @@ describe("entity-guardrail-coverage scorer", () => {
     expect(d.percent).toBe(100);
   });
 
-  it("scores 100% for empty DSL", () => {
+  it("scores 100% for empty DSL", async () => {
     const dsl = makeDsl({});
     const result = score(dsl);
     const d = result.dimensions.find((d) => d.id === "entity-guardrail-coverage")!;
     expect(d.percent).toBe(100);
   });
 
-  it("scores mixed coverage correctly", () => {
+  it("scores mixed coverage correctly", async () => {
     const dsl = makeDsl({
       agents: {
         a1: { role_name: "R", purpose: "P", guardrails: ["g1"] },

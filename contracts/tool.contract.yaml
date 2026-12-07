@@ -32,7 +32,141 @@ relations:
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The slots of the component contract that the tool names. A file that cannot be read or is not of that shape gives no slots, as the lint rules do not check it.
   componentSlots: { via: /component_contract, cardinality: one, optional: true, format: pointer, contract: agent.component-contract-slots, severity: none }
+  # The slots and the effects of the commands of the CLI contract that the tool names, read as componentSlots is.
+  cliContract: { via: /cli_contract, cardinality: one, optional: true, format: pointer, contract: agent.cli-contract-slots, severity: none }
+  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  # The tool itself with the slots of its CLI contract (the operation cliSlots), which the effects and the lint rules of the slots read.
+  withSlots: { target: agent.tool, via: "", key: true, cardinality: one, severity: none, with: [cliSlots] }
+inverseRelations:
+  commandEntries: { source: agent.tool-command, relation: tool }
 behaviors:
+  cliSlots:
+    kind: operation
+    description: >-
+      The slots of the CLI contract of the tool: whether the file has a slot (resolved), the slots it declares with a
+      direction, whether it has the effects of the command of the tool and the slots they name, and the direction of
+      each artifact_bindings entry (read when the file has no slot). The links are empty for a tool without cli_contract.
+    source: |
+      @behavior static cliSlots(self: Self, cliContract: CliContractSlots | null): { tool: string; resolved: boolean; declared: string[]; commandFound: boolean; referenced: string[]; links: { slot: string; artifact: string; direction: string }[] } {
+        const named: boolean = (self.cli_contract ?? "") !== "";
+        const slots = cliContract?.artifact_slots ?? {};
+        const declared: string[] = Object.keys(slots).filter((s) => ["read", "write", "readwrite"].includes(slots[s].direction ?? ""));
+        const resolved: boolean = named && declared.length > 0;
+        const command: string = self.command ?? "";
+        const sets = cliContract?.command_sets ?? {};
+        const holding: string[] = Object.keys(sets).filter((s) => Object.keys(sets[s].commands ?? {}).includes(command) && (sets[s].commands ?? {})[command].effects !== null);
+        const last: string = holding.reduce((acc: string, s) => s, "");
+        const effects = holding.length > 0 ? (sets[last].commands ?? {})[command].effects : null;
+        const found: { found: boolean; reads: string[]; writes: string[] } = {
+          found: holding.length > 0,
+          reads: (effects?.reads ?? ([] as WireValue[])).map((v) => ({ ok: Wire.typeOf(v) === "string", name: Wire.asString(v) ?? "" })).filter((e) => e.ok).map((e) => e.name),
+          writes: (effects?.writes ?? ([] as WireValue[])).map((v) => ({ ok: Wire.typeOf(v) === "string", name: Wire.asString(v) ?? "" })).filter((e) => e.ok).map((e) => e.name),
+        };
+        const commandFound: boolean = resolved && found.found;
+        const bindings: Record<string, string> = self.artifact_bindings ?? {};
+        const links: { slot: string; artifact: string; direction: string }[] = (named ? Object.keys(bindings) : ([] as string[])).reduce((acc: { slot: string; artifact: string; direction: string }[], slot) => [...acc, {
+          slot: slot,
+          artifact: bindings[slot],
+          direction: !resolved
+            ? "read"
+            : commandFound && found.writes.includes(slot)
+              ? "write"
+              : commandFound && found.reads.includes(slot)
+                ? "read"
+                : declared.includes(slot) && (slots[slot].direction === "write" || slots[slot].direction === "readwrite")
+                  ? "write"
+                  : "read",
+        }], [] as { slot: string; artifact: string; direction: string }[]);
+        return {
+          tool: self["x-ssot-id"] ?? "",
+          resolved: resolved,
+          declared: resolved ? declared : ([] as string[]),
+          commandFound: commandFound,
+          referenced: commandFound ? [...found.reads, ...found.writes] : ([] as string[]),
+          links: links,
+        };
+      }
+  toolEffects:
+    kind: operation
+    description: The effects of the tool (sorted, each once) - its side_effects, the direction of each slot of its CLI contract, its input and output artifacts and the reads and writes of its commands.
+    source: |
+      @behavior static toolEffects(self: Self, withSlots: Tool$cliSlots | null, commandEntries: Command[]): string[] {
+        const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
+        const all: string[] = [
+          ...(self.side_effects ?? []).filter((e) => e.length > 0),
+          ...(view.resolved ? view.links : ([] as { slot: string; artifact: string; direction: string }[])).map((l) => l.direction + ":" + l.artifact),
+          ...(self.input_artifacts ?? []).map((a) => "read:" + a),
+          ...(self.output_artifacts ?? []).map((a) => "write:" + a),
+          ...commandEntries.reduce(
+            (acc: string[], c) => [...acc, ...(c.reads ?? []).map((a) => "read:" + a), ...(c.writes ?? []).map((a) => "write:" + a)],
+            [] as string[],
+          ),
+        ];
+        return all.reduce((acc: string[], e) => (acc.includes(e) ? acc : [...acc, e]), [] as string[]).toSorted();
+      }
+  commandSlotsAreBound:
+    kind: invariant
+    severity: warning
+    code: binding-completeness
+    description: Every slot that the effects of the command of the tool name in its CLI contract has an artifact_bindings entry.
+    source: |
+      @behavior static commandSlotsAreBound(self: Self, withSlots: Tool$cliSlots | null): VerdictWithItems {
+        const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
+        const bound: string[] = Object.keys(self.artifact_bindings ?? {});
+        const command: string = self.command ?? "";
+        const items: VerdictItem[] = view.referenced
+          .filter((slot) => !bound.includes(slot))
+          .map((slot) => ({ path: "/artifact_bindings", reason: "Command \"" + command + "\" references slot \"" + slot + "\" but tool has no artifact_bindings entry for it" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  writeSlotsAreWritableByInvokers:
+    kind: invariant
+    severity: warning
+    code: binding-direction-match
+    description: Every agent that invokes the tool can write the artifact that a write slot of its CLI contract binds.
+    source: |
+      @behavior static writeSlotsAreWritableByInvokers(self: Self, withSlots: Tool$cliSlots | null, allAgents: Agent[]): VerdictWithItems {
+        const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
+        const writers: { agent: string; artifacts: string[] }[] = allAgents.map((a) => ({ agent: a["x-ssot-id"] ?? "", artifacts: [...(a.can_write_artifacts ?? []), ...(a.own_artifacts ?? [])] }));
+        const invokers: string[] = self.invokable_by ?? [];
+        const items: VerdictItem[] = (view.resolved ? view.links : ([] as { slot: string; artifact: string; direction: string }[]))
+          .filter((l) => l.direction === "write")
+          .reduce(
+            (acc: VerdictItem[], l) => [
+              ...acc,
+              ...invokers
+                .filter((agent) => !writers.some((w) => w.agent === agent && w.artifacts.includes(l.artifact)))
+                .map((agent) => ({
+                  path: "/artifact_bindings/" + [...l.slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+                  reason: "Agent \"" + agent + "\" invokes tool \"" + view.tool + "\" which writes to artifact \"" + l.artifact + "\" via slot \"" + l.slot + "\", but agent lacks can_write_artifacts or own_artifacts for it",
+                })),
+            ],
+            [] as VerdictItem[],
+          );
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  boundSlotsAreDeclared:
+    kind: invariant
+    severity: warning
+    code: slot-declaration-exists
+    description: Every artifact_bindings key of the tool is a slot that its CLI contract declares.
+    source: |
+      @behavior static boundSlotsAreDeclared(self: Self, withSlots: Tool$cliSlots | null): VerdictWithItems {
+        const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
+        const items: VerdictItem[] = (view.resolved ? Object.keys(self.artifact_bindings ?? {}) : ([] as string[]))
+          .filter((slot) => !view.declared.includes(slot))
+          .map((slot) => ({
+            path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+            reason: "artifact_bindings key \"" + slot + "\" is not declared in cli-contract artifactSlots",
+          }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
   componentSlotsAreBound:
     kind: invariant
     severity: warning
@@ -117,6 +251,9 @@ x-diagnostics:
     controlArtifactsHavePathPatterns: [{ stage: lint, path: as-is }]
     invokersCanExecute: [{ stage: lint, path: array }]
     componentSlotsAreBound: [{ stage: lint, path: as-is }]
+    commandSlotsAreBound: [{ stage: lint, path: as-is }]
+    writeSlotsAreWritableByInvokers: [{ stage: lint, path: as-is }]
+    boundSlotsAreDeclared: [{ stage: lint, path: as-is }]
   relations:
     extends: [{ commands: [validate, lint], path: as-is }]
     invokableBy: [{ commands: [validate, lint], path: array }]

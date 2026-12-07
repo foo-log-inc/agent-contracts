@@ -6,7 +6,7 @@ import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import { buildNavigationIndex } from "../../src/navigation-index/builder.js";
 import { buildEntityContext } from "../../src/renderer/renderer.js";
-import { resolveDsl } from "../../src/ssot/index.js";
+import { deriveDsl, resolveDsl } from "../../src/ssot/index.js";
 
 const speckeeperCliContract = resolve(
   import.meta.dirname,
@@ -34,7 +34,7 @@ function makeComposedDsl(partial: Partial<Record<string, unknown>>): Dsl {
 }
 
 describe("buildNavigationIndex", () => {
-  it("builds index with basic artifact and no tools", () => {
+  it("builds index with basic artifact and no tools", async () => {
     const dsl = makeDsl({
       artifacts: {
         "design-dir": {
@@ -44,7 +44,7 @@ describe("buildNavigationIndex", () => {
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
 
     expect(index.version).toBe("1.0.0");
     expect(index.generated_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
@@ -64,7 +64,7 @@ describe("buildNavigationIndex", () => {
     expect(node.agents.readers).toEqual([]);
   });
 
-  it("classifies legacy model tools as producer, consumer, and validator", () => {
+  it("classifies legacy model tools as producer, consumer, and validator", async () => {
     const dsl = makeDsl({
       artifacts: {
         specs: { type: "source", authority: "canonical" },
@@ -111,7 +111,7 @@ describe("buildNavigationIndex", () => {
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
 
     expect(index.artifacts.specs.operations.producers).toEqual([]);
     expect(index.artifacts.specs.operations.validators).toHaveLength(1);
@@ -126,7 +126,7 @@ describe("buildNavigationIndex", () => {
     expect(index.artifacts["test-code"].operations.consumers[0]?.tool).toBe("reader");
   });
 
-  it("falls back to read-only when cli-contract file is unavailable", () => {
+  it("falls back to read-only when cli-contract file is unavailable", async () => {
     const dsl = makeComposedDsl({
       artifacts: {
         "design-dir": { type: "source", authority: "canonical" },
@@ -150,7 +150,7 @@ describe("buildNavigationIndex", () => {
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
 
     expect(index.artifacts["design-dir"].operations.validators).toHaveLength(1);
     expect(index.artifacts["design-dir"].operations.validators[0]).toMatchObject({
@@ -173,7 +173,7 @@ describe("buildNavigationIndex", () => {
       "workspace-cache": { type: "cache", authority: "derived" },
     };
 
-    it("resolves lint command bindings as read from cli-contract effects", () => {
+    it("resolves lint command bindings as read from cli-contract effects", async () => {
       const dsl = makeComposedDsl({
         artifacts: baseArtifacts,
         tools: {
@@ -194,7 +194,7 @@ describe("buildNavigationIndex", () => {
         },
       });
 
-      const index = buildNavigationIndex(dsl);
+      const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
 
       expect(index.artifacts["design-dir"].operations.producers).toEqual([]);
       expect(index.artifacts["design-dir"].operations.validators).toHaveLength(1);
@@ -209,7 +209,7 @@ describe("buildNavigationIndex", () => {
       expect(index.artifacts["design-models"].operations.validators[0]?.slot).toBe("design-models");
     });
 
-    it("resolves build command bindings with read and write from cli-contract effects", () => {
+    it("resolves build command bindings with read and write from cli-contract effects", async () => {
       const dsl = makeComposedDsl({
         artifacts: baseArtifacts,
         tools: {
@@ -230,7 +230,7 @@ describe("buildNavigationIndex", () => {
         },
       });
 
-      const index = buildNavigationIndex(dsl);
+      const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
 
       const designDirConsumer = index.artifacts["design-dir"].operations.consumers.find(
         (op) => op.tool === "speckeeper-build",
@@ -251,7 +251,7 @@ describe("buildNavigationIndex", () => {
       });
     });
 
-    it("treats readwrite artifactSlots direction as write when not listed in command effects", () => {
+    it("treats readwrite artifactSlots direction as write when not listed in command effects", async () => {
       const dsl = makeDsl({
         artifacts: baseArtifacts,
         tools: {
@@ -267,7 +267,7 @@ describe("buildNavigationIndex", () => {
         },
       });
 
-      const index = buildNavigationIndex(dsl);
+      const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
 
       expect(index.artifacts["workspace-cache"].operations.producers).toHaveLength(1);
       expect(index.artifacts["workspace-cache"].operations.producers[0]).toMatchObject({
@@ -277,7 +277,7 @@ describe("buildNavigationIndex", () => {
       });
     });
 
-    it("falls back to read when cli-contract path does not exist", () => {
+    it("falls back to read when cli-contract path does not exist", async () => {
       const dsl = makeDsl({
         artifacts: {
           "design-dir": { type: "source", authority: "canonical" },
@@ -295,14 +295,14 @@ describe("buildNavigationIndex", () => {
         },
       });
 
-      const index = buildNavigationIndex(dsl);
+      const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
 
       expect(index.artifacts["design-dir"].operations.validators).toHaveLength(1);
       expect(index.artifacts["design-dir"].operations.producers).toEqual([]);
     });
   });
 
-  it("maps agents to artifact owners, editors, and readers", () => {
+  it("maps agents to artifact owners, editors, and readers", async () => {
     const dsl = makeDsl({
       artifacts: {
         "api-specs": { type: "source", authority: "canonical" },
@@ -324,7 +324,7 @@ describe("buildNavigationIndex", () => {
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
     const agents = index.artifacts["api-specs"].agents;
 
     expect(agents.owners).toEqual(["architect"]);
@@ -332,7 +332,7 @@ describe("buildNavigationIndex", () => {
     expect(agents.readers).toEqual(["architect", "reviewer"]);
   });
 
-  it("computes source and derived artifact relations from tool reads/writes", () => {
+  it("computes source and derived artifact relations from tool reads/writes", async () => {
     const dsl = makeDsl({
       artifacts: {
         "api-specs": { type: "source", authority: "canonical" },
@@ -354,13 +354,13 @@ describe("buildNavigationIndex", () => {
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
 
     expect(index.artifacts["api-specs"].relations.derived_artifacts).toEqual(["api-contracts"]);
     expect(index.artifacts["api-contracts"].relations.source_artifacts).toEqual(["api-specs"]);
   });
 
-  it("generates validate routes for validator operations", () => {
+  it("generates validate routes for validator operations", async () => {
     const dsl = makeDsl({
       artifacts: {
         specs: { type: "source", authority: "canonical" },
@@ -381,7 +381,7 @@ describe("buildNavigationIndex", () => {
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
     const routes = index.artifacts.specs.routes.validate;
 
     expect(routes).toHaveLength(1);
@@ -397,7 +397,7 @@ describe("buildNavigationIndex", () => {
     });
   });
 
-  it("generates regenerate routes for generated artifacts with producers", () => {
+  it("generates regenerate routes for generated artifacts with producers", async () => {
     const dsl = makeDsl({
       artifacts: {
         "api-specs": { type: "source", authority: "canonical" },
@@ -432,7 +432,7 @@ describe("buildNavigationIndex", () => {
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
     const routes = index.artifacts["api-contracts"].routes.regenerate;
 
     expect(routes).toHaveLength(1);
@@ -451,7 +451,7 @@ describe("buildNavigationIndex", () => {
     ]);
   });
 
-  it("generates update routes for canonical artifacts with edit and validate steps", () => {
+  it("generates update routes for canonical artifacts with edit and validate steps", async () => {
     const dsl = makeDsl({
       artifacts: {
         specs: { type: "source", authority: "canonical" },
@@ -485,7 +485,7 @@ describe("buildNavigationIndex", () => {
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
     const routes = index.artifacts.specs.routes.update;
 
     expect(routes).toHaveLength(1);
@@ -504,14 +504,14 @@ describe("buildNavigationIndex", () => {
     ]);
   });
 
-  it("applies property defaults when artifact fields are omitted", () => {
+  it("applies property defaults when artifact fields are omitted", async () => {
     const dsl = makeDsl({
       artifacts: {
         docs: { type: "documentation" },
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
     expect(index.artifacts.docs.properties).toEqual({
       type: "documentation",
       authority: "canonical",
@@ -520,7 +520,7 @@ describe("buildNavigationIndex", () => {
     });
   });
 
-  it("represents multiple tools operating on the same artifact", () => {
+  it("represents multiple tools operating on the same artifact", async () => {
     const dsl = makeDsl({
       artifacts: {
         specs: { type: "source", authority: "canonical" },
@@ -550,7 +550,7 @@ describe("buildNavigationIndex", () => {
       },
     });
 
-    const index = buildNavigationIndex(dsl);
+    const index = buildNavigationIndex(dsl, await deriveDsl(dsl));
     const ops = index.artifacts.specs.operations;
 
     expect(ops.validators.map((op) => op.tool).sort()).toEqual(["checker", "linter"]);
@@ -560,14 +560,14 @@ describe("buildNavigationIndex", () => {
 });
 
 describe("buildEntityContext with navigation-index", () => {
-  it("returns a ProjectNavigationIndex-shaped object", () => {
+  it("returns a ProjectNavigationIndex-shaped object", async () => {
     const dsl = makeDsl({
       artifacts: {
         specs: { type: "source", authority: "canonical" },
       },
     });
 
-    const ctx = buildEntityContext(dsl, "navigation_index", "");
+    const ctx = buildEntityContext(dsl, "navigation_index", "", await deriveDsl(dsl));
 
     expect(ctx.version).toBe("1.0.0");
     expect(ctx.generated_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
@@ -602,7 +602,7 @@ describe("buildNavigationIndex — a DSL that omits agents, artifacts and tools"
       const { data } = resolveDsl(join(dir, "agent-contracts.yaml"));
       expect(Object.keys(data)).toEqual(["version", "system", "guardrails", "guardrail_policies"]);
 
-      const index = buildNavigationIndex(data);
+      const index = buildNavigationIndex(data, await deriveDsl(data));
       expect(index.system).toEqual({ id: "sample", name: "sample" });
       expect(index.artifacts).toEqual({});
     } finally {

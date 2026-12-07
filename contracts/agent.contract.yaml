@@ -50,10 +50,44 @@ relations:
   guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # Every tool of the document with its effects (the operation toolEffects), from which the effects of the agent are derived.
+  toolsWithEffects: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [toolEffects] }
 inverseRelations:
   tasks: { source: agent.task, relation: targetAgent }
   executedValidations: { source: agent.validation, relation: executorAgent }
 behaviors:
+  effectiveEffects:
+    kind: operation
+    description: The effects of the agent - those derived from the tools it can execute (sorted, each once), its own effects (the override) when it lists some, and the effective ones (the override when there is one, sorted, else the derived ones).
+    source: |
+      @behavior static effectiveEffects(self: Self, toolsWithEffects: Tool$toolEffects[]): { agent: string; derived: string[]; override?: string[] | null; effective: string[] } {
+        const executable: string[] = self.can_execute_tools ?? [];
+        const derived: string[] = toolsWithEffects
+          .map((t) => ({ id: t["x-ssot-id"] ?? "", effects: t.toolEffects }))
+          .reduce((acc: string[], t) => (executable.includes(t.id) ? [...acc, ...t.effects] : acc), [] as string[])
+          .reduce((acc: string[], e) => (acc.includes(e) ? acc : [...acc, e]), [] as string[])
+          .toSorted();
+        const override: string[] = self.effects ?? [];
+        return {
+          agent: self["x-ssot-id"] ?? "",
+          derived: derived,
+          override: override.length > 0 ? override : null,
+          effective: override.length > 0 ? override.toSorted() : derived,
+        };
+      }
+  effectsNarrowDerived:
+    kind: invariant
+    severity: error
+    code: artifact-dataflow
+    description: The effects that the agent lists (an override) are effects derived from the tools it can execute.
+    source: |
+      @behavior static effectsNarrowDerived(self: Self, toolsWithEffects: Tool$toolEffects[]): VerdictWithItems {
+        const view: { agent: string; derived: string[]; override?: string[] | null; effective: string[] } = this.effectiveEffects(self, toolsWithEffects);
+        const extra: string[] = (self.effects ?? []).filter((e) => !view.derived.includes(e));
+        return extra.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: [{ path: "/effects", reason: "Agent effects override contains values not present in derived tool effects" }] };
+      }
   ownedArtifactsAreReadable:
     kind: invariant
     severity: warning
@@ -166,6 +200,7 @@ behaviors:
     sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
   behaviors:
+    effectsNarrowDerived: [{ stage: lint, path: as-is }]
     readonlyAgentHasNoWrites: [{ commands: [validate, lint], stage: reference, path: as-is }]
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
     ownedArtifactsAreReadable: [{ stage: lint, path: array }]

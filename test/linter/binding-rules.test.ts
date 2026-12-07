@@ -2,9 +2,6 @@ import { resolve, join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../../src/types.js";
 import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
-import { bindingCompletenessRule } from "../../src/linter/rules/binding-completeness.js";
-import { bindingDirectionMatchRule } from "../../src/linter/rules/binding-direction-match.js";
-import { slotDeclarationExistsRule } from "../../src/linter/rules/slot-declaration-exists.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 const speckeeperCliContract = join(fixturesDir, "cli-contracts/speckeeper-cli-contract.yaml");
@@ -18,7 +15,7 @@ function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
 }
 
 describe("bindingCompletenessRule", () => {
-  it("warns when command effects reference slots missing from artifact_bindings", () => {
+  it("warns when command effects reference slots missing from artifact_bindings", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -38,14 +35,14 @@ describe("bindingCompletenessRule", () => {
       },
     });
 
-    const diags = bindingCompletenessRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "binding-completeness");
     expect(diags.length).toBe(1);
     expect(diags[0].severity).toBe("warning");
     expect(diags[0].ruleId).toBe("binding-completeness");
     expect(diags[0].message).toContain("output-docs");
   });
 
-  it("passes when artifact_bindings cover all referenced slots", () => {
+  it("passes when artifact_bindings cover all referenced slots", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -66,11 +63,11 @@ describe("bindingCompletenessRule", () => {
       },
     });
 
-    const diags = bindingCompletenessRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "binding-completeness");
     expect(diags).toHaveLength(0);
   });
 
-  it("skips when cli-contract file cannot be loaded", () => {
+  it("skips when cli-contract file cannot be loaded", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: {
@@ -84,13 +81,13 @@ describe("bindingCompletenessRule", () => {
       },
     });
 
-    const diags = bindingCompletenessRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "binding-completeness");
     expect(diags).toHaveLength(0);
   });
 });
 
 describe("bindingDirectionMatchRule", () => {
-  it("warns when invoking agent lacks can_write_artifacts for a write slot", () => {
+  it("warns when invoking agent lacks can_write_artifacts for a write slot", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_write_artifacts: [] } },
       artifacts: {
@@ -111,7 +108,7 @@ describe("bindingDirectionMatchRule", () => {
       },
     });
 
-    const diags = bindingDirectionMatchRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "binding-direction-match");
     expect(diags.length).toBe(1);
     expect(diags[0].severity).toBe("warning");
     expect(diags[0].ruleId).toBe("binding-direction-match");
@@ -119,7 +116,7 @@ describe("bindingDirectionMatchRule", () => {
     expect(diags[0].message).toContain("a1");
   });
 
-  it("passes when invoking agent has can_write_artifacts for write slot", () => {
+  it("passes when invoking agent has can_write_artifacts for write slot", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_write_artifacts: ["output"] } },
       artifacts: {
@@ -140,11 +137,11 @@ describe("bindingDirectionMatchRule", () => {
       },
     });
 
-    const diags = bindingDirectionMatchRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "binding-direction-match");
     expect(diags).toHaveLength(0);
   });
 
-  it("passes when invoking agent owns the write artifact via own_artifacts", () => {
+  it("passes when invoking agent owns the write artifact via own_artifacts", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", own_artifacts: ["output"] } },
       artifacts: {
@@ -165,11 +162,11 @@ describe("bindingDirectionMatchRule", () => {
       },
     });
 
-    const diags = bindingDirectionMatchRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "binding-direction-match");
     expect(diags).toHaveLength(0);
   });
 
-  it("skips when cli-contract file cannot be loaded", () => {
+  it("skips when cli-contract file cannot be loaded", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: {
@@ -183,13 +180,13 @@ describe("bindingDirectionMatchRule", () => {
       },
     });
 
-    const diags = bindingDirectionMatchRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "binding-direction-match");
     expect(diags).toHaveLength(0);
   });
 });
 
 describe("slotDeclarationExistsRule", () => {
-  it("warns when artifact_bindings key is not in cli-contract artifactSlots", () => {
+  it("warns when artifact_bindings key is not in cli-contract artifactSlots", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -209,14 +206,14 @@ describe("slotDeclarationExistsRule", () => {
       },
     });
 
-    const diags = slotDeclarationExistsRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "slot-declaration-exists");
     expect(diags.length).toBe(1);
     expect(diags[0].severity).toBe("warning");
     expect(diags[0].ruleId).toBe("slot-declaration-exists");
     expect(diags[0].message).toContain("unknown-slot");
   });
 
-  it("passes when all artifact_bindings keys exist in artifactSlots", () => {
+  it("passes when all artifact_bindings keys exist in artifactSlots", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -237,11 +234,11 @@ describe("slotDeclarationExistsRule", () => {
       },
     });
 
-    const diags = slotDeclarationExistsRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "slot-declaration-exists");
     expect(diags).toHaveLength(0);
   });
 
-  it("skips when cli-contract file cannot be loaded", () => {
+  it("skips when cli-contract file cannot be loaded", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: {
@@ -254,7 +251,7 @@ describe("slotDeclarationExistsRule", () => {
       },
     });
 
-    const diags = slotDeclarationExistsRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "slot-declaration-exists");
     expect(diags).toHaveLength(0);
   });
 });

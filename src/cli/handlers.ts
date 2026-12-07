@@ -7,7 +7,7 @@ import { stringify, parse as parseYaml } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
 import { loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../config/index.js";
 import { resolveBound } from "../resolver/index.js";
-import { expandDefaults, resolveDsl } from "../ssot/index.js";
+import { deriveDsl, expandDefaults, resolveDsl } from "../ssot/index.js";
 import { validateSchema } from "../ssot/validate.js";
 import {
   renderFromConfig,
@@ -950,7 +950,7 @@ async function buildNavigationIndexForDsl(
     process.stderr.write(`Schema validation failed:\n${issues}\n`);
     throw new Error("schema validation failed");
   }
-  let index = buildNavigationIndex(schemaResult.data!);
+  let index = buildNavigationIndex(schemaResult.data!, await deriveDsl(schemaResult.data!));
   if (artifactFilter) {
     index = filterIndexByArtifact(index, artifactFilter);
   }

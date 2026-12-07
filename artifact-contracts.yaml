@@ -52,7 +52,7 @@ artifacts:
 
   resolver-module:
     type: source
-    description: "Resolvers — artifact binding, bound DSL, effects"
+    description: "Resolvers — artifact binding, bound DSL"
     authority: canonical
     path_patterns: ["src/resolver/**/*.ts"]
 
@@ -61,12 +61,6 @@ artifacts:
     description: "The route to ssot-contracts — composes a DSL file ($ref, extends, merge operators, $clone, tool extends, vars), checks a document against the Contracts and reads it with the defaults of their Schemas"
     authority: canonical
     path_patterns: ["src/ssot/**/*.ts"]
-
-  linter-module:
-    type: source
-    description: "Semantic lint rules"
-    authority: canonical
-    path_patterns: ["src/linter/**/*.ts"]
 
   renderer-module:
     type: source

@@ -10,8 +10,8 @@ export type {
 export { SCOPE_NODE_TYPES, ITERABLE_CONTEXT_TYPES } from "./context-types.js";
 export { resolveAllOf } from "./json-schema/resolve-all-of.js";
 export { resolveSchemaRefs } from "./json-schema/resolve-schema-refs.js";
-export { expandDefaults, resolveDsl, type ResolveResult } from "./ssot/index.js";
-export { resolveBound, resolveArtifactBinding, resolveAgentEffects, resolveTaskEffects, resolveToolEffects, isNarrowOnlyOverride, collectAgentArtifactProducers, collectAgentArtifactConsumers, normalizeDerivedFrom, type EffectiveEffects, type BoundResolveOptions, type BoundResolveResult, type ArtifactBindingDiagnostic, type ArtifactBindingResult } from "./resolver/index.js";
+export { deriveDsl, expandDefaults, resolveDsl, type DslDerivation, type EffectiveEffects, type ResolveResult, type SlotLink } from "./ssot/index.js";
+export { resolveBound, resolveArtifactBinding, type BoundResolveOptions, type BoundResolveResult, type ArtifactBindingDiagnostic, type ArtifactBindingResult } from "./resolver/index.js";
 export { MergeError } from "./config/section-merger.js";
 export { validateSchema, type SchemaValidationResult, type DiagnosticMessage } from "./ssot/validate.js";
 export type { LintDiagnostic, Severity } from "./ssot/index.js";

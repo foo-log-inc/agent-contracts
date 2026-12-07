@@ -25,7 +25,7 @@ export async function referenceDiagnosticsOf(dsl: Dsl): Promise<DiagnosticMessag
 
 /**
  * The diagnostics of the lint rules that `lint` reports for a DSL (as `dslOf` returns it): the rules that the
- * Contracts state and the rules of src/linter/; only those of the rule `ruleId` when it is given. The DSL must pass
+ * Contracts state; only those of the rule `ruleId` when it is given. The DSL must pass
  * the structure checks, as it does for the command.
  */
 export async function lintDiagnosticsOf(dsl: Dsl, ruleId?: string): Promise<LintDiagnostic[]> {

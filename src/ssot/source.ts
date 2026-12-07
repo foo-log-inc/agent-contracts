@@ -1,7 +1,7 @@
 import { posix, relative, resolve, sep } from "node:path";
 import { directorySource, parseYaml, type SpecSource } from "ssot-contracts";
 import { parse } from "yaml";
-import { CONTRACTS } from "../generated/embedded-assets/index.js";
+import { CONTRACTS, RENDERER_CONTRACTS } from "../generated/embedded-assets/index.js";
 
 /**
  * The sources of ssot-contracts that hold the embedded Contracts (contracts/) and one document: the bindings of
@@ -50,6 +50,10 @@ const DOCUMENT_FILE = ".agent-contracts-document.yaml";
 
 /** Where the embedded Contracts are mounted (a directory of the root that only the mount is read from). */
 const CONTRACTS_MOUNT = ".agent-contracts-embedded/contracts";
+
+/** Where the Renderer Contract of the outputs of operations is mounted, and its file (the embedded renderers/json-document.yaml). */
+const RENDERERS_MOUNT = ".agent-contracts-embedded/renderers";
+const JSON_RENDERER = "json-document.yaml";
 
 /**
  * The Contract files as documents, parsed once: the Contracts are embedded constants, and a source reads a value
@@ -144,17 +148,31 @@ export function absolutePath(file: string): string {
  * A source with the embedded Contracts and the file `file` (relative to the root), bound by the bindings `bound`
  * with the `compose` that `composeOf` makes of the declared one. With `document`, the file is a mount of its value.
  */
-function sourceOf(bound: (b: Binding) => boolean, file: string, composeOf: (declared: Compose) => Compose, document?: { value: unknown }): SpecSource {
+function sourceOf(
+  bound: (b: Binding) => boolean,
+  file: string,
+  composeOf: (declared: Compose) => Compose,
+  document?: { value: unknown },
+  generate: readonly OperationOutput[] = [],
+): SpecSource {
   const instances = CONFIG.instances
     .filter(bound)
     .map(({ files: _files, compose, ...b }) => ({ ...b, paths: [file], compose: composeOf(compose ?? {}) }));
+  const outputs = generate.map((g) => ({ renderer: `${RENDERERS_MOUNT}/${JSON_RENDERER}`, input: { contract: g.contract, operation: g.operation }, output: g.output }));
   return directorySource(ROOT, {
-    config: { contracts: [CONTRACTS_MOUNT], instances } as never,
+    config: { contracts: [CONTRACTS_MOUNT], instances, ...(outputs.length === 0 ? {} : { generate: outputs }) } as never,
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_MOUNT_FILES },
+      ...(outputs.length === 0 ? {} : { [RENDERERS_MOUNT]: { files: { [JSON_RENDERER]: RENDERER_CONTRACTS[`renderers/${JSON_RENDERER}`] } } }),
       ...(document === undefined ? {} : { [file]: { file: JSON.parse(JSON.stringify(document.value ?? null)) as unknown } }),
     },
   });
+}
+
+/** The path of the document of `documentSource`: the file DOCUMENT_FILE of the working directory, relative to the root. */
+function documentFile(): string {
+  const at = fromRoot(process.cwd());
+  return at === "" ? DOCUMENT_FILE : posix.join(at, DOCUMENT_FILE);
 }
 
 /**
@@ -163,9 +181,22 @@ function sourceOf(bound: (b: Binding) => boolean, file: string, composeOf: (decl
  * with the `default` of the Schemas applied.
  */
 export function documentSource(kind: DocumentKind, document: unknown): SpecSource {
-  const at = fromRoot(process.cwd());
-  const file = at === "" ? DOCUMENT_FILE : posix.join(at, DOCUMENT_FILE);
-  return sourceOf((b) => belongsTo(kind, b), file, () => ({ defaults: true }), { value: document });
+  return sourceOf((b) => belongsTo(kind, b), documentFile(), () => ({ defaults: true }), { value: document });
+}
+
+/** The output of an operation of the Instances of a Contract (one JSON array, in the order of the Instances), at `output`. */
+export interface OperationOutput {
+  contract: string;
+  operation: string;
+  output: string;
+}
+
+/**
+ * The source of `documentSource` for a DSL, with a `generate` binding for each of `outputs`: `generate` with the
+ * `content` option returns each output (rendered by the JSON Renderer Contract) and writes nothing.
+ */
+export function operationSource(document: unknown, outputs: readonly OperationOutput[]): SpecSource {
+  return sourceOf((b) => belongsTo("dsl", b), documentFile(), () => ({ defaults: true }), { value: document }, outputs);
 }
 
 /**

@@ -106,6 +106,15 @@ export interface SoftwareBinding {
   };
 }
 
+export interface CliContractSlots {
+  artifact_slots?: {
+    [key: string]: CliArtifactSlot;
+  };
+  command_sets?: {
+    [key: string]: CliCommandSet;
+  };
+}
+
 export interface ComponentContractSlots {
   artifact_slots?: ArtifactSlots;
   operations?: {
@@ -506,6 +515,27 @@ export interface Check {
   script?: string;
   message?: string;
 }
+
+export interface CliArtifactSlot {
+  direction?: string;
+}
+
+export interface CliCommand {
+  effects?: CliCommandEffects;
+}
+
+export interface CliCommandEffects {
+  reads?: CliEffectTargets;
+  writes?: CliEffectTargets;
+}
+
+export interface CliCommandSet {
+  commands?: {
+    [key: string]: CliCommand;
+  };
+}
+
+export type CliEffectTargets = string[] | Record<string, unknown>[];
 
 export type ContextType = "agent" | "task" | "artifact" | "tool" | "validation" | "handoff_type" | "workflow" | "policy" | "guardrail" | "guardrail_policy" | "system" | "navigation_index";
 

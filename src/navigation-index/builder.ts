@@ -1,6 +1,5 @@
 import type { Dsl, Tool } from "../types.js";
-import { applyDefaults } from "../ssot/index.js";
-import { loadCliContractSlots, resolveSlotDirection } from "./cli-contract-loader.js";
+import { applyDefaults, type DslDerivation } from "../ssot/index.js";
 import type {
   ArtifactOperation,
   ArtifactRoute,
@@ -47,25 +46,16 @@ function isValidatorTool(tool: Tool): boolean {
 function extractToolArtifactLinks(
   toolId: string,
   tool: Tool,
+  derivation: DslDerivation,
 ): ToolArtifactLink[] {
   const links: ToolArtifactLink[] = [];
 
   if (tool.cli_contract) {
+    // The direction of each artifact_bindings entry is that of the slots of the CLI contract (the operation cliSlots of agent.tool).
     const command = tool.command ?? "";
-    const slotInfo = loadCliContractSlots(tool.cli_contract);
-
-    for (const [slot, artifactId] of Object.entries(tool.artifact_bindings ?? {})) {
-      const direction = slotInfo ? resolveSlotDirection(slot, command, slotInfo) : "read";
-
-      links.push({
-        toolId,
-        artifactId,
-        direction,
-        slot,
-        command,
-      });
-    }
-    return links;
+    const slotLinks = derivation.toolSlots[toolId];
+    if (slotLinks === undefined) throw new Error(`The derivation of the DSL has no tool "${toolId}"`);
+    return slotLinks.map((l) => ({ toolId, artifactId: l.artifact, direction: l.direction, slot: l.slot, command }));
   }
 
   for (const cmd of tool.commands ?? []) {
@@ -278,12 +268,13 @@ function defaultProperties(
  * `inherit` of contracts/ssot.config.yaml); the DSL itself is not checked here
  * (`validate` is the check).
  */
-export function buildNavigationIndex(input: Partial<Dsl>): ProjectNavigationIndex {
+/** The navigation index of `input`; `derivation` is that of the same DSL (deriveDsl). */
+export function buildNavigationIndex(input: Partial<Dsl>, derivation: DslDerivation): ProjectNavigationIndex {
   const dsl = applyDefaults("dsl", input) as Dsl;
   const allLinks: ToolArtifactLink[] = [];
 
   for (const [toolId, tool] of Object.entries(dsl.tools)) {
-    allLinks.push(...extractToolArtifactLinks(toolId, tool));
+    allLinks.push(...extractToolArtifactLinks(toolId, tool, derivation));
   }
 
   const linksByArtifact = new Map<string, ToolArtifactLink[]>();

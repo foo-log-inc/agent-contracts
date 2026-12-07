@@ -54,9 +54,44 @@ relations:
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+  # The agents, the tasks (with the artifacts of their steps) and the tools (with the slots of their CLI contracts) that may produce or consume the artifact.
+  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  tasksWithSteps: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [stepArtifacts] }
+  toolsWithSlots: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [cliSlots] }
 inverseRelations:
   validations: { source: agent.validation, relation: targetArtifact }
 behaviors:
+  hasProducer:
+    kind: invariant
+    severity: warning
+    code: artifact-dataflow
+    description: Some agent, task or tool produces the artifact, or it lists producers or editors.
+    source: |
+      @behavior static hasProducer(self: Self, allAgents: Agent[], tasksWithSteps: Task$stepArtifacts[], toolsWithSlots: Tool$cliSlots[]): Verdict {
+        const id: string = self["x-ssot-id"] ?? "";
+        return allAgents.map((a) => a.can_write_artifacts ?? []).some((w) => w.includes(id)) ||
+          tasksWithSteps.map((t) => t.stepArtifacts.produces).some((p) => p.includes(id)) ||
+          toolsWithSlots.map((t) => ({ files: t.output_artifacts ?? [], view: t.cliSlots })).some((t) => t.files.includes(id) || (t.view.resolved && t.view.links.some((l) => l.artifact === id && l.direction === "write"))) ||
+          (self.producers ?? []).length > 0 ||
+          (self.editors ?? []).length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + id + "\" has no agent or tool that produces it" };
+      }
+  hasConsumer:
+    kind: invariant
+    severity: warning
+    code: artifact-dataflow
+    description: Some agent, task or tool consumes the artifact, or it lists consumers.
+    source: |
+      @behavior static hasConsumer(self: Self, allAgents: Agent[], tasksWithSteps: Task$stepArtifacts[], toolsWithSlots: Tool$cliSlots[]): Verdict {
+        const id: string = self["x-ssot-id"] ?? "";
+        return allAgents.map((a) => a.can_read_artifacts ?? []).some((r) => r.includes(id)) ||
+          tasksWithSteps.map((t) => [...(t.input_artifacts ?? []), ...t.stepArtifacts.reads]).some((r) => r.includes(id)) ||
+          toolsWithSlots.map((t) => ({ files: t.input_artifacts ?? [], view: t.cliSlots })).some((t) => t.files.includes(id) || (t.view.resolved && t.view.links.some((l) => l.artifact === id && l.direction === "read"))) ||
+          (self.consumers ?? []).length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + id + "\" has no agent or tool that consumes it" };
+      }
   consumersCanRead:
     kind: invariant
     severity: error
@@ -221,6 +256,8 @@ x-diagnostics:
     requiredValidationsAreReachable: [{ commands: [validate, lint], stage: reference, path: array }]
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
     consumersCanRead: [{ stage: lint, path: array }]
+    hasProducer: [{ stage: lint, path: as-is }]
+    hasConsumer: [{ stage: lint, path: as-is }]
     ownerListsIt: [{ stage: lint, path: as-is }]
     requiredValidationsTargetThis: [{ stage: lint, path: "parent:2" }]
     deprecatedOwnershipFields: [{ stage: lint, path: as-is }]

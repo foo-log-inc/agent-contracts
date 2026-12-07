@@ -10,6 +10,7 @@ import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolved
 import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
 import { generateOverviewFlowchart } from "../../src/renderer/overview-flowchart.js";
 import type { ResolvedRenderTarget } from "../../src/config/types.js";
+import { deriveDsl } from "../../src/ssot/index.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 const templateDir = join(fixturesDir, "templates");
@@ -31,7 +32,7 @@ afterAll(() => {
 });
 
 describe("buildGlobalContext", () => {
-  it("includes all entities and x- properties", () => {
+  it("includes all entities and x- properties", async () => {
     const ctx = buildGlobalContext(fullDsl);
     expect(ctx.system.id).toBe("full-system");
     expect(Object.keys(ctx.agents).length).toBeGreaterThan(0);
@@ -42,31 +43,31 @@ describe("buildGlobalContext", () => {
 });
 
 describe("buildPerAgentContext", () => {
-  it("builds context for agent with related tasks, artifacts, tools", () => {
+  it("builds context for agent with related tasks, artifacts, tools", async () => {
     const agent = { ...fullDsl.agents["main-architect"], id: "main-architect" };
-    const ctx = buildPerAgentContext(fullDsl, agent);
+    const ctx = buildPerAgentContext(fullDsl, agent, await deriveDsl(fullDsl));
 
     expect(ctx.agent.id).toBe("main-architect");
     expect(Object.keys(ctx.relatedArtifacts).length).toBeGreaterThan(0);
     expect(Object.keys(ctx.relatedTools).length).toBeGreaterThan(0);
   });
 
-  it("includes dsl reference in context", () => {
+  it("includes dsl reference in context", async () => {
     const agent = { ...fullDsl.agents["main-architect"], id: "main-architect" };
-    const ctx = buildPerAgentContext(fullDsl, agent);
+    const ctx = buildPerAgentContext(fullDsl, agent, await deriveDsl(fullDsl));
     expect(ctx.dsl).toBe(fullDsl);
   });
 
-  it("merges behavioral specs: Agent + Task responsibilities combined", () => {
+  it("merges behavioral specs: Agent + Task responsibilities combined", async () => {
     const agent = { ...fullDsl.agents["implementer"], id: "implementer" };
-    const ctx = buildPerAgentContext(fullDsl, agent);
+    const ctx = buildPerAgentContext(fullDsl, agent, await deriveDsl(fullDsl));
 
     expect(ctx.mergedBehavior.responsibilities.length).toBeGreaterThan(0);
     expect(ctx.mergedBehavior.execution_steps.length).toBeGreaterThan(0);
     expect(ctx.mergedBehavior.completion_criteria.length).toBeGreaterThan(0);
   });
 
-  it("preserves example field on relatedHandoffTypes entries", () => {
+  it("preserves example field on relatedHandoffTypes entries", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -90,12 +91,12 @@ describe("buildPerAgentContext", () => {
       },
     });
     const agent = { ...dsl.agents["a1"], id: "a1" };
-    const ctx = buildPerAgentContext(dsl, agent);
+    const ctx = buildPerAgentContext(dsl, agent, await deriveDsl(dsl));
     expect(ctx.relatedHandoffTypes["ht-with-ex"].example).toEqual({ x: "hello" });
     expect(ctx.relatedHandoffTypes["ht-without-ex"].example).toBeUndefined();
   });
 
-  it("extractSchemaFieldNames handles allOf schemas", () => {
+  it("extractSchemaFieldNames handles allOf schemas", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -150,13 +151,13 @@ describe("buildPerAgentContext", () => {
       },
     });
     const agent = { ...dsl.agents["a1"], id: "a1" };
-    const ctx = buildPerAgentContext(dsl, agent);
+    const ctx = buildPerAgentContext(dsl, agent, await deriveDsl(dsl));
     expect(ctx.delegatableTasks[0].invocation_payload_keys).toEqual(
       expect.arrayContaining(["from_agent", "to_agent", "payload"]),
     );
   });
 
-  it("rules merge: task rule with same id overrides agent rule", () => {
+  it("rules merge: task rule with same id overrides agent rule", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -185,7 +186,7 @@ describe("buildPerAgentContext", () => {
       },
     });
     const agent = { ...dsl.agents["a1"], id: "a1" };
-    const ctx = buildPerAgentContext(dsl, agent);
+    const ctx = buildPerAgentContext(dsl, agent, await deriveDsl(dsl));
     const r1 = ctx.mergedBehavior.rules.find((r) => r["id"] === "R1");
     expect(r1!["description"]).toBe("Task version");
     expect(r1!["severity"]).toBe("recommended");
@@ -498,7 +499,7 @@ describe("skip_empty", () => {
 });
 
 describe("generateSequenceDiagram", () => {
-  it("generates valid mermaid structure from fixture DSL", () => {
+  it("generates valid mermaid structure from fixture DSL", async () => {
     const ctx = buildWorkflowContext(fullDsl, "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
@@ -508,7 +509,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("Note over ");
   });
 
-  it("emits [R] for reads_artifact and [W] for produces_artifact", () => {
+  it("emits [R] for reads_artifact and [W] for produces_artifact", async () => {
     const ctx = buildWorkflowContext(fullDsl, "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
@@ -516,7 +517,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("[W] Change codebase");
   });
 
-  it("emits tool invocation arrows from uses_tool", () => {
+  it("emits tool invocation arrows from uses_tool", async () => {
     const ctx = buildWorkflowContext(fullDsl, "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
@@ -524,7 +525,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("Change codebase");
   });
 
-  it("emits delegation and result_handoff arrows", () => {
+  it("emits delegation and result_handoff arrows", async () => {
     const ctx = buildWorkflowContext(fullDsl, "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
@@ -532,7 +533,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("dependency-evidence");
   });
 
-  it("emits validation step with executor and target_artifact", () => {
+  it("emits validation step with executor and target_artifact", async () => {
     const ctx = buildWorkflowContext(fullDsl, "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
@@ -540,7 +541,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("[R] codebase");
   });
 
-  it("emits alt/else for decision step", () => {
+  it("emits alt/else for decision step", async () => {
     const ctx = buildWorkflowContext(fullDsl, "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
@@ -549,7 +550,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toMatch(/end/);
   });
 
-  it("groups participants into Agents, Toolchain, Artifacts boxes", () => {
+  it("groups participants into Agents, Toolchain, Artifacts boxes", async () => {
     const ctx = buildWorkflowContext(fullDsl, "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
@@ -558,7 +559,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("box rgb(255,230,210) Artifacts");
   });
 
-  it("includes description in workflow Note when present", () => {
+  it("includes description in workflow Note when present", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["build"] },
@@ -596,7 +597,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("build — Build phase summary");
   });
 
-  it("handles handoff step without task (task-less handoff)", () => {
+  it("handles handoff step without task (task-less handoff)", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["flow"] },
@@ -617,7 +618,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("notify");
   });
 
-  it("emits external_participants as actor/participant in External box", () => {
+  it("emits external_participants as actor/participant in External box", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["flow"] },
@@ -656,14 +657,14 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("user->>"); // trigger arrow
   });
 
-  it("emits opt block for retry on handoff step", () => {
+  it("emits opt block for retry on handoff step", async () => {
     const ctx = buildWorkflowContext(fullDsl, "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
     expect(output).toContain("opt Lint failures found");
     expect(output).toContain("fix implement-feature");
   });
 
-  it("emits par block for grouped steps", () => {
+  it("emits par block for grouped steps", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["audit"] },
@@ -708,7 +709,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("box rgb(255,220,220) Audit");
   });
 
-  it("emits delegate step with task and result arrows", () => {
+  it("emits delegate step with task and result arrows", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["build"] },
@@ -748,7 +749,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("[W] Write files");
   });
 
-  it("emits gate step as self-note on last from_agent", () => {
+  it("emits gate step as self-note on last from_agent", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["review"] },
@@ -788,7 +789,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("evidence-gate");
   });
 
-  it("emits retry block for delegate step", () => {
+  it("emits retry block for delegate step", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["build"] },
@@ -826,7 +827,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("fix write-code");
   });
 
-  it("emits par block for grouped delegate steps", () => {
+  it("emits par block for grouped delegate steps", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["audit"] },
@@ -871,7 +872,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("box rgb(255,220,220) Audit");
   });
 
-  it("generates sequence diagram with delegate and gate from fixture", () => {
+  it("generates sequence diagram with delegate and gate from fixture", async () => {
     const ctx = buildWorkflowContext(fullDsl, "specify");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
     expect(output).toContain("sequenceDiagram");
@@ -879,7 +880,7 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("evidence-gate-verdict");
   });
 
-  it("separates read-only agents into Audit box", () => {
+  it("separates read-only agents into Audit box", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["check"] },
@@ -914,7 +915,7 @@ describe("generateSequenceDiagram", () => {
 });
 
 describe("generateOverviewFlowchart", () => {
-  it("generates Agent/Artifact/Tool × Phase matrix tables", () => {
+  it("generates Agent/Artifact/Tool × Phase matrix tables", async () => {
     const output = generateOverviewFlowchart(fullDsl);
     expect(output).toContain("#### Agent × Phase");
     expect(output).toContain("#### Artifact × Phase");
@@ -922,7 +923,7 @@ describe("generateOverviewFlowchart", () => {
     expect(output).toContain("implement");
   });
 
-  it("shows operation types (delegate, execute, R, W, V) in cells", () => {
+  it("shows operation types (delegate, execute, R, W, V) in cells", async () => {
     const output = generateOverviewFlowchart(fullDsl);
     expect(output).toContain("delegate");
     expect(output).toContain("execute");
@@ -1146,81 +1147,81 @@ describe("guardrailCoverageMatrix helper", () => {
 });
 
 describe("expandOutputPath", () => {
-  it("expands {context.id} without entity", () => {
+  it("expands {context.id} without entity", async () => {
     const result = expandOutputPath("out/{agent.id}/file.md", "agent", "my-agent");
     expect(result).toBe("out/my-agent/file.md");
   });
 
-  it("expands {context.id} with entity", () => {
+  it("expands {context.id} with entity", async () => {
     const entity = { role_name: "architect", "x-claude-path": "backend" };
     const result = expandOutputPath("out/{agent.id}/file.md", "agent", "my-agent", entity);
     expect(result).toBe("out/my-agent/file.md");
   });
 
-  it("expands standard fields from entity", () => {
+  it("expands standard fields from entity", async () => {
     const entity = { role_name: "architect", "x-claude-path": "backend" };
     const result = expandOutputPath("{agent.role_name}/file.md", "agent", "my-agent", entity);
     expect(result).toBe("architect/file.md");
   });
 
-  it("expands x-* extension fields from entity", () => {
+  it("expands x-* extension fields from entity", async () => {
     const entity = { role_name: "architect", "x-claude-path": "packages/backend" };
     const result = expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent", entity);
     expect(result).toBe("../packages/backend/CLAUDE.md");
   });
 
-  it("leaves pattern unresolved when field is undefined", () => {
+  it("leaves pattern unresolved when field is undefined", async () => {
     const entity = { role_name: "architect" };
     const result = expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent", entity);
     expect(result).toBe("../{agent.x-claude-path}/CLAUDE.md");
   });
 
-  it("leaves pattern unresolved when entity is undefined", () => {
+  it("leaves pattern unresolved when entity is undefined", async () => {
     const result = expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent");
     expect(result).toBe("../{agent.x-claude-path}/CLAUDE.md");
   });
 
-  it("leaves pattern unresolved when field value is not a string", () => {
+  it("leaves pattern unresolved when field value is not a string", async () => {
     const entity = { "x-path": 123 };
     const result = expandOutputPath("../{agent.x-path}/CLAUDE.md", "agent", "my-agent", entity);
     expect(result).toBe("../{agent.x-path}/CLAUDE.md");
   });
 
-  it("expands multiple different fields in one pattern", () => {
+  it("expands multiple different fields in one pattern", async () => {
     const entity = { "x-claude-path": "frontend", role_name: "dev" };
     const result = expandOutputPath("{agent.x-claude-path}/{agent.role_name}/{agent.id}.md", "agent", "ui-agent", entity);
     expect(result).toBe("frontend/dev/ui-agent.md");
   });
 
-  it("works with guardrail context", () => {
+  it("works with guardrail context", async () => {
     const entity = { severity: "critical" };
     const result = expandOutputPath("guardrails/{guardrail.id}/{guardrail.severity}.md", "guardrail", "no-force-push", entity);
     expect(result).toBe("guardrails/no-force-push/critical.md");
   });
 
-  it("rejects an entity id containing a '..' segment", () => {
+  it("rejects an entity id containing a '..' segment", async () => {
     expect(() => expandOutputPath("out/agents/{agent.id}.md", "agent", "../escaped/dummy")).toThrow(
       /\{agent\.id\} of agent "\.\.\/escaped\/dummy" must not contain/,
     );
   });
 
-  it("rejects a field value containing a '..' segment", () => {
+  it("rejects a field value containing a '..' segment", async () => {
     const entity = { "x-claude-path": "packages/../../outside" };
     expect(() => expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent", entity)).toThrow(
       /\{agent\.x-claude-path\}/,
     );
   });
 
-  it("rejects a backslash-separated '..' segment", () => {
+  it("rejects a backslash-separated '..' segment", async () => {
     expect(() => expandOutputPath("out/{agent.id}.md", "agent", "..\\escaped")).toThrow(/\{agent\.id\}/);
   });
 
-  it("rejects an absolute value", () => {
+  it("rejects an absolute value", async () => {
     const entity = { "x-path": "/etc/cron.d/job" };
     expect(() => expandOutputPath("{agent.x-path}.md", "agent", "my-agent", entity)).toThrow(/\{agent\.x-path\}/);
   });
 
-  it("accepts dots that are not a '..' segment", () => {
+  it("accepts dots that are not a '..' segment", async () => {
     expect(expandOutputPath("out/{agent.id}.md", "agent", "implementer.api..v2")).toBe("out/implementer.api..v2.md");
   });
 });
@@ -1279,19 +1280,19 @@ describe("renderFromConfig dryRun", () => {
 });
 
 describe("hasUnresolvedPathVars", () => {
-  it("returns false for fully resolved path", () => {
+  it("returns false for fully resolved path", async () => {
     expect(hasUnresolvedPathVars("out/my-agent/file.md")).toBe(false);
   });
 
-  it("returns true for path with unresolved variable", () => {
+  it("returns true for path with unresolved variable", async () => {
     expect(hasUnresolvedPathVars("../{agent.x-claude-path}/CLAUDE.md")).toBe(true);
   });
 
-  it("returns true for path with multiple unresolved variables", () => {
+  it("returns true for path with multiple unresolved variables", async () => {
     expect(hasUnresolvedPathVars("{agent.x-path}/{agent.name}/file.md")).toBe(true);
   });
 
-  it("returns false for path with no braces", () => {
+  it("returns false for path with no braces", async () => {
     expect(hasUnresolvedPathVars("simple/path/file.md")).toBe(false);
   });
 });
