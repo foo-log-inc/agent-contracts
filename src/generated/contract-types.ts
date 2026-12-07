@@ -106,6 +106,15 @@ export interface SoftwareBinding {
   };
 }
 
+export interface ComponentContractSlots {
+  artifact_slots?: ArtifactSlots;
+  operations?: {
+    [key: string]: {
+      artifact_slots?: ArtifactSlots;
+    };
+  };
+}
+
 export interface AgentContractsConfig {
   dsl?: string;
   vars?: {
@@ -475,6 +484,10 @@ export type ArtifactBindingConfig = string | {
     [key: string]: string;
   };
 };
+
+export interface ArtifactSlots {
+  [key: string]: unknown;
+}
 
 export interface Check {
   matcher?: {

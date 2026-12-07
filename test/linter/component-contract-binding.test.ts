@@ -1,8 +1,7 @@
 import { resolve, join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../../src/types.js";
-import { dslOf } from "../support/dsl.js";
-import { componentContractBindingRule } from "../../src/linter/rules/component-contract-binding.js";
+import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 const reviewComponent = join(fixturesDir, "component-contracts/review-component.yaml");
@@ -15,8 +14,8 @@ function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
   });
 }
 
-describe("componentContractBindingRule", () => {
-  it("warns when component contract slots are missing from artifact_bindings", () => {
+describe("component-contract-binding (agent.tool componentSlotsAreBound)", () => {
+  it("warns when component contract slots are missing from artifact_bindings", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -35,12 +34,12 @@ describe("componentContractBindingRule", () => {
       },
     });
 
-    const diags = componentContractBindingRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "component-contract-binding");
     expect(diags.length).toBe(1);
     expect(diags[0].message).toContain("review-report");
   });
 
-  it("passes when artifact_bindings cover all component slots", () => {
+  it("passes when artifact_bindings cover all component slots", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -61,7 +60,7 @@ describe("componentContractBindingRule", () => {
       },
     });
 
-    const diags = componentContractBindingRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "component-contract-binding");
     expect(diags).toHaveLength(0);
   });
 });

@@ -30,7 +30,27 @@ relations:
   allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The slots of the component contract that the tool names. A file that cannot be read or is not of that shape gives no slots, as the lint rules do not check it.
+  componentSlots: { via: /component_contract, cardinality: one, optional: true, format: pointer, contract: agent.component-contract-slots, severity: none }
 behaviors:
+  componentSlotsAreBound:
+    kind: invariant
+    severity: warning
+    code: component-contract-binding
+    description: Every slot of the component contract (of the operation that the command of the tool names, else of the file) has an artifact_bindings entry.
+    source: |
+      @behavior static componentSlotsAreBound(self: Self, componentSlots: ComponentContractSlots | null): VerdictWithItems {
+        const command: string = self.command ?? "";
+        const ofCommand: string[] = command === "" ? ([] as string[]) : Object.keys((componentSlots?.operations ?? {})[command]?.artifact_slots ?? {});
+        const slots: string[] = ofCommand.length > 0 ? ofCommand : Object.keys(componentSlots?.artifact_slots ?? {});
+        const bound: string[] = Object.keys(self.artifact_bindings ?? {});
+        const items: VerdictItem[] = slots
+          .filter((slot) => !bound.includes(slot))
+          .map((slot) => ({ path: "/artifact_bindings", reason: "Component contract references slot \"" + slot + "\" but tool has no artifact_bindings entry for it" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
   controlArtifactsHavePathPatterns:
     kind: invariant
     severity: info
@@ -96,6 +116,7 @@ x-diagnostics:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
     controlArtifactsHavePathPatterns: [{ stage: lint, path: as-is }]
     invokersCanExecute: [{ stage: lint, path: array }]
+    componentSlotsAreBound: [{ stage: lint, path: as-is }]
   relations:
     extends: [{ commands: [validate, lint], path: as-is }]
     invokableBy: [{ commands: [validate, lint], path: array }]

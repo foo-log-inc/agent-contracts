@@ -1,4 +1,5 @@
-import { memorySource, parseYaml, type MemorySource } from "ssot-contracts";
+import { posix, relative, resolve, sep } from "node:path";
+import { directorySource, parseYaml, type SpecSource } from "ssot-contracts";
 import { parse } from "yaml";
 import { CONTRACTS } from "../generated/embedded-assets/index.js";
 
@@ -6,6 +7,11 @@ import { CONTRACTS } from "../generated/embedded-assets/index.js";
  * The source of ssot-contracts that holds the embedded Contracts (contracts/) and one document: the bindings of
  * contracts/ssot.config.yaml for the kind of the document name the document as their file. This is the one place
  * that builds a source; everything that asks ssot-contracts about a document goes through src/ssot/index.ts.
+ *
+ * The root of the source is the root of the file system, and the document is the content of a file of the working
+ * directory (a mount of one file): a file that the document names (the cli_contract and component_contract of a tool,
+ * `format: pointer` Relations) is read from the disk relative to the working directory, and an absolute path or a
+ * path outside the working directory is read as well.
  */
 
 /** The documents the Contracts describe: a DSL (and the entities of its sections), the configuration, a binding. */
@@ -32,7 +38,11 @@ export const DOCUMENT_CONTRACT: Readonly<Record<DocumentKind, string>> = {
   binding: "agent.binding",
 };
 
-const FILE = "document.yaml";
+/** The name of the file of the working directory whose content is the document (the file on the disk, if any, is not read). */
+const DOCUMENT_FILE = ".agent-contracts-document.yaml";
+
+/** Where the embedded Contracts are mounted (a directory of the root that only the mount is read from). */
+const CONTRACTS_MOUNT = ".agent-contracts-embedded/contracts";
 
 /**
  * The Contract files as documents, parsed once: the Contracts are embedded constants, and a source reads a value
@@ -105,9 +115,22 @@ export function selectsOf(kind: DocumentKind): string[] {
   return CONFIG.instances.filter((b) => belongsTo(kind, b) && b.select !== undefined).map((b) => b.select!);
 }
 
-/** A source with the embedded Contracts and `document`, bound by the Instances of `kind`. */
-export function documentSource(kind: DocumentKind, document: unknown): MemorySource {
-  const files: Record<string, unknown> = { ...CONTRACT_DOCUMENTS, [FILE]: JSON.parse(JSON.stringify(document ?? null)) };
-  const instances = CONFIG.instances.filter((b) => belongsTo(kind, b)).map((b) => ({ ...b, files: [FILE] }));
-  return memorySource({ config: { contracts: CONFIG.contracts, instances } as never, files });
+/** The embedded Contract files below their directory (contracts/), as the mount holds them. */
+const CONTRACT_MOUNT_FILES: Readonly<Record<string, unknown>> = Object.fromEntries(
+  Object.entries(CONTRACT_DOCUMENTS).map(([path, value]) => [path.slice("contracts/".length), value]),
+);
+
+/** A source with the embedded Contracts and `document` (at the working directory), bound by the Instances of `kind`. */
+export function documentSource(kind: DocumentKind, document: unknown): SpecSource {
+  const root = resolve("/");
+  const at = relative(root, process.cwd()).split(sep).join("/");
+  const file = at === "" ? DOCUMENT_FILE : posix.join(at, DOCUMENT_FILE);
+  const instances = CONFIG.instances.filter((b) => belongsTo(kind, b)).map(({ files: _files, ...b }) => ({ ...b, paths: [file] }));
+  return directorySource(root, {
+    config: { contracts: [CONTRACTS_MOUNT], instances } as never,
+    mounts: {
+      [CONTRACTS_MOUNT]: { files: CONTRACT_MOUNT_FILES },
+      [file]: { file: JSON.parse(JSON.stringify(document ?? null)) as unknown },
+    },
+  });
 }

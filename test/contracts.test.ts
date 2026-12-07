@@ -68,8 +68,9 @@ describe("contracts: every Contract resolves", () => {
       b.contract.split("@")[0],
     );
     for (const id of bound) expect(ids.has(id), id).toBe(true);
-    // The Contracts that only declare a type (their Schemas are those the bound Contracts check) have no Instance.
-    const typeOnly = ["agent.extension-usage", "agent.workflow-step-types"];
+    // The Contracts that only declare a type (their Schemas are those the bound Contracts check) and the Contract of the
+    // files that a pointer Relation names (the component contract of a tool) have no Instance.
+    const typeOnly = ["agent.component-contract-slots", "agent.extension-usage", "agent.workflow-step-types"];
     expect([...ids].filter((id) => !bound.includes(id))).toEqual(typeOnly);
   });
 });
@@ -203,6 +204,7 @@ describe("contracts: the Contract accepts what zod accepts", () => {
   });
 
   it("documentSource binds the Instances of the kind of the document only", () => {
-    expect(Object.keys(documentSource("config", {}).files())).toContain("document.yaml");
+    const bound = (documentSource("config", {}).config?.instances ?? []).map((b) => b.contract.split("@")[0]);
+    expect(bound).toEqual(["agent.config"]);
   });
 });
