@@ -4,8 +4,8 @@ agent-contracts の検査の規則（validate の構造・参照・値の検査�
 
 - 対象は 135 件の規則である。件数は「診断を出す箇所」の単位で数える（同じ code でも条件が異なる箇所は別の行）。
 - 「code」は診断の code（validate）または ruleId（lint）である。
-- 「移した先」は、判定の種類である。Schema（Contract の Schema と `x-ssot-violation` の code）、Relation（未解決の参照）、invariant（Behavior の不変条件）、TypeScript（agent-contracts の src/ のコード）のいずれかである。
-- 「名前」は、Relation・invariant の名前である。Schema の行は `schema` と記載する。1 つの規則を複数の宣言が判定する場合は `・` で並べる。
+- 「移した先」は、判定の種類である。Schema（Contract の Schema と `x-ssot-violation` の code）、Relation（未解決の参照）、invariant（Behavior の不変条件）、compose（文書の合成の宣言。contracts/ssot.config.yaml の、その Contract の文書全体の binding の `compose`）のいずれかである。
+- 「名前」は、Relation・invariant の名前である。Schema の行は `schema`、compose の行は読み替える member の位置（`from`）と記載する。1 つの規則を複数の宣言が判定する場合は `・` で並べる。
 - 1 つの判定を別の code でも出す規則（lint の規則の id で重ねて出す診断）は、判定する宣言の `x-diagnostics` に、その code の項目がある。
 - 表と Contract の一致は test/rules-mapping.test.ts が確認する。
 
@@ -16,8 +16,8 @@ agent-contracts の検査の規則（validate の構造・参照・値の検査�
 | 3 | schema-validator.ts: checkExtensionsKeys | x-extension-key-prefix | Schema | agent.dsl | schema |
 | 4 | schema-validator.ts: checkToolContractExclusivity | tool-contract-mutual-exclusion | invariant | agent.tool | oneContractReference |
 | 5 | schema-validator.ts: checkDecisionStepRoutingKey | decision-missing-routing-key | Schema | agent.workflow-step | schema |
-| 6 | schema-validator.ts: validateSchema（x-extensions） | deprecated-property | TypeScript | src/ssot/validate.ts | validateSchema |
-| 7 | schema-validator.ts: validateSchema（x-extensions-strict） | deprecated-property | TypeScript | src/ssot/validate.ts | validateSchema |
+| 6 | schema-validator.ts: validateSchema（x-extensions） | deprecated-property | compose | agent.dsl | /x-extensions |
+| 7 | schema-validator.ts: validateSchema（x-extensions-strict） | deprecated-property | compose | agent.dsl | /x-extensions-strict |
 | 8 | schema-validator.ts: validateDeclaredExtension（宣言の無い拡張） | undeclared-extension | Relation | agent.extension-usage | undeclaredStrict・undeclaredLoose |
 | 9 | schema-validator.ts: validateDeclaredExtension（scope の外） | extension-scope-mismatch | invariant | agent.extension-usage | inScope |
 | 10 | schema-validator.ts: validateDeclaredExtension（値の不適合） | extension-schema-violation | invariant | agent.extension-usage | matchesDeclaredSchema |
@@ -154,8 +154,8 @@ agent-contracts の検査の規則（validate の構造・参照・値の検査�
 | Schema | 4 |
 | Relation | 59 |
 | invariant | 70 |
-| TypeScript | 2 |
+| compose | 2 |
 | 計 | 135 |
 
-- TypeScript の 2 件（no 6・7。旧い名前 `x-extensions`・`x-extensions-strict` の読み替えと警告）は、src/ssot/validate.ts の validateSchema が行う。Contract が拡張の宣言を `extensions` の member として binding するため、member の別名は文書を binding する前に文書に適用する必要があり、Contract の宣言で表せない（ssot-contracts の binding の合成の機能 compose.rename の取り込みで Contract に移す）。
+- compose の 2 件（no 6・7。旧い名前 `x-extensions`・`x-extensions-strict` の読み替えと警告）は、contracts/ssot.config.yaml の agent.dsl の binding の `compose.rename` が宣言する（「名前」は旧い名前の位置 `from`）。旧い名前は、合成した文書を検査する時に新しい名前として読み、読み替えた member ごとに warning を報告する（位置は文書に書かれた旧い名前の位置）。
 - 1 つの判定を別の code でも出す規則（no 82・91・95・114・115・126）は、判定する宣言の `x-diagnostics` に、その code の項目がある。

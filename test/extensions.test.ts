@@ -130,12 +130,12 @@ describe("extensions: the document of every node type", () => {
     expect(await rows(dsl)).toEqual([]);
   });
 
-  it("the deprecated spellings x-extensions and x-extensions-strict are no extensions", async () => {
+  it("the deprecated spellings x-extensions and x-extensions-strict are read as extensions and extensions_strict, with a warning each", async () => {
     const dsl = document();
     dsl["x-extensions"] = { "x-old": { type: "string" } };
     dsl["x-extensions-strict"] = true;
     at(dsl, "/agents/a1")["x-old"] = "a";
-    // `extensions` and `extensions_strict` are the members that the Contracts bind: the validateSchema alias copies them, checkDocument does not.
-    expect(await rows(dsl)).toEqual([]);
+    // `x-old` is declared (by x-extensions) and used: the strict mode (x-extensions-strict) reports nothing else.
+    expect(await rows(dsl)).toEqual(["deprecated-property x-extensions (warning)", "deprecated-property x-extensions-strict (warning)"]);
   });
 });

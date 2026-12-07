@@ -1237,7 +1237,7 @@ describe("validateSchema — deprecated x-extensions aliases", () => {
     ).toBe(true);
   });
 
-  it("does not copy x-extensions when extensions is already set", async () => {
+  it("rejects a DSL that has both x-extensions and extensions (rename-conflict)", async () => {
     const data = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -1248,13 +1248,8 @@ describe("validateSchema — deprecated x-extensions aliases", () => {
         "x-from-old": { type: "string", description: "old" },
       },
     };
-    const result = await validateSchema(data);
-    expect(result.success).toBe(true);
-    expect(
-      result.diagnostics.filter((d) => d.code === "deprecated-property"),
-    ).toHaveLength(0);
-    expect(result.data?.extensions).toEqual({
-      "x-from-new": { type: "string", description: "new", required: false },
+    await expect(validateSchema(data)).rejects.toMatchObject({
+      errors: [expect.objectContaining({ code: "rename-conflict" })],
     });
   });
 });

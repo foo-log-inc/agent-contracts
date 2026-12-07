@@ -658,5 +658,69 @@
     },
     "category": "D-4",
     "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+  },
+  {
+    "input": "captured:dsl-2da4980033e3",
+    "command": "validate",
+    "kind": "exit",
+    "detail": "0 -> 1",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-2da4980033e3",
+    "command": "lint",
+    "kind": "exit",
+    "detail": "0 -> 1",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-2da4980033e3",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "actual failed",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-502205710dc7",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "actual failed",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-502205710dc7",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "actual failed",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-cc632c9e5e29",
+    "command": "validate",
+    "kind": "exit",
+    "detail": "0 -> 1",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-cc632c9e5e29",
+    "command": "lint",
+    "kind": "exit",
+    "detail": "0 -> 1",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-cc632c9e5e29",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "actual failed",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
   }
 ]

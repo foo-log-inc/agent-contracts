@@ -52,6 +52,14 @@ const DECLARED_DIFFERENCES: DeclaredDifference[] = [
 ];
 
 /**
+ * The DSLs that have both a deprecated name of a member and its new name (`x-extensions` and `extensions`,
+ * `x-extensions-strict` and `extensions_strict`). The Contracts read the deprecated names as the new names
+ * (`compose.rename` of contracts/ssot.config.yaml), which rejects such a document (rename-conflict) before any Schema is
+ * checked; zod read the document with the new name and accepted it (no row of a Schema in the baseline).
+ */
+const RENAME_CONFLICTS = ["captured:dsl-2da4980033e3", "captured:dsl-502205710dc7", "captured:dsl-cc632c9e5e29"];
+
+/**
  * The version of the DSL is a member of the Schema of agent.dsl, not a check of the reading of the file (docs/composition.md of
  * ssot-contracts): the loader before stopped at a DSL without the version 1 before zod read it (no row of a Schema in the
  * baseline), and the composition reads it, so that the Schemas report the version and every other fault of the document.
@@ -159,6 +167,7 @@ function zodPositions(input: Input): string[] {
 describe("contracts: the Contract accepts what zod accepts", () => {
   const results: Compared[] = [];
   const failedBefore: string[] = [];
+  const renameConflicts: string[] = [];
 
   it("compares every input of the baseline", async () => {
     for (const input of listInputs()) {
@@ -167,11 +176,20 @@ describe("contracts: the Contract accepts what zod accepts", () => {
         failedBefore.push(input.id);
         continue;
       }
+      if (RENAME_CONFLICTS.includes(input.id)) {
+        expect(zodPositions(input), input.id).toEqual([]);
+        await expect(violationsOf(document.kind, document.value), input.id).rejects.toMatchObject({
+          errors: [expect.objectContaining({ code: "rename-conflict" })],
+        });
+        renameConflicts.push(input.id);
+        continue;
+      }
       const violations = (await violationsOf(document.kind, document.value)).filter((v) => v.kind === "schema");
       const contract = [...new Set(violations.map((v) => position(tokensOf(v.path))))].sort();
       results.push({ input: input.id, zod: zodPositions(input), contract });
     }
     expect(results.length).toBeGreaterThan(300);
+    expect(renameConflicts.sort()).toEqual([...RENAME_CONFLICTS].sort());
   }, 600_000);
 
   it("an input that fails before the validation of the Schema has no row of a Schema in the baseline", () => {

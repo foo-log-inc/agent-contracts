@@ -703,7 +703,7 @@ Each key must start with `x-` (validated at schema level). The declaration suppo
 | `extension-required-missing` | error | Required extension missing on an in-scope entity |
 | `undeclared-extension` | warning/error | Extension not declared in `extensions` (error when `extensions_strict: true`) |
 
-> **Backward compatibility:** `x-extensions` and `x-extensions-strict` are still accepted as deprecated aliases. They produce a `deprecated-property` warning and are normalized to `extensions` / `extensions_strict` during validation.
+> **Backward compatibility:** `x-extensions` and `x-extensions-strict` are still accepted as deprecated aliases. They produce a `deprecated-property` warning and are read as `extensions` / `extensions_strict` during validation. A document that has both a deprecated name and its new name is rejected (`rename-conflict`).
 
 ---
 

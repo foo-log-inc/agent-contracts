@@ -70,11 +70,11 @@ describe("rules mapping (docs/rules-mapping.md)", () => {
 
   it("the destinations are of the four kinds and add up to the table", () => {
     const count = (kind: string): number => rows.filter((r) => r.kind === kind).length;
-    expect({ Schema: count("Schema"), Relation: count("Relation"), invariant: count("invariant"), TypeScript: count("TypeScript") }).toEqual({
+    expect({ Schema: count("Schema"), Relation: count("Relation"), invariant: count("invariant"), compose: count("compose") }).toEqual({
       Schema: 4,
       Relation: 59,
       invariant: 70,
-      TypeScript: 2,
+      compose: 2,
     });
   });
 
@@ -111,11 +111,20 @@ describe("rules mapping (docs/rules-mapping.md)", () => {
     }
   });
 
-  it("every TypeScript row names a file that reports the code of the rule", () => {
-    for (const row of rows.filter((r) => r.kind === "TypeScript")) {
-      const text = readFileSync(join(ROOT, row.contract), "utf8");
-      for (const code of row.codes) expect(text, `${row.no}`).toContain(`"${code}"`);
-      for (const name of row.names) expect(text, `${row.no}`).toContain(`function ${name}`);
+  it("every compose row is a rename of the binding of the document of its Contract, under the code of the rule", () => {
+    const config = parse(readFileSync(join(CONTRACTS_DIR, "ssot.config.yaml"), "utf8")) as {
+      instances: { contract: string; select?: string; compose?: { rename?: { from: string; code?: string }[] } }[];
+    };
+    const composeRows = rows.filter((r) => r.kind === "compose");
+    expect(composeRows.length).toBeGreaterThan(0);
+    for (const row of composeRows) {
+      const binding = config.instances.find((b) => b.select === undefined && b.contract.split("@")[0] === row.contract);
+      expect(binding, `${row.no}`).toBeDefined();
+      for (const name of row.names) {
+        const rule = binding!.compose?.rename?.find((r) => r.from === name);
+        expect(rule, `${row.no} ${name}`).toBeDefined();
+        expect(row.codes, `${row.no} ${name}`).toContain(rule!.code);
+      }
     }
   });
 });

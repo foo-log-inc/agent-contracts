@@ -7,14 +7,19 @@
  *   (no option)  write src/generated/behaviors/
  *   --check      write nothing; exit 1 when a file differs from what the Contracts generate, is missing, or is no longer generated
  */
-import { dirname, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileBehaviors, directorySource } from "ssot-contracts";
+import { parse } from "yaml";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check");
 
-const source = directorySource(root, { config: { contracts: ["contracts"], instances: [] } });
+// The bindings of contracts/ssot.config.yaml: the members that they add to the Instances (`members`) are members of
+// `self` and of the referenced values of the Behaviors, and a part of the summary of their inputs, as in a run.
+const config = parse(readFileSync(join(root, "contracts", "ssot.config.yaml"), "utf8")) as Record<string, unknown>;
+const source = directorySource(root, { config: config as never });
 const { files } = await compileBehaviors(source, { out: "src/generated/behaviors", check });
 
 const drift = files.filter((f) => f.status === "drift");

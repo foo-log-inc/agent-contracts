@@ -51,7 +51,8 @@ function behaviorsOf(contract: ContractFile): Record<string, Behavior> {
 
 describe("behaviors: the generated modules are those of the Contracts", () => {
   it("src/generated/behaviors/ is what compile-behaviors generates from contracts/ (npm run behaviors:check)", async () => {
-    const source = directorySource(ROOT, { config: { contracts: ["contracts"], instances: [] } });
+    // The bindings of contracts/ssot.config.yaml, as scripts/compile-behaviors.ts: the members they add are members of the types of the Behaviors.
+    const source = directorySource(ROOT, { config: parse(CONTRACTS["contracts/ssot.config.yaml"]) as never });
     const { files } = await compileBehaviors(source, { out: "src/generated/behaviors", check: true });
     expect(files.filter((f) => f.status !== "unchanged")).toEqual([]);
     // One module for each Contract that has an invariant or an operation to run, and the index.
