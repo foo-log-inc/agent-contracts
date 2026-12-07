@@ -32,7 +32,60 @@ relations:
   registered: { target: agent.workflow-ref, via: "", key: true, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The elements of the document that the context of the workflow reads (promptContext): the tasks with the tools and the artifacts of their steps.
+  allTasks: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [stepReferences] }
+  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allValidations: { target: agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  # The steps of the workflow, in their order, with what its context reads of each.
+  steps: { source: agent.workflow-step, relation: workflow, with: [contextReferences] }
 behaviors:
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the workflow - the workflow and the tasks of the document that it runs or whose steps name them (each with its ID); the agents (those of the tasks, then those of the steps), their tools and those of the steps of the tasks, the artifacts of the tasks and of the agents, and the validations of the steps and of the tasks, each once in that order and only when defined; and the document. A map of IDs holds the values of the document.
+    output:
+      /workflow: { instance: agent.workflow, add: { id: "{id}" } }
+      /relatedAgents: { entries: true }
+      /relatedAgents/*/value: { instance: agent.agent }
+      /relatedTasks/*: { instance: agent.task, add: { id: "{id}" } }
+      /relatedTools: { entries: true }
+      /relatedTools/*/value: { instance: agent.tool }
+      /relatedArtifacts: { entries: true }
+      /relatedArtifacts/*/value: { instance: agent.artifact }
+      /relatedValidations: { entries: true }
+      /relatedValidations/*/value: { instance: agent.validation }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, steps: WorkflowStepBase$contextReferences[], allTasks: Task$stepReferences[], allAgents: Agent[], allTools: Tool[], allArtifacts: Artifact[], allValidations: Validation[]): { workflow: string; relatedAgents: { key: string; value: string }[]; relatedTasks: string[]; relatedTools: { key: string; value: string }[]; relatedArtifacts: { key: string; value: string }[]; relatedValidations: { key: string; value: string }[]; dsl: string } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const stepTasks: string[] = steps.map((s) => s.contextReferences.tasks).flat();
+        const tasks: Task$stepReferences[] = allTasks.filter((t) => t.workflow === id || stepTasks.includes(t["x-ssot-id"] ?? ""));
+        const agentIds: string[] = [...tasks.map((t) => [t.target_agent, ...(t.allowed_from_agents ?? [])]).flat(), ...steps.map((s) => s.contextReferences.agents).flat()]
+          .reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const agents: Agent[] = agentIds.map((a) => allAgents.filter((d) => (d["x-ssot-id"] ?? "") === a)).flat();
+        const toolIds: string[] = [...agents.map((a) => a.can_execute_tools ?? []).flat(), ...tasks.map((t) => t.stepReferences.tools).flat()]
+          .reduce<string[]>((acc, t) => (acc.includes(t) ? acc : [...acc, t]), [] as string[]);
+        const artifactIds: string[] = [
+          ...tasks.map((t) => [...t.input_artifacts, ...t.stepReferences.artifacts]).flat(),
+          ...agents.map((a) => [...(a.can_read_artifacts ?? []), ...(a.can_write_artifacts ?? [])]).flat(),
+        ].reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const validationIds: string[] = [...steps.map((s) => s.contextReferences.validations).flat(), ...tasks.map((t) => t.validations ?? []).flat()]
+          .reduce<string[]>((acc, v) => (acc.includes(v) ? acc : [...acc, v]), [] as string[]);
+        const tools: string[] = allTools.map((t) => t["x-ssot-id"] ?? "");
+        const artifacts: string[] = allArtifacts.map((a) => a["x-ssot-id"] ?? "");
+        const validations: string[] = allValidations.map((v) => v["x-ssot-id"] ?? "");
+        return {
+          workflow: id,
+          relatedAgents: agents.map((a) => ({ key: a["x-ssot-id"] ?? "", value: a["x-ssot-id"] ?? "" })),
+          relatedTasks: tasks.map((t) => t["x-ssot-id"] ?? ""),
+          relatedTools: toolIds.filter((t) => tools.includes(t)).map((t) => ({ key: t, value: t })),
+          relatedArtifacts: artifactIds.filter((a) => artifacts.includes(a)).map((a) => ({ key: a, value: a })),
+          relatedValidations: validationIds.filter((v) => validations.includes(v)).map((v) => ({ key: v, value: v })),
+          dsl: "",
+        };
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

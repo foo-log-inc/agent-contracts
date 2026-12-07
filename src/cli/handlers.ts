@@ -5,7 +5,7 @@ import { resolve as pathResolve } from "node:path";
 import { access } from "node:fs/promises";
 import { stringify, parse as parseYaml } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
-import { loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../ssot/config.js";
+import { configFileOf, loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../ssot/config.js";
 import { deriveDsl, expandDefaults, resolveDsl } from "../ssot/index.js";
 import { validateSchema } from "../ssot/validate.js";
 import {
@@ -348,7 +348,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
         let renderOptions: RenderOptions | undefined;
         if (teamConfig.bindings.length > 0) {
           const loadedBindings = await loadBindings(teamConfig.bindings);
-          renderOptions = { loadedBindings, activeGuardrailPolicy: teamConfig.activeGuardrailPolicy };
+          renderOptions = { configuration: { config: configFileOf(opts.config), team: teamId, dsl: teamConfig.dsl, bindings: loadedBindings } };
         }
         const drift = await checkDriftFromConfig(schemaResult.data!, config.renders, renderOptions);
         if (drift.hasDrift) {
@@ -428,7 +428,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
     let renderOptions: RenderOptions | undefined;
     if (config.bindings.length > 0) {
       const loadedBindings = await loadBindings(config.bindings);
-      renderOptions = { loadedBindings, activeGuardrailPolicy: config.activeGuardrailPolicy };
+      renderOptions = { configuration: { config: configFileOf(opts.config), dsl: config.dsl, bindings: loadedBindings } };
     }
     const drift = await checkDriftFromConfig(schemaResult.data!, config.renders, renderOptions);
     if (drift.hasDrift) {
@@ -791,7 +791,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
         let renderOptions: RenderOptions | undefined;
         if (teamConfig.bindings.length > 0) {
           const loadedBindings = await loadBindings(teamConfig.bindings);
-          renderOptions = { loadedBindings, activeGuardrailPolicy: teamConfig.activeGuardrailPolicy };
+          renderOptions = { configuration: { config: configFileOf(opts.config), team: teamLabel, dsl: teamConfig.dsl, bindings: loadedBindings } };
         }
         if (opts.check) {
           const drift = await checkDriftFromConfig(schemaResult.data!, config.renders, renderOptions);

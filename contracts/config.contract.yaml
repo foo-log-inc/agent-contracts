@@ -4,27 +4,9 @@ typeName: AgentContractsConfig
 authority: The configuration file of agent-contracts (agent-contracts.config.yaml). Members that the Schema does not name are accepted and ignored, as the loader has always done.
 schema:
   $defs:
-    ArtifactBindingConfig:
-      oneOf:
-        - { type: string }
-        - type: object
-          required: [source]
-          properties:
-            source: { type: string }
-            mappings: { type: object, additionalProperties: { type: string } }
-    TeamConfig:
-      type: object
-      properties:
-        dsl: { type: string }
-        bindings: { type: array, items: { type: string }, default: [] }
-        vars: { type: object, additionalProperties: { type: string } }
-        paths: { type: object, additionalProperties: { type: string } }
-        active_guardrail_policy: { type: string }
-        interface_output: { type: string }
-        artifact_binding: { $ref: "#/$defs/ArtifactBindingConfig" }
     TeamConfigWithDsl:
       allOf:
-        - { $ref: "#/$defs/TeamConfig" }
+        - { $ref: "common.yaml#/$defs/TeamConfig" }
         - required: [dsl]
           x-ssot-violation: { keyword: required, message: 'Team "{key}" must specify dsl' }
   type: object
@@ -60,7 +42,7 @@ schema:
     teams:
       type: object
       properties:
-        _defaults: { $ref: "#/$defs/TeamConfig" }
+        _defaults: { $ref: "common.yaml#/$defs/TeamConfig" }
       additionalProperties: { $ref: "#/$defs/TeamConfigWithDsl" }
     audit:
       type: object
@@ -73,7 +55,7 @@ schema:
       type: object
       properties:
         exclude_patterns: { type: array, items: { type: string }, default: [] }
-    artifact_binding: { $ref: "#/$defs/ArtifactBindingConfig" }
+    artifact_binding: { $ref: "common.yaml#/$defs/ArtifactBindingConfig" }
   not:
     required: [dsl, teams]
   x-ssot-violation:

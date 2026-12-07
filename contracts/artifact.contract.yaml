@@ -57,6 +57,10 @@ relations:
   allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
   tasksWithSteps: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [stepArtifacts] }
   toolsWithSlots: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [cliSlots] }
+  # The validations, the guardrails and the guardrail policies of the document, which the context of the artifact reads (promptContext).
+  allValidations: { target: agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none }
+  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
 inverseRelations:
   validations: { source: agent.validation, relation: targetArtifact }
 behaviors:
@@ -239,6 +243,52 @@ behaviors:
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
           : { valid: false, reason: "", items: walked.items };
       }
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the artifact - the artifact (with its ID); the tools that read or write it and the validations that target it (in the order of the document); the agents that it names as its producers, consumers and editors (in its order, each once); the workflows of the tasks whose target agent can write it or whose steps produce it (in the order of the tasks, each once); its guardrails; and the document. A map of IDs holds the values of the document.
+    output:
+      /artifact: { instance: agent.artifact, add: { id: "{id}" } }
+      /relatedTools: { entries: true }
+      /relatedTools/*/value: { instance: agent.tool }
+      /relatedValidations: { entries: true }
+      /relatedValidations/*/value: { instance: agent.validation }
+      /producerAgents: { entries: true }
+      /producerAgents/*/value: { instance: agent.agent }
+      /consumerAgents: { entries: true }
+      /consumerAgents/*/value: { instance: agent.agent }
+      /editorAgents: { entries: true }
+      /editorAgents/*/value: { instance: agent.agent }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, allTools: Tool[], allValidations: Validation[], allAgents: Agent[], tasksWithSteps: Task$stepArtifacts[], allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[]): { artifact: string; relatedTools: { key: string; value: string }[]; relatedValidations: { key: string; value: string }[]; producerAgents: { key: string; value: string }[]; consumerAgents: { key: string; value: string }[]; editorAgents: { key: string; value: string }[]; createdInWorkflows: string[]; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; dsl: string } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const agents: string[] = allAgents.map((a) => a["x-ssot-id"] ?? "");
+        const tools: string[] = allTools.filter((t) => (t.input_artifacts ?? []).includes(id) || (t.output_artifacts ?? []).includes(id)).map((t) => t["x-ssot-id"] ?? "");
+        const validations: string[] = allValidations.filter((v) => v.target_artifact === id).map((v) => v["x-ssot-id"] ?? "");
+        const producers: string[] = (self.producers ?? []).filter((a) => agents.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const consumers: string[] = (self.consumers ?? []).filter((a) => agents.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const editors: string[] = (self.editors ?? []).filter((a) => agents.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const writers: string[] = allAgents.filter((a) => (a.can_write_artifacts ?? []).includes(id)).map((a) => a["x-ssot-id"] ?? "");
+        const created: string[] = tasksWithSteps.reduce<string[]>(
+          (acc, t) => (acc.includes(t.workflow) ? acc : writers.includes(t.target_agent) || t.stepArtifacts.produces.includes(id) ? [...acc, t.workflow] : acc),
+          [] as string[],
+        );
+        return {
+          artifact: id,
+          relatedTools: tools.map((t) => ({ key: t, value: t })),
+          relatedValidations: validations.map((v) => ({ key: v, value: v })),
+          producerAgents: producers.map((a) => ({ key: a, value: a })),
+          consumerAgents: consumers.map((a) => ({ key: a, value: a })),
+          editorAgents: editors.map((a) => ({ key: a, value: a })),
+          createdInWorkflows: created,
+          relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
+          dsl: "",
+        };
+      }
+  relatedGuardrails:
+    kind: operation
+    description: The guardrails of the artifact as the entries of its context.
+    sourceRef: ./prompt-context.ts#PromptContext.relatedGuardrails
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

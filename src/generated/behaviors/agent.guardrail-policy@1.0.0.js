@@ -17,11 +17,11 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
-export const COMPONENT_NAMES = ["nodeType", "requiredExtensionsPresent"];
+export const COMPONENT_NAMES = ["promptContext", "enforcement", "nodeType", "requiredExtensionsPresent"];
 // ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
 // IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
 for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
@@ -29,17 +29,124 @@ for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
     if (got !== want)
         throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
 }
+// ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
+// These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
+// statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
+function slTypeName(v) {
+    if (v === null)
+        return "null";
+    if (typeof v === "bigint")
+        return "int";
+    if (typeof v === "number")
+        return "float";
+    if (Array.isArray(v))
+        return "arr";
+    return typeof v;
+}
+void slTypeName;
+// slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
+function slBind(scope, head) {
+    if (!Object.prototype.hasOwnProperty.call(scope, head))
+        throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
+    return scope[head];
+}
+// slField — 静的 path の field walk（NULL_REF / MISSING_PROP / TYPE_MISMATCH / refOpt null 伝播）。
+function slField(op, cur, path) {
+    for (const seg of path) {
+        if (cur === null) {
+            if (op === "refOpt")
+                return null;
+            throw new ExprFailure("NULL_REF", `null intermediate at .${seg}（?. を使う）`);
+        }
+        if (typeof cur !== "object" || Array.isArray(cur))
+            throw new ExprFailure("TYPE_MISMATCH", `cannot access .${seg} on ${slTypeName(cur)}`);
+        if (!Object.prototype.hasOwnProperty.call(cur, seg))
+            throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
+        cur = cur[seg];
+    }
+    return cur;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
+function run_promptContext(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } }) };
+    const scope = input;
+    return cgp.obj([["dsl", () => ""], ["guardrail_policy", () => cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope), () => "")]]);
+}
+async function run_promptContext_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } }) };
+    const scope = input;
+    return cgp.obj([["dsl", () => ""], ["guardrail_policy", () => cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope), () => "")]]);
+}
+function run_enforcement(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "ruleGuardrailsIfAny"))
+        input = { ...input, "ruleGuardrailsIfAny": materializeAbsentOpt(input["ruleGuardrailsIfAny"], { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } }) };
+    const scope = input;
+    // ── op 'n0' (expr) ──
+    const r_n0 = conformResultToOutType("n0", cgp.foldAppend(cgp.arr([]), cgp.ref(["ruleGuardrailsIfAny"], scope), (__fa0, __fe0) => { if (cgp.cond(() => cgp.fold(false, cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.or(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e1", "x-ssot-id"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), () => ""), cgp.coalesce(() => cgp.ref(["$e0", "x-ssot-id"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), () => "")), () => cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }))), () => true, () => false) === false) {
+        cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e0"], { ...scope, "$a0": __fa0, "$e0": __fe0 })])]);
+    } }), { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }, false);
+    scope["n0"] = r_n0;
+    // ── op 'n1' (map undefined) ──
+    const over_n1 = slField("ref", slBind(input, "self"), ["rules"]);
+    if (!Array.isArray(over_n1))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n1': 'over' did not evaluate to an array");
+    const collected_n1 = [];
+    for (let mi_n1 = 0; mi_n1 < over_n1.length; mi_n1++) {
+        const el_n1 = over_n1[mi_n1];
+        const mscope_n1 = { ...scope, ["$e2"]: el_n1 };
+        collected_n1.push(cgp.foldAppend(cgp.arr([]), cgp.foldAppend(cgp.arr([]), cgp.ref(["n0"], mscope_n1), (__fa1, __fe1) => { if (cgp.cond(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e3", "x-ssot-id"], { ...mscope_n1, "$a2": __fa1, "$e3": __fe1 }), () => ""), cgp.ref(["$e2", "guardrail"], { ...mscope_n1, "$a2": __fa1, "$e3": __fe1 })), () => true, () => false) === true) {
+            cgp.arrAppend(__fa1, [cgp.arr([cgp.ref(["$e3"], { ...mscope_n1, "$a2": __fa1, "$e3": __fe1 })])]);
+        } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.obj([["action", () => cgp.ref(["$e2", "action"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })], ["allow_override", () => cgp.coalesce(() => cgp.ref(["$e2", "allow_override"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => false)], ["description", () => cgp.ref(["$e4", "description"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })], ["escalation", () => cgp.cond(() => cgp.eq(cgp.ref(["$e2", "escalation"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), null), () => null, () => cgp.obj([["condition", () => cgp.refOpt(["$e2", "escalation", "condition"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })], ["target", () => cgp.coalesce(() => cgp.refOpt(["$e2", "escalation", "target"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => "")]]))], ["guardrail_id", () => cgp.ref(["$e2", "guardrail"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })], ["override_requires", () => cgp.coalesce(() => cgp.ref(["$e2", "override_requires"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_agents", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "agents"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_artifacts", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "artifacts"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_tasks", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "tasks"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_tools", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "tools"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_workflows", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "workflows"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["severity", () => cgp.ref(["$e2", "severity"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })]])])]); }));
+    }
+    const r_n1 = conformResultToOutType("n1", collected_n1, { "arr": { "obj": { "action": "value", "allow_override": "bool", "description": "string", "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail_id": "string", "override_requires": { "arr": "string" }, "scoped_agents": { "arr": "string" }, "scoped_artifacts": { "arr": "string" }, "scoped_tasks": { "arr": "string" }, "scoped_tools": { "arr": "string" }, "scoped_workflows": { "arr": "string" }, "severity": "string" } } }, true, true);
+    scope["n1"] = r_n1;
+    return cgp.flat(cgp.ref(["n1"], scope));
+}
+async function run_enforcement_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "ruleGuardrailsIfAny"))
+        input = { ...input, "ruleGuardrailsIfAny": materializeAbsentOpt(input["ruleGuardrailsIfAny"], { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } }) };
+    const scope = input;
+    // ── op 'n0' (expr) ──
+    const r_n0 = conformResultToOutType("n0", cgp.foldAppend(cgp.arr([]), cgp.ref(["ruleGuardrailsIfAny"], scope), (__fa0, __fe0) => { if (cgp.cond(() => cgp.fold(false, cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.or(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e1", "x-ssot-id"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), () => ""), cgp.coalesce(() => cgp.ref(["$e0", "x-ssot-id"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), () => "")), () => cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }))), () => true, () => false) === false) {
+        cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e0"], { ...scope, "$a0": __fa0, "$e0": __fe0 })])]);
+    } }), { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }, false);
+    scope["n0"] = r_n0;
+    // ── op 'n1' (map undefined) ──
+    const over_n1 = slField("ref", slBind(input, "self"), ["rules"]);
+    if (!Array.isArray(over_n1))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n1': 'over' did not evaluate to an array");
+    const collected_n1 = [];
+    for (let mi_n1 = 0; mi_n1 < over_n1.length; mi_n1++) {
+        const el_n1 = over_n1[mi_n1];
+        const mscope_n1 = { ...scope, ["$e2"]: el_n1 };
+        collected_n1.push(cgp.foldAppend(cgp.arr([]), cgp.foldAppend(cgp.arr([]), cgp.ref(["n0"], mscope_n1), (__fa1, __fe1) => { if (cgp.cond(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e3", "x-ssot-id"], { ...mscope_n1, "$a2": __fa1, "$e3": __fe1 }), () => ""), cgp.ref(["$e2", "guardrail"], { ...mscope_n1, "$a2": __fa1, "$e3": __fe1 })), () => true, () => false) === true) {
+            cgp.arrAppend(__fa1, [cgp.arr([cgp.ref(["$e3"], { ...mscope_n1, "$a2": __fa1, "$e3": __fe1 })])]);
+        } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.obj([["action", () => cgp.ref(["$e2", "action"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })], ["allow_override", () => cgp.coalesce(() => cgp.ref(["$e2", "allow_override"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => false)], ["description", () => cgp.ref(["$e4", "description"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })], ["escalation", () => cgp.cond(() => cgp.eq(cgp.ref(["$e2", "escalation"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), null), () => null, () => cgp.obj([["condition", () => cgp.refOpt(["$e2", "escalation", "condition"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })], ["target", () => cgp.coalesce(() => cgp.refOpt(["$e2", "escalation", "target"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => "")]]))], ["guardrail_id", () => cgp.ref(["$e2", "guardrail"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })], ["override_requires", () => cgp.coalesce(() => cgp.ref(["$e2", "override_requires"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_agents", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "agents"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_artifacts", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "artifacts"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_tasks", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "tasks"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_tools", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "tools"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["scoped_workflows", () => cgp.coalesce(() => cgp.ref(["$e4", "scope", "workflows"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 }), () => cgp.arr([]))], ["severity", () => cgp.ref(["$e2", "severity"], { ...mscope_n1, "$a3": __fa0, "$e4": __fe0 })]])])]); }));
+    }
+    const r_n1 = conformResultToOutType("n1", collected_n1, { "arr": { "obj": { "action": "value", "allow_override": "bool", "description": "string", "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail_id": "string", "override_requires": { "arr": "string" }, "scoped_agents": { "arr": "string" }, "scoped_artifacts": { "arr": "string" }, "scoped_tasks": { "arr": "string" }, "scoped_tools": { "arr": "string" }, "scoped_workflows": { "arr": "string" }, "severity": "string" } } }, true, true);
+    scope["n1"] = r_n1;
+    return cgp.flat(cgp.ref(["n1"], scope));
+}
 function run_nodeType(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } }) };
     return "guardrail_policy";
 }
 async function run_nodeType_async(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } }) };
     return "guardrail_policy";
 }
 function run_requiredExtensionsPresent(input) {
@@ -47,7 +154,7 @@ function run_requiredExtensionsPresent(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
@@ -189,7 +296,7 @@ async function run_requiredExtensionsPresent_async(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
@@ -326,6 +433,20 @@ async function run_requiredExtensionsPresent_async(input) {
     });
     return cgp.cond(() => cgp.eq(cgp.len(cgp.ref(["n4"], scope())), cgp.numberLit(0)), () => cgp.obj([["items", () => cgp.arr([])], ["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["items", () => cgp.ref(["n4"], scope())], ["reason", () => ""], ["valid", () => false]]));
 }
+function bind_promptContext(_handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    return (input = {}) => run_promptContext({ ...input });
+}
+function bindAsync_promptContext(_handlers) {
+    return (input = {}) => run_promptContext_async({ ...input });
+}
+function bind_enforcement(_handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    return (input = {}) => run_enforcement({ ...input });
+}
+function bindAsync_enforcement(_handlers) {
+    return (input = {}) => run_enforcement_async({ ...input });
+}
 function bind_nodeType(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_nodeType({ ...input });
@@ -349,6 +470,8 @@ function bindAsync_requiredExtensionsPresent(_handlers) {
  */
 export function bind(handlers) {
     return {
+        "promptContext": bind_promptContext(handlers),
+        "enforcement": bind_enforcement(handlers),
         "nodeType": bind_nodeType(handlers),
         "requiredExtensionsPresent": bind_requiredExtensionsPresent(handlers),
     };
@@ -360,6 +483,8 @@ export function bind(handlers) {
  */
 export function bindAsync(handlers) {
     return {
+        "promptContext": bindAsync_promptContext(handlers),
+        "enforcement": bindAsync_enforcement(handlers),
         "nodeType": bindAsync_nodeType(handlers),
         "requiredExtensionsPresent": bindAsync_requiredExtensionsPresent(handlers),
     };
@@ -381,6 +506,14 @@ function typedOracle(..._operands) {
     return undefined;
 }
 void typedOracle;
+export function typedView_promptContext(_scope) {
+    const __out = { "dsl": "", "guardrail_policy": typedOracle() };
+    return __out;
+}
+export function typedView_enforcement(_scope) {
+    const __out = typedOracle();
+    return __out;
+}
 export function typedView_nodeType(_scope) {
     const __out = "guardrail_policy";
     return __out;
@@ -390,10 +523,10 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:d4d499980257e1067aa2e634d5e921090825be0369a7db89b5427153c933f1e5";
+export const digest = "sha256:0a7beb51b1e7b7bd9cd8dbe8c8189869883f23ef080c5155d91dea0d6a8a6e6a";
 export const className = "GuardrailPolicy";
-export const methods = [{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:1c0934d9f04bb67008afd35c0a0dbe83db6d76dc88a00957c7b177fc6f69bcd3"},"relations":[],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:1c0934d9f04bb67008afd35c0a0dbe83db6d76dc88a00957c7b177fc6f69bcd3"},"relations":["usedExtensions","allExtensions"],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Guardrail",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["scope",{"shape":{"kind":"object","members":[["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exemptions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}]],"extends":[]}],["State",{"kind":"value"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"GuardrailPolicy"}]],"methods":[["GuardrailPolicy.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["GuardrailPolicy.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
+export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:9d9cd4a883d2693d1d5a623c0e13cbd8ed73ea56b65ef1fe59e4b6b20c2a6c84"},"relations":[],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/promptContext"},{"method":"enforcement","behavior":"enforcement","kind":"operation","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:9d9cd4a883d2693d1d5a623c0e13cbd8ed73ea56b65ef1fe59e4b6b20c2a6c84"},"relations":["ruleGuardrailsIfAny"],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/enforcement"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:9d9cd4a883d2693d1d5a623c0e13cbd8ed73ea56b65ef1fe59e4b6b20c2a6c84"},"relations":[],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:9d9cd4a883d2693d1d5a623c0e13cbd8ed73ea56b65ef1fe59e4b6b20c2a6c84"},"relations":["usedExtensions","allExtensions"],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Guardrail",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["scope",{"shape":{"kind":"object","members":[["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exemptions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["State",{"kind":"value"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"GuardrailPolicy"}]],"methods":[["GuardrailPolicy.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["guardrail_policy",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["GuardrailPolicy.enforcement",{"params":[["self",{"kind":"ref","name":"Self"}],["ruleGuardrailsIfAny",{"kind":"array","element":{"kind":"ref","name":"Guardrail"}}]],"result":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["scoped_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":false}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}]],"extends":[]}}}],["GuardrailPolicy.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["GuardrailPolicy.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
   const classes = {};

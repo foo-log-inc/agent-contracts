@@ -1,5 +1,5 @@
 import type { Dsl } from "../../src/types.js";
-import { applyDefaults, type LintDiagnostic } from "../../src/ssot/index.js";
+import { applyDefaults, deriveDsl, type ConfigurationRun, type LintDiagnostic, type PromptContextKind } from "../../src/ssot/index.js";
 import { validateSchema, type DiagnosticMessage } from "../../src/ssot/validate.js";
 
 /**
@@ -34,4 +34,15 @@ export async function lintDiagnosticsOf(dsl: Dsl, ruleId?: string): Promise<Lint
     throw new Error(`The DSL does not pass the structure checks: ${JSON.stringify(result.diagnostics)}`);
   }
   return ruleId === undefined ? result.lint : result.lint.filter((d) => d.ruleId === ruleId);
+}
+
+/**
+ * The context of the templates of the element `id` of `kind` of a DSL (`system` for the system): the output of the
+ * operation of the Contract of the kind (deriveDsl), with the defaults of the Schemas applied to the DSL. With
+ * `configuration`, the context of the system of the render of that configuration (its bindings).
+ */
+export async function contextOf(dsl: Dsl, kind: PromptContextKind, id: string, configuration?: ConfigurationRun): Promise<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const context = (await deriveDsl(dsl, [kind], configuration)).contexts[kind]?.[kind === "system" ? "system" : id];
+  if (context === undefined) throw new Error(`The derivation of the DSL has no context of ${kind} "${id}"`);
+  return context;
 }

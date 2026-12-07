@@ -51,6 +51,14 @@ relations:
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # Every tool of the document with its effects (the operation toolEffects), from which the effects of the agent are derived.
   toolsWithEffects: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [toolEffects] }
+  # The elements of the document that the context of the agent reads (promptContext): the tasks with the Instances of their rules, escalation criteria and steps, the handoff types as the context reads them, and the validations the agent performs as the entries of the context.
+  allTasks: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [behaviorReferences] }
+  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+  allHandoffTypes: { target: agent.handoff-type, from: document, via: /handoff_types/*, key: true, cardinality: many, severity: none, with: [promptView] }
+  performedValidations: { target: agent.validation, via: /can_perform_validations, cardinality: many, severity: none, with: [promptEntry] }
+  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
 inverseRelations:
   tasks: { source: agent.task, relation: targetAgent }
   executedValidations: { source: agent.validation, relation: executorAgent }
@@ -187,6 +195,131 @@ behaviors:
           ? { valid: false, reason: "", items: [{ path: "/can_write_artifacts", reason: "Agent has mode \"read-only\" but can_write_artifacts is not empty" }] }
           : { valid: true, reason: "", items: [] as VerdictItem[] };
       }
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the agent - the agent and the tasks it receives (each with its ID); the tasks it may delegate, each with the names of the payloads of its handoffs; the artifacts it reads or writes, the tools it executes and the handoff types of its tasks and of its returns (in the order of the document), with the schema of each handoff type (the allOf combined); the handoffs it produces and consumes (each with its task, once); its effects; its behavior merged with that of the tasks it receives (a rule of a task replaces the rule of the same ID); its guardrails; the validations it performs; and the document. A map of IDs holds the values of the document.
+    output:
+      /agent: { instance: agent.agent, add: { id: "{id}" } }
+      /tasks/*: { instance: agent.task, add: { id: "{id}" } }
+      /receivableTasks/*: { instance: agent.task, add: { id: "{id}" } }
+      /relatedArtifacts: { entries: true }
+      /relatedArtifacts/*/value: { instance: agent.artifact }
+      /relatedTools: { entries: true }
+      /relatedTools/*/value: { instance: agent.tool }
+      /relatedHandoffTypes: { entries: true }
+      /relatedHandoffTypes/*/value: { instance: agent.handoff-type }
+      /resolvedHandoffTypes: { entries: true }
+      /mergedBehavior/rules/*: { instance: agent.rule }
+      /mergedBehavior/escalation_criteria/*: { instance: agent.escalation-criterion }
+      /mergedBehavior/execution_steps/*: { instance: agent.execution-step }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, allTasks: Task$behaviorReferences[], allArtifacts: Artifact[], allTools: Tool[], allHandoffTypes: HandoffType$promptView[], toolsWithEffects: Tool$toolEffects[], performedValidations: Validation$promptEntry[], allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[]): {
+        agent: string;
+        tasks: string[];
+        receivableTasks: string[];
+        delegatableTasks: { id: string; description: string; target_agent: string; workflow: string; input_artifacts: string[]; invocation_handoff: string; invocation_payload_keys: string[]; result_handoff: string; result_payload_keys: string[]; model_class?: string | null }[];
+        relatedArtifacts: { key: string; value: string }[];
+        relatedTools: { key: string; value: string }[];
+        relatedHandoffTypes: { key: string; value: string }[];
+        resolvedHandoffTypes: { key: string; value: WireValue }[];
+        producerHandoffs: { handoffId: string; role: string; taskId?: string | null; description?: string | null; resolvedSchema: WireValue; fields: { name: string; type: string; required: boolean; enum?: string | null }[] }[];
+        consumerHandoffs: { handoffId: string; role: string; taskId?: string | null; description?: string | null; resolvedSchema: WireValue; fields: { name: string; type: string; required: boolean; enum?: string | null }[] }[];
+        effectiveEffects: { derived: string[]; override?: string[] | null; effective: string[] };
+        mergedBehavior: { responsibilities: string[]; constraints: string[]; rules: string[]; anti_patterns: string[]; escalation_criteria: string[]; execution_steps: string[]; completion_criteria: string[] };
+        relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[];
+        relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[];
+        dsl: string;
+      } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const receivable: Task$behaviorReferences[] = allTasks.filter((t) => t.target_agent === id);
+        const delegatable: Task$behaviorReferences[] = allTasks.filter((t) => (t.allowed_from_agents ?? []).includes(id));
+        const delegatableTasks: { id: string; description: string; target_agent: string; workflow: string; input_artifacts: string[]; invocation_handoff: string; invocation_payload_keys: string[]; result_handoff: string; result_payload_keys: string[]; model_class?: string | null }[] = delegatable.map((t) => ({
+          id: t["x-ssot-id"] ?? "",
+          description: t.description,
+          target_agent: t.target_agent,
+          workflow: t.workflow,
+          input_artifacts: t.input_artifacts,
+          invocation_handoff: t.invocation_handoff,
+          invocation_payload_keys: allHandoffTypes.filter((h) => (h["x-ssot-id"] ?? "") === t.invocation_handoff).map((h) => h.promptView.payloadKeys).flat(),
+          result_handoff: t.result_handoff,
+          result_payload_keys: allHandoffTypes.filter((h) => (h["x-ssot-id"] ?? "") === t.result_handoff).map((h) => h.promptView.payloadKeys).flat(),
+          model_class: t.model_class,
+        }));
+        const accessible: string[] = [...(self.can_read_artifacts ?? []), ...(self.can_write_artifacts ?? [])];
+        const executable: string[] = self.can_execute_tools ?? [];
+        const kinds: string[] = [
+          ...(self.can_return_handoffs ?? []),
+          ...receivable.map((t) => [t.invocation_handoff, t.result_handoff]).flat(),
+          ...delegatable.map((t) => [t.invocation_handoff, t.result_handoff]).flat(),
+        ];
+        const handoffTypes: HandoffType$promptView[] = allHandoffTypes.filter((h) => kinds.includes(h["x-ssot-id"] ?? ""));
+        // The roles of the handoffs: those of the tasks it receives, then those of the tasks it may delegate, then those it returns (without a task, an empty taskId).
+        const roles: { handoffId: string; role: string; taskId: string }[] = [
+          ...receivable.map((t) => [{ handoffId: t.invocation_handoff, role: "consumer", taskId: t["x-ssot-id"] ?? "" }, { handoffId: t.result_handoff, role: "producer", taskId: t["x-ssot-id"] ?? "" }]).flat(),
+          ...delegatable.map((t) => [{ handoffId: t.invocation_handoff, role: "producer", taskId: t["x-ssot-id"] ?? "" }, { handoffId: t.result_handoff, role: "consumer", taskId: t["x-ssot-id"] ?? "" }]).flat(),
+          ...(self.can_return_handoffs ?? []).map((h) => ({ handoffId: h, role: "producer", taskId: "" })),
+        ];
+        const unique: { handoffId: string; role: string; taskId: string }[] = roles.reduce<{ handoffId: string; role: string; taskId: string }[]>(
+          (acc, r) => (acc.some((x) => x.handoffId === r.handoffId && x.role === r.role && x.taskId === r.taskId) ? acc : [...acc, r]),
+          [] as { handoffId: string; role: string; taskId: string }[],
+        );
+        const views: { handoffId: string; role: string; taskId?: string | null; description?: string | null; resolvedSchema: WireValue; fields: { name: string; type: string; required: boolean; enum?: string | null }[] }[] = unique
+          .map((r) => allHandoffTypes.filter((h) => (h["x-ssot-id"] ?? "") === r.handoffId).map((h) => ({
+            handoffId: r.handoffId,
+            role: r.role,
+            taskId: r.taskId === "" ? null : r.taskId,
+            description: h.promptView.description,
+            resolvedSchema: h.promptView.resolvedSchema,
+            fields: h.promptView.fields,
+          })))
+          .flat();
+        const effects: { agent: string; derived: string[]; override?: string[] | null; effective: string[] } = this.effectiveEffects(self, toolsWithEffects);
+        // The rules of the agent, then those of each task it receives: a rule of a task replaces the first rule of the same ID that is there before the task, else it is added.
+        const agentRules: { ref: string; id: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "agents." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
+        const rules: { ref: string; id: string }[] = receivable.reduce<{ ref: string; id: string }[]>(
+          (result, t) => t.behaviorReferences.rules.reduce<{ ref: string; id: string }[]>(
+            (acc, rule) => (result.map((r) => r.id).includes(rule.id)
+              ? acc.reduce<{ done: boolean; out: { ref: string; id: string }[] }>(
+                (z, r) => (!z.done && r.id === rule.id ? { done: true, out: [...z.out, rule] } : { done: z.done, out: [...z.out, r] }),
+                { done: false, out: [] as { ref: string; id: string }[] },
+              ).out
+              : [...acc, rule]),
+            result,
+          ),
+          agentRules,
+        );
+        const agentEscalation: string[] = (self.escalation_criteria ?? []).reduce<string[]>((acc, e) => [...acc, "agents." + id + "." + String(acc.length as Int)], [] as string[]);
+        return {
+          agent: id,
+          tasks: receivable.map((t) => t["x-ssot-id"] ?? ""),
+          receivableTasks: receivable.map((t) => t["x-ssot-id"] ?? ""),
+          delegatableTasks: delegatableTasks,
+          relatedArtifacts: allArtifacts.filter((a) => accessible.includes(a["x-ssot-id"] ?? "")).map((a) => ({ key: a["x-ssot-id"] ?? "", value: a["x-ssot-id"] ?? "" })),
+          relatedTools: allTools.filter((t) => executable.includes(t["x-ssot-id"] ?? "")).map((t) => ({ key: t["x-ssot-id"] ?? "", value: t["x-ssot-id"] ?? "" })),
+          relatedHandoffTypes: handoffTypes.map((h) => ({ key: h["x-ssot-id"] ?? "", value: h["x-ssot-id"] ?? "" })),
+          resolvedHandoffTypes: handoffTypes.map((h) => ({ key: h["x-ssot-id"] ?? "", value: h.promptView.resolvedSchema })),
+          producerHandoffs: views.filter((v) => v.role === "producer"),
+          consumerHandoffs: views.filter((v) => v.role === "consumer"),
+          effectiveEffects: { derived: effects.derived, override: effects.override, effective: effects.effective },
+          mergedBehavior: {
+            responsibilities: [...(self.responsibilities ?? []), ...receivable.map((t) => t.responsibilities ?? []).flat()],
+            constraints: [...(self.constraints ?? []), ...receivable.map((t) => t.constraints ?? []).flat()],
+            rules: rules.map((r) => r.ref),
+            anti_patterns: [...(self.anti_patterns ?? []), ...receivable.map((t) => t.anti_patterns ?? []).flat()],
+            escalation_criteria: [...agentEscalation, ...receivable.map((t) => t.behaviorReferences.escalationCriteria).flat()],
+            execution_steps: receivable.map((t) => t.behaviorReferences.executionSteps).flat(),
+            completion_criteria: receivable.map((t) => t.completion_criteria ?? []).flat(),
+          },
+          relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
+          relatedValidations: performedValidations.map((v) => v.promptEntry),
+          dsl: "",
+        };
+      }
+  relatedGuardrails:
+    kind: operation
+    description: The guardrails of the agent as the entries of its context.
+    sourceRef: ./prompt-context.ts#PromptContext.relatedGuardrails
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

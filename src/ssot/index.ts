@@ -2,7 +2,8 @@ import { generate, loadInstances, resolve, ResolveError, validate, type ErrorEnt
 import { orderByContract } from "./order.js";
 import { compiledBehaviors } from "../generated/behaviors/index.js";
 import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
-import { absolutePath, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, rootPath, type DocumentKind } from "./source.js";
+import { absolutePath, configurationSource, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, rootPath, type DocumentKind } from "./source.js";
+import type { ContextType } from "../types.js";
 
 /**
  * The route to ssot-contracts: the files of src/ssot/ are the only ones that import it (the render runtime has its
@@ -268,31 +269,93 @@ export interface SlotLink {
 export interface DslDerivation {
   agentEffects: Record<string, EffectiveEffects>;
   toolSlots: Record<string, SlotLink[]>;
+  /**
+   * The context of the templates of each element of the kinds that `deriveDsl` was asked for (the operation
+   * promptContext of the Contract of the kind), by the ID of the element; the context of the system by `system`.
+   */
+  contexts: Partial<Record<PromptContextKind, Record<string, Record<string, unknown>>>>;
 }
 
-const AGENT_OUTPUT = ".agent-contracts-embedded/out/agents.json";
-const TOOL_OUTPUT = ".agent-contracts-embedded/out/tools.json";
+/** The kinds of the contexts of the templates that the Contracts derive from a DSL: the context types of the renders but the navigation index. */
+export type PromptContextKind = Exclude<ContextType, "navigation_index">;
+
+/** The Contract of each kind of context; the member of the context that holds the element (with its ID) has the name of the kind. */
+const PROMPT_CONTEXT_CONTRACTS: Readonly<Record<PromptContextKind, string>> = {
+  agent: "agent.agent",
+  task: "agent.task",
+  artifact: "agent.artifact",
+  tool: "agent.tool",
+  validation: "agent.validation",
+  handoff_type: "agent.handoff-type",
+  workflow: "agent.workflow",
+  policy: "agent.policy",
+  guardrail: "agent.guardrail",
+  guardrail_policy: "agent.guardrail-policy",
+  system: "agent.system",
+};
 
 /**
- * The derivation of `dsl` (a DSL with the defaults applied, as validateSchema returns it): the outputs of the
- * operations, which `generate` returns without writing them (`content`). The files that the tools name are read
- * relative to the working directory, as validate reads them.
+ * The configuration of a render of the context of the system with bindings: the configuration file (`config`), the
+ * team of a configuration with several teams (`team`), the file of the DSL that is derived (`dsl`, the DSL that the
+ * configuration or the team names) and the binding files that it names as they were read (loadBindings).
  */
-export async function deriveDsl(dsl: unknown): Promise<DslDerivation> {
-  const source = operationSource(dsl, [
-    { contract: "agent.agent@1.0.0", operation: "effectiveEffects", output: AGENT_OUTPUT },
-    { contract: "agent.tool@1.0.0", operation: "cliSlots", output: TOOL_OUTPUT },
-  ]);
+export interface ConfigurationRun {
+  config: string;
+  team?: string;
+  dsl: string;
+  bindings: readonly { filePath: string; binding: unknown }[];
+}
+
+const OUTPUTS = ".agent-contracts-embedded/out";
+const AGENT_OUTPUT = `${OUTPUTS}/agents.json`;
+const TOOL_OUTPUT = `${OUTPUTS}/tools.json`;
+const SYSTEM_OUTPUT = `${OUTPUTS}/context-system-configuration.json`;
+const contextOutput = (kind: PromptContextKind): string => `${OUTPUTS}/context-${kind}.json`;
+
+/** The outputs of a run of `generate` with the `content` option (nothing is written), each read by its path as a JSON value. */
+async function contentsOf(source: SpecSource): Promise<(path: string) => unknown> {
   const report = await generate(source, { content: true }, { behaviors: compiledBehaviors });
-  const contentOf = (path: string): unknown => {
+  return (path) => {
     const file = report.files.find((f) => f.path === path);
     if (file?.content === undefined) throw new Error(`generate returned no content for ${path}`);
     return JSON.parse(file.content) as unknown;
   };
+}
+
+/**
+ * The derivation of `dsl` (a DSL with the defaults applied, as validateSchema returns it): the outputs of the
+ * operations, which `generate` returns without writing them (`content`), with the contexts of the kinds `contexts`.
+ * The files that the tools name are read relative to the working directory, as validate reads them. With
+ * `configuration`, the context of the system is that of the configuration or of its team (the operation systemContext
+ * of agent.team): with its bindings and the enforcement of its active guardrail policy.
+ */
+export async function deriveDsl(dsl: unknown, contexts: readonly PromptContextKind[] = [], configuration?: ConfigurationRun): Promise<DslDerivation> {
+  const kinds = [...new Set(contexts)];
+  const ofDsl = configuration === undefined ? kinds : kinds.filter((kind) => kind !== "system");
+  const contentOf = await contentsOf(operationSource(dsl, [
+    { contract: "agent.agent@1.0.0", operation: "effectiveEffects", output: AGENT_OUTPUT },
+    { contract: "agent.tool@1.0.0", operation: "cliSlots", output: TOOL_OUTPUT },
+    ...ofDsl.map((kind) => ({ contract: `${PROMPT_CONTEXT_CONTRACTS[kind]}@1.0.0`, operation: "promptContext", output: contextOutput(kind) })),
+  ]));
   const agents = contentOf(AGENT_OUTPUT) as ({ agent: string } & EffectiveEffects)[];
   const tools = contentOf(TOOL_OUTPUT) as { tool: string; links: SlotLink[] }[];
+  const derived: DslDerivation["contexts"] = {};
+  for (const kind of ofDsl) {
+    const outputs = contentOf(contextOutput(kind)) as Record<string, unknown>[];
+    // The element of a context is the value of the document with its ID added (`add: { id }`), but the system, which is one.
+    derived[kind] = Object.fromEntries(outputs.map((context) => [kind === "system" ? "system" : String((context[kind] as { id: unknown }).id), context]));
+  }
+  if (configuration !== undefined && kinds.includes("system")) {
+    const { config, team, bindings } = configuration;
+    const run = { config, team, dsl: { path: configuration.dsl, value: dsl }, bindings: bindings.map((b) => ({ path: b.filePath, value: b.binding })) };
+    const ofConfiguration = await contentsOf(configurationSource(run, SYSTEM_OUTPUT));
+    const system = ofConfiguration(SYSTEM_OUTPUT) as Record<string, unknown>;
+    if (system["system"] === undefined) throw new Error(`The configuration ${config}${team === undefined ? "" : ` (team ${team})`} does not name the DSL ${configuration.dsl}`);
+    derived.system = { system };
+  }
   return {
     agentEffects: Object.fromEntries(agents.map(({ agent, ...effects }) => [agent, effects])),
     toolSlots: Object.fromEntries(tools.map((t) => [t.tool, t.links])),
+    contexts: derived,
   };
 }

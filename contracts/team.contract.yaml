@@ -1,0 +1,47 @@
+id: agent.team
+version: 1.0.0
+typeName: ConfigTeam
+authority: What names the DSL, the binding files and the active guardrail policy of a render - a configuration with one team (the configuration as a whole), or a team of a configuration with several teams (a member of `teams`, with the members it takes from `_defaults`). The configuration is checked by agent.config; it is an Instance of this Contract only in the run of the render of the context of the system (src/ssot/source.ts).
+schema: { $ref: "common.yaml#/$defs/TeamConfig" }
+relations:
+  dslDocument: { target: agent.dsl, via: /dsl, match: file, cardinality: one, optional: true, severity: none }
+  bindingFiles: { target: agent.binding-guardrails, via: /bindings, match: file, cardinality: many, severity: none }
+  activePolicy: { target: agent.guardrail-policy, via: /active_guardrail_policy, cardinality: one, optional: true, severity: none, with: [enforcement] }
+behaviors:
+  systemContext:
+    kind: operation
+    description: The context of the templates rendered for the system with the bindings of the configuration or the team - the system section and the document of its DSL, its bindings and the enforcement of its active guardrail policy.
+    output:
+      /system: { relation: dslDocument, at: /system }
+      /dsl: { relation: dslDocument }
+      /bindings: { relation: bindingFiles }
+    source: |
+      @behavior static systemContext(self: Self, dslDocument: Dsl | null, bindingFiles: BindingGuardrails[], activePolicy: GuardrailPolicy$enforcement | null): { system?: string | null; dsl?: string | null; bindings?: string | null; guardrailEnforcement?: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] | null } {
+        const bound: boolean = dslDocument !== null && (self.bindings ?? []).length > 0;
+        // The type of the matcher of each check of the bindings that has one, in the order of the bindings and of their checks: the last one of a guardrail is its trigger.
+        const triggers: { guardrail: string; type: string }[] = bindingFiles
+          .map((b) => Object.keys(b.guardrail_impl ?? {}).map((g) => ((b.guardrail_impl ?? {})[g]?.checks ?? []).map((c) => ({ guardrail: g, type: c.matcher?.type ?? "" }))).flat())
+          .flat()
+          .filter((t) => t.type !== "");
+        const entries: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] = (activePolicy === null ? [] : activePolicy.enforcement).map((e) => ({
+          guardrail_id: e.guardrail_id,
+          description: e.description,
+          severity: e.severity,
+          action: e.action,
+          scoped_agents: e.scoped_agents,
+          scoped_tasks: e.scoped_tasks,
+          scoped_workflows: e.scoped_workflows,
+          scoped_tools: e.scoped_tools,
+          scoped_artifacts: e.scoped_artifacts,
+          allow_override: e.allow_override,
+          override_requires: e.override_requires,
+          trigger: triggers.reduce<string | null>((acc, t) => (t.guardrail === e.guardrail_id ? t.type : acc), null),
+          escalation: e.escalation,
+        }));
+        return {
+          system: dslDocument === null ? null : "system",
+          dsl: dslDocument === null ? null : "dsl",
+          bindings: bound ? "bindings" : null,
+          guardrailEnforcement: bound && activePolicy !== null ? entries : null,
+        };
+      }

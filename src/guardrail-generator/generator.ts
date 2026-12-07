@@ -14,13 +14,12 @@ import { resolveChecks } from "./resolve-checks.js";
 import { resolveBindingTargetPath } from "./resolve-paths.js";
 import {
   buildEntityContext,
-  buildSystemContext,
+  contextKindsOf,
   getDslSection,
   filterIds,
   expandOutputPath,
   hasUnresolvedPathVars,
 } from "../renderer/index.js";
-import { buildNavigationIndex } from "../navigation-index/index.js";
 import { deriveDsl, type DslDerivation } from "../ssot/index.js";
 import { renderText, renderTemplate, RENDERERS } from "../render-runtime/index.js";
 
@@ -321,9 +320,10 @@ export async function generateGuardrails(
   options: GenerateGuardrailsOptions,
 ): Promise<GenerateResult> {
   const { dsl, config, loadedBindings, filterBindings, dryRun } = options;
-  // The derivation of the DSL (deriveDsl) that the prompt contexts and the navigation index read, made once when a render needs it.
+  // The derivation of the DSL (deriveDsl) that the prompt contexts of the renders of the bindings and the navigation index read, made once when a render needs it.
   let derivation: DslDerivation | undefined;
-  const derivationOf = async (): Promise<DslDerivation> => (derivation ??= await deriveDsl(dsl));
+  const derivationOf = async (): Promise<DslDerivation> =>
+    (derivation ??= await deriveDsl(dsl, contextKindsOf(loadedBindings.flatMap((lb) => (lb.binding.renders ?? []).map((r) => ({ context: r.context as ContextType }))))));
   const outputFiles: string[] = [];
   const diagnostics: GenerateDiagnostic[] = [];
 
@@ -596,10 +596,7 @@ export async function generateGuardrails(
       const context = renderTarget.context as ContextType;
 
       if (context === "system" || context === "navigation_index") {
-        const baseCtx =
-          context === "system"
-            ? buildSystemContext(dsl)
-            : buildNavigationIndex(dsl, await derivationOf());
+        const baseCtx = buildEntityContext(dsl, context, context, await derivationOf());
         const mergedCtx = { ...baseCtx, vars, paths, binding, resolved_checks: checkResult.resolved };
         const rendered = renderTemplate(templateContent, mergedCtx);
 

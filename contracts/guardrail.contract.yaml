@@ -64,6 +64,16 @@ behaviors:
           ? { valid: true, reason: "" }
           : { valid: false, reason: "Guardrail \"" + (self["x-ssot-id"] ?? "") + "\" is not referenced by any policy rule in guardrail_policies" };
       }
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the guardrail - the guardrail (with its ID) and the document.
+    output:
+      /guardrail: { instance: agent.guardrail, add: { id: "{id}" } }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self): { guardrail: string; dsl: string } {
+        return { guardrail: self["x-ssot-id"] ?? "", dsl: "" };
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

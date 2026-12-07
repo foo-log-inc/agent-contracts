@@ -108,7 +108,61 @@ relations:
     message: 'Reference "{value}" not found in handoff_types'
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The workflow of the step, and what the context of the workflow reads of the step when it is defined (contextReferences; an unresolved reference is reported by the Relations above).
+  workflow: { target: agent.workflow, via: /x-ssot-workflow, cardinality: one, severity: none }
+  contextTask:
+    target: agent.task
+    via: /task
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { required: [type], properties: { type: { enum: [delegate, handoff] } } } }
+  contextFixTask:
+    target: agent.task
+    via: /retry/fix_task
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { anyOf: [{ required: [type], properties: { type: { const: delegate } } }, { required: [type, task], properties: { type: { const: handoff }, task: { minLength: 1 } } }] } }
+  contextRevalidateTask:
+    target: agent.task
+    via: /retry/revalidate_task
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { anyOf: [{ required: [type], properties: { type: { const: delegate } } }, { required: [type, task], properties: { type: { const: handoff }, task: { minLength: 1 } } }] } }
+  contextFromAgent:
+    target: agent.agent
+    via: /from_agent
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { required: [type], properties: { type: { enum: [delegate, handoff] } } } }
+  contextValidation:
+    target: agent.validation
+    via: /validation
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { required: [type], properties: { type: { const: validation } } } }
 behaviors:
+  contextReferences:
+    kind: operation
+    description: What the context of the workflow reads of the step - the tasks it names (its task, and the fix and revalidate tasks of its retry), the agent it names (the agent it delegates from, or the agent that executes its validation) and its validation; each only when it is defined.
+    source: |
+      @behavior static contextReferences(self: Self, contextTask: Task | null, contextFixTask: Task | null, contextRevalidateTask: Task | null, contextFromAgent: Agent | null, contextValidation: Validation | null): { tasks: string[]; agents: string[]; validations: string[] } {
+        const task: string = contextTask === null ? "" : (contextTask["x-ssot-id"] ?? "");
+        const fix: string = contextFixTask === null ? "" : (contextFixTask["x-ssot-id"] ?? "");
+        const revalidate: string = contextRevalidateTask === null ? "" : (contextRevalidateTask["x-ssot-id"] ?? "");
+        const from: string = contextFromAgent === null ? "" : (contextFromAgent["x-ssot-id"] ?? "");
+        const validation: string = contextValidation === null ? "" : (contextValidation["x-ssot-id"] ?? "");
+        const executor: string = contextValidation === null ? "" : contextValidation.executor_type === "agent" ? (contextValidation.executor ?? "") : "";
+        return {
+          tasks: [task, fix, revalidate].filter((t) => t !== ""),
+          agents: [from, executor].filter((a) => a !== ""),
+          validations: [validation].filter((v) => v !== ""),
+        };
+      }
   decisionOnHasRoutingKey:
     kind: invariant
     severity: warning

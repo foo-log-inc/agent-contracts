@@ -21,7 +21,7 @@ import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResult
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
-export const COMPONENT_NAMES = ["nodeType", "requiredExtensionsPresent"];
+export const COMPONENT_NAMES = ["promptContext", "nodeType", "requiredExtensionsPresent"];
 // ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
 // IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
 for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
@@ -30,16 +30,30 @@ for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
         throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
 }
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
+function run_promptContext(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } }, "x-ssot-id": "string" } }) };
+    const scope = input;
+    return cgp.obj([["dsl", () => ""], ["policy", () => cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope), () => "")]]);
+}
+async function run_promptContext_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } }, "x-ssot-id": "string" } }) };
+    const scope = input;
+    return cgp.obj([["dsl", () => ""], ["policy", () => cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope), () => "")]]);
+}
 function run_nodeType(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } }, "x-ssot-id": "string" } }) };
     return "policy";
 }
 async function run_nodeType_async(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } }, "x-ssot-id": "string" } }) };
     return "policy";
 }
 function run_requiredExtensionsPresent(input) {
@@ -47,7 +61,7 @@ function run_requiredExtensionsPresent(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
@@ -189,7 +203,7 @@ async function run_requiredExtensionsPresent_async(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
@@ -326,6 +340,13 @@ async function run_requiredExtensionsPresent_async(input) {
     });
     return cgp.cond(() => cgp.eq(cgp.len(cgp.ref(["n4"], scope())), cgp.numberLit(0)), () => cgp.obj([["items", () => cgp.arr([])], ["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["items", () => cgp.ref(["n4"], scope())], ["reason", () => ""], ["valid", () => false]]));
 }
+function bind_promptContext(_handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    return (input = {}) => run_promptContext({ ...input });
+}
+function bindAsync_promptContext(_handlers) {
+    return (input = {}) => run_promptContext_async({ ...input });
+}
 function bind_nodeType(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_nodeType({ ...input });
@@ -349,6 +370,7 @@ function bindAsync_requiredExtensionsPresent(_handlers) {
  */
 export function bind(handlers) {
     return {
+        "promptContext": bind_promptContext(handlers),
         "nodeType": bind_nodeType(handlers),
         "requiredExtensionsPresent": bind_requiredExtensionsPresent(handlers),
     };
@@ -360,6 +382,7 @@ export function bind(handlers) {
  */
 export function bindAsync(handlers) {
     return {
+        "promptContext": bindAsync_promptContext(handlers),
         "nodeType": bindAsync_nodeType(handlers),
         "requiredExtensionsPresent": bindAsync_requiredExtensionsPresent(handlers),
     };
@@ -381,6 +404,10 @@ function typedOracle(..._operands) {
     return undefined;
 }
 void typedOracle;
+export function typedView_promptContext(_scope) {
+    const __out = { "dsl": "", "policy": typedOracle() };
+    return __out;
+}
 export function typedView_nodeType(_scope) {
     const __out = "policy";
     return __out;
@@ -390,10 +417,10 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:f88ab7b2983ff528e3fd9c1eb3374b38cfa8aa0b6f5d2f5b4b56a078cf4058c8";
+export const digest = "sha256:f52f8999a7cca66432df74ba74918f7bba8cab40646e0a91c840a3dd62d28fbe";
 export const className = "Policy";
-export const methods = [{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.policy","version":"1.0.0","digest":"sha256:783f1705d6a6a8dc18108640680b3658d25d1f7e7d51d0867475878c1957d4bb"},"relations":[],"path":"contracts/policy.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.policy","version":"1.0.0","digest":"sha256:783f1705d6a6a8dc18108640680b3658d25d1f7e7d51d0867475878c1957d4bb"},"relations":["usedExtensions","allExtensions"],"path":"contracts/policy.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Policy",{"kind":"object","members":[["when",{"shape":{"kind":"object","members":[["artifact_type",{"shape":{"kind":"value"},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}],["requires_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"Policy"}]],"methods":[["Policy.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["Policy.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
+export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.policy","version":"1.0.0","digest":"sha256:9e1b2309004b5f12d9e04c804b28689c56d035169c37880ff1174f70c7bcd88b"},"relations":[],"path":"contracts/policy.contract.yaml#/behaviors/promptContext"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.policy","version":"1.0.0","digest":"sha256:9e1b2309004b5f12d9e04c804b28689c56d035169c37880ff1174f70c7bcd88b"},"relations":[],"path":"contracts/policy.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.policy","version":"1.0.0","digest":"sha256:9e1b2309004b5f12d9e04c804b28689c56d035169c37880ff1174f70c7bcd88b"},"relations":["usedExtensions","allExtensions"],"path":"contracts/policy.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Policy",{"kind":"object","members":[["when",{"shape":{"kind":"object","members":[["artifact_type",{"shape":{"kind":"value"},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}],["requires_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"Policy"}]],"methods":[["Policy.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["policy",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["Policy.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["Policy.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
   const classes = {};

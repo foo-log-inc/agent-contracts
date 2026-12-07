@@ -1,5 +1,4 @@
 import type { Dsl } from "../types.js";
-import { buildWorkflowContext } from "./context.js";
 
 interface PhaseOps {
   agentOps: Map<string, Set<string>>;
@@ -8,7 +7,6 @@ interface PhaseOps {
 }
 
 function collectPhaseOps(dsl: Dsl, wfId: string): PhaseOps {
-  const ctx = buildWorkflowContext(dsl, wfId);
   const wf = dsl.workflow[wfId];
   const agentOps = new Map<string, Set<string>>();
   const artifactOps = new Map<string, Set<string>>();
@@ -19,7 +17,8 @@ function collectPhaseOps(dsl: Dsl, wfId: string): PhaseOps {
     map.get(id)!.add(op);
   }
 
-  const taskMap = new Map(ctx.relatedTasks.map((t) => [t.id, t]));
+  // The steps name their tasks by their IDs: those of the document.
+  const taskMap = new Map(Object.entries(dsl.tasks));
 
   function collectTaskOps(task: { target_agent: string; execution_steps?: Array<{ reads_artifact?: string; produces_artifact?: string; uses_tool?: string; action: string }> }): void {
     addOp(agentOps, task.target_agent, "execute");

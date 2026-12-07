@@ -30,6 +30,23 @@ export interface Agent {
   [key: `x-${string}`]: unknown;
 }
 
+export interface AgentEscalationCriterion {
+  condition: string;
+  action: "stop_and_report" | "report_to_architect" | "wait_for_approval";
+  [key: `x-${string}`]: unknown;
+}
+
+export interface AgentRule {
+  id: string;
+  name?: string;
+  description: string;
+  severity: "mandatory" | "recommended" | "optional";
+  detection_method?: string;
+  escalation?: string;
+  ref?: string;
+  [key: `x-${string}`]: unknown;
+}
+
 export interface Artifact {
   type: string;
   description?: string;
@@ -55,11 +72,7 @@ export interface SoftwareBinding {
   software: string;
   version: 1;
   extends?: string;
-  guardrail_impl?: {
-    [key: string]: {
-      checks: Check[];
-    };
-  };
+  guardrail_impl?: GuardrailImplementations;
   outputs?: {
     [key: string]: {
       target: string;
@@ -102,6 +115,10 @@ export interface SoftwareBinding {
       links?: EventMappingLink[];
     };
   };
+}
+
+export interface BindingGuardrails {
+  guardrail_impl?: GuardrailImplementations;
 }
 
 export interface CliContractSlots {
@@ -394,6 +411,8 @@ export interface Task {
   [key: `x-${string}`]: unknown;
 }
 
+export type ConfigTeam = TeamConfig;
+
 export interface TeamImport {
   interface: string;
   version?: string;
@@ -604,6 +623,12 @@ export interface GateStep {
   group?: string;
   depends_on?: string[];
   [key: `x-${string}`]: unknown;
+}
+
+export interface GuardrailImplementations {
+  [key: string]: {
+    checks: Check[];
+  };
 }
 
 export interface HandoffStep {

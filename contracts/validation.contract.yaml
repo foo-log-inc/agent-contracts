@@ -78,6 +78,30 @@ behaviors:
       @behavior static referencingWorkflows(self: Self, stepReferences: WorkflowStepBase[], taskReferences: Task[]): string[] {
         return [...stepReferences.map((s) => s["x-ssot-workflow"] ?? ""), ...taskReferences.map((t) => t.workflow)];
       }
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the validation - the validation (with its ID) and the document.
+    output:
+      /validation: { instance: agent.validation, add: { id: "{id}" } }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self): { validation: string; dsl: string } {
+        return { validation: self["x-ssot-id"] ?? "", dsl: "" };
+      }
+  promptEntry:
+    kind: operation
+    description: The validation as an entry of the related validations of the context of an agent that performs it, a task that lists it and a tool that executes it.
+    source: |
+      @behavior static promptEntry(self: Self): { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null } {
+        return {
+          validation_id: self["x-ssot-id"] ?? "",
+          kind: self.kind,
+          target_artifact: self.target_artifact,
+          executor_type: self.executor_type,
+          blocking: self.blocking,
+          produces_evidence: self.produces_evidence,
+        };
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

@@ -36,6 +36,10 @@ relations:
   allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
   # The tool itself with the slots of its CLI contract (the operation cliSlots), which the effects and the lint rules of the slots read.
   withSlots: { target: agent.tool, via: "", key: true, cardinality: one, severity: none, with: [cliSlots] }
+  # The validations of the document as the entries of a context, the guardrails and the guardrail policies of the document, which the context of the tool reads (promptContext).
+  allValidationEntries: { target: agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none, with: [promptEntry] }
+  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
 inverseRelations:
   commandEntries: { source: agent.tool-command, relation: tool }
 behaviors:
@@ -233,6 +237,42 @@ behaviors:
           ? { valid: false, reason: "Tool cannot specify both \"cli_contract\" and \"component_contract\". Use one contract reference." }
           : { valid: true, reason: "" };
       }
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the tool - the tool (with its ID); the agents that may invoke it and the artifacts it reads and writes (in its order, each once); its guardrails; the validations it executes (in the code point order of their IDs); and the document. A map of IDs holds the values of the document.
+    output:
+      /tool: { instance: agent.tool, add: { id: "{id}" } }
+      /invokableAgents: { entries: true }
+      /invokableAgents/*/value: { instance: agent.agent }
+      /inputArtifactDetails: { entries: true }
+      /inputArtifactDetails/*/value: { instance: agent.artifact }
+      /outputArtifactDetails: { entries: true }
+      /outputArtifactDetails/*/value: { instance: agent.artifact }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, allAgents: Agent[], allArtifacts: Artifact[], allValidationEntries: Validation$promptEntry[], allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[]): { tool: string; invokableAgents: { key: string; value: string }[]; inputArtifactDetails: { key: string; value: string }[]; outputArtifactDetails: { key: string; value: string }[]; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[]; dsl: string } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const agents: string[] = allAgents.map((a) => a["x-ssot-id"] ?? "");
+        const artifacts: string[] = allArtifacts.map((a) => a["x-ssot-id"] ?? "");
+        const invokers: string[] = (self.invokable_by ?? []).filter((a) => agents.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const inputs: string[] = (self.input_artifacts ?? []).filter((a) => artifacts.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const outputs: string[] = (self.output_artifacts ?? []).filter((a) => artifacts.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const executed: Validation$promptEntry[] = allValidationEntries.filter((v) => v.executor_type === "tool" && v.executor === id);
+        const order: string[] = executed.map((v) => v.promptEntry.validation_id).toSorted();
+        return {
+          tool: id,
+          invokableAgents: invokers.map((a) => ({ key: a, value: a })),
+          inputArtifactDetails: inputs.map((a) => ({ key: a, value: a })),
+          outputArtifactDetails: outputs.map((a) => ({ key: a, value: a })),
+          relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
+          relatedValidations: order.map((vid) => executed.filter((v) => v.promptEntry.validation_id === vid).map((v) => v.promptEntry)).flat(),
+          dsl: "",
+        };
+      }
+  relatedGuardrails:
+    kind: operation
+    description: The guardrails of the tool as the entries of its context.
+    sourceRef: ./prompt-context.ts#PromptContext.relatedGuardrails
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

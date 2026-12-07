@@ -1,29 +1,21 @@
 import { readFile, writeFile, mkdir, unlink } from "node:fs/promises";
 import { dirname, win32 } from "node:path";
 import type { Dsl } from "../types.js";
-import type { ContextType, LoadedBinding, ResolvedRenderTarget } from "../ssot/config.js";
-import {
-  buildPerAgentContext,
-  buildSystemContext,
-  buildTaskContext,
-  buildArtifactContext,
-  buildToolContext,
-  buildValidationContext,
-  buildHandoffTypeContext,
-  buildWorkflowContext,
-  buildPolicyContext,
-  buildGuardrailContext,
-  buildGuardrailPolicyContext,
-} from "./context.js";
+import type { ContextType, ResolvedRenderTarget } from "../ssot/config.js";
 import { buildNavigationIndex } from "../navigation-index/index.js";
-import { deriveDsl, type DslDerivation } from "../ssot/index.js";
+import { deriveDsl, type ConfigurationRun, type DslDerivation, type PromptContextKind } from "../ssot/index.js";
 import { renderTemplate } from "../render-runtime/index.js";
 
 export interface RenderOptions {
-  loadedBindings?: LoadedBinding[];
-  activeGuardrailPolicy?: string;
+  /** The configuration of the render (its file, its team, its DSL and its binding files): the context of the system has its bindings and the enforcement of its active guardrail policy. */
+  configuration?: ConfigurationRun;
   /** Return the output paths without writing or removing files. */
   dryRun?: boolean;
+}
+
+/** The kinds of the contexts that `targets` render, which `deriveDsl` derives (the navigation index is built from the derivation). */
+export function contextKindsOf(targets: readonly { context: ContextType }[]): PromptContextKind[] {
+  return [...new Set(targets.map((t) => t.context))].filter((c): c is PromptContextKind => c !== "navigation_index");
 }
 
 export function getDslSection(dsl: Dsl, context: ContextType): Record<string, unknown> {
@@ -98,41 +90,20 @@ export function hasUnresolvedPathVars(path: string): boolean {
   return CONTEXT_TYPE_PATTERN.test(path);
 }
 
+/**
+ * The context of the templates of the element `entityId` of `context` (`system` for the system): the output of the
+ * operation of the Contracts that `derivation` holds (deriveDsl with the kind `context`), or the navigation index.
+ */
 export function buildEntityContext(
   dsl: Dsl,
   context: ContextType,
   entityId: string,
   derivation: DslDerivation,
 ): Record<string, unknown> {
-  switch (context) {
-    case "agent": {
-      const agentDef = dsl.agents[entityId];
-      const agentWithId = { ...agentDef, id: entityId };
-      return buildPerAgentContext(dsl, agentWithId, derivation);
-    }
-    case "task":
-      return buildTaskContext(dsl, entityId);
-    case "artifact":
-      return buildArtifactContext(dsl, entityId);
-    case "tool":
-      return buildToolContext(dsl, entityId);
-    case "validation":
-      return buildValidationContext(dsl, entityId);
-    case "handoff_type":
-      return buildHandoffTypeContext(dsl, entityId);
-    case "workflow":
-      return buildWorkflowContext(dsl, entityId);
-    case "policy":
-      return buildPolicyContext(dsl, entityId);
-    case "guardrail":
-      return buildGuardrailContext(dsl, entityId);
-    case "guardrail_policy":
-      return buildGuardrailPolicyContext(dsl, entityId);
-    case "system":
-      return buildSystemContext(dsl);
-    case "navigation_index":
-      return buildNavigationIndex(dsl, derivation);
-  }
+  if (context === "navigation_index") return buildNavigationIndex(dsl, derivation);
+  const derived = derivation.contexts[context]?.[context === "system" ? "system" : entityId];
+  if (derived === undefined) throw new Error(`The derivation of the DSL has no context of ${context} "${entityId}"`);
+  return derived;
 }
 
 async function loadTemplate(templatePath: string): Promise<string> {
@@ -178,16 +149,13 @@ export async function renderFromConfig(
   options?: RenderOptions,
 ): Promise<string[]> {
   const outputFiles: string[] = [];
-  const derivation = await deriveDsl(dsl);
+  const derivation = await deriveDsl(dsl, contextKindsOf(renderTargets), options?.configuration);
 
   for (const target of renderTargets) {
     const templateContent = await loadTemplate(target.template);
 
     if (target.context === "system" || target.context === "navigation_index") {
-      const ctx =
-        target.context === "system"
-          ? buildSystemContext(dsl, options)
-          : buildNavigationIndex(dsl, derivation);
+      const ctx = buildEntityContext(dsl, target.context, target.context, derivation);
       const output = renderTemplate(templateContent, ctx);
       if (await emitRenderedOutput(target.output, output, target.skip_empty, options?.dryRun)) {
         outputFiles.push(target.output);
@@ -248,16 +216,13 @@ export async function checkDriftFromConfig(
   options?: RenderOptions,
 ): Promise<{ hasDrift: boolean; diffs: string[] }> {
   const diffs: string[] = [];
-  const derivation = await deriveDsl(dsl);
+  const derivation = await deriveDsl(dsl, contextKindsOf(renderTargets), options?.configuration);
 
   for (const target of renderTargets) {
     const templateContent = await loadTemplate(target.template);
 
     if (target.context === "system" || target.context === "navigation_index") {
-      const ctx =
-        target.context === "system"
-          ? buildSystemContext(dsl, options)
-          : buildNavigationIndex(dsl, derivation);
+      const ctx = buildEntityContext(dsl, target.context, target.context, derivation);
       const expected = renderTemplate(templateContent, ctx);
       await checkExpectedVsExisting(expected, target.output, target.skip_empty, diffs);
     } else {

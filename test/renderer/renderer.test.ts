@@ -4,13 +4,12 @@ import { tmpdir } from "node:os";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { type Dsl } from "../../src/types.js";
-import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
-import { buildGlobalContext, buildPerAgentContext, buildWorkflowContext } from "../../src/renderer/context.js";
+import { contextOf, dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";
 import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
 import { generateOverviewFlowchart } from "../../src/renderer/overview-flowchart.js";
 import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
-import { deriveDsl } from "../../src/ssot/index.js";
+import type { ConfigurationRun } from "../../src/ssot/index.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 const templateDir = join(fixturesDir, "templates");
@@ -31,21 +30,9 @@ afterAll(() => {
   }
 });
 
-describe("buildGlobalContext", () => {
-  it("includes all entities and x- properties", async () => {
-    const ctx = buildGlobalContext(fullDsl);
-    expect(ctx.system.id).toBe("full-system");
-    expect(Object.keys(ctx.agents).length).toBeGreaterThan(0);
-    expect(Object.keys(ctx.tasks).length).toBeGreaterThan(0);
-    expect(Object.keys(ctx.artifacts).length).toBeGreaterThan(0);
-    expect((ctx.system as Record<string, unknown>)["x-system-meta"]).toBeDefined();
-  });
-});
-
-describe("buildPerAgentContext", () => {
+describe("the context of an agent (promptContext of agent.agent)", () => {
   it("builds context for agent with related tasks, artifacts, tools", async () => {
-    const agent = { ...fullDsl.agents["main-architect"], id: "main-architect" };
-    const ctx = buildPerAgentContext(fullDsl, agent, await deriveDsl(fullDsl));
+    const ctx = await contextOf(fullDsl, "agent", "main-architect");
 
     expect(ctx.agent.id).toBe("main-architect");
     expect(Object.keys(ctx.relatedArtifacts).length).toBeGreaterThan(0);
@@ -53,14 +40,12 @@ describe("buildPerAgentContext", () => {
   });
 
   it("includes dsl reference in context", async () => {
-    const agent = { ...fullDsl.agents["main-architect"], id: "main-architect" };
-    const ctx = buildPerAgentContext(fullDsl, agent, await deriveDsl(fullDsl));
-    expect(ctx.dsl).toBe(fullDsl);
+    const ctx = await contextOf(fullDsl, "agent", "main-architect");
+    expect(ctx.dsl).toEqual(fullDsl);
   });
 
   it("merges behavioral specs: Agent + Task responsibilities combined", async () => {
-    const agent = { ...fullDsl.agents["implementer"], id: "implementer" };
-    const ctx = buildPerAgentContext(fullDsl, agent, await deriveDsl(fullDsl));
+    const ctx = await contextOf(fullDsl, "agent", "implementer");
 
     expect(ctx.mergedBehavior.responsibilities.length).toBeGreaterThan(0);
     expect(ctx.mergedBehavior.execution_steps.length).toBeGreaterThan(0);
@@ -90,8 +75,7 @@ describe("buildPerAgentContext", () => {
         },
       },
     });
-    const agent = { ...dsl.agents["a1"], id: "a1" };
-    const ctx = buildPerAgentContext(dsl, agent, await deriveDsl(dsl));
+    const ctx = await contextOf(dsl, "agent", "a1");
     expect(ctx.relatedHandoffTypes["ht-with-ex"].example).toEqual({ x: "hello" });
     expect(ctx.relatedHandoffTypes["ht-without-ex"].example).toBeUndefined();
   });
@@ -150,8 +134,7 @@ describe("buildPerAgentContext", () => {
         },
       },
     });
-    const agent = { ...dsl.agents["a1"], id: "a1" };
-    const ctx = buildPerAgentContext(dsl, agent, await deriveDsl(dsl));
+    const ctx = await contextOf(dsl, "agent", "a1");
     expect(ctx.delegatableTasks[0].invocation_payload_keys).toEqual(
       expect.arrayContaining(["from_agent", "to_agent", "payload"]),
     );
@@ -185,9 +168,8 @@ describe("buildPerAgentContext", () => {
         },
       },
     });
-    const agent = { ...dsl.agents["a1"], id: "a1" };
-    const ctx = buildPerAgentContext(dsl, agent, await deriveDsl(dsl));
-    const r1 = ctx.mergedBehavior.rules.find((r) => r["id"] === "R1");
+    const ctx = await contextOf(dsl, "agent", "a1");
+    const r1 = (ctx.mergedBehavior.rules as Record<string, unknown>[]).find((r) => r["id"] === "R1");
     expect(r1!["description"]).toBe("Task version");
     expect(r1!["severity"]).toBe("recommended");
   });
@@ -500,7 +482,7 @@ describe("skip_empty", () => {
 
 describe("generateSequenceDiagram", () => {
   it("generates valid mermaid structure from fixture DSL", async () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
+    const ctx = await contextOf(fullDsl, "workflow", "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
     expect(output).toContain("sequenceDiagram");
@@ -510,7 +492,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits [R] for reads_artifact and [W] for produces_artifact", async () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
+    const ctx = await contextOf(fullDsl, "workflow", "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
     expect(output).toContain("[R] Read spec-md");
@@ -518,7 +500,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits tool invocation arrows from uses_tool", async () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
+    const ctx = await contextOf(fullDsl, "workflow", "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
     expect(output).toContain("eslint_runner");
@@ -526,7 +508,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits delegation and result_handoff arrows", async () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
+    const ctx = await contextOf(fullDsl, "workflow", "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
     expect(output).toContain("delegate implement-feature");
@@ -534,7 +516,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits validation step with executor and target_artifact", async () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
+    const ctx = await contextOf(fullDsl, "workflow", "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
     expect(output).toContain("code-lint");
@@ -542,7 +524,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits alt/else for decision step", async () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
+    const ctx = await contextOf(fullDsl, "workflow", "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
     expect(output).toContain("alt PASS");
@@ -551,7 +533,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("groups participants into Agents, Toolchain, Artifacts boxes", async () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
+    const ctx = await contextOf(fullDsl, "workflow", "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
 
     expect(output).toContain("box rgb(200,220,255) Agents");
@@ -592,7 +574,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "build");
+    const ctx = await contextOf(dsl, "workflow", "build");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
     expect(output).toContain("build — Build phase summary");
   });
@@ -612,7 +594,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "flow");
+    const ctx = await contextOf(dsl, "workflow", "flow");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
     expect(output).toContain("sequenceDiagram");
     expect(output).toContain("notify");
@@ -649,7 +631,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "flow");
+    const ctx = await contextOf(dsl, "workflow", "flow");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
     expect(output).toContain("box rgb(255,245,230) External");
     expect(output).toContain("actor user as User");
@@ -658,7 +640,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits opt block for retry on handoff step", async () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
+    const ctx = await contextOf(fullDsl, "workflow", "implement");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
     expect(output).toContain("opt Lint failures found");
     expect(output).toContain("fix implement-feature");
@@ -702,7 +684,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "audit");
+    const ctx = await contextOf(dsl, "workflow", "audit");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
     expect(output).toContain("par police-audit");
     expect(output).toContain("and");
@@ -742,7 +724,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "build");
+    const ctx = await contextOf(dsl, "workflow", "build");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
     expect(output).toContain("delegate write-code");
     expect(output).toContain("result");
@@ -783,7 +765,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "review");
+    const ctx = await contextOf(dsl, "workflow", "review");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
     expect(output).toContain("delegate do-work");
     expect(output).toContain("evidence-gate");
@@ -821,7 +803,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "build");
+    const ctx = await contextOf(dsl, "workflow", "build");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
     expect(output).toContain("opt Lint failures");
     expect(output).toContain("fix write-code");
@@ -865,7 +847,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "audit");
+    const ctx = await contextOf(dsl, "workflow", "audit");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
     expect(output).toContain("par police-audit");
     expect(output).toContain("and");
@@ -873,7 +855,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("generates sequence diagram with delegate and gate from fixture", async () => {
-    const ctx = buildWorkflowContext(fullDsl, "specify");
+    const ctx = await contextOf(fullDsl, "workflow", "specify");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
     expect(output).toContain("sequenceDiagram");
     expect(output).toContain("delegate run-spec-lint");
@@ -907,7 +889,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "check");
+    const ctx = await contextOf(dsl, "workflow", "check");
     const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
     expect(output).toContain("box rgb(200,220,255) Agents");
     expect(output).toContain("box rgb(255,220,220) Audit");
@@ -1019,6 +1001,17 @@ describe("linter: tool-commands", () => {
   });
 });
 
+/**
+ * The configuration of a render with bindings in `outputDir`: a configuration file `<name>.config.yaml` that names the
+ * DSL `<name>.yaml`, the binding files of `bindings` (by their names) and the active guardrail policy `policy`.
+ */
+function configurationOf(name: string, bindings: Record<string, unknown>, policy: string): ConfigurationRun {
+  mkdirSync(outputDir, { recursive: true });
+  const config = join(outputDir, `${name}.config.yaml`);
+  writeFileSync(config, `dsl: ./${name}.yaml\nbindings: [${Object.keys(bindings).map((b) => `./${b}`).join(", ")}]\nactive_guardrail_policy: ${policy}\n`, "utf8");
+  return { config, dsl: join(outputDir, `${name}.yaml`), bindings: Object.entries(bindings).map(([file, binding]) => ({ filePath: join(outputDir, file), binding })) };
+}
+
 describe("renderFromConfig with bindings", () => {
   it("passes bindings to system context template", async () => {
     const templatePath = join(outputDir, "binding-test.md.hbs");
@@ -1041,9 +1034,8 @@ describe("renderFromConfig with bindings", () => {
       { template: templatePath, context: "system", output: outputPath },
     ];
 
-    const loadedBindings = [{
-      filePath: "/test.yaml",
-      binding: {
+    const configuration = configurationOf("binding-test", {
+      "test.yaml": {
         software: "cursor",
         version: 1 as const,
         guardrail_impl: {
@@ -1052,12 +1044,9 @@ describe("renderFromConfig with bindings", () => {
           },
         },
       },
-    }];
+    }, "main");
 
-    const files = await renderFromConfig(dsl, targets, {
-      loadedBindings,
-      activeGuardrailPolicy: "main",
-    });
+    const files = await renderFromConfig(dsl, targets, { configuration });
 
     expect(files).toHaveLength(1);
     const content = readFileSync(outputPath, "utf8");
@@ -1109,11 +1098,7 @@ describe("guardrailCoverageMatrix helper", () => {
     ];
 
     const files = await renderFromConfig(dsl, targets, {
-      loadedBindings: [{
-        filePath: "/b.yaml",
-        binding: { software: "cursor", version: 1 as const },
-      }],
-      activeGuardrailPolicy: "main",
+      configuration: configurationOf("matrix-test", { "b.yaml": { software: "cursor", version: 1 as const } }, "main"),
     });
 
     expect(files).toHaveLength(1);

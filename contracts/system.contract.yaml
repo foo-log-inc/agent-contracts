@@ -19,6 +19,17 @@ relations:
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the system of a DSL - the system section and the document. A render of a configuration with bindings adds the bindings and the enforcement of the active guardrail policy (the operation systemContext of agent.config).
+    output:
+      /system: { instance: agent.system }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self): { system: string; dsl: string } {
+        // The ID of the system section is the constant of its binding (contracts/ssot.config.yaml).
+        return { system: "system", dsl: "" };
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

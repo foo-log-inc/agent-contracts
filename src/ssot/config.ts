@@ -155,6 +155,11 @@ function resolveTeamConfigs(
   return result;
 }
 
+/** The configuration file (absolute): `configPath` (absolute, or relative to the working directory), or agent-contracts.config.yaml of the working directory. */
+export function configFileOf(configPath?: string): string {
+  return resolve(configPath ?? DEFAULT_CONFIG_NAME);
+}
+
 /**
  * The configuration at `configPath` (absolute, or relative to the working directory), or at
  * agent-contracts.config.yaml of the working directory: `null` when that file does not exist.
@@ -163,7 +168,7 @@ export async function loadConfig(
   configPath?: string,
 ): Promise<ResolvedConfig | null> {
   const isExplicit = configPath !== undefined;
-  const targetPath = resolve(configPath ?? DEFAULT_CONFIG_NAME);
+  const targetPath = configFileOf(configPath);
 
   if (!existsSync(targetPath)) {
     if (isExplicit) {

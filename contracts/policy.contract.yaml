@@ -23,6 +23,16 @@ relations:
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the policy - the policy (with its ID) and the document.
+    output:
+      /policy: { instance: agent.policy, add: { id: "{id}" } }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self): { policy: string; dsl: string } {
+        return { policy: self["x-ssot-id"] ?? "", dsl: "" };
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

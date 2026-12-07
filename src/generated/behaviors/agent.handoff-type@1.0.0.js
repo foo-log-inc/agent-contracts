@@ -21,7 +21,7 @@ import { SPEC_VERSIONS, BehaviorFailure, PlanFailure, ExprFailure, codegenPrimit
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
-export const COMPONENT_NAMES = ["schemaIsValid", "requiredNamesAreProperties", "noEmptyEnum", "nodeType", "requiredExtensionsPresent"];
+export const COMPONENT_NAMES = ["promptContext", "promptView", "schemaIsValid", "requiredNamesAreProperties", "noEmptyEnum", "nodeType", "requiredExtensionsPresent"];
 // ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
 // IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
 for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
@@ -67,10 +67,516 @@ function slField(op, cur, path) {
     return cur;
 }
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
+function run_promptContext(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allTasks"))
+        input = { ...input, "allTasks": materializeAbsentOpt(input["allTasks"], { "arr": { "name": "Task", "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
+    const scope = input;
+    // ── op 'n0' (map undefined) ──
+    const over_n0 = slBind(input, "allTasks");
+    if (!Array.isArray(over_n0))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n0': 'over' did not evaluate to an array");
+    const collected_n0 = [];
+    for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
+        const el_n0 = over_n0[mi_n0];
+        const mscope_n0 = { ...scope, ["$e0"]: el_n0 };
+        if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.or(() => cgp.eq(cgp.ref(["$e0", "invocation_handoff"], __ls0), cgp.ref(["$v0"], __ls0)), () => cgp.eq(cgp.ref(["$e0", "result_handoff"], __ls0), cgp.ref(["$v0"], __ls0))))({ ...mscope_n0, "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope_n0), () => "")), () => true, () => false) !== true)
+            continue;
+        collected_n0.push(el_n0);
+    }
+    const r_n0 = conformResultToOutType("n0", collected_n0, { "name": "Task", "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } }, true, true);
+    scope["n0"] = r_n0;
+    // ── op 'n1' (map undefined) ──
+    const over_n1 = r_n0;
+    if (!Array.isArray(over_n1))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n1': 'over' did not evaluate to an array");
+    const collected_n1 = [];
+    for (let mi_n1 = 0; mi_n1 < over_n1.length; mi_n1++) {
+        const el_n1 = over_n1[mi_n1];
+        const mscope_n1 = { ...scope, ["$e1"]: el_n1 };
+        collected_n1.push(cgp.coalesce(() => cgp.ref(["$e1", "x-ssot-id"], mscope_n1), () => ""));
+    }
+    const r_n1 = conformResultToOutType("n1", collected_n1, "string", true);
+    scope["n1"] = r_n1;
+    return ((__lv0) => ((__ls0) => cgp.obj([["dsl", () => ""], ["handoff_type", () => cgp.ref(["$v0"], __ls0)], ["relatedTasks", () => cgp.ref(["n1"], __ls0)]]))({ ...scope, "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope), () => ""));
+}
+async function run_promptContext_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allTasks"))
+        input = { ...input, "allTasks": materializeAbsentOpt(input["allTasks"], { "arr": { "name": "Task", "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
+    const scope = input;
+    // ── op 'n0' (map undefined) ──
+    const over_n0 = slBind(input, "allTasks");
+    if (!Array.isArray(over_n0))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n0': 'over' did not evaluate to an array");
+    const collected_n0 = [];
+    for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
+        const el_n0 = over_n0[mi_n0];
+        const mscope_n0 = { ...scope, ["$e0"]: el_n0 };
+        if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.or(() => cgp.eq(cgp.ref(["$e0", "invocation_handoff"], __ls0), cgp.ref(["$v0"], __ls0)), () => cgp.eq(cgp.ref(["$e0", "result_handoff"], __ls0), cgp.ref(["$v0"], __ls0))))({ ...mscope_n0, "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope_n0), () => "")), () => true, () => false) !== true)
+            continue;
+        collected_n0.push(el_n0);
+    }
+    const r_n0 = conformResultToOutType("n0", collected_n0, { "name": "Task", "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } }, true, true);
+    scope["n0"] = r_n0;
+    // ── op 'n1' (map undefined) ──
+    const over_n1 = r_n0;
+    if (!Array.isArray(over_n1))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n1': 'over' did not evaluate to an array");
+    const collected_n1 = [];
+    for (let mi_n1 = 0; mi_n1 < over_n1.length; mi_n1++) {
+        const el_n1 = over_n1[mi_n1];
+        const mscope_n1 = { ...scope, ["$e1"]: el_n1 };
+        collected_n1.push(cgp.coalesce(() => cgp.ref(["$e1", "x-ssot-id"], mscope_n1), () => ""));
+    }
+    const r_n1 = conformResultToOutType("n1", collected_n1, "string", true);
+    scope["n1"] = r_n1;
+    return ((__lv0) => ((__ls0) => cgp.obj([["dsl", () => ""], ["handoff_type", () => cgp.ref(["$v0"], __ls0)], ["relatedTasks", () => cgp.ref(["n1"], __ls0)]]))({ ...scope, "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope), () => ""));
+}
+function run_promptView(h$flattenAllOf, h$schemaProperties, h$memberNames, h$jsonText, input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
+    const ops = [
+        { id: "n0", parent: null },
+        { id: "n1", parent: 0 },
+        { id: "n2", parent: 0 },
+        { id: "n3", parent: null },
+        { id: "n4", parent: 1 },
+        { id: "n5", parent: 4 },
+        { id: "n6", parent: 1 },
+        { id: "n7", parent: 1 },
+        { id: "n8", parent: 6 },
+    ];
+    const results = {};
+    const scope = () => ({ ...input, ...results });
+    const outTypes = {
+        "n0": { t: "value", m: false, p: true },
+        "n1": { t: { "arr": { "name": "SchemaProperty", "obj": { "enum": { "opt": { "arr": "value" } }, "name": "string", "required": "bool", "type": "value" } } }, m: false, p: true },
+        "n2": { t: { "arr": "string" }, m: false },
+        "n3": { t: { "arr": "string" }, m: false },
+        "n4": { t: { "arr": { "obj": { "prop": "string", "value": "value" } } }, m: true, p: true },
+        "n5": { t: { "obj": { "prop": "string", "text": { "opt": "string" }, "value": "value" } }, m: true, p: true },
+        "n6": { t: { "obj": { "hasEnum": "bool", "name": "string", "required": "bool", "text": "string", "type": "string" } }, m: true },
+        "n7": { t: "string", m: true },
+        "n8": { t: { "obj": { "enum": { "opt": "string" }, "name": "string", "required": "bool", "type": "string" } }, m: true },
+    };
+    // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+    const execs = {
+        "n0": () => {
+            {
+                const ports = {
+                    "schema": cgp.ref(["self", "schema"], scope()),
+                };
+                if (!h$flattenAllOf)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'flattenAllOf' has no handler (fail-closed)`);
+                return h$flattenAllOf(ports, { nodeId: "n0", component: "flattenAllOf" });
+            }
+        },
+        "n1": () => {
+            {
+                const ports = {
+                    "schema": cgp.ref(["n0"], scope()),
+                };
+                if (!h$schemaProperties)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'schemaProperties' has no handler (fail-closed)`);
+                return h$schemaProperties(ports, { nodeId: "n1", component: "schemaProperties" });
+            }
+        },
+        "n2": () => {
+            {
+                const ports = {
+                    "value": cgp.ref(["n0"], scope()),
+                };
+                if (!h$memberNames)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'memberNames' has no handler (fail-closed)`);
+                return h$memberNames(ports, { nodeId: "n2", component: "memberNames" });
+            }
+        },
+        "n3": () => {
+            {
+                const ports = {
+                    "value": cgp.ref(["self", "schema"], scope()),
+                };
+                if (!h$memberNames)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'memberNames' has no handler (fail-closed)`);
+                return h$memberNames(ports, { nodeId: "n3", component: "memberNames" });
+            }
+        },
+        "n4": () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n4': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e0"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.coalesce(() => cgp.ref(["$e0", "enum"], mscope()), () => cgp.arr([])), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.obj([["prop", () => cgp.ref(["$e0", "name"], { ...mscope(), "$a0": __fa0, "$e1": __fe0 })], ["value", () => cgp.ref(["$e1"], { ...mscope(), "$a0": __fa0, "$e1": __fe0 })]])])]); }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n5": () => {
+            {
+                const over = cgp.flat(cgp.ref(["n4"], scope()));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n5': 'over' did not evaluate to an array`);
+                const keptIdx = [];
+                const collected = [];
+                if (!h$jsonText)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'jsonText' has no handler (fail-closed)`);
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e2"]: el });
+                    void mscope;
+                    const ports = {
+                        "value": cgp.ref(["$e2", "value"], mscope()),
+                    };
+                    const outcome = h$jsonText(ports, { nodeId: "n5", component: "jsonText", bound: el });
+                    if ("error" in outcome)
+                        return outcome;
+                    collected.push(outcome.ok);
+                    keptIdx.push(mi);
+                }
+                {
+                    const augmented = [];
+                    let mk = 0;
+                    for (let mj = 0; mj < over.length; mj++) {
+                        const oel = over[mj];
+                        if (mk < keptIdx.length && keptIdx[mk] === mj) {
+                            if (oel === null || typeof oel !== "object" || Array.isArray(oel))
+                                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n5': 'into' requires object elements (element ${mj} is not an object)`);
+                            augmented.push({ ...oel, ["text"]: collected[mk] });
+                            mk++;
+                        }
+                        else {
+                            if (oel === null || typeof oel !== "object" || Array.isArray(oel))
+                                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n5': 'into' requires object elements (element ${mj} is not an object)`);
+                            augmented.push({ ...oel, ["text"]: null });
+                        }
+                    }
+                    return { ok: augmented };
+                }
+            }
+        },
+        "n6": () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n6': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e3"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["hasEnum", () => cgp.ne(cgp.ref(["$e3", "enum"], mscope()), null)], ["name", () => cgp.ref(["$e3", "name"], mscope())], ["required", () => cgp.ref(["$e3", "required"], mscope())], ["text", () => cgp.join(cgp.foldAppend(cgp.arr([]), cgp.foldAppend(cgp.arr([]), cgp.ref(["n5"], mscope()), (__fa1, __fe1) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e4", "prop"], { ...mscope(), "$a1": __fa1, "$e4": __fe1 }), cgp.ref(["$e3", "name"], { ...mscope(), "$a1": __fa1, "$e4": __fe1 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa1, [cgp.arr([cgp.ref(["$e4"], { ...mscope(), "$a1": __fa1, "$e4": __fe1 })])]);
+                            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.cond(() => cgp.eq(cgp.wireType(cgp.ref(["$e5", "value"], { ...mscope(), "$a2": __fa0, "$e5": __fe0 })), "string"), () => cgp.coalesce(() => cgp.wireStr(cgp.ref(["$e5", "value"], { ...mscope(), "$a2": __fa0, "$e5": __fe0 })), () => ""), () => cgp.cond(() => cgp.eq(cgp.wireType(cgp.ref(["$e5", "value"], { ...mscope(), "$a2": __fa0, "$e5": __fe0 })), "null"), () => "", () => cgp.coalesce(() => cgp.ref(["$e5", "text"], { ...mscope(), "$a2": __fa0, "$e5": __fe0 }), () => "")))])]); }), " | ")], ["type", () => cgp.cond(() => cgp.eq(cgp.wireType(cgp.ref(["$e3", "type"], mscope())), "string"), () => cgp.coalesce(() => cgp.wireStr(cgp.ref(["$e3", "type"], mscope())), () => "any"), () => "any")]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n7": () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n7': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e6"]: el });
+                    void mscope;
+                    collected.push(cgp.ref(["$e6", "name"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n8": () => {
+            {
+                const over = cgp.ref(["n6"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n8': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e7"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["enum", () => cgp.cond(() => cgp.ref(["$e7", "hasEnum"], mscope()), () => cgp.ref(["$e7", "text"], mscope()), () => null)], ["name", () => cgp.ref(["$e7", "name"], mscope())], ["required", () => cgp.ref(["$e7", "required"], mscope())], ["type", () => cgp.ref(["$e7", "type"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+    };
+    const exec = (op) => {
+        const f = execs[op.id];
+        if (!f)
+            throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+        const outcome = f();
+        if ("ok" in outcome) {
+            const ot = outTypes[op.id];
+            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m, ot.p === true);
+        }
+        return outcome;
+    };
+    // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+    runPlan({
+        "concurrency": 16,
+        "groups": [
+            [
+                0,
+                3
+            ],
+            [
+                1,
+                2
+            ],
+            [
+                4,
+                7
+            ],
+            [
+                5
+            ],
+            [
+                6
+            ],
+            [
+                8
+            ]
+        ]
+    }, ops, exec, (op) => {
+        results[op.id] = unproducedValue(op.relationKind);
+    });
+    return cgp.obj([["description", () => cgp.ref(["self", "description"], scope())], ["fields", () => cgp.ref(["n8"], scope())], ["payloadKeys", () => cgp.cond(() => cgp.includes(cgp.ref(["n2"], scope()), "properties"), () => cgp.ref(["n7"], scope()), () => cgp.ref(["n3"], scope()))], ["resolvedSchema", () => cgp.ref(["n0"], scope())]]);
+}
+async function run_promptView_async(h$flattenAllOf, h$schemaProperties, h$memberNames, h$jsonText, input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
+    const ops = [
+        { id: "n0", parent: null },
+        { id: "n1", parent: 0 },
+        { id: "n2", parent: 0 },
+        { id: "n3", parent: null },
+        { id: "n4", parent: 1 },
+        { id: "n5", parent: 4 },
+        { id: "n6", parent: 1 },
+        { id: "n7", parent: 1 },
+        { id: "n8", parent: 6 },
+    ];
+    const results = {};
+    const scope = () => ({ ...input, ...results });
+    const outTypes = {
+        "n0": { t: "value", m: false, p: true },
+        "n1": { t: { "arr": { "name": "SchemaProperty", "obj": { "enum": { "opt": { "arr": "value" } }, "name": "string", "required": "bool", "type": "value" } } }, m: false, p: true },
+        "n2": { t: { "arr": "string" }, m: false },
+        "n3": { t: { "arr": "string" }, m: false },
+        "n4": { t: { "arr": { "obj": { "prop": "string", "value": "value" } } }, m: true, p: true },
+        "n5": { t: { "obj": { "prop": "string", "text": { "opt": "string" }, "value": "value" } }, m: true, p: true },
+        "n6": { t: { "obj": { "hasEnum": "bool", "name": "string", "required": "bool", "text": "string", "type": "string" } }, m: true },
+        "n7": { t: "string", m: true },
+        "n8": { t: { "obj": { "enum": { "opt": "string" }, "name": "string", "required": "bool", "type": "string" } }, m: true },
+    };
+    // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+    const execs = {
+        "n0": async () => {
+            {
+                const ports = {
+                    "schema": cgp.ref(["self", "schema"], scope()),
+                };
+                if (!h$flattenAllOf)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'flattenAllOf' has no handler (fail-closed)`);
+                return await h$flattenAllOf(ports, { nodeId: "n0", component: "flattenAllOf" });
+            }
+        },
+        "n1": async () => {
+            {
+                const ports = {
+                    "schema": cgp.ref(["n0"], scope()),
+                };
+                if (!h$schemaProperties)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'schemaProperties' has no handler (fail-closed)`);
+                return await h$schemaProperties(ports, { nodeId: "n1", component: "schemaProperties" });
+            }
+        },
+        "n2": async () => {
+            {
+                const ports = {
+                    "value": cgp.ref(["n0"], scope()),
+                };
+                if (!h$memberNames)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'memberNames' has no handler (fail-closed)`);
+                return await h$memberNames(ports, { nodeId: "n2", component: "memberNames" });
+            }
+        },
+        "n3": async () => {
+            {
+                const ports = {
+                    "value": cgp.ref(["self", "schema"], scope()),
+                };
+                if (!h$memberNames)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'memberNames' has no handler (fail-closed)`);
+                return await h$memberNames(ports, { nodeId: "n3", component: "memberNames" });
+            }
+        },
+        "n4": async () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n4': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e0"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.coalesce(() => cgp.ref(["$e0", "enum"], mscope()), () => cgp.arr([])), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.obj([["prop", () => cgp.ref(["$e0", "name"], { ...mscope(), "$a0": __fa0, "$e1": __fe0 })], ["value", () => cgp.ref(["$e1"], { ...mscope(), "$a0": __fa0, "$e1": __fe0 })]])])]); }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n5": async () => {
+            {
+                const over = cgp.flat(cgp.ref(["n4"], scope()));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n5': 'over' did not evaluate to an array`);
+                const keptIdx = [];
+                const collected = [];
+                if (!h$jsonText)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'jsonText' has no handler (fail-closed)`);
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e2"]: el });
+                    void mscope;
+                    const ports = {
+                        "value": cgp.ref(["$e2", "value"], mscope()),
+                    };
+                    const outcome = await h$jsonText(ports, { nodeId: "n5", component: "jsonText", bound: el });
+                    if ("error" in outcome)
+                        return outcome;
+                    collected.push(outcome.ok);
+                    keptIdx.push(mi);
+                }
+                {
+                    const augmented = [];
+                    let mk = 0;
+                    for (let mj = 0; mj < over.length; mj++) {
+                        const oel = over[mj];
+                        if (mk < keptIdx.length && keptIdx[mk] === mj) {
+                            if (oel === null || typeof oel !== "object" || Array.isArray(oel))
+                                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n5': 'into' requires object elements (element ${mj} is not an object)`);
+                            augmented.push({ ...oel, ["text"]: collected[mk] });
+                            mk++;
+                        }
+                        else {
+                            if (oel === null || typeof oel !== "object" || Array.isArray(oel))
+                                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n5': 'into' requires object elements (element ${mj} is not an object)`);
+                            augmented.push({ ...oel, ["text"]: null });
+                        }
+                    }
+                    return { ok: augmented };
+                }
+            }
+        },
+        "n6": async () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n6': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e3"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["hasEnum", () => cgp.ne(cgp.ref(["$e3", "enum"], mscope()), null)], ["name", () => cgp.ref(["$e3", "name"], mscope())], ["required", () => cgp.ref(["$e3", "required"], mscope())], ["text", () => cgp.join(cgp.foldAppend(cgp.arr([]), cgp.foldAppend(cgp.arr([]), cgp.ref(["n5"], mscope()), (__fa1, __fe1) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e4", "prop"], { ...mscope(), "$a1": __fa1, "$e4": __fe1 }), cgp.ref(["$e3", "name"], { ...mscope(), "$a1": __fa1, "$e4": __fe1 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa1, [cgp.arr([cgp.ref(["$e4"], { ...mscope(), "$a1": __fa1, "$e4": __fe1 })])]);
+                            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.cond(() => cgp.eq(cgp.wireType(cgp.ref(["$e5", "value"], { ...mscope(), "$a2": __fa0, "$e5": __fe0 })), "string"), () => cgp.coalesce(() => cgp.wireStr(cgp.ref(["$e5", "value"], { ...mscope(), "$a2": __fa0, "$e5": __fe0 })), () => ""), () => cgp.cond(() => cgp.eq(cgp.wireType(cgp.ref(["$e5", "value"], { ...mscope(), "$a2": __fa0, "$e5": __fe0 })), "null"), () => "", () => cgp.coalesce(() => cgp.ref(["$e5", "text"], { ...mscope(), "$a2": __fa0, "$e5": __fe0 }), () => "")))])]); }), " | ")], ["type", () => cgp.cond(() => cgp.eq(cgp.wireType(cgp.ref(["$e3", "type"], mscope())), "string"), () => cgp.coalesce(() => cgp.wireStr(cgp.ref(["$e3", "type"], mscope())), () => "any"), () => "any")]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n7": async () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n7': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e6"]: el });
+                    void mscope;
+                    collected.push(cgp.ref(["$e6", "name"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n8": async () => {
+            {
+                const over = cgp.ref(["n6"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n8': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e7"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["enum", () => cgp.cond(() => cgp.ref(["$e7", "hasEnum"], mscope()), () => cgp.ref(["$e7", "text"], mscope()), () => null)], ["name", () => cgp.ref(["$e7", "name"], mscope())], ["required", () => cgp.ref(["$e7", "required"], mscope())], ["type", () => cgp.ref(["$e7", "type"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+    };
+    const exec = async (op) => {
+        const f = execs[op.id];
+        if (!f)
+            throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+        const outcome = await f();
+        if ("ok" in outcome) {
+            const ot = outTypes[op.id];
+            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m, ot.p === true);
+        }
+        return outcome;
+    };
+    // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+    await runPlanAsync({
+        "concurrency": 16,
+        "groups": [
+            [
+                0,
+                3
+            ],
+            [
+                1,
+                2
+            ],
+            [
+                4,
+                7
+            ],
+            [
+                5
+            ],
+            [
+                6
+            ],
+            [
+                8
+            ]
+        ]
+    }, ops, exec, (op) => {
+        results[op.id] = unproducedValue(op.relationKind);
+    });
+    return cgp.obj([["description", () => cgp.ref(["self", "description"], scope())], ["fields", () => cgp.ref(["n8"], scope())], ["payloadKeys", () => cgp.cond(() => cgp.includes(cgp.ref(["n2"], scope()), "properties"), () => cgp.ref(["n7"], scope()), () => cgp.ref(["n3"], scope()))], ["resolvedSchema", () => cgp.ref(["n0"], scope())]]);
+}
 function run_schemaIsValid(h$metaSchemaProblems, input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     const scope = input;
     // ── op 'n0' (metaSchemaProblems) ──
     if (!h$metaSchemaProblems)
@@ -115,7 +621,7 @@ function run_schemaIsValid(h$metaSchemaProblems, input) {
 async function run_schemaIsValid_async(h$metaSchemaProblems, input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     const scope = input;
     // ── op 'n0' (metaSchemaProblems) ──
     if (!h$metaSchemaProblems)
@@ -160,7 +666,7 @@ async function run_schemaIsValid_async(h$metaSchemaProblems, input) {
 function run_requiredNamesAreProperties(h$schemaLint, input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     const scope = input;
     // ── op 'n0' (schemaLint) ──
     if (!h$schemaLint)
@@ -204,7 +710,7 @@ function run_requiredNamesAreProperties(h$schemaLint, input) {
 async function run_requiredNamesAreProperties_async(h$schemaLint, input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     const scope = input;
     // ── op 'n0' (schemaLint) ──
     if (!h$schemaLint)
@@ -248,7 +754,7 @@ async function run_requiredNamesAreProperties_async(h$schemaLint, input) {
 function run_noEmptyEnum(h$schemaLint, input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     const scope = input;
     // ── op 'n0' (schemaLint) ──
     if (!h$schemaLint)
@@ -292,7 +798,7 @@ function run_noEmptyEnum(h$schemaLint, input) {
 async function run_noEmptyEnum_async(h$schemaLint, input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     const scope = input;
     // ── op 'n0' (schemaLint) ──
     if (!h$schemaLint)
@@ -336,13 +842,13 @@ async function run_noEmptyEnum_async(h$schemaLint, input) {
 function run_nodeType(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     return "handoff_type";
 }
 async function run_nodeType_async(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     return "handoff_type";
 }
 function run_requiredExtensionsPresent(input) {
@@ -350,7 +856,7 @@ function run_requiredExtensionsPresent(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
@@ -492,7 +998,7 @@ async function run_requiredExtensionsPresent_async(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
@@ -629,6 +1135,28 @@ async function run_requiredExtensionsPresent_async(input) {
     });
     return cgp.cond(() => cgp.eq(cgp.len(cgp.ref(["n4"], scope())), cgp.numberLit(0)), () => cgp.obj([["items", () => cgp.arr([])], ["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["items", () => cgp.ref(["n4"], scope())], ["reason", () => ""], ["valid", () => false]]));
 }
+function bind_promptContext(_handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    return (input = {}) => run_promptContext({ ...input });
+}
+function bindAsync_promptContext(_handlers) {
+    return (input = {}) => run_promptContext_async({ ...input });
+}
+function bind_promptView(handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$schemaProperties = handlers["schemaProperties"];
+    const h$memberNames = handlers["memberNames"];
+    const h$jsonText = handlers["jsonText"];
+    return (input = {}) => run_promptView(h$flattenAllOf, h$schemaProperties, h$memberNames, h$jsonText, { ...input });
+}
+function bindAsync_promptView(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$schemaProperties = handlers["schemaProperties"];
+    const h$memberNames = handlers["memberNames"];
+    const h$jsonText = handlers["jsonText"];
+    return (input = {}) => run_promptView_async(h$flattenAllOf, h$schemaProperties, h$memberNames, h$jsonText, { ...input });
+}
 function bind_schemaIsValid(handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     const h$metaSchemaProblems = handlers["metaSchemaProblems"];
@@ -679,6 +1207,8 @@ function bindAsync_requiredExtensionsPresent(_handlers) {
  */
 export function bind(handlers) {
     return {
+        "promptContext": bind_promptContext(handlers),
+        "promptView": bind_promptView(handlers),
         "schemaIsValid": bind_schemaIsValid(handlers),
         "requiredNamesAreProperties": bind_requiredNamesAreProperties(handlers),
         "noEmptyEnum": bind_noEmptyEnum(handlers),
@@ -693,6 +1223,8 @@ export function bind(handlers) {
  */
 export function bindAsync(handlers) {
     return {
+        "promptContext": bindAsync_promptContext(handlers),
+        "promptView": bindAsync_promptView(handlers),
         "schemaIsValid": bindAsync_schemaIsValid(handlers),
         "requiredNamesAreProperties": bindAsync_requiredNamesAreProperties(handlers),
         "noEmptyEnum": bindAsync_noEmptyEnum(handlers),
@@ -717,6 +1249,19 @@ function typedOracle(..._operands) {
     return undefined;
 }
 void typedOracle;
+export function typedView_promptContext(_scope) {
+    const __out = typedOracle();
+    return __out;
+}
+export function typedView_promptView(scope) {
+    const t_n0 = scope["n0"];
+    const t_n1 = scope["n1"];
+    const t_n2 = scope["n2"];
+    const t_n3 = scope["n3"];
+    void t_n1;
+    const __out = { "description": scope["self"]["description"], "fields": scope["n8"], "payloadKeys": typedOracle(t_n2, t_n3), "resolvedSchema": t_n0 };
+    return __out;
+}
 export function typedView_schemaIsValid(scope) {
     const t_n0 = scope["n0"];
     void t_n0;
@@ -744,10 +1289,10 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:ed3e1f50ffa2f11773dd60cb0207a4c0e38310d87a016590679fdda1d7c02d05";
+export const digest = "sha256:7760f4d6922037d5fbdbb720a6cfafeedeee7853cafb7063ef1f929f7f24b656";
 export const className = "HandoffType";
-export const methods = [{"method":"schemaIsValid","behavior":"schemaIsValid","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4e9f98f601d1d74a27f4f67f599133aa7ecb70fb95f91c956fb0a8ef96b315e6"},"relations":[],"path":"contracts/handoff-type.contract.yaml#/behaviors/schemaIsValid"},{"method":"requiredNamesAreProperties","behavior":"requiredNamesAreProperties","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4e9f98f601d1d74a27f4f67f599133aa7ecb70fb95f91c956fb0a8ef96b315e6"},"relations":[],"path":"contracts/handoff-type.contract.yaml#/behaviors/requiredNamesAreProperties"},{"method":"noEmptyEnum","behavior":"noEmptyEnum","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4e9f98f601d1d74a27f4f67f599133aa7ecb70fb95f91c956fb0a8ef96b315e6"},"relations":[],"path":"contracts/handoff-type.contract.yaml#/behaviors/noEmptyEnum"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4e9f98f601d1d74a27f4f67f599133aa7ecb70fb95f91c956fb0a8ef96b315e6"},"relations":[],"path":"contracts/handoff-type.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4e9f98f601d1d74a27f4f67f599133aa7ecb70fb95f91c956fb0a8ef96b315e6"},"relations":["usedExtensions","allExtensions"],"path":"contracts/handoff-type.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["HandoffType",{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"HandoffType"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["HandoffType.schemaIsValid",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["HandoffType.requiredNamesAreProperties",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["HandoffType.noEmptyEnum",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["HandoffType.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["HandoffType.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
+export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4ae103fa1f8af6870a2597bc2113d2101e1d637776624632cda210aa79d78316"},"relations":["allTasks"],"path":"contracts/handoff-type.contract.yaml#/behaviors/promptContext"},{"method":"promptView","behavior":"promptView","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4ae103fa1f8af6870a2597bc2113d2101e1d637776624632cda210aa79d78316"},"relations":[],"path":"contracts/handoff-type.contract.yaml#/behaviors/promptView"},{"method":"schemaIsValid","behavior":"schemaIsValid","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4ae103fa1f8af6870a2597bc2113d2101e1d637776624632cda210aa79d78316"},"relations":[],"path":"contracts/handoff-type.contract.yaml#/behaviors/schemaIsValid"},{"method":"requiredNamesAreProperties","behavior":"requiredNamesAreProperties","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4ae103fa1f8af6870a2597bc2113d2101e1d637776624632cda210aa79d78316"},"relations":[],"path":"contracts/handoff-type.contract.yaml#/behaviors/requiredNamesAreProperties"},{"method":"noEmptyEnum","behavior":"noEmptyEnum","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4ae103fa1f8af6870a2597bc2113d2101e1d637776624632cda210aa79d78316"},"relations":[],"path":"contracts/handoff-type.contract.yaml#/behaviors/noEmptyEnum"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4ae103fa1f8af6870a2597bc2113d2101e1d637776624632cda210aa79d78316"},"relations":[],"path":"contracts/handoff-type.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.handoff-type","version":"1.0.0","digest":"sha256:4ae103fa1f8af6870a2597bc2113d2101e1d637776624632cda210aa79d78316"},"relations":["usedExtensions","allExtensions"],"path":"contracts/handoff-type.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["HandoffType",{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"HandoffType"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["HandoffType.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}],["allTasks",{"kind":"array","element":{"kind":"ref","name":"Task"}}]],"result":{"kind":"object","members":[["handoff_type",{"shape":{"kind":"value"},"optional":false}],["relatedTasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["HandoffType.promptView",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["resolvedSchema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["fields",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["enum",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}],["payloadKeys",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}}],["HandoffType.schemaIsValid",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["HandoffType.requiredNamesAreProperties",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["HandoffType.noEmptyEnum",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["HandoffType.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["HandoffType.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
 export const leafMethods = [{"className":"Std","method":"findCycle","params":["edges"]},{"className":"Std","method":"matches","params":["value","pattern"]},{"className":"Std","method":"anyMatches","params":["values","pattern"]},{"className":"Std","method":"schemaProblems","params":["schema","value"]},{"className":"Std","method":"metaSchemaProblems","params":["schema","defaultDialect"]},{"className":"Std","method":"flattenAllOf","params":["schema"]},{"className":"Std","method":"schemaLint","params":["schema"]},{"className":"Std","method":"schemaProperties","params":["schema"]},{"className":"Std","method":"memberNames","params":["value"]},{"className":"Std","method":"jsonText","params":["value"]}];
 export const leafClasses = (() => {
   const classes = {};

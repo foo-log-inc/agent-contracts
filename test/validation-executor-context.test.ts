@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../src/types.js";
-import { dslOf, lintDiagnosticsOf } from "./support/dsl.js";
-import { resolveEntityValidations } from "../src/renderer/context.js";
+import { contextOf, dslOf, lintDiagnosticsOf } from "./support/dsl.js";
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
   return dslOf({
@@ -11,8 +10,8 @@ function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
   });
 }
 
-describe("resolveEntityValidations", () => {
-  it("resolves tool validations in stable id order", () => {
+describe("the related validations of the context of a tool", () => {
+  it("lists the validations that the tool executes in the code point order of their IDs", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: { t1: { kind: "cli", invokable_by: ["a1"] } },
@@ -31,10 +30,18 @@ describe("resolveEntityValidations", () => {
           executor: "t1",
           blocking: false,
         },
+        Bupper: {
+          target_artifact: "x",
+          kind: "mechanical",
+          executor_type: "tool",
+          executor: "t1",
+          blocking: false,
+        },
       },
     });
-    const entries = resolveEntityValidations(dsl, "tools", "t1");
-    expect(entries.map((e) => e.validation_id)).toEqual(["afirst", "zlast"]);
+    const entries = (await contextOf(dsl, "tool", "t1")).relatedValidations as { validation_id: string }[];
+    // The code point order puts an upper case letter before a lower case one (the order of localeCompare put "Bupper" second).
+    expect(entries.map((e) => e.validation_id)).toEqual(["Bupper", "afirst", "zlast"]);
   });
 });
 

@@ -18,9 +18,9 @@ schema:
     constraints: { type: array, items: { type: string } }
     execution_steps: { type: array, items: { x-ssot-type: agent.execution-step } }
     completion_criteria: { type: array, items: { type: string } }
-    rules: { type: array, items: { $ref: "common.yaml#/$defs/Rule" } }
+    rules: { type: array, items: { x-ssot-type: agent.rule } }
     anti_patterns: { type: array, items: { type: string } }
-    escalation_criteria: { type: array, items: { $ref: "common.yaml#/$defs/EscalationCriterion" } }
+    escalation_criteria: { type: array, items: { x-ssot-type: agent.escalation-criterion } }
     sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
     validations: { type: array, items: { type: string }, default: [] }
     guardrails: { type: array, items: { type: string } }
@@ -47,6 +47,10 @@ relations:
   toolsWithEffects: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [toolEffects] }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The guardrails and the guardrail policies of the document, and the validations of the task as the entries of its context (promptContext).
+  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
+  validationEntries: { target: agent.validation, via: /validations, cardinality: many, severity: none, with: [promptEntry] }
 inverseRelations:
   # The steps of the task (the member `execution_steps` holds them as values; each is also an Instance of agent.execution-step, which names its task).
   steps: { source: agent.execution-step, relation: task }
@@ -59,6 +63,27 @@ behaviors:
         return {
           produces: steps.map((s) => s.produces_artifact ?? "").filter((a) => a !== ""),
           reads: steps.map((s) => s.reads_artifact ?? "").filter((a) => a !== ""),
+        };
+      }
+  behaviorReferences:
+    kind: operation
+    description: The IDs of the Instances of the rules (each with the ID that the rule states), the escalation criteria and the execution steps of the task, in their order; the merged behavior of the context of its target agent names them.
+    source: |
+      @behavior static behaviorReferences(self: Self): { rules: { ref: string; id: string }[]; escalationCriteria: string[]; executionSteps: string[] } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const rules: { ref: string; id: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "tasks." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
+        const escalationCriteria: string[] = (self.escalation_criteria ?? []).reduce<string[]>((acc, e) => [...acc, "tasks." + id + "." + String(acc.length as Int)], [] as string[]);
+        const executionSteps: string[] = (self.execution_steps ?? []).reduce<string[]>((acc, s) => [...acc, id + "." + String(acc.length as Int)], [] as string[]);
+        return { rules: rules, escalationCriteria: escalationCriteria, executionSteps: executionSteps };
+      }
+  stepReferences:
+    kind: operation
+    description: The tools that the execution steps of the task use, and the artifacts that they produce and read (the produced artifact of a step before its read one), in the order of the steps.
+    source: |
+      @behavior static stepReferences(self: Self, steps: ExecutionStep[]): { tools: string[]; artifacts: string[] } {
+        return {
+          tools: steps.map((s) => s.uses_tool ?? "").filter((t) => t !== ""),
+          artifacts: steps.map((s) => [s.produces_artifact ?? "", s.reads_artifact ?? ""]).flat().filter((a) => a !== ""),
         };
       }
   effectsNarrowDerived:
@@ -247,6 +272,27 @@ behaviors:
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
           : { valid: false, reason: "", items: walked.items };
       }
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the task - the task and its target agent (each with its ID; null when the agent is not defined), its guardrails, its validations (in the order it lists them) and the document.
+    output:
+      /task: { instance: agent.task, add: { id: "{id}" } }
+      /targetAgent: { instance: agent.agent, add: { id: "{id}" } }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, targetAgentIfAny: Agent | null, allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[], validationEntries: Validation$promptEntry[]): { task: string; targetAgent: string | null; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[]; dsl: string } {
+        return {
+          task: self["x-ssot-id"] ?? "",
+          targetAgent: targetAgentIfAny === null ? null : (targetAgentIfAny["x-ssot-id"] ?? ""),
+          relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
+          relatedValidations: validationEntries.map((v) => v.promptEntry),
+          dsl: "",
+        };
+      }
+  relatedGuardrails:
+    kind: operation
+    description: The guardrails of the task as the entries of its context.
+    sourceRef: ./prompt-context.ts#PromptContext.relatedGuardrails
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

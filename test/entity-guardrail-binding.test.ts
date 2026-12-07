@@ -1,15 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../src/types.js";
-import { dslOf, lintDiagnosticsOf, referenceDiagnosticsOf } from "./support/dsl.js";
+import { contextOf, dslOf, lintDiagnosticsOf, referenceDiagnosticsOf } from "./support/dsl.js";
 import { score } from "../src/scorer/scorer.js";
-import { deriveDsl } from "../src/ssot/index.js";
-import {
-  resolveEffectiveGuardrails,
-  buildPerAgentContext,
-  buildTaskContext,
-  buildToolContext,
-  buildArtifactContext,
-} from "../src/renderer/context.js";
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
   return dslOf({
@@ -81,13 +73,13 @@ describe("entity guardrails schema field", () => {
 
 // -- Bidirectional resolution --
 
-describe("resolveEffectiveGuardrails", () => {
+describe("the related guardrails of a context (PromptContext.relatedGuardrails)", () => {
   it("returns entity-side guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const result = resolveEffectiveGuardrails(dsl, "agents", "a1");
+    const result = (await contextOf(dsl, "agent", "a1")).relatedGuardrails;
     expect(result).toHaveLength(1);
     expect(result[0].guardrail_id).toBe("g1");
     expect(result[0].source).toBe("entity");
@@ -98,7 +90,7 @@ describe("resolveEffectiveGuardrails", () => {
       agents: { a1: { role_name: "R", purpose: "P" } },
       guardrails: { g1: { description: "d", scope: { agents: ["a1"] } } },
     });
-    const result = resolveEffectiveGuardrails(dsl, "agents", "a1");
+    const result = (await contextOf(dsl, "agent", "a1")).relatedGuardrails;
     expect(result).toHaveLength(1);
     expect(result[0].guardrail_id).toBe("g1");
     expect(result[0].source).toBe("scope");
@@ -109,7 +101,7 @@ describe("resolveEffectiveGuardrails", () => {
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: { agents: ["a1"] } } },
     });
-    const result = resolveEffectiveGuardrails(dsl, "agents", "a1");
+    const result = (await contextOf(dsl, "agent", "a1")).relatedGuardrails;
     expect(result).toHaveLength(1);
     expect(result[0].guardrail_id).toBe("g1");
     expect(result[0].source).toBe("both");
@@ -124,7 +116,7 @@ describe("resolveEffectiveGuardrails", () => {
         g3: { description: "d3", scope: { agents: ["a1"] } },
       },
     });
-    const result = resolveEffectiveGuardrails(dsl, "agents", "a1");
+    const result = (await contextOf(dsl, "agent", "a1")).relatedGuardrails;
     expect(result).toHaveLength(3);
     const ids = result.map((e) => e.guardrail_id).sort();
     expect(ids).toEqual(["g1", "g2", "g3"]);
@@ -137,7 +129,7 @@ describe("resolveEffectiveGuardrails", () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
-    const result = resolveEffectiveGuardrails(dsl, "agents", "a1");
+    const result = (await contextOf(dsl, "agent", "a1")).relatedGuardrails;
     expect(result).toHaveLength(0);
   });
 
@@ -149,7 +141,7 @@ describe("resolveEffectiveGuardrails", () => {
         default: { rules: [{ guardrail: "g1", severity: "critical", action: "block" }] },
       },
     });
-    const result = resolveEffectiveGuardrails(dsl, "agents", "a1");
+    const result = (await contextOf(dsl, "agent", "a1")).relatedGuardrails;
     expect(result[0].severity).toBe("critical");
     expect(result[0].action).toBe("block");
     expect(result[0].rationale).toBe("reason");
@@ -170,7 +162,7 @@ describe("resolveEffectiveGuardrails", () => {
         },
       },
     });
-    const result = resolveEffectiveGuardrails(dsl, "agents", "a1");
+    const result = (await contextOf(dsl, "agent", "a1")).relatedGuardrails;
     expect(result[0].action).toEqual(conditionalAction);
   });
 
@@ -178,7 +170,7 @@ describe("resolveEffectiveGuardrails", () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["nonexistent"] } },
     });
-    const result = resolveEffectiveGuardrails(dsl, "agents", "a1");
+    const result = (await contextOf(dsl, "agent", "a1")).relatedGuardrails;
     expect(result).toHaveLength(0);
   });
 
@@ -195,7 +187,7 @@ describe("resolveEffectiveGuardrails", () => {
       handoff_types: { h: { version: 1, schema: {} }, r: { version: 1, schema: {} } },
       guardrails: { g1: { description: "d", scope: { tasks: ["t1"] } } },
     });
-    const result = resolveEffectiveGuardrails(dsl, "tasks", "t1");
+    const result = (await contextOf(dsl, "task", "t1")).relatedGuardrails;
     expect(result).toHaveLength(1);
     expect(result[0].source).toBe("both");
   });
@@ -206,7 +198,7 @@ describe("resolveEffectiveGuardrails", () => {
       tools: { t1: { kind: "cli", invokable_by: ["a1"], guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const result = resolveEffectiveGuardrails(dsl, "tools", "t1");
+    const result = (await contextOf(dsl, "tool", "t1")).relatedGuardrails;
     expect(result).toHaveLength(1);
     expect(result[0].source).toBe("entity");
   });
@@ -222,7 +214,7 @@ describe("resolveEffectiveGuardrails", () => {
       },
       guardrails: { g1: { description: "d", scope: { artifacts: ["art1"] } } },
     });
-    const result = resolveEffectiveGuardrails(dsl, "artifacts", "art1");
+    const result = (await contextOf(dsl, "artifact", "art1")).relatedGuardrails;
     expect(result).toHaveLength(1);
     expect(result[0].source).toBe("scope");
   });
@@ -231,18 +223,18 @@ describe("resolveEffectiveGuardrails", () => {
 // -- Context builders with relatedGuardrails --
 
 describe("context builders include relatedGuardrails", () => {
-  it("buildPerAgentContext includes relatedGuardrails", async () => {
+  it("the context of an agent includes relatedGuardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: { agents: ["a1"] } } },
     });
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents.a1, id: "a1" }, await deriveDsl(dsl));
+    const ctx = await contextOf(dsl, "agent", "a1");
     expect(ctx.relatedGuardrails).toHaveLength(1);
     expect(ctx.relatedGuardrails[0].guardrail_id).toBe("g1");
     expect(ctx.relatedGuardrails[0].source).toBe("both");
   });
 
-  it("buildTaskContext includes relatedGuardrails", async () => {
+  it("the context of a task includes relatedGuardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       tasks: {
@@ -255,23 +247,23 @@ describe("context builders include relatedGuardrails", () => {
       handoff_types: { h: { version: 1, schema: {} }, r: { version: 1, schema: {} } },
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const ctx = buildTaskContext(dsl, "t1");
+    const ctx = await contextOf(dsl, "task", "t1");
     expect(ctx.relatedGuardrails).toHaveLength(1);
     expect(ctx.relatedGuardrails[0].source).toBe("entity");
   });
 
-  it("buildToolContext includes relatedGuardrails", async () => {
+  it("the context of a tool includes relatedGuardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: { t1: { kind: "cli", invokable_by: ["a1"] } },
       guardrails: { g1: { description: "d", scope: { tools: ["t1"] } } },
     });
-    const ctx = buildToolContext(dsl, "t1");
+    const ctx = await contextOf(dsl, "tool", "t1");
     expect(ctx.relatedGuardrails).toHaveLength(1);
     expect(ctx.relatedGuardrails[0].source).toBe("scope");
   });
 
-  it("buildArtifactContext includes relatedGuardrails", async () => {
+  it("the context of an artifact includes relatedGuardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -282,7 +274,7 @@ describe("context builders include relatedGuardrails", () => {
       },
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const ctx = buildArtifactContext(dsl, "art1");
+    const ctx = await contextOf(dsl, "artifact", "art1");
     expect(ctx.relatedGuardrails).toHaveLength(1);
     expect(ctx.relatedGuardrails[0].source).toBe("entity");
   });
@@ -291,7 +283,7 @@ describe("context builders include relatedGuardrails", () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
-    const ctx = buildPerAgentContext(dsl, { ...dsl.agents.a1, id: "a1" }, await deriveDsl(dsl));
+    const ctx = await contextOf(dsl, "agent", "a1");
     expect(ctx.relatedGuardrails).toHaveLength(0);
   });
 });

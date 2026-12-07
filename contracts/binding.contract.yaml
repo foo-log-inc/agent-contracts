@@ -5,31 +5,6 @@ authority: A software binding file (the bindings of agent-contracts.config.yaml)
 identity: /software
 schema:
   $defs:
-    Check:
-      type: object
-      properties:
-        matcher:
-          oneOf:
-            - type: object
-              required: [type, pattern]
-              properties:
-                type: { const: command_regex }
-                pattern: { type: string }
-            - type: object
-              required: [type, pattern]
-              properties:
-                type: { const: content_regex }
-                pattern: { type: string }
-                file_glob: { type: string }
-                exclude_glob: { type: string }
-            - type: object
-              required: [type, pattern]
-              properties:
-                type: { const: file_glob }
-                pattern: { type: string }
-                exclude_glob: { type: string }
-        script: { type: string }
-        message: { type: string }
     EventMappingSpan:
       type: object
       required: [axis, name, lifecycle]
@@ -55,13 +30,7 @@ schema:
     software: { type: string }
     version: { const: 1 }
     extends: { type: string }
-    guardrail_impl:
-      type: object
-      additionalProperties:
-        type: object
-        required: [checks]
-        properties:
-          checks: { type: array, items: { $ref: "#/$defs/Check" } }
+    guardrail_impl: { $ref: "common.yaml#/$defs/GuardrailImplementations" }
     outputs:
       type: object
       additionalProperties:

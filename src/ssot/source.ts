@@ -114,11 +114,19 @@ function contractOf(binding: Binding): string {
   return binding.contract.split("@")[0];
 }
 
+/** Whether `binding` names the files of the binding of the document of `kind` as a whole: the bindings of one document name the same files. */
+function namesFilesOf(kind: DocumentKind, binding: Binding): boolean {
+  const whole = CONFIG.instances.find((b) => contractOf(b) === DOCUMENT_CONTRACT[kind]);
+  return JSON.stringify(binding.files ?? []) === JSON.stringify(whole?.files ?? []);
+}
+
+/**
+ * Whether a binding is one of the bindings of a document of `kind` that is checked: those of the files of the DSL, and
+ * the binding of the configuration or of a binding file as a whole. The bindings of the run of the render of the
+ * context of the system (agent.team, agent.binding-guardrails) are only in that run (configurationSource).
+ */
 function belongsTo(kind: DocumentKind, binding: Binding): boolean {
-  const contract = contractOf(binding);
-  return kind === "dsl"
-    ? contract !== DOCUMENT_CONTRACT.config && contract !== DOCUMENT_CONTRACT.binding
-    : contract === DOCUMENT_CONTRACT[kind];
+  return kind === "dsl" ? namesFilesOf("dsl", binding) : contractOf(binding) === DOCUMENT_CONTRACT[kind];
 }
 
 /** The select patterns of the bindings of a kind (JSON Pointer patterns of the elements that are Instances of their own). */
@@ -145,26 +153,37 @@ export function absolutePath(file: string): string {
 }
 
 /**
- * A source with the embedded Contracts and the file `file` (relative to the root), bound by the bindings `bound`
- * with the `compose` that `composeOf` makes of the declared one. With `document`, the file is a mount of its value.
+ * A file of a source (`file`, relative to the root), bound by the bindings `bound` with the `compose` that `composeOf`
+ * makes of the declared one and the members of `override` (the scope of the bindings in a run that holds several
+ * documents). With `document`, the file is a mount of its value.
  */
-function sourceOf(
-  bound: (b: Binding) => boolean,
-  file: string,
-  composeOf: (declared: Compose) => Compose,
-  document?: { value: unknown },
-  generate: readonly OperationOutput[] = [],
-): SpecSource {
-  const instances = CONFIG.instances
-    .filter(bound)
-    .map(({ files: _files, compose, ...b }) => ({ ...b, paths: [file], compose: composeOf(compose ?? {}) }));
-  const outputs = generate.map((g) => ({ renderer: `${RENDERERS_MOUNT}/${JSON_RENDERER}`, input: { contract: g.contract, operation: g.operation }, output: g.output }));
+interface Placed {
+  bound: (b: Binding) => boolean;
+  file: string;
+  composeOf: (declared: Compose) => Compose;
+  document?: { value: unknown };
+  override?: Record<string, unknown>;
+}
+
+/** A source with the embedded Contracts and the files `placed`, with a `generate` binding for each of `generate`. */
+function sourceOf(placed: readonly Placed[], generate: readonly OperationOutput[] = []): SpecSource {
+  const instances = placed.flatMap((p) =>
+    CONFIG.instances
+      .filter(p.bound)
+      .map(({ files: _files, compose, ...b }) => ({ ...b, ...p.override, paths: [p.file], compose: p.composeOf(compose ?? {}) })),
+  );
+  const outputs = generate.map((g) => ({
+    renderer: `${RENDERERS_MOUNT}/${JSON_RENDERER}`,
+    input: { contract: g.contract, operation: g.operation, ...(g.include === undefined ? {} : { forEach: "instance", include: g.include }) },
+    output: g.output,
+  }));
+  const mounted = placed.flatMap((p) => (p.document === undefined ? [] : [[p.file, { file: JSON.parse(JSON.stringify(p.document.value ?? null)) as unknown }] as const]));
   return directorySource(ROOT, {
     config: { contracts: [CONTRACTS_MOUNT], instances, ...(outputs.length === 0 ? {} : { generate: outputs }) } as never,
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_MOUNT_FILES },
       ...(outputs.length === 0 ? {} : { [RENDERERS_MOUNT]: { files: { [JSON_RENDERER]: RENDERER_CONTRACTS[`renderers/${JSON_RENDERER}`] } } }),
-      ...(document === undefined ? {} : { [file]: { file: JSON.parse(JSON.stringify(document.value ?? null)) as unknown } }),
+      ...Object.fromEntries(mounted),
     },
   });
 }
@@ -190,14 +209,18 @@ function documentFile(): string {
  * with the old names of its members read as the new ones and the `default` of the Schemas applied (checkCompose).
  */
 export function documentSource(kind: DocumentKind, document: unknown): SpecSource {
-  return sourceOf((b) => belongsTo(kind, b), documentFile(), checkCompose, { value: document });
+  return sourceOf([{ bound: (b) => belongsTo(kind, b), file: documentFile(), composeOf: checkCompose, document: { value: document } }]);
 }
 
-/** The output of an operation of the Instances of a Contract (one JSON array, in the order of the Instances), at `output`. */
+/**
+ * The output of an operation of the Instances of a Contract (one JSON array, in the order of the Instances), at
+ * `output`; with `include`, the output of the one Instance of those IDs that the run holds (one JSON value).
+ */
 export interface OperationOutput {
   contract: string;
   operation: string;
   output: string;
+  include?: string[];
 }
 
 /**
@@ -205,7 +228,38 @@ export interface OperationOutput {
  * `content` option returns each output (rendered by the JSON Renderer Contract) and writes nothing.
  */
 export function operationSource(document: unknown, outputs: readonly OperationOutput[]): SpecSource {
-  return sourceOf((b) => belongsTo("dsl", b), documentFile(), checkCompose, { value: document }, outputs);
+  return sourceOf([{ bound: (b) => belongsTo("dsl", b), file: documentFile(), composeOf: checkCompose, document: { value: document } }], outputs);
+}
+
+/** A document of a run as it was read (composed, with the defaults applied): its file (absolute, or relative to the working directory) and its value. */
+export interface ReadDocument {
+  path: string;
+  value: unknown;
+}
+
+/** The Contracts that only the run of the render of the context of the system binds (configurationSource): what names the DSL, the binding files and the active guardrail policy of the render, and a binding file as the implementations of its guardrails. */
+const RUN_CONTRACTS = { names: "agent.team", bindingFile: "agent.binding-guardrails" } as const;
+
+/**
+ * The source of the render of the context of the system with the bindings of a configuration: the configuration file
+ * of the disk (`config`, composed as its bindings declare; the configuration as a whole and each of its teams), and
+ * the DSL and the binding files that it names, at their paths, as the values that were read (a document is composed
+ * once; the DSL is bound as operationSource binds it), with a `generate` binding of the operation systemContext of
+ * the configuration (no `team`) or of the team `team`, at `output`. The bindings of the DSL have the scope global,
+ * as those of the configuration and the binding files declare, so that the configuration refers to the DSL and the
+ * bindings by their files (`match: file`).
+ */
+export function configurationSource(run: { config: string; team?: string; dsl: ReadDocument; bindings: readonly ReadDocument[] }, output: string): SpecSource {
+  const config = fromRoot(run.config);
+  return sourceOf(
+    [
+      { bound: (b) => contractOf(b) === RUN_CONTRACTS.names, file: config, composeOf: ({ rename: _rename, ...declared }) => declared },
+      { bound: (b) => belongsTo("dsl", b), file: fromRoot(run.dsl.path), composeOf: checkCompose, document: { value: run.dsl.value }, override: { scope: "global" } },
+      ...run.bindings.map((binding): Placed => ({ bound: (b) => contractOf(b) === RUN_CONTRACTS.bindingFile, file: fromRoot(binding.path), composeOf: checkCompose, document: { value: binding.value } })),
+    ],
+    // The configuration as a whole has the ID of its file (`id: "{file}"`), a team its name.
+    [{ contract: `${RUN_CONTRACTS.names}@1.0.0`, operation: "systemContext", output, include: [run.team ?? config] }],
+  );
 }
 
 /**
@@ -218,7 +272,7 @@ export function operationSource(document: unknown, outputs: readonly OperationOu
  */
 export function fileSource(kind: DocumentKind, path: string, run: Compose = {}): { source: SpecSource; file: string } {
   const file = fromRoot(path);
-  return { source: sourceOf((b) => contractOf(b) === DOCUMENT_CONTRACT[kind], file, ({ rename: _rename, ...declared }) => ({ ...declared, ...run })), file };
+  return { source: sourceOf([{ bound: (b) => contractOf(b) === DOCUMENT_CONTRACT[kind], file, composeOf: ({ rename: _rename, ...declared }) => ({ ...declared, ...run }) }]), file };
 }
 
 /** The path of `path` (absolute, or relative to the working directory) relative to the root of a source, as a `compose` names a file. */

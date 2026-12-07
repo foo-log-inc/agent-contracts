@@ -21,7 +21,7 @@ import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, 
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
-export const COMPONENT_NAMES = ["hasProducer", "hasConsumer", "consumersCanRead", "ownerListsIt", "requiredValidationsTargetThis", "deprecatedOwnershipFields", "editorsNotEmpty", "hasValidation", "strictTypeHasMechanicalValidation", "requiredValidationsNotEmpty", "ownerCanRead", "requiredValidationsAreReachable", "nodeType", "requiredExtensionsPresent"];
+export const COMPONENT_NAMES = ["hasProducer", "hasConsumer", "consumersCanRead", "ownerListsIt", "requiredValidationsTargetThis", "deprecatedOwnershipFields", "editorsNotEmpty", "hasValidation", "strictTypeHasMechanicalValidation", "requiredValidationsNotEmpty", "ownerCanRead", "requiredValidationsAreReachable", "promptContext", "relatedGuardrails", "nodeType", "requiredExtensionsPresent"];
 // ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
 // IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
 for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
@@ -58,7 +58,7 @@ function run_hasProducer(input) {
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "tasksWithSteps"))
-        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "obj": { "action": "string", "condition": "string" } } } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": { "obj": { "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
+        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "toolsWithSlots"))
         input = { ...input, "toolsWithSlots": materializeAbsentOpt(input["toolsWithSlots"], { "arr": { "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cliSlots": { "obj": { "commandFound": "bool", "declared": { "arr": "string" }, "links": { "arr": { "obj": { "artifact": "string", "direction": "string", "slot": "string" } } }, "referenced": { "arr": "string" }, "resolved": "bool", "tool": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
     const ops = [
@@ -216,7 +216,7 @@ async function run_hasProducer_async(input) {
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "tasksWithSteps"))
-        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "obj": { "action": "string", "condition": "string" } } } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": { "obj": { "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
+        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "toolsWithSlots"))
         input = { ...input, "toolsWithSlots": materializeAbsentOpt(input["toolsWithSlots"], { "arr": { "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cliSlots": { "obj": { "commandFound": "bool", "declared": { "arr": "string" }, "links": { "arr": { "obj": { "artifact": "string", "direction": "string", "slot": "string" } } }, "referenced": { "arr": "string" }, "resolved": "bool", "tool": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
     const ops = [
@@ -374,7 +374,7 @@ function run_hasConsumer(input) {
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "tasksWithSteps"))
-        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "obj": { "action": "string", "condition": "string" } } } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": { "obj": { "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
+        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "toolsWithSlots"))
         input = { ...input, "toolsWithSlots": materializeAbsentOpt(input["toolsWithSlots"], { "arr": { "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cliSlots": { "obj": { "commandFound": "bool", "declared": { "arr": "string" }, "links": { "arr": { "obj": { "artifact": "string", "direction": "string", "slot": "string" } } }, "referenced": { "arr": "string" }, "resolved": "bool", "tool": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
     const ops = [
@@ -532,7 +532,7 @@ async function run_hasConsumer_async(input) {
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "tasksWithSteps"))
-        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "obj": { "action": "string", "condition": "string" } } } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": { "obj": { "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
+        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "toolsWithSlots"))
         input = { ...input, "toolsWithSlots": materializeAbsentOpt(input["toolsWithSlots"], { "arr": { "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cliSlots": { "obj": { "commandFound": "bool", "declared": { "arr": "string" }, "links": { "arr": { "obj": { "artifact": "string", "direction": "string", "slot": "string" } } }, "referenced": { "arr": "string" }, "resolved": "bool", "tool": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
     const ops = [
@@ -908,6 +908,1350 @@ async function run_requiredValidationsAreReachable_async(input) {
     const r_n0 = conformResultToOutType("n0", cgp.fold(cgp.obj([["items", () => cgp.arr([])], ["next", () => cgp.numberLit(0)]]), cgp.ref(["requiredValidations"], scope), (__fa0, __fe0) => cgp.obj([["items", () => cgp.cond(() => cgp.and(() => cgp.and(() => cgp.eq(cgp.ref(["$e0", "executor_type"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), "tool"), () => cgp.ne(cgp.coalesce(() => cgp.ref(["$e0", "executor"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), () => ""), "")), () => cgp.fold(false, cgp.ref(["allTools"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.or(() => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e1", "x-ssot-id"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), () => ""), cgp.coalesce(() => cgp.ref(["$e0", "executor"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), () => "")), () => cgp.eq(cgp.len(cgp.coalesce(() => cgp.ref(["$e1", "invokable_by"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), () => cgp.arr([]))), cgp.numberLit(0))), () => cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })))), () => cgp.arrConcat([cgp.ref(["$a0", "items"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.obj([["path", () => cgp.concat(["/required_validations/", cgp.intToStr(cgp.ref(["$a0", "next"], { ...scope, "$a0": __fa0, "$e0": __fe0 }))])], ["reason", () => cgp.concat(["Validation uses tool \"", cgp.coalesce(() => cgp.ref(["$e0", "executor"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), () => ""), "\" which has no agents in invokable_by"])]])])]), () => cgp.ref(["$a0", "items"], { ...scope, "$a0": __fa0, "$e0": __fe0 }))], ["next", () => cgp.add(cgp.ref(["$a0", "next"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), cgp.numberLit(1))]])), { "obj": { "items": { "arr": { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } } }, "next": "int" } }, false);
     scope["n0"] = r_n0;
     return cgp.cond(() => cgp.eq(cgp.len(cgp.ref(["n0", "items"], scope)), cgp.numberLit(0)), () => cgp.obj([["items", () => cgp.arr([])], ["reason", () => ""], ["valid", () => true]]), () => cgp.obj([["items", () => cgp.ref(["n0", "items"], scope)], ["reason", () => ""], ["valid", () => false]]));
+}
+function run_promptContext(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allAgents"))
+        input = { ...input, "allAgents": materializeAbsentOpt(input["allAgents"], { "arr": { "name": "Agent", "obj": { "anti_patterns": { "opt": { "arr": "string" } }, "can_execute_tools": { "opt": { "arr": "string" } }, "can_invoke_agents": { "opt": { "arr": "string" } }, "can_perform_validations": { "opt": { "arr": "string" } }, "can_read_artifacts": { "opt": { "arr": "string" } }, "can_return_handoffs": { "opt": { "arr": "string" } }, "can_write_artifacts": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "dispatch_only": { "opt": "bool" }, "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "memory": { "opt": { "obj": { "emits_memory_ref": { "opt": "bool" }, "ref_required": { "opt": "bool" }, "resumable": { "opt": "bool" } } } }, "mode": { "opt": "string" }, "own_artifacts": { "opt": { "arr": "string" } }, "prerequisites": { "opt": { "arr": "value" } }, "purpose": "string", "responsibilities": { "opt": { "arr": "string" } }, "role_name": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allGuardrailPolicies"))
+        input = { ...input, "allGuardrailPolicies": materializeAbsentOpt(input["allGuardrailPolicies"], { "arr": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allGuardrails"))
+        input = { ...input, "allGuardrails": materializeAbsentOpt(input["allGuardrails"], { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allTools"))
+        input = { ...input, "allTools": materializeAbsentOpt(input["allTools"], { "arr": { "name": "Tool", "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allValidations"))
+        input = { ...input, "allValidations": materializeAbsentOpt(input["allValidations"], { "arr": { "name": "Validation", "obj": { "blocking": "bool", "description": { "opt": "string" }, "executor": { "opt": "string" }, "executor_type": { "opt": "string" }, "kind": "string", "produces_evidence": { "opt": "string" }, "target_artifact": "string", "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "tasksWithSteps"))
+        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
+    const ops = [
+        { id: "n0", parent: null },
+        { id: "n1", parent: null },
+        { id: "n2", parent: 1 },
+        { id: "n3", parent: null },
+        { id: "n4", parent: 3 },
+        { id: "n5", parent: 0 },
+        { id: "n6", parent: 5 },
+        { id: "n7", parent: 0 },
+        { id: "n8", parent: 7 },
+        { id: "n9", parent: 0 },
+        { id: "n10", parent: 9 },
+        { id: "n11", parent: null },
+        { id: "n12", parent: 11 },
+        { id: "n13", parent: 12 },
+        { id: "n14", parent: 2 },
+        { id: "n15", parent: 4 },
+        { id: "n16", parent: 6 },
+        { id: "n17", parent: 8 },
+        { id: "n18", parent: 10 },
+        { id: "n19", parent: null },
+        { id: "n20", parent: 19 },
+        { id: "n21", parent: 20 },
+        { id: "n22", parent: 21 },
+        { id: "n23", parent: null },
+        { id: "n24", parent: 22 },
+        { id: "n25", parent: 24 },
+    ];
+    const results = {};
+    const scope = () => ({ ...input, ...results });
+    const outTypes = {
+        "n0": { t: "string", m: true },
+        "n1": { t: { "name": "Tool", "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } }, m: true, p: true },
+        "n2": { t: "string", m: true },
+        "n3": { t: { "name": "Validation", "obj": { "blocking": "bool", "description": { "opt": "string" }, "executor": { "opt": "string" }, "executor_type": { "opt": "string" }, "kind": "string", "produces_evidence": { "opt": "string" }, "target_artifact": "string", "x-ssot-id": "string" } }, m: true },
+        "n4": { t: "string", m: true },
+        "n5": { t: "string", m: true },
+        "n6": { t: { "arr": "string" }, m: false },
+        "n7": { t: "string", m: true },
+        "n8": { t: { "arr": "string" }, m: false },
+        "n9": { t: "string", m: true },
+        "n10": { t: { "arr": "string" }, m: false },
+        "n11": { t: { "name": "Agent", "obj": { "anti_patterns": { "opt": { "arr": "string" } }, "can_execute_tools": { "opt": { "arr": "string" } }, "can_invoke_agents": { "opt": { "arr": "string" } }, "can_perform_validations": { "opt": { "arr": "string" } }, "can_read_artifacts": { "opt": { "arr": "string" } }, "can_return_handoffs": { "opt": { "arr": "string" } }, "can_write_artifacts": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "dispatch_only": { "opt": "bool" }, "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "memory": { "opt": { "obj": { "emits_memory_ref": { "opt": "bool" }, "ref_required": { "opt": "bool" }, "resumable": { "opt": "bool" } } } }, "mode": { "opt": "string" }, "own_artifacts": { "opt": { "arr": "string" } }, "prerequisites": { "opt": { "arr": "value" } }, "purpose": "string", "responsibilities": { "opt": { "arr": "string" } }, "role_name": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "x-ssot-id": "string" } }, m: true, p: true },
+        "n12": { t: "string", m: true },
+        "n13": { t: { "arr": "string" }, m: false },
+        "n14": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n15": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n16": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n17": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n18": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n19": { t: { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } }, m: true },
+        "n20": { t: { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } }, m: true },
+        "n21": { t: "string", m: true },
+        "n22": { t: { "arr": "string" }, m: false },
+        "n23": { t: { "arr": { "obj": { "action": "value", "guardrail": "string", "severity": "string" } } }, m: true, p: true },
+        "n24": { t: { "arr": { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } } }, m: true },
+        "n25": { t: { "obj": { "action": { "opt": "value" }, "description": "string", "guardrail_id": "string", "rationale": { "opt": "string" }, "severity": { "opt": "string" }, "source": "string", "tags": { "arr": "string" } } }, m: true, p: true },
+    };
+    // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+    const execs = {
+        "n0": () => {
+            {
+                const over = cgp.ref(["allAgents"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n0': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e0"]: el });
+                    void mscope;
+                    collected.push(cgp.coalesce(() => cgp.ref(["$e0", "x-ssot-id"], mscope()), () => ""));
+                }
+                return { ok: collected };
+            }
+        },
+        "n1": () => {
+            {
+                const over = cgp.ref(["allTools"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n1': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e1"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.or(() => cgp.includes(cgp.coalesce(() => cgp.ref(["$e1", "input_artifacts"], __ls0), () => cgp.arr([])), cgp.ref(["$v0"], __ls0)), () => cgp.includes(cgp.coalesce(() => cgp.ref(["$e1", "output_artifacts"], __ls0), () => cgp.arr([])), cgp.ref(["$v0"], __ls0))))({ ...mscope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e1"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n2": () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e2"]: el });
+                    void mscope;
+                    collected.push(cgp.coalesce(() => cgp.ref(["$e2", "x-ssot-id"], mscope()), () => ""));
+                }
+                return { ok: collected };
+            }
+        },
+        "n3": () => {
+            {
+                const over = cgp.ref(["allValidations"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n3': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e3"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.eq(cgp.ref(["$e3", "target_artifact"], __ls0), cgp.ref(["$v0"], __ls0)))({ ...mscope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e3"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n4": () => {
+            {
+                const over = cgp.ref(["n3"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n4': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e4"]: el });
+                    void mscope;
+                    collected.push(cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => ""));
+                }
+                return { ok: collected };
+            }
+        },
+        "n5": () => {
+            {
+                const over = cgp.coalesce(() => cgp.ref(["self", "producers"], scope()), () => cgp.arr([]));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n5': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e5"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.includes(cgp.ref(["n0"], mscope()), cgp.ref(["$e5"], mscope())), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e5"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n6": () => {
+            return { ok: cgp.foldAppend(cgp.arr([]), cgp.ref(["n5"], scope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e6": __fe0 }), cgp.ref(["$e6"], { ...scope(), "$a0": __fa0, "$e6": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e6"], { ...scope(), "$a0": __fa0, "$e6": __fe0 })])]);
+                } }) };
+        },
+        "n7": () => {
+            {
+                const over = cgp.coalesce(() => cgp.ref(["self", "consumers"], scope()), () => cgp.arr([]));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n7': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e7"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.includes(cgp.ref(["n0"], mscope()), cgp.ref(["$e7"], mscope())), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e7"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n8": () => {
+            return { ok: cgp.foldAppend(cgp.arr([]), cgp.ref(["n7"], scope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a1"], { ...scope(), "$a1": __fa0, "$e8": __fe0 }), cgp.ref(["$e8"], { ...scope(), "$a1": __fa0, "$e8": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e8"], { ...scope(), "$a1": __fa0, "$e8": __fe0 })])]);
+                } }) };
+        },
+        "n9": () => {
+            {
+                const over = cgp.coalesce(() => cgp.ref(["self", "editors"], scope()), () => cgp.arr([]));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n9': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e9"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.includes(cgp.ref(["n0"], mscope()), cgp.ref(["$e9"], mscope())), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e9"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n10": () => {
+            return { ok: cgp.foldAppend(cgp.arr([]), cgp.ref(["n9"], scope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a2"], { ...scope(), "$a2": __fa0, "$e10": __fe0 }), cgp.ref(["$e10"], { ...scope(), "$a2": __fa0, "$e10": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e10"], { ...scope(), "$a2": __fa0, "$e10": __fe0 })])]);
+                } }) };
+        },
+        "n11": () => {
+            {
+                const over = cgp.ref(["allAgents"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n11': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e11"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.includes(cgp.coalesce(() => cgp.ref(["$e11", "can_write_artifacts"], __ls0), () => cgp.arr([])), cgp.ref(["$v0"], __ls0)))({ ...mscope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e11"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n12": () => {
+            {
+                const over = cgp.ref(["n11"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n12': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e12"]: el });
+                    void mscope;
+                    collected.push(cgp.coalesce(() => cgp.ref(["$e12", "x-ssot-id"], mscope()), () => ""));
+                }
+                return { ok: collected };
+            }
+        },
+        "n13": () => {
+            return { ok: ((__lv0) => ((__ls0) => cgp.foldAppend(cgp.arr([]), cgp.ref(["tasksWithSteps"], __ls0), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a3"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 }), cgp.ref(["$e13", "workflow"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 })), () => true, () => false) === false) {
+                    if (cgp.cond(() => cgp.or(() => cgp.includes(cgp.ref(["n12"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 }), cgp.ref(["$e13", "target_agent"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 })), () => cgp.includes(cgp.ref(["$e13", "stepArtifacts", "produces"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 }), cgp.ref(["$v0"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 }))), () => true, () => false) === true) {
+                        cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e13", "workflow"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 })])]);
+                    }
+                } }))({ ...scope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope()), () => "")) };
+        },
+        "n14": () => {
+            {
+                const over = cgp.ref(["n2"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n14': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e14"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e14"], mscope())], ["value", () => cgp.ref(["$e14"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n15": () => {
+            {
+                const over = cgp.ref(["n4"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n15': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e15"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e15"], mscope())], ["value", () => cgp.ref(["$e15"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n16": () => {
+            {
+                const over = cgp.ref(["n6"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n16': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e16"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e16"], mscope())], ["value", () => cgp.ref(["$e16"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n17": () => {
+            {
+                const over = cgp.ref(["n8"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n17': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e17"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e17"], mscope())], ["value", () => cgp.ref(["$e17"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n18": () => {
+            {
+                const over = cgp.ref(["n10"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n18': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e18"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e18"], mscope())], ["value", () => cgp.ref(["$e18"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n19": () => {
+            {
+                const over = cgp.ref(["allGuardrails"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n19': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e19"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["description", () => cgp.ref(["$e19", "description"], mscope())], ["id", () => cgp.coalesce(() => cgp.ref(["$e19", "x-ssot-id"], mscope()), () => "")], ["names", () => cgp.cond(() => cgp.eq("artifact", "agent"), () => cgp.coalesce(() => cgp.ref(["$e19", "scope", "agents"], mscope()), () => cgp.arr([])), () => cgp.cond(() => cgp.eq("artifact", "task"), () => cgp.coalesce(() => cgp.ref(["$e19", "scope", "tasks"], mscope()), () => cgp.arr([])), () => cgp.cond(() => cgp.eq("artifact", "tool"), () => cgp.coalesce(() => cgp.ref(["$e19", "scope", "tools"], mscope()), () => cgp.arr([])), () => cgp.coalesce(() => cgp.ref(["$e19", "scope", "artifacts"], mscope()), () => cgp.arr([])))))], ["rationale", () => cgp.ref(["$e19", "rationale"], mscope())], ["tags", () => cgp.coalesce(() => cgp.ref(["$e19", "tags"], mscope()), () => cgp.arr([]))]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n20": () => {
+            {
+                const over = cgp.ref(["n19"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n20': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e20"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.includes(cgp.ref(["$e20", "names"], __ls0), cgp.ref(["$v1"], __ls0)))({ ...mscope(), "$v1": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e20"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n21": () => {
+            {
+                const over = cgp.ref(["n20"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n21': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e21"]: el });
+                    void mscope;
+                    collected.push(cgp.ref(["$e21", "id"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n22": () => {
+            return { ok: ((__lv0) => ((__ls0) => cgp.foldAppend(cgp.arr([]), cgp.arrConcat([cgp.ref(["$v2"], __ls0), cgp.ref(["n21"], __ls0)]), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a4"], { ...__ls0, "$a4": __fa0, "$e22": __fe0 }), cgp.ref(["$e22"], { ...__ls0, "$a4": __fa0, "$e22": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e22"], { ...__ls0, "$a4": __fa0, "$e22": __fe0 })])]);
+                } }))({ ...scope(), "$v2": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "guardrails"], scope()), () => cgp.arr([]))) };
+        },
+        "n23": () => {
+            {
+                const over = cgp.ref(["allGuardrailPolicies"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n23': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e23"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.ref(["$e23", "rules"], mscope()), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.obj([["action", () => cgp.ref(["$e24", "action"], { ...mscope(), "$a5": __fa0, "$e24": __fe0 })], ["guardrail", () => cgp.ref(["$e24", "guardrail"], { ...mscope(), "$a5": __fa0, "$e24": __fe0 })], ["severity", () => cgp.ref(["$e24", "severity"], { ...mscope(), "$a5": __fa0, "$e24": __fe0 })]])])]); }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n24": () => {
+            {
+                const over = cgp.ref(["n22"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n24': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e25"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.ref(["n19"], mscope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e26", "id"], { ...mscope(), "$a6": __fa0, "$e26": __fe0 }), cgp.ref(["$e25"], { ...mscope(), "$a6": __fa0, "$e26": __fe0 })), () => true, () => false) === true) {
+                        cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e26"], { ...mscope(), "$a6": __fa0, "$e26": __fe0 })])]);
+                    } }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n25": () => {
+            {
+                const over = cgp.flat(cgp.ref(["n24"], scope()));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n25': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e27"]: el });
+                    void mscope;
+                    collected.push(((__lv0) => ((__ls0) => ((__lv1) => ((__ls1) => cgp.obj([["action", () => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v3"], __ls1), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e29", "guardrail"], { ...__ls1, "$a8": __fa0, "$e29": __fe0 }), cgp.ref(["$e27", "id"], { ...__ls1, "$a8": __fa0, "$e29": __fe0 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e29"], { ...__ls1, "$a8": __fa0, "$e29": __fe0 })])]);
+                            } }), cgp.numberLit(0)), "action")], ["description", () => cgp.ref(["$e27", "description"], __ls1)], ["guardrail_id", () => cgp.ref(["$e27", "id"], __ls1)], ["rationale", () => cgp.ref(["$e27", "rationale"], __ls1)], ["severity", () => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v3"], __ls1), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e28", "guardrail"], { ...__ls1, "$a7": __fa0, "$e28": __fe0 }), cgp.ref(["$e27", "id"], { ...__ls1, "$a7": __fa0, "$e28": __fe0 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e28"], { ...__ls1, "$a7": __fa0, "$e28": __fe0 })])]);
+                            } }), cgp.numberLit(0)), "severity")], ["source", () => cgp.cond(() => cgp.and(() => cgp.includes(cgp.ref(["$v2"], __ls1), cgp.ref(["$e27", "id"], __ls1)), () => cgp.includes(cgp.ref(["n21"], __ls1), cgp.ref(["$e27", "id"], __ls1))), () => "both", () => cgp.cond(() => cgp.includes(cgp.ref(["$v2"], __ls1), cgp.ref(["$e27", "id"], __ls1)), () => "entity", () => "scope"))], ["tags", () => cgp.ref(["$e27", "tags"], __ls1)]]))({ ...__ls0, "$v3": __lv1 }))(cgp.flat(cgp.ref(["n23"], __ls0))))({ ...mscope(), "$v2": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "guardrails"], mscope()), () => cgp.arr([]))));
+                }
+                return { ok: collected };
+            }
+        },
+    };
+    const exec = (op) => {
+        const f = execs[op.id];
+        if (!f)
+            throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+        const outcome = f();
+        if ("ok" in outcome) {
+            const ot = outTypes[op.id];
+            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m, ot.p === true);
+        }
+        return outcome;
+    };
+    // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+    runPlan({
+        "concurrency": 16,
+        "groups": [
+            [
+                0,
+                1,
+                3,
+                11,
+                19,
+                23
+            ],
+            [
+                2,
+                4,
+                5,
+                7,
+                9,
+                12,
+                20
+            ],
+            [
+                6,
+                8,
+                10,
+                13,
+                14,
+                15,
+                21
+            ],
+            [
+                16,
+                17,
+                18,
+                22
+            ],
+            [
+                24
+            ],
+            [
+                25
+            ]
+        ]
+    }, ops, exec, (op) => {
+        results[op.id] = unproducedValue(op.relationKind);
+    });
+    return ((__lv0) => ((__ls0) => cgp.obj([["artifact", () => cgp.ref(["$v0"], __ls0)], ["consumerAgents", () => cgp.ref(["n17"], __ls0)], ["createdInWorkflows", () => cgp.ref(["n13"], __ls0)], ["dsl", () => ""], ["editorAgents", () => cgp.ref(["n18"], __ls0)], ["producerAgents", () => cgp.ref(["n16"], __ls0)], ["relatedGuardrails", () => cgp.ref(["n25"], __ls0)], ["relatedTools", () => cgp.ref(["n14"], __ls0)], ["relatedValidations", () => cgp.ref(["n15"], __ls0)]]))({ ...scope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope()), () => ""));
+}
+async function run_promptContext_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allAgents"))
+        input = { ...input, "allAgents": materializeAbsentOpt(input["allAgents"], { "arr": { "name": "Agent", "obj": { "anti_patterns": { "opt": { "arr": "string" } }, "can_execute_tools": { "opt": { "arr": "string" } }, "can_invoke_agents": { "opt": { "arr": "string" } }, "can_perform_validations": { "opt": { "arr": "string" } }, "can_read_artifacts": { "opt": { "arr": "string" } }, "can_return_handoffs": { "opt": { "arr": "string" } }, "can_write_artifacts": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "dispatch_only": { "opt": "bool" }, "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "memory": { "opt": { "obj": { "emits_memory_ref": { "opt": "bool" }, "ref_required": { "opt": "bool" }, "resumable": { "opt": "bool" } } } }, "mode": { "opt": "string" }, "own_artifacts": { "opt": { "arr": "string" } }, "prerequisites": { "opt": { "arr": "value" } }, "purpose": "string", "responsibilities": { "opt": { "arr": "string" } }, "role_name": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allGuardrailPolicies"))
+        input = { ...input, "allGuardrailPolicies": materializeAbsentOpt(input["allGuardrailPolicies"], { "arr": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allGuardrails"))
+        input = { ...input, "allGuardrails": materializeAbsentOpt(input["allGuardrails"], { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allTools"))
+        input = { ...input, "allTools": materializeAbsentOpt(input["allTools"], { "arr": { "name": "Tool", "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allValidations"))
+        input = { ...input, "allValidations": materializeAbsentOpt(input["allValidations"], { "arr": { "name": "Validation", "obj": { "blocking": "bool", "description": { "opt": "string" }, "executor": { "opt": "string" }, "executor_type": { "opt": "string" }, "kind": "string", "produces_evidence": { "opt": "string" }, "target_artifact": "string", "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "tasksWithSteps"))
+        input = { ...input, "tasksWithSteps": materializeAbsentOpt(input["tasksWithSteps"], { "arr": { "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "execution_steps": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "stepArtifacts": { "obj": { "produces": { "arr": "string" }, "reads": { "arr": "string" } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": "string" } } }) };
+    const ops = [
+        { id: "n0", parent: null },
+        { id: "n1", parent: null },
+        { id: "n2", parent: 1 },
+        { id: "n3", parent: null },
+        { id: "n4", parent: 3 },
+        { id: "n5", parent: 0 },
+        { id: "n6", parent: 5 },
+        { id: "n7", parent: 0 },
+        { id: "n8", parent: 7 },
+        { id: "n9", parent: 0 },
+        { id: "n10", parent: 9 },
+        { id: "n11", parent: null },
+        { id: "n12", parent: 11 },
+        { id: "n13", parent: 12 },
+        { id: "n14", parent: 2 },
+        { id: "n15", parent: 4 },
+        { id: "n16", parent: 6 },
+        { id: "n17", parent: 8 },
+        { id: "n18", parent: 10 },
+        { id: "n19", parent: null },
+        { id: "n20", parent: 19 },
+        { id: "n21", parent: 20 },
+        { id: "n22", parent: 21 },
+        { id: "n23", parent: null },
+        { id: "n24", parent: 22 },
+        { id: "n25", parent: 24 },
+    ];
+    const results = {};
+    const scope = () => ({ ...input, ...results });
+    const outTypes = {
+        "n0": { t: "string", m: true },
+        "n1": { t: { "name": "Tool", "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": "value" } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } }, m: true, p: true },
+        "n2": { t: "string", m: true },
+        "n3": { t: { "name": "Validation", "obj": { "blocking": "bool", "description": { "opt": "string" }, "executor": { "opt": "string" }, "executor_type": { "opt": "string" }, "kind": "string", "produces_evidence": { "opt": "string" }, "target_artifact": "string", "x-ssot-id": "string" } }, m: true },
+        "n4": { t: "string", m: true },
+        "n5": { t: "string", m: true },
+        "n6": { t: { "arr": "string" }, m: false },
+        "n7": { t: "string", m: true },
+        "n8": { t: { "arr": "string" }, m: false },
+        "n9": { t: "string", m: true },
+        "n10": { t: { "arr": "string" }, m: false },
+        "n11": { t: { "name": "Agent", "obj": { "anti_patterns": { "opt": { "arr": "string" } }, "can_execute_tools": { "opt": { "arr": "string" } }, "can_invoke_agents": { "opt": { "arr": "string" } }, "can_perform_validations": { "opt": { "arr": "string" } }, "can_read_artifacts": { "opt": { "arr": "string" } }, "can_return_handoffs": { "opt": { "arr": "string" } }, "can_write_artifacts": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "dispatch_only": { "opt": "bool" }, "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": "value" } }, "guardrails": { "opt": { "arr": "string" } }, "memory": { "opt": { "obj": { "emits_memory_ref": { "opt": "bool" }, "ref_required": { "opt": "bool" }, "resumable": { "opt": "bool" } } } }, "mode": { "opt": "string" }, "own_artifacts": { "opt": { "arr": "string" } }, "prerequisites": { "opt": { "arr": "value" } }, "purpose": "string", "responsibilities": { "opt": { "arr": "string" } }, "role_name": "string", "rules": { "opt": { "arr": "value" } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "x-ssot-id": "string" } }, m: true, p: true },
+        "n12": { t: "string", m: true },
+        "n13": { t: { "arr": "string" }, m: false },
+        "n14": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n15": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n16": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n17": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n18": { t: { "obj": { "key": "string", "value": "string" } }, m: true },
+        "n19": { t: { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } }, m: true },
+        "n20": { t: { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } }, m: true },
+        "n21": { t: "string", m: true },
+        "n22": { t: { "arr": "string" }, m: false },
+        "n23": { t: { "arr": { "obj": { "action": "value", "guardrail": "string", "severity": "string" } } }, m: true, p: true },
+        "n24": { t: { "arr": { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } } }, m: true },
+        "n25": { t: { "obj": { "action": { "opt": "value" }, "description": "string", "guardrail_id": "string", "rationale": { "opt": "string" }, "severity": { "opt": "string" }, "source": "string", "tags": { "arr": "string" } } }, m: true, p: true },
+    };
+    // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+    const execs = {
+        "n0": async () => {
+            {
+                const over = cgp.ref(["allAgents"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n0': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e0"]: el });
+                    void mscope;
+                    collected.push(cgp.coalesce(() => cgp.ref(["$e0", "x-ssot-id"], mscope()), () => ""));
+                }
+                return { ok: collected };
+            }
+        },
+        "n1": async () => {
+            {
+                const over = cgp.ref(["allTools"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n1': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e1"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.or(() => cgp.includes(cgp.coalesce(() => cgp.ref(["$e1", "input_artifacts"], __ls0), () => cgp.arr([])), cgp.ref(["$v0"], __ls0)), () => cgp.includes(cgp.coalesce(() => cgp.ref(["$e1", "output_artifacts"], __ls0), () => cgp.arr([])), cgp.ref(["$v0"], __ls0))))({ ...mscope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e1"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n2": async () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e2"]: el });
+                    void mscope;
+                    collected.push(cgp.coalesce(() => cgp.ref(["$e2", "x-ssot-id"], mscope()), () => ""));
+                }
+                return { ok: collected };
+            }
+        },
+        "n3": async () => {
+            {
+                const over = cgp.ref(["allValidations"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n3': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e3"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.eq(cgp.ref(["$e3", "target_artifact"], __ls0), cgp.ref(["$v0"], __ls0)))({ ...mscope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e3"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n4": async () => {
+            {
+                const over = cgp.ref(["n3"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n4': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e4"]: el });
+                    void mscope;
+                    collected.push(cgp.coalesce(() => cgp.ref(["$e4", "x-ssot-id"], mscope()), () => ""));
+                }
+                return { ok: collected };
+            }
+        },
+        "n5": async () => {
+            {
+                const over = cgp.coalesce(() => cgp.ref(["self", "producers"], scope()), () => cgp.arr([]));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n5': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e5"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.includes(cgp.ref(["n0"], mscope()), cgp.ref(["$e5"], mscope())), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e5"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n6": async () => {
+            return { ok: cgp.foldAppend(cgp.arr([]), cgp.ref(["n5"], scope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e6": __fe0 }), cgp.ref(["$e6"], { ...scope(), "$a0": __fa0, "$e6": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e6"], { ...scope(), "$a0": __fa0, "$e6": __fe0 })])]);
+                } }) };
+        },
+        "n7": async () => {
+            {
+                const over = cgp.coalesce(() => cgp.ref(["self", "consumers"], scope()), () => cgp.arr([]));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n7': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e7"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.includes(cgp.ref(["n0"], mscope()), cgp.ref(["$e7"], mscope())), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e7"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n8": async () => {
+            return { ok: cgp.foldAppend(cgp.arr([]), cgp.ref(["n7"], scope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a1"], { ...scope(), "$a1": __fa0, "$e8": __fe0 }), cgp.ref(["$e8"], { ...scope(), "$a1": __fa0, "$e8": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e8"], { ...scope(), "$a1": __fa0, "$e8": __fe0 })])]);
+                } }) };
+        },
+        "n9": async () => {
+            {
+                const over = cgp.coalesce(() => cgp.ref(["self", "editors"], scope()), () => cgp.arr([]));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n9': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e9"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.includes(cgp.ref(["n0"], mscope()), cgp.ref(["$e9"], mscope())), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e9"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n10": async () => {
+            return { ok: cgp.foldAppend(cgp.arr([]), cgp.ref(["n9"], scope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a2"], { ...scope(), "$a2": __fa0, "$e10": __fe0 }), cgp.ref(["$e10"], { ...scope(), "$a2": __fa0, "$e10": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e10"], { ...scope(), "$a2": __fa0, "$e10": __fe0 })])]);
+                } }) };
+        },
+        "n11": async () => {
+            {
+                const over = cgp.ref(["allAgents"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n11': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e11"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.includes(cgp.coalesce(() => cgp.ref(["$e11", "can_write_artifacts"], __ls0), () => cgp.arr([])), cgp.ref(["$v0"], __ls0)))({ ...mscope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e11"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n12": async () => {
+            {
+                const over = cgp.ref(["n11"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n12': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e12"]: el });
+                    void mscope;
+                    collected.push(cgp.coalesce(() => cgp.ref(["$e12", "x-ssot-id"], mscope()), () => ""));
+                }
+                return { ok: collected };
+            }
+        },
+        "n13": async () => {
+            return { ok: ((__lv0) => ((__ls0) => cgp.foldAppend(cgp.arr([]), cgp.ref(["tasksWithSteps"], __ls0), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a3"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 }), cgp.ref(["$e13", "workflow"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 })), () => true, () => false) === false) {
+                    if (cgp.cond(() => cgp.or(() => cgp.includes(cgp.ref(["n12"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 }), cgp.ref(["$e13", "target_agent"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 })), () => cgp.includes(cgp.ref(["$e13", "stepArtifacts", "produces"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 }), cgp.ref(["$v0"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 }))), () => true, () => false) === true) {
+                        cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e13", "workflow"], { ...__ls0, "$a3": __fa0, "$e13": __fe0 })])]);
+                    }
+                } }))({ ...scope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope()), () => "")) };
+        },
+        "n14": async () => {
+            {
+                const over = cgp.ref(["n2"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n14': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e14"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e14"], mscope())], ["value", () => cgp.ref(["$e14"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n15": async () => {
+            {
+                const over = cgp.ref(["n4"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n15': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e15"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e15"], mscope())], ["value", () => cgp.ref(["$e15"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n16": async () => {
+            {
+                const over = cgp.ref(["n6"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n16': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e16"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e16"], mscope())], ["value", () => cgp.ref(["$e16"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n17": async () => {
+            {
+                const over = cgp.ref(["n8"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n17': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e17"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e17"], mscope())], ["value", () => cgp.ref(["$e17"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n18": async () => {
+            {
+                const over = cgp.ref(["n10"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n18': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e18"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.ref(["$e18"], mscope())], ["value", () => cgp.ref(["$e18"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n19": async () => {
+            {
+                const over = cgp.ref(["allGuardrails"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n19': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e19"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["description", () => cgp.ref(["$e19", "description"], mscope())], ["id", () => cgp.coalesce(() => cgp.ref(["$e19", "x-ssot-id"], mscope()), () => "")], ["names", () => cgp.cond(() => cgp.eq("artifact", "agent"), () => cgp.coalesce(() => cgp.ref(["$e19", "scope", "agents"], mscope()), () => cgp.arr([])), () => cgp.cond(() => cgp.eq("artifact", "task"), () => cgp.coalesce(() => cgp.ref(["$e19", "scope", "tasks"], mscope()), () => cgp.arr([])), () => cgp.cond(() => cgp.eq("artifact", "tool"), () => cgp.coalesce(() => cgp.ref(["$e19", "scope", "tools"], mscope()), () => cgp.arr([])), () => cgp.coalesce(() => cgp.ref(["$e19", "scope", "artifacts"], mscope()), () => cgp.arr([])))))], ["rationale", () => cgp.ref(["$e19", "rationale"], mscope())], ["tags", () => cgp.coalesce(() => cgp.ref(["$e19", "tags"], mscope()), () => cgp.arr([]))]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n20": async () => {
+            {
+                const over = cgp.ref(["n19"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n20': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e20"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.includes(cgp.ref(["$e20", "names"], __ls0), cgp.ref(["$v1"], __ls0)))({ ...mscope(), "$v1": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e20"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n21": async () => {
+            {
+                const over = cgp.ref(["n20"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n21': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e21"]: el });
+                    void mscope;
+                    collected.push(cgp.ref(["$e21", "id"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n22": async () => {
+            return { ok: ((__lv0) => ((__ls0) => cgp.foldAppend(cgp.arr([]), cgp.arrConcat([cgp.ref(["$v2"], __ls0), cgp.ref(["n21"], __ls0)]), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a4"], { ...__ls0, "$a4": __fa0, "$e22": __fe0 }), cgp.ref(["$e22"], { ...__ls0, "$a4": __fa0, "$e22": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e22"], { ...__ls0, "$a4": __fa0, "$e22": __fe0 })])]);
+                } }))({ ...scope(), "$v2": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "guardrails"], scope()), () => cgp.arr([]))) };
+        },
+        "n23": async () => {
+            {
+                const over = cgp.ref(["allGuardrailPolicies"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n23': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e23"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.ref(["$e23", "rules"], mscope()), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.obj([["action", () => cgp.ref(["$e24", "action"], { ...mscope(), "$a5": __fa0, "$e24": __fe0 })], ["guardrail", () => cgp.ref(["$e24", "guardrail"], { ...mscope(), "$a5": __fa0, "$e24": __fe0 })], ["severity", () => cgp.ref(["$e24", "severity"], { ...mscope(), "$a5": __fa0, "$e24": __fe0 })]])])]); }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n24": async () => {
+            {
+                const over = cgp.ref(["n22"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n24': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e25"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.ref(["n19"], mscope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e26", "id"], { ...mscope(), "$a6": __fa0, "$e26": __fe0 }), cgp.ref(["$e25"], { ...mscope(), "$a6": __fa0, "$e26": __fe0 })), () => true, () => false) === true) {
+                        cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e26"], { ...mscope(), "$a6": __fa0, "$e26": __fe0 })])]);
+                    } }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n25": async () => {
+            {
+                const over = cgp.flat(cgp.ref(["n24"], scope()));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n25': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e27"]: el });
+                    void mscope;
+                    collected.push(((__lv0) => ((__ls0) => ((__lv1) => ((__ls1) => cgp.obj([["action", () => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v3"], __ls1), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e29", "guardrail"], { ...__ls1, "$a8": __fa0, "$e29": __fe0 }), cgp.ref(["$e27", "id"], { ...__ls1, "$a8": __fa0, "$e29": __fe0 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e29"], { ...__ls1, "$a8": __fa0, "$e29": __fe0 })])]);
+                            } }), cgp.numberLit(0)), "action")], ["description", () => cgp.ref(["$e27", "description"], __ls1)], ["guardrail_id", () => cgp.ref(["$e27", "id"], __ls1)], ["rationale", () => cgp.ref(["$e27", "rationale"], __ls1)], ["severity", () => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v3"], __ls1), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e28", "guardrail"], { ...__ls1, "$a7": __fa0, "$e28": __fe0 }), cgp.ref(["$e27", "id"], { ...__ls1, "$a7": __fa0, "$e28": __fe0 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e28"], { ...__ls1, "$a7": __fa0, "$e28": __fe0 })])]);
+                            } }), cgp.numberLit(0)), "severity")], ["source", () => cgp.cond(() => cgp.and(() => cgp.includes(cgp.ref(["$v2"], __ls1), cgp.ref(["$e27", "id"], __ls1)), () => cgp.includes(cgp.ref(["n21"], __ls1), cgp.ref(["$e27", "id"], __ls1))), () => "both", () => cgp.cond(() => cgp.includes(cgp.ref(["$v2"], __ls1), cgp.ref(["$e27", "id"], __ls1)), () => "entity", () => "scope"))], ["tags", () => cgp.ref(["$e27", "tags"], __ls1)]]))({ ...__ls0, "$v3": __lv1 }))(cgp.flat(cgp.ref(["n23"], __ls0))))({ ...mscope(), "$v2": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "guardrails"], mscope()), () => cgp.arr([]))));
+                }
+                return { ok: collected };
+            }
+        },
+    };
+    const exec = async (op) => {
+        const f = execs[op.id];
+        if (!f)
+            throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+        const outcome = await f();
+        if ("ok" in outcome) {
+            const ot = outTypes[op.id];
+            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m, ot.p === true);
+        }
+        return outcome;
+    };
+    // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+    await runPlanAsync({
+        "concurrency": 16,
+        "groups": [
+            [
+                0,
+                1,
+                3,
+                11,
+                19,
+                23
+            ],
+            [
+                2,
+                4,
+                5,
+                7,
+                9,
+                12,
+                20
+            ],
+            [
+                6,
+                8,
+                10,
+                13,
+                14,
+                15,
+                21
+            ],
+            [
+                16,
+                17,
+                18,
+                22
+            ],
+            [
+                24
+            ],
+            [
+                25
+            ]
+        ]
+    }, ops, exec, (op) => {
+        results[op.id] = unproducedValue(op.relationKind);
+    });
+    return ((__lv0) => ((__ls0) => cgp.obj([["artifact", () => cgp.ref(["$v0"], __ls0)], ["consumerAgents", () => cgp.ref(["n17"], __ls0)], ["createdInWorkflows", () => cgp.ref(["n13"], __ls0)], ["dsl", () => ""], ["editorAgents", () => cgp.ref(["n18"], __ls0)], ["producerAgents", () => cgp.ref(["n16"], __ls0)], ["relatedGuardrails", () => cgp.ref(["n25"], __ls0)], ["relatedTools", () => cgp.ref(["n14"], __ls0)], ["relatedValidations", () => cgp.ref(["n15"], __ls0)]]))({ ...scope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], scope()), () => ""));
+}
+function run_relatedGuardrails(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allGuardrailPolicies"))
+        input = { ...input, "allGuardrailPolicies": materializeAbsentOpt(input["allGuardrailPolicies"], { "arr": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allGuardrails"))
+        input = { ...input, "allGuardrails": materializeAbsentOpt(input["allGuardrails"], { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } }) };
+    const ops = [
+        { id: "n0", parent: null },
+        { id: "n1", parent: 0 },
+        { id: "n2", parent: 1 },
+        { id: "n3", parent: 2 },
+        { id: "n4", parent: null },
+        { id: "n5", parent: 3 },
+        { id: "n6", parent: 5 },
+    ];
+    const results = {};
+    const scope = () => ({ ...input, ...results });
+    const outTypes = {
+        "n0": { t: { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } }, m: true },
+        "n1": { t: { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } }, m: true },
+        "n2": { t: "string", m: true },
+        "n3": { t: { "arr": "string" }, m: false },
+        "n4": { t: { "arr": { "obj": { "action": "value", "guardrail": "string", "severity": "string" } } }, m: true, p: true },
+        "n5": { t: { "arr": { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } } }, m: true },
+        "n6": { t: { "obj": { "action": { "opt": "value" }, "description": "string", "guardrail_id": "string", "rationale": { "opt": "string" }, "severity": { "opt": "string" }, "source": "string", "tags": { "arr": "string" } } }, m: true, p: true },
+    };
+    // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+    const execs = {
+        "n0": () => {
+            {
+                const over = cgp.ref(["allGuardrails"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n0': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e0"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["description", () => cgp.ref(["$e0", "description"], mscope())], ["id", () => cgp.coalesce(() => cgp.ref(["$e0", "x-ssot-id"], mscope()), () => "")], ["names", () => cgp.cond(() => cgp.eq("artifact", "agent"), () => cgp.coalesce(() => cgp.ref(["$e0", "scope", "agents"], mscope()), () => cgp.arr([])), () => cgp.cond(() => cgp.eq("artifact", "task"), () => cgp.coalesce(() => cgp.ref(["$e0", "scope", "tasks"], mscope()), () => cgp.arr([])), () => cgp.cond(() => cgp.eq("artifact", "tool"), () => cgp.coalesce(() => cgp.ref(["$e0", "scope", "tools"], mscope()), () => cgp.arr([])), () => cgp.coalesce(() => cgp.ref(["$e0", "scope", "artifacts"], mscope()), () => cgp.arr([])))))], ["rationale", () => cgp.ref(["$e0", "rationale"], mscope())], ["tags", () => cgp.coalesce(() => cgp.ref(["$e0", "tags"], mscope()), () => cgp.arr([]))]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n1": () => {
+            {
+                const over = cgp.ref(["n0"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n1': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e1"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.includes(cgp.ref(["$e1", "names"], __ls0), cgp.ref(["$v0"], __ls0)))({ ...mscope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e1"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n2": () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e2"]: el });
+                    void mscope;
+                    collected.push(cgp.ref(["$e2", "id"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n3": () => {
+            return { ok: ((__lv0) => ((__ls0) => cgp.foldAppend(cgp.arr([]), cgp.arrConcat([cgp.ref(["$v1"], __ls0), cgp.ref(["n2"], __ls0)]), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a0"], { ...__ls0, "$a0": __fa0, "$e3": __fe0 }), cgp.ref(["$e3"], { ...__ls0, "$a0": __fa0, "$e3": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e3"], { ...__ls0, "$a0": __fa0, "$e3": __fe0 })])]);
+                } }))({ ...scope(), "$v1": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "guardrails"], scope()), () => cgp.arr([]))) };
+        },
+        "n4": () => {
+            {
+                const over = cgp.ref(["allGuardrailPolicies"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n4': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e4"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.ref(["$e4", "rules"], mscope()), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.obj([["action", () => cgp.ref(["$e5", "action"], { ...mscope(), "$a1": __fa0, "$e5": __fe0 })], ["guardrail", () => cgp.ref(["$e5", "guardrail"], { ...mscope(), "$a1": __fa0, "$e5": __fe0 })], ["severity", () => cgp.ref(["$e5", "severity"], { ...mscope(), "$a1": __fa0, "$e5": __fe0 })]])])]); }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n5": () => {
+            {
+                const over = cgp.ref(["n3"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n5': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e6"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.ref(["n0"], mscope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e7", "id"], { ...mscope(), "$a2": __fa0, "$e7": __fe0 }), cgp.ref(["$e6"], { ...mscope(), "$a2": __fa0, "$e7": __fe0 })), () => true, () => false) === true) {
+                        cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e7"], { ...mscope(), "$a2": __fa0, "$e7": __fe0 })])]);
+                    } }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n6": () => {
+            {
+                const over = cgp.flat(cgp.ref(["n5"], scope()));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n6': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e8"]: el });
+                    void mscope;
+                    collected.push(((__lv0) => ((__ls0) => ((__lv1) => ((__ls1) => cgp.obj([["action", () => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v2"], __ls1), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e10", "guardrail"], { ...__ls1, "$a4": __fa0, "$e10": __fe0 }), cgp.ref(["$e8", "id"], { ...__ls1, "$a4": __fa0, "$e10": __fe0 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e10"], { ...__ls1, "$a4": __fa0, "$e10": __fe0 })])]);
+                            } }), cgp.numberLit(0)), "action")], ["description", () => cgp.ref(["$e8", "description"], __ls1)], ["guardrail_id", () => cgp.ref(["$e8", "id"], __ls1)], ["rationale", () => cgp.ref(["$e8", "rationale"], __ls1)], ["severity", () => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v2"], __ls1), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e9", "guardrail"], { ...__ls1, "$a3": __fa0, "$e9": __fe0 }), cgp.ref(["$e8", "id"], { ...__ls1, "$a3": __fa0, "$e9": __fe0 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e9"], { ...__ls1, "$a3": __fa0, "$e9": __fe0 })])]);
+                            } }), cgp.numberLit(0)), "severity")], ["source", () => cgp.cond(() => cgp.and(() => cgp.includes(cgp.ref(["$v1"], __ls1), cgp.ref(["$e8", "id"], __ls1)), () => cgp.includes(cgp.ref(["n2"], __ls1), cgp.ref(["$e8", "id"], __ls1))), () => "both", () => cgp.cond(() => cgp.includes(cgp.ref(["$v1"], __ls1), cgp.ref(["$e8", "id"], __ls1)), () => "entity", () => "scope"))], ["tags", () => cgp.ref(["$e8", "tags"], __ls1)]]))({ ...__ls0, "$v2": __lv1 }))(cgp.flat(cgp.ref(["n4"], __ls0))))({ ...mscope(), "$v1": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "guardrails"], mscope()), () => cgp.arr([]))));
+                }
+                return { ok: collected };
+            }
+        },
+    };
+    const exec = (op) => {
+        const f = execs[op.id];
+        if (!f)
+            throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+        const outcome = f();
+        if ("ok" in outcome) {
+            const ot = outTypes[op.id];
+            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m, ot.p === true);
+        }
+        return outcome;
+    };
+    // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+    runPlan({
+        "concurrency": 16,
+        "groups": [
+            [
+                0,
+                4
+            ],
+            [
+                1
+            ],
+            [
+                2
+            ],
+            [
+                3
+            ],
+            [
+                5
+            ],
+            [
+                6
+            ]
+        ]
+    }, ops, exec, (op) => {
+        results[op.id] = unproducedValue(op.relationKind);
+    });
+    return cgp.ref(["n6"], scope());
+}
+async function run_relatedGuardrails_async(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allGuardrailPolicies"))
+        input = { ...input, "allGuardrailPolicies": materializeAbsentOpt(input["allGuardrailPolicies"], { "arr": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "allGuardrails"))
+        input = { ...input, "allGuardrails": materializeAbsentOpt(input["allGuardrails"], { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } }) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": "string" } }) };
+    const ops = [
+        { id: "n0", parent: null },
+        { id: "n1", parent: 0 },
+        { id: "n2", parent: 1 },
+        { id: "n3", parent: 2 },
+        { id: "n4", parent: null },
+        { id: "n5", parent: 3 },
+        { id: "n6", parent: 5 },
+    ];
+    const results = {};
+    const scope = () => ({ ...input, ...results });
+    const outTypes = {
+        "n0": { t: { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } }, m: true },
+        "n1": { t: { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } }, m: true },
+        "n2": { t: "string", m: true },
+        "n3": { t: { "arr": "string" }, m: false },
+        "n4": { t: { "arr": { "obj": { "action": "value", "guardrail": "string", "severity": "string" } } }, m: true, p: true },
+        "n5": { t: { "arr": { "obj": { "description": "string", "id": "string", "names": { "arr": "string" }, "rationale": { "opt": "string" }, "tags": { "arr": "string" } } } }, m: true },
+        "n6": { t: { "obj": { "action": { "opt": "value" }, "description": "string", "guardrail_id": "string", "rationale": { "opt": "string" }, "severity": { "opt": "string" }, "source": "string", "tags": { "arr": "string" } } }, m: true, p: true },
+    };
+    // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+    const execs = {
+        "n0": async () => {
+            {
+                const over = cgp.ref(["allGuardrails"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n0': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e0"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["description", () => cgp.ref(["$e0", "description"], mscope())], ["id", () => cgp.coalesce(() => cgp.ref(["$e0", "x-ssot-id"], mscope()), () => "")], ["names", () => cgp.cond(() => cgp.eq("artifact", "agent"), () => cgp.coalesce(() => cgp.ref(["$e0", "scope", "agents"], mscope()), () => cgp.arr([])), () => cgp.cond(() => cgp.eq("artifact", "task"), () => cgp.coalesce(() => cgp.ref(["$e0", "scope", "tasks"], mscope()), () => cgp.arr([])), () => cgp.cond(() => cgp.eq("artifact", "tool"), () => cgp.coalesce(() => cgp.ref(["$e0", "scope", "tools"], mscope()), () => cgp.arr([])), () => cgp.coalesce(() => cgp.ref(["$e0", "scope", "artifacts"], mscope()), () => cgp.arr([])))))], ["rationale", () => cgp.ref(["$e0", "rationale"], mscope())], ["tags", () => cgp.coalesce(() => cgp.ref(["$e0", "tags"], mscope()), () => cgp.arr([]))]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n1": async () => {
+            {
+                const over = cgp.ref(["n0"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n1': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e1"]: el });
+                    void mscope;
+                    if (cgp.cond(() => ((__lv0) => ((__ls0) => cgp.includes(cgp.ref(["$e1", "names"], __ls0), cgp.ref(["$v0"], __ls0)))({ ...mscope(), "$v0": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "x-ssot-id"], mscope()), () => "")), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e1"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n2": async () => {
+            {
+                const over = cgp.ref(["n1"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e2"]: el });
+                    void mscope;
+                    collected.push(cgp.ref(["$e2", "id"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n3": async () => {
+            return { ok: ((__lv0) => ((__ls0) => cgp.foldAppend(cgp.arr([]), cgp.arrConcat([cgp.ref(["$v1"], __ls0), cgp.ref(["n2"], __ls0)]), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a0"], { ...__ls0, "$a0": __fa0, "$e3": __fe0 }), cgp.ref(["$e3"], { ...__ls0, "$a0": __fa0, "$e3": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e3"], { ...__ls0, "$a0": __fa0, "$e3": __fe0 })])]);
+                } }))({ ...scope(), "$v1": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "guardrails"], scope()), () => cgp.arr([]))) };
+        },
+        "n4": async () => {
+            {
+                const over = cgp.ref(["allGuardrailPolicies"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n4': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e4"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.ref(["$e4", "rules"], mscope()), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.obj([["action", () => cgp.ref(["$e5", "action"], { ...mscope(), "$a1": __fa0, "$e5": __fe0 })], ["guardrail", () => cgp.ref(["$e5", "guardrail"], { ...mscope(), "$a1": __fa0, "$e5": __fe0 })], ["severity", () => cgp.ref(["$e5", "severity"], { ...mscope(), "$a1": __fa0, "$e5": __fe0 })]])])]); }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n5": async () => {
+            {
+                const over = cgp.ref(["n3"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n5': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e6"]: el });
+                    void mscope;
+                    collected.push(cgp.foldAppend(cgp.arr([]), cgp.ref(["n0"], mscope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e7", "id"], { ...mscope(), "$a2": __fa0, "$e7": __fe0 }), cgp.ref(["$e6"], { ...mscope(), "$a2": __fa0, "$e7": __fe0 })), () => true, () => false) === true) {
+                        cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e7"], { ...mscope(), "$a2": __fa0, "$e7": __fe0 })])]);
+                    } }));
+                }
+                return { ok: collected };
+            }
+        },
+        "n6": async () => {
+            {
+                const over = cgp.flat(cgp.ref(["n5"], scope()));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n6': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e8"]: el });
+                    void mscope;
+                    collected.push(((__lv0) => ((__ls0) => ((__lv1) => ((__ls1) => cgp.obj([["action", () => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v2"], __ls1), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e10", "guardrail"], { ...__ls1, "$a4": __fa0, "$e10": __fe0 }), cgp.ref(["$e8", "id"], { ...__ls1, "$a4": __fa0, "$e10": __fe0 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e10"], { ...__ls1, "$a4": __fa0, "$e10": __fe0 })])]);
+                            } }), cgp.numberLit(0)), "action")], ["description", () => cgp.ref(["$e8", "description"], __ls1)], ["guardrail_id", () => cgp.ref(["$e8", "id"], __ls1)], ["rationale", () => cgp.ref(["$e8", "rationale"], __ls1)], ["severity", () => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v2"], __ls1), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e9", "guardrail"], { ...__ls1, "$a3": __fa0, "$e9": __fe0 }), cgp.ref(["$e8", "id"], { ...__ls1, "$a3": __fa0, "$e9": __fe0 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e9"], { ...__ls1, "$a3": __fa0, "$e9": __fe0 })])]);
+                            } }), cgp.numberLit(0)), "severity")], ["source", () => cgp.cond(() => cgp.and(() => cgp.includes(cgp.ref(["$v1"], __ls1), cgp.ref(["$e8", "id"], __ls1)), () => cgp.includes(cgp.ref(["n2"], __ls1), cgp.ref(["$e8", "id"], __ls1))), () => "both", () => cgp.cond(() => cgp.includes(cgp.ref(["$v1"], __ls1), cgp.ref(["$e8", "id"], __ls1)), () => "entity", () => "scope"))], ["tags", () => cgp.ref(["$e8", "tags"], __ls1)]]))({ ...__ls0, "$v2": __lv1 }))(cgp.flat(cgp.ref(["n4"], __ls0))))({ ...mscope(), "$v1": __lv0 }))(cgp.coalesce(() => cgp.ref(["self", "guardrails"], mscope()), () => cgp.arr([]))));
+                }
+                return { ok: collected };
+            }
+        },
+    };
+    const exec = async (op) => {
+        const f = execs[op.id];
+        if (!f)
+            throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+        const outcome = await f();
+        if ("ok" in outcome) {
+            const ot = outTypes[op.id];
+            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m, ot.p === true);
+        }
+        return outcome;
+    };
+    // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+    await runPlanAsync({
+        "concurrency": 16,
+        "groups": [
+            [
+                0,
+                4
+            ],
+            [
+                1
+            ],
+            [
+                2
+            ],
+            [
+                3
+            ],
+            [
+                5
+            ],
+            [
+                6
+            ]
+        ]
+    }, ops, exec, (op) => {
+        results[op.id] = unproducedValue(op.relationKind);
+    });
+    return cgp.ref(["n6"], scope());
 }
 function run_nodeType(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
@@ -1289,6 +2633,20 @@ function bind_requiredValidationsAreReachable(_handlers) {
 function bindAsync_requiredValidationsAreReachable(_handlers) {
     return (input = {}) => run_requiredValidationsAreReachable_async({ ...input });
 }
+function bind_promptContext(_handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    return (input = {}) => run_promptContext({ ...input });
+}
+function bindAsync_promptContext(_handlers) {
+    return (input = {}) => run_promptContext_async({ ...input });
+}
+function bind_relatedGuardrails(_handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    return (input = {}) => run_relatedGuardrails({ ...input });
+}
+function bindAsync_relatedGuardrails(_handlers) {
+    return (input = {}) => run_relatedGuardrails_async({ ...input });
+}
 function bind_nodeType(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_nodeType({ ...input });
@@ -1324,6 +2682,8 @@ export function bind(handlers) {
         "requiredValidationsNotEmpty": bind_requiredValidationsNotEmpty(handlers),
         "ownerCanRead": bind_ownerCanRead(handlers),
         "requiredValidationsAreReachable": bind_requiredValidationsAreReachable(handlers),
+        "promptContext": bind_promptContext(handlers),
+        "relatedGuardrails": bind_relatedGuardrails(handlers),
         "nodeType": bind_nodeType(handlers),
         "requiredExtensionsPresent": bind_requiredExtensionsPresent(handlers),
     };
@@ -1347,6 +2707,8 @@ export function bindAsync(handlers) {
         "requiredValidationsNotEmpty": bindAsync_requiredValidationsNotEmpty(handlers),
         "ownerCanRead": bindAsync_ownerCanRead(handlers),
         "requiredValidationsAreReachable": bindAsync_requiredValidationsAreReachable(handlers),
+        "promptContext": bindAsync_promptContext(handlers),
+        "relatedGuardrails": bindAsync_relatedGuardrails(handlers),
         "nodeType": bindAsync_nodeType(handlers),
         "requiredExtensionsPresent": bindAsync_requiredExtensionsPresent(handlers),
     };
@@ -1416,6 +2778,14 @@ export function typedView_requiredValidationsAreReachable(_scope) {
     const __out = typedOracle();
     return __out;
 }
+export function typedView_promptContext(_scope) {
+    const __out = typedOracle();
+    return __out;
+}
+export function typedView_relatedGuardrails(scope) {
+    const __out = scope["n6"];
+    return __out;
+}
 export function typedView_nodeType(_scope) {
     const __out = "artifact";
     return __out;
@@ -1425,10 +2795,10 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:c5f839e63ca23674b559bbd23f8c8dc8f6d7e9b1d8248daa88df7ce71737c5ed";
+export const digest = "sha256:642c9f80a35453a9d45a8d714040adfcc67420696d16c2ada1c2ebb6ab1fb180";
 export const className = "Artifact";
-export const methods = [{"method":"hasProducer","behavior":"hasProducer","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["allAgents","tasksWithSteps","toolsWithSlots"],"path":"contracts/artifact.contract.yaml#/behaviors/hasProducer"},{"method":"hasConsumer","behavior":"hasConsumer","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["allAgents","tasksWithSteps","toolsWithSlots"],"path":"contracts/artifact.contract.yaml#/behaviors/hasConsumer"},{"method":"consumersCanRead","behavior":"consumersCanRead","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["consumers"],"path":"contracts/artifact.contract.yaml#/behaviors/consumersCanRead"},{"method":"ownerListsIt","behavior":"ownerListsIt","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["owner"],"path":"contracts/artifact.contract.yaml#/behaviors/ownerListsIt"},{"method":"requiredValidationsTargetThis","behavior":"requiredValidationsTargetThis","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["requiredValidations"],"path":"contracts/artifact.contract.yaml#/behaviors/requiredValidationsTargetThis"},{"method":"deprecatedOwnershipFields","behavior":"deprecatedOwnershipFields","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":[],"path":"contracts/artifact.contract.yaml#/behaviors/deprecatedOwnershipFields"},{"method":"editorsNotEmpty","behavior":"editorsNotEmpty","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":[],"path":"contracts/artifact.contract.yaml#/behaviors/editorsNotEmpty"},{"method":"hasValidation","behavior":"hasValidation","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["validations"],"path":"contracts/artifact.contract.yaml#/behaviors/hasValidation"},{"method":"strictTypeHasMechanicalValidation","behavior":"strictTypeHasMechanicalValidation","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["validations"],"path":"contracts/artifact.contract.yaml#/behaviors/strictTypeHasMechanicalValidation"},{"method":"requiredValidationsNotEmpty","behavior":"requiredValidationsNotEmpty","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":[],"path":"contracts/artifact.contract.yaml#/behaviors/requiredValidationsNotEmpty"},{"method":"ownerCanRead","behavior":"ownerCanRead","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["owner"],"path":"contracts/artifact.contract.yaml#/behaviors/ownerCanRead"},{"method":"requiredValidationsAreReachable","behavior":"requiredValidationsAreReachable","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["requiredValidations","allTools"],"path":"contracts/artifact.contract.yaml#/behaviors/requiredValidationsAreReachable"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":[],"path":"contracts/artifact.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:dc8608087987cabc925b7f1de271a55e57e6bffbc6e6d5085ffd166a34ad3f0f"},"relations":["usedExtensions","allExtensions"],"path":"contracts/artifact.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Agent",{"kind":"object","members":[["role_name",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["own_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_read_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_write_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_execute_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_perform_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_invoke_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_return_handoffs",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["dispatch_only",{"shape":{"kind":"value"},"optional":true}],["mode",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["prerequisites",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["memory",{"shape":{"kind":"object","members":[["resumable",{"shape":{"kind":"value"},"optional":true}],["ref_required",{"shape":{"kind":"value"},"optional":true}],["emits_memory_ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Artifact",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["owner",{"shape":{"kind":"value"},"optional":true}],["producers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["editors",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["consumers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["required_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["visibility",{"shape":{"kind":"value"},"optional":true}],["classification",{"shape":{"kind":"value"},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["authority",{"shape":{"kind":"value"},"optional":true}],["path_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["manual_edit",{"shape":{"kind":"value"},"optional":true}],["change_control",{"shape":{"kind":"value"},"optional":true}],["derived_from",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Guardrail",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["scope",{"shape":{"kind":"object","members":[["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exemptions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Tool",{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":true}],["extends",{"shape":{"kind":"value"},"optional":true}],["command",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["output_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["invokable_by",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["cli_contract",{"shape":{"kind":"value"},"optional":true}],["component_contract",{"shape":{"kind":"value"},"optional":true}],["artifact_bindings",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["side_effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["commands",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Validation",{"kind":"object","members":[["target_artifact",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["executor",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Task$stepArtifacts",{"kind":"object","members":[["stepArtifacts",{"shape":{"kind":"object","members":[["produces",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["reads",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["Task"]}],["Tool$cliSlots",{"kind":"object","members":[["cliSlots",{"shape":{"kind":"object","members":[["tool",{"shape":{"kind":"value"},"optional":false}],["resolved",{"shape":{"kind":"value"},"optional":false}],["declared",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["commandFound",{"shape":{"kind":"value"},"optional":false}],["referenced",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["links",{"shape":{"kind":"array","element":{"kind":"object","members":[["slot",{"shape":{"kind":"value"},"optional":false}],["artifact",{"shape":{"kind":"value"},"optional":false}],["direction",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["Tool"]}],["Self",{"kind":"ref","name":"Artifact"}]],"methods":[["Artifact.hasProducer",{"params":[["self",{"kind":"ref","name":"Self"}],["allAgents",{"kind":"array","element":{"kind":"ref","name":"Agent"}}],["tasksWithSteps",{"kind":"array","element":{"kind":"ref","name":"Task$stepArtifacts"}}],["toolsWithSlots",{"kind":"array","element":{"kind":"ref","name":"Tool$cliSlots"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.hasConsumer",{"params":[["self",{"kind":"ref","name":"Self"}],["allAgents",{"kind":"array","element":{"kind":"ref","name":"Agent"}}],["tasksWithSteps",{"kind":"array","element":{"kind":"ref","name":"Task$stepArtifacts"}}],["toolsWithSlots",{"kind":"array","element":{"kind":"ref","name":"Tool$cliSlots"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.consumersCanRead",{"params":[["self",{"kind":"ref","name":"Self"}],["consumers",{"kind":"array","element":{"kind":"ref","name":"Agent"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.ownerListsIt",{"params":[["self",{"kind":"ref","name":"Self"}],["owner",{"kind":"ref","name":"Agent"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.requiredValidationsTargetThis",{"params":[["self",{"kind":"ref","name":"Self"}],["requiredValidations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.deprecatedOwnershipFields",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.editorsNotEmpty",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.hasValidation",{"params":[["self",{"kind":"ref","name":"Self"}],["validations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.strictTypeHasMechanicalValidation",{"params":[["self",{"kind":"ref","name":"Self"}],["validations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.requiredValidationsNotEmpty",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.ownerCanRead",{"params":[["self",{"kind":"ref","name":"Self"}],["owner",{"kind":"ref","name":"Agent"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.requiredValidationsAreReachable",{"params":[["self",{"kind":"ref","name":"Self"}],["requiredValidations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}],["allTools",{"kind":"array","element":{"kind":"ref","name":"Tool"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["Artifact.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
+export const methods = [{"method":"hasProducer","behavior":"hasProducer","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["allAgents","tasksWithSteps","toolsWithSlots"],"path":"contracts/artifact.contract.yaml#/behaviors/hasProducer"},{"method":"hasConsumer","behavior":"hasConsumer","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["allAgents","tasksWithSteps","toolsWithSlots"],"path":"contracts/artifact.contract.yaml#/behaviors/hasConsumer"},{"method":"consumersCanRead","behavior":"consumersCanRead","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["consumers"],"path":"contracts/artifact.contract.yaml#/behaviors/consumersCanRead"},{"method":"ownerListsIt","behavior":"ownerListsIt","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["owner"],"path":"contracts/artifact.contract.yaml#/behaviors/ownerListsIt"},{"method":"requiredValidationsTargetThis","behavior":"requiredValidationsTargetThis","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["requiredValidations"],"path":"contracts/artifact.contract.yaml#/behaviors/requiredValidationsTargetThis"},{"method":"deprecatedOwnershipFields","behavior":"deprecatedOwnershipFields","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":[],"path":"contracts/artifact.contract.yaml#/behaviors/deprecatedOwnershipFields"},{"method":"editorsNotEmpty","behavior":"editorsNotEmpty","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":[],"path":"contracts/artifact.contract.yaml#/behaviors/editorsNotEmpty"},{"method":"hasValidation","behavior":"hasValidation","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["validations"],"path":"contracts/artifact.contract.yaml#/behaviors/hasValidation"},{"method":"strictTypeHasMechanicalValidation","behavior":"strictTypeHasMechanicalValidation","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["validations"],"path":"contracts/artifact.contract.yaml#/behaviors/strictTypeHasMechanicalValidation"},{"method":"requiredValidationsNotEmpty","behavior":"requiredValidationsNotEmpty","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":[],"path":"contracts/artifact.contract.yaml#/behaviors/requiredValidationsNotEmpty"},{"method":"ownerCanRead","behavior":"ownerCanRead","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["owner"],"path":"contracts/artifact.contract.yaml#/behaviors/ownerCanRead"},{"method":"requiredValidationsAreReachable","behavior":"requiredValidationsAreReachable","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["requiredValidations","allTools"],"path":"contracts/artifact.contract.yaml#/behaviors/requiredValidationsAreReachable"},{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["allTools","allValidations","allAgents","tasksWithSteps","allGuardrails","allGuardrailPolicies"],"path":"contracts/artifact.contract.yaml#/behaviors/promptContext"},{"method":"relatedGuardrails","behavior":"relatedGuardrails","kind":"operation","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["allGuardrails","allGuardrailPolicies"],"path":"contracts/artifact.contract.yaml#/behaviors/relatedGuardrails"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":[],"path":"contracts/artifact.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.artifact","version":"1.0.0","digest":"sha256:180f15b66236e809c63ff858315857edd385b10b2ba53bc265df0e7de50d3f61"},"relations":["usedExtensions","allExtensions"],"path":"contracts/artifact.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Agent",{"kind":"object","members":[["role_name",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["own_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_read_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_write_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_execute_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_perform_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_invoke_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_return_handoffs",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["dispatch_only",{"shape":{"kind":"value"},"optional":true}],["mode",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["prerequisites",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["memory",{"shape":{"kind":"object","members":[["resumable",{"shape":{"kind":"value"},"optional":true}],["ref_required",{"shape":{"kind":"value"},"optional":true}],["emits_memory_ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Artifact",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["owner",{"shape":{"kind":"value"},"optional":true}],["producers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["editors",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["consumers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["required_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["visibility",{"shape":{"kind":"value"},"optional":true}],["classification",{"shape":{"kind":"value"},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["authority",{"shape":{"kind":"value"},"optional":true}],["path_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["manual_edit",{"shape":{"kind":"value"},"optional":true}],["change_control",{"shape":{"kind":"value"},"optional":true}],["derived_from",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Guardrail",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["scope",{"shape":{"kind":"object","members":[["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exemptions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Tool",{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":true}],["extends",{"shape":{"kind":"value"},"optional":true}],["command",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["output_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["invokable_by",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["cli_contract",{"shape":{"kind":"value"},"optional":true}],["component_contract",{"shape":{"kind":"value"},"optional":true}],["artifact_bindings",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["side_effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["commands",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Validation",{"kind":"object","members":[["target_artifact",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["executor",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Task$stepArtifacts",{"kind":"object","members":[["stepArtifacts",{"shape":{"kind":"object","members":[["produces",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["reads",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["Task"]}],["Tool$cliSlots",{"kind":"object","members":[["cliSlots",{"shape":{"kind":"object","members":[["tool",{"shape":{"kind":"value"},"optional":false}],["resolved",{"shape":{"kind":"value"},"optional":false}],["declared",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["commandFound",{"shape":{"kind":"value"},"optional":false}],["referenced",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["links",{"shape":{"kind":"array","element":{"kind":"object","members":[["slot",{"shape":{"kind":"value"},"optional":false}],["artifact",{"shape":{"kind":"value"},"optional":false}],["direction",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["Tool"]}],["Self",{"kind":"ref","name":"Artifact"}]],"methods":[["Artifact.hasProducer",{"params":[["self",{"kind":"ref","name":"Self"}],["allAgents",{"kind":"array","element":{"kind":"ref","name":"Agent"}}],["tasksWithSteps",{"kind":"array","element":{"kind":"ref","name":"Task$stepArtifacts"}}],["toolsWithSlots",{"kind":"array","element":{"kind":"ref","name":"Tool$cliSlots"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.hasConsumer",{"params":[["self",{"kind":"ref","name":"Self"}],["allAgents",{"kind":"array","element":{"kind":"ref","name":"Agent"}}],["tasksWithSteps",{"kind":"array","element":{"kind":"ref","name":"Task$stepArtifacts"}}],["toolsWithSlots",{"kind":"array","element":{"kind":"ref","name":"Tool$cliSlots"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.consumersCanRead",{"params":[["self",{"kind":"ref","name":"Self"}],["consumers",{"kind":"array","element":{"kind":"ref","name":"Agent"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.ownerListsIt",{"params":[["self",{"kind":"ref","name":"Self"}],["owner",{"kind":"ref","name":"Agent"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.requiredValidationsTargetThis",{"params":[["self",{"kind":"ref","name":"Self"}],["requiredValidations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.deprecatedOwnershipFields",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.editorsNotEmpty",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.hasValidation",{"params":[["self",{"kind":"ref","name":"Self"}],["validations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.strictTypeHasMechanicalValidation",{"params":[["self",{"kind":"ref","name":"Self"}],["validations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.requiredValidationsNotEmpty",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"Verdict"}}],["Artifact.ownerCanRead",{"params":[["self",{"kind":"ref","name":"Self"}],["owner",{"kind":"ref","name":"Agent"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.requiredValidationsAreReachable",{"params":[["self",{"kind":"ref","name":"Self"}],["requiredValidations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}],["allTools",{"kind":"array","element":{"kind":"ref","name":"Tool"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Artifact.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}],["allTools",{"kind":"array","element":{"kind":"ref","name":"Tool"}}],["allValidations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}],["allAgents",{"kind":"array","element":{"kind":"ref","name":"Agent"}}],["tasksWithSteps",{"kind":"array","element":{"kind":"ref","name":"Task$stepArtifacts"}}],["allGuardrails",{"kind":"array","element":{"kind":"ref","name":"Guardrail"}}],["allGuardrailPolicies",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"object","members":[["artifact",{"shape":{"kind":"value"},"optional":false}],["relatedTools",{"shape":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["relatedValidations",{"shape":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["producerAgents",{"shape":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["consumerAgents",{"shape":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["editorAgents",{"shape":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["createdInWorkflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["relatedGuardrails",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["source",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":true}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["Artifact.relatedGuardrails",{"params":[["self",{"kind":"ref","name":"Self"}],["allGuardrails",{"kind":"array","element":{"kind":"ref","name":"Guardrail"}}],["allGuardrailPolicies",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["source",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":true}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}}}],["Artifact.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["Artifact.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
   const classes = {};

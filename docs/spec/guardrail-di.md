@@ -63,7 +63,7 @@ effectiveGuardrails(entityType, entityId) =
   ∪ Set(guardrailId for each guardrail where scope.{entityType} includes entityId)
 ```
 
-Resolved guardrails are injected into each entity's `PerEntityContext.relatedGuardrails` so templates can render them into prompts.
+Resolved guardrails are the `relatedGuardrails` of the context of each entity (the operation `relatedGuardrails`, contracts/prompt-context.ts), so templates can render them into prompts.
 
 #### Agent-level enforcement
 
@@ -79,7 +79,7 @@ enforcedGuardrails(agentId) =
 
 A guardrail attributed to agents (listed in `scope.agents`, or referenced by an agent's `guardrails`) applies only to those agents.
 
-A parallel mechanism exists for validations: `resolveEntityValidations()` resolves validation IDs into `EntityValidationEntry[]` and injects them as `relatedValidations` into agent, task, and tool contexts. See Issue #19.
+A parallel mechanism exists for validations: the contexts of the agents, the tasks and the tools hold their validations as `relatedValidations` (the operation `promptContext` of their Contracts, each entry the operation `promptEntry` of `agent.validation`).
 
 | Existing | Purpose | Guardrail Relation |
 |----------|---------|-------------------|
@@ -201,7 +201,7 @@ artifacts:
     guardrails: [english-only-code, protect-generated-files]
 ```
 
-For each entity, the effective guardrails are the union of `entity.guardrails[]` (entity-side) and `guardrails[].scope.{entity_type}` (scope-side), deduplicated. Each resolved entry tracks its `source`: `"entity"`, `"scope"`, or `"both"`. Results are injected into `PerEntityContext.relatedGuardrails` as `EntityGuardrailEntry[]`.
+For each entity, the effective guardrails are the union of `entity.guardrails[]` (entity-side) and `guardrails[].scope.{entity_type}` (scope-side), deduplicated. Each resolved entry tracks its `source`: `"entity"`, `"scope"`, or `"both"`. The entries are the `relatedGuardrails` of the context of the entity.
 
 ### 2.2 `guardrail_policies:` Section
 

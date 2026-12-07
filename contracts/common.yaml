@@ -41,3 +41,55 @@ $defs:
     patternProperties: { "^x-": {} }
     additionalProperties: false
     x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+  # A team of the configuration (agent.config, and agent.team in the run of the render of the context of the system).
+  ArtifactBindingConfig:
+    oneOf:
+      - { type: string }
+      - type: object
+        required: [source]
+        properties:
+          source: { type: string }
+          mappings: { type: object, additionalProperties: { type: string } }
+  TeamConfig:
+    type: object
+    properties:
+      dsl: { type: string }
+      bindings: { type: array, items: { type: string }, default: [] }
+      vars: { type: object, additionalProperties: { type: string } }
+      paths: { type: object, additionalProperties: { type: string } }
+      active_guardrail_policy: { type: string }
+      interface_output: { type: string }
+      artifact_binding: { $ref: "#/$defs/ArtifactBindingConfig" }
+  # The implementations of the guardrails of a binding file (agent.binding, and agent.binding-guardrails in the run of the render of the context of the system).
+  GuardrailImplementations:
+    type: object
+    additionalProperties:
+      type: object
+      required: [checks]
+      properties:
+        checks: { type: array, items: { $ref: "#/$defs/Check" } }
+  Check:
+    type: object
+    properties:
+      matcher:
+        oneOf:
+          - type: object
+            required: [type, pattern]
+            properties:
+              type: { const: command_regex }
+              pattern: { type: string }
+          - type: object
+            required: [type, pattern]
+            properties:
+              type: { const: content_regex }
+              pattern: { type: string }
+              file_glob: { type: string }
+              exclude_glob: { type: string }
+          - type: object
+            required: [type, pattern]
+            properties:
+              type: { const: file_glob }
+              pattern: { type: string }
+              exclude_glob: { type: string }
+      script: { type: string }
+      message: { type: string }

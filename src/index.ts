@@ -1,15 +1,16 @@
 export type * from "./types.js";
 export { SCOPE_NODE_TYPES, ITERABLE_CONTEXT_TYPES } from "./context-types.js";
 export { resolveAllOf } from "./json-schema/resolve-all-of.js";
-export { resolveSchemaRefs } from "./json-schema/resolve-schema-refs.js";
 export {
   deriveDsl,
   expandDefaults,
   resolveDsl,
   type ArtifactRegistryBinding,
   type CompositionFinding,
+  type ConfigurationRun,
   type DslDerivation,
   type EffectiveEffects,
+  type PromptContextKind,
   type ResolveResult,
   type SlotLink,
 } from "./ssot/index.js";
@@ -18,38 +19,6 @@ export type { LintDiagnostic, Severity } from "./ssot/index.js";
 export {
   renderFromConfig,
   checkDriftFromConfig,
-  buildGlobalContext,
-  buildSystemContext,
-  buildPerAgentContext,
-  buildTaskContext,
-  buildArtifactContext,
-  buildToolContext,
-  buildValidationContext,
-  buildHandoffTypeContext,
-  buildWorkflowContext,
-  buildPolicyContext,
-  buildGuardrailContext,
-  buildGuardrailPolicyContext,
-  type GlobalContext,
-  type SystemContext,
-  type PerAgentContext,
-  type PerTaskContext,
-  type PerArtifactContext,
-  type PerToolContext,
-  type PerValidationContext,
-  type PerHandoffTypeContext,
-  type PerWorkflowContext,
-  type PerPolicyContext,
-  type PerGuardrailContext,
-  type PerGuardrailPolicyContext,
-  type MergedBehavioralSpec,
-  type DelegatableTaskView,
-  type HandoffRoleView,
-  type HandoffFieldView,
-  type EntityGuardrailEntry,
-  type EntityValidationEntry,
-  resolveEffectiveGuardrails,
-  resolveEntityValidations,
 } from "./renderer/index.js";
 export {
   loadBindings,

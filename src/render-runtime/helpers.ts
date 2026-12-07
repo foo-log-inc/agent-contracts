@@ -1,7 +1,6 @@
 import type { Helper } from "ssot-contracts/render";
 import type { Dsl } from "../types.js";
 import { resolveAllOf } from "../json-schema/resolve-all-of.js";
-import { buildWorkflowContext } from "../renderer/context.js";
 import { generateSequenceDiagram } from "../renderer/sequence-diagram.js";
 import { generateOverviewFlowchart } from "../renderer/overview-flowchart.js";
 import { resolveHandoffPayload, buildHandoffEnvelope } from "../renderer/handoff-payload.js";
@@ -100,10 +99,10 @@ registerHelper(
       const workflowId = positionalArgs[0] as string;
       const dsl = positionalArgs[1] as Dsl;
       if (!dsl.workflow[workflowId]) return "";
-      const ctx = buildWorkflowContext(dsl, workflowId);
+      // The diagram reads the tasks that the steps name, by their IDs: those of the document.
       return generateSequenceDiagram(
-        ctx.workflow as Parameters<typeof generateSequenceDiagram>[0],
-        ctx.relatedTasks as Parameters<typeof generateSequenceDiagram>[1],
+        { ...dsl.workflow[workflowId], id: workflowId },
+        Object.entries(dsl.tasks).map(([id, task]) => ({ ...task, id })),
         dsl,
       );
     }
