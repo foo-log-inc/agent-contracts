@@ -49,6 +49,7 @@ SoftwareBinding = {
   renders?, reporting?
 }
 Check = { matcher?: command_regex | content_regex | file_glob | assignment_scope; script?; message? }
+assignment_scope = { op: push | reset_hard | branch_delete | merge; assignments_file: string; repositories_file: string }  // どちらのパスも空でない文字列で必須
 ```
 
 抽象 guardrail ID に対して、**具体的な matcher（正規表現・glob）や script** を与えるのは

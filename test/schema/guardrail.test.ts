@@ -328,12 +328,14 @@ describe("MatcherSchema", () => {
     const m = MatcherSchema.parse({
       type: "assignment_scope",
       op: "push",
-      scope_file: ".agent-state/scope.json",
+      assignments_file: "generated/progress/assignments.json",
+      repositories_file: "generated/progress/repositories.json",
     });
     expect(m.type).toBe("assignment_scope");
     if (m.type === "assignment_scope") {
       expect(m.op).toBe("push");
-      expect(m.scope_file).toBe(".agent-state/scope.json");
+      expect(m.assignments_file).toBe("generated/progress/assignments.json");
+      expect(m.repositories_file).toBe("generated/progress/repositories.json");
     }
   });
 
@@ -341,14 +343,23 @@ describe("MatcherSchema", () => {
     const r = MatcherSchema.safeParse({
       type: "assignment_scope",
       op: "rebase",
-      scope_file: "s.json",
+      assignments_file: "a.json",
+      repositories_file: "r.json",
     });
     expect(r.success).toBe(false);
   });
 
-  it("rejects assignment_scope matcher without scope_file", () => {
-    const r = MatcherSchema.safeParse({ type: "assignment_scope", op: "merge" });
+  it.each([
+    ["assignments_file is absent", { repositories_file: "r.json" }, "assignments_file"],
+    ["repositories_file is absent", { assignments_file: "a.json" }, "repositories_file"],
+    ["assignments_file is empty", { assignments_file: "", repositories_file: "r.json" }, "assignments_file"],
+    ["repositories_file is empty", { assignments_file: "a.json", repositories_file: "" }, "repositories_file"],
+  ])("rejects assignment_scope matcher when %s", (_name, files, field) => {
+    const r = MatcherSchema.safeParse({ type: "assignment_scope", op: "merge", ...files });
     expect(r.success).toBe(false);
+    if (!r.success) {
+      expect(r.error.issues.map((issue) => issue.path.join("."))).toContain(field);
+    }
   });
 
   it("rejects unknown type", () => {

@@ -29,7 +29,8 @@ const AssignmentScopeMatcherSchema = z
   .object({
     type: z.literal("assignment_scope"),
     op: z.enum(["push", "reset_hard", "branch_delete", "merge"]),
-    scope_file: z.string(),
+    assignments_file: z.string().min(1),
+    repositories_file: z.string().min(1),
   })
   .passthrough();
 
