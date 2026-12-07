@@ -92,13 +92,16 @@ function shapedNotation(pointer: string, mode: string, document: unknown): strin
  * - `commands`: the commands whose output holds the diagnostic (`reference` only);
  * - `code`: the code of the diagnostic when it is not the code of the Relation or the invariant (a lint rule that
  *   reports a fault another check reports as well, under the id of the rule);
- * - `path`: the notation of the position (see `shapedNotation`).
+ * - `path`: the notation of the position (see `shapedNotation`);
+ * - `pathPrefix`: the entry applies only to the violations whose position (a JSON Pointer of the document) starts
+ *   with this prefix (one invariant whose items are reported under the id of the rule of their section).
  */
 interface ViolationDiagnostic {
   stage?: "schema" | "reference" | "lint";
   commands?: Command[];
   code?: string;
   path: string;
+  pathPrefix?: string;
 }
 
 interface DiagnosticsDeclaration {
@@ -118,7 +121,11 @@ function violationDeclarations(v: Violation): ViolationDiagnostic[] {
   if (declared === undefined || v.code === undefined) {
     throw new Error(`The ${v.kind === "relation" ? "Relation" : "invariant"} ${v.contract} ${name} declares no x-diagnostics and no code (contracts/)`);
   }
-  return declared;
+  const applying = declared.filter((d) => d.pathPrefix === undefined || (v.path ?? "").startsWith(d.pathPrefix));
+  if (applying.length === 0) {
+    throw new Error(`No x-diagnostics entry of ${v.contract} ${name} has a pathPrefix of the position ${v.path ?? ""} (contracts/)`);
+  }
+  return applying;
 }
 
 /**

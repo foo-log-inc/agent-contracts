@@ -72,6 +72,13 @@ behaviors:
           ? { valid: true, reason: "" }
           : { valid: false, reason: "Blocking validation \"" + (self["x-ssot-id"] ?? "") + "\" is not referenced in any workflow step or task" };
       }
+  referencingWorkflows:
+    kind: operation
+    description: The workflow of each validation step and each task that references the validation (one entry for each reference).
+    source: |
+      @behavior static referencingWorkflows(self: Self, stepReferences: WorkflowStepBase[], taskReferences: Task[]): string[] {
+        return [...stepReferences.map((s) => s["x-ssot-workflow"] ?? ""), ...taskReferences.map((t) => t.workflow)];
+      }
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.

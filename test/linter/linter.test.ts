@@ -4,8 +4,6 @@ import { parse as parseYaml } from "yaml";
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../../src/types.js";
 import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
-import { mergeIntegrityRule } from "../../src/linter/rules/merge-integrity.js";
-import { semanticValidationPhaseCoverageRule as _semanticValidationPhaseCoverageRule } from "../../src/linter/rules/semantic-validation-phase-coverage.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 
@@ -333,18 +331,18 @@ describe("taskAgentBindingRule", () => {
 });
 
 describe("mergeIntegrityRule", () => {
-  it("detects duplicate phases in default_workflow_order", () => {
+  it("detects duplicate phases in default_workflow_order", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement", "implement"] },
     });
-    const diags = mergeIntegrityRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "merge-integrity");
     expect(diags.some((d) => d.message.includes("Duplicate workflow"))).toBe(true);
   });
 
-  it("passes when no duplicates exist", () => {
+  it("passes when no duplicates exist", async () => {
     const dsl = loadDsl("minimal/agent-contracts.yaml");
-    const diags = mergeIntegrityRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "merge-integrity");
     expect(diags).toHaveLength(0);
   });
 });

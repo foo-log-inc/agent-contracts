@@ -20,7 +20,7 @@ instances:
   - { files: [agent-contracts.yaml], contract: agent.validation@1.0.0, select: /validations/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.handoff-type@1.0.0, select: /handoff_types/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.workflow@1.0.0, select: /workflow/*, id: "{1}", scope: document, compose: { defaults: true } }
-  - { files: [agent-contracts.yaml], contract: agent.workflow-step@1.0.0, select: /workflow/*/steps/*, id: "{1}.{2}", scope: document, compose: { defaults: true } }
+  - { files: [agent-contracts.yaml], contract: agent.workflow-step@1.0.0, select: /workflow/*/steps/*, id: "{1}.{2}", members: { x-ssot-workflow: "{1}" }, scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.policy@1.0.0, select: /policies/*, id: "{1}", scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.guardrail@1.0.0, select: /guardrails/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: { defaults: true } }
   - { files: [agent-contracts.yaml], contract: agent.guardrail-policy@1.0.0, select: /guardrail_policies/*, id: "{1}", scope: document, compose: { defaults: true } }

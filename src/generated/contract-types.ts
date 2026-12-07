@@ -458,6 +458,7 @@ export interface Workflow {
 export type WorkflowRef = string;
 
 export interface WorkflowStepBase {
+  "x-ssot-workflow"?: string;
   type: "delegate" | "gate" | "handoff" | "validation" | "decision" | "team_task" | "evaluate";
   on?: string;
   routing_key?: string;

@@ -6,6 +6,7 @@ schema:
   type: object
   required: [type]
   properties:
+    x-ssot-workflow: { type: string }
     type: { enum: [delegate, gate, handoff, validation, decision, team_task, evaluate] }
     # The members that the lint rules of the decision step read; the shape of the type states them.
     on: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/on" }
