@@ -1,0 +1,5 @@
+dsl: ../data/agent-contracts.yaml
+renders:
+  - template: ../tpl/a.hbs
+    context: agent
+    output: ../out/{agent.id}.md
