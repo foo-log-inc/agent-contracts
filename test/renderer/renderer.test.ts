@@ -9,7 +9,7 @@ import { buildGlobalContext, buildPerAgentContext, buildWorkflowContext } from "
 import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";
 import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
 import { generateOverviewFlowchart } from "../../src/renderer/overview-flowchart.js";
-import type { ResolvedRenderTarget } from "../../src/config/types.js";
+import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
 import { deriveDsl } from "../../src/ssot/index.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");

@@ -2,10 +2,15 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtemp, writeFile, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadBindings } from "../../src/config/binding-loader.js";
-import { ConfigLoadError } from "../../src/config/loader.js";
+import { ResolveError } from "ssot-contracts";
+import { ConfigLoadError, loadBindings } from "../../src/ssot/config.js";
 
 let tempDir: string;
+
+/** The codes of ssot-contracts of a fault of the composition of a binding file (the cause of the ConfigLoadError). */
+function codesOf(err: unknown): string[] {
+  return err instanceof ConfigLoadError && err.cause instanceof ResolveError ? err.cause.errors.map((e) => e.code) : [];
+}
 
 beforeEach(async () => {
   tempDir = await mkdtemp(join(tmpdir(), "binding-loader-"));
@@ -59,7 +64,7 @@ describe("loadBindings", () => {
     await expect(loadBindings([filePath])).rejects.toSatisfy(
       (err: unknown) =>
         err instanceof ConfigLoadError &&
-        err.message.includes("Invalid YAML syntax") &&
+        codesOf(err).includes("yaml-error") &&
         err.filePath === filePath,
     );
   });
@@ -311,7 +316,7 @@ describe("loadBindings — extends", () => {
     await expect(loadBindings([aPath])).rejects.toSatisfy(
       (err: unknown) =>
         err instanceof ConfigLoadError &&
-        err.message.includes("Circular binding extends"),
+        codesOf(err).includes("extends-cycle"),
     );
   });
 
@@ -325,7 +330,7 @@ describe("loadBindings — extends", () => {
     await expect(loadBindings([childPath])).rejects.toSatisfy(
       (err: unknown) =>
         err instanceof ConfigLoadError &&
-        err.message.includes("Base binding path not found"),
+        codesOf(err).includes("extends-unresolved"),
     );
   });
 

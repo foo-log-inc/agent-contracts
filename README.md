@@ -1383,7 +1383,7 @@ teams:
 * `bindings` — `_defaults` bindings are prepended before team-specific bindings
 * `vars` — shallow merge; team values win
 * `paths` — shallow merge; team values win
-* `active_guardrail_policy` — team wins when present
+* `active_guardrail_policy`, `artifact_binding` — team wins when present
 
 All commands accept `--team <id>` to run against a single team:
 
@@ -1714,13 +1714,13 @@ Merge behavior:
 | `software` | Project wins |
 | `guardrail_impl` | Map merge by guardrail ID (new IDs added; same ID deep-merged) |
 | `outputs` | Map merge by output ID (project overrides base) |
-| `renders` | Array concatenation (base renders + project renders) |
+| `renders` | Project replaces base (use `$append` / `$prepend` to add to the base renders) |
 | `reporting` | Deep merge (project fields override base) |
-| passthrough fields | Project wins |
+| other fields | Deep merge for objects; project wins for other values |
 
 All merge operators (`$append`, `$prepend`, `$insert_after`, `$replace`, `$remove`) work within binding `extends`, the same as DSL `extends`.
 
-Chained inheritance (grandparent → parent → child) and both local path (`./`, `../`) and npm package references are supported. Circular extends are detected and rejected.
+Chained inheritance (grandparent → parent → child) and both local path (`./`, `../`, `/`) and npm package references (`node_modules/<name>` of the binding file's directory or a directory above it) are supported. Circular extends are detected and rejected.
 
 When using binding `extends`, the config only needs to list the child binding:
 

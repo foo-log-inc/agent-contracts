@@ -50,15 +50,9 @@ artifacts:
     authority: generated
     path_patterns: ["src/generated/behaviors/**"]
 
-  resolver-module:
-    type: source
-    description: "Resolvers — artifact binding, bound DSL"
-    authority: canonical
-    path_patterns: ["src/resolver/**/*.ts"]
-
   ssot-module:
     type: source
-    description: "The route to ssot-contracts — composes a DSL file ($ref, extends, merge operators, $clone, tool extends, vars), checks a document against the Contracts and reads it with the defaults of their Schemas"
+    description: "The route to ssot-contracts — composes a DSL file ($ref, extends, merge operators, $clone, tool extends, vars, the artifact registry), the configuration (the team _defaults, its paths resolved) and the binding files (extends), checks a document against the Contracts and reads it with the defaults of their Schemas"
     authority: canonical
     path_patterns: ["src/ssot/**/*.ts"]
 
@@ -109,12 +103,6 @@ artifacts:
     description: "CLI command handlers and entry points"
     authority: canonical
     path_patterns: ["src/cli/**/*.ts"]
-
-  config-module:
-    type: source
-    description: "Config loader and types"
-    authority: canonical
-    path_patterns: ["src/config/**/*.ts"]
 
   core-entry:
     type: source

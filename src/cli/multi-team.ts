@@ -1,4 +1,4 @@
-import type { ResolvedConfig, ResolvedTeamConfig } from "../config/types.js";
+import type { ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
 
 export function isMultiTeamConfig(config: ResolvedConfig): boolean {
   return config.teams !== undefined && Object.keys(config.teams).length > 0;

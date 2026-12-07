@@ -1,8 +1,8 @@
 import { generate, loadInstances, resolve, ResolveError, validate, type ErrorEntry, type SpecSource, type ValidateReport } from "ssot-contracts";
 import { orderByContract } from "./order.js";
 import { compiledBehaviors } from "../generated/behaviors/index.js";
-import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type StructureDiagnostic } from "./diagnostics.js";
-import { absolutePath, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, type DocumentKind } from "./source.js";
+import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
+import { absolutePath, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, rootPath, type DocumentKind } from "./source.js";
 
 /**
  * The route to ssot-contracts: the files of src/ssot/ are the only ones that import it (the render runtime has its
@@ -13,6 +13,18 @@ import { absolutePath, DOCUMENT_CONTRACT, documentSource, fileSource, operationS
 export { selectsOf, type DocumentKind } from "./source.js";
 export { diagnosticPath, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
 
+/** What the composition found that is not a fault: an artifact of the DSL that the artifact registry does not hold, a member of the registry that no artifact names, a conflict of their values. */
+export interface CompositionFinding {
+  /** unbound-artifact, orphan-binding or type-mismatch */
+  code: string;
+  severity: Severity;
+  message: string;
+  /** The position in the composed document, a JSON Pointer: the artifact (`/artifacts/<name>`), or `/artifacts` for a member of the registry that no artifact names */
+  pointer: string;
+  /** The position of the member of the registry (a conflict, an unused member): the file (absolute) and the JSON Pointer in it */
+  origin?: { file: string; path: string };
+}
+
 export interface ResolveResult {
   /** The composed DSL (the `default` of the Schemas is not applied) */
   data: Record<string, unknown>;
@@ -20,21 +32,89 @@ export interface ResolveResult {
   projectPath: string;
   /** The absolute paths of the files the DSL extends, the ancestors first */
   basePaths: string[];
+  /** What the lay-over of the artifact registry found (empty without an artifact registry), in the order of the artifacts, then of the members of the registry */
+  findings: CompositionFinding[];
+}
+
+/** The file of a document, composed (the `default` of the Schemas is not applied). */
+export interface ComposedFile {
+  value: Record<string, unknown>;
+  /** The absolute path of the file */
+  path: string;
+  /** The absolute paths of the files it extends, the ancestors first */
+  basePaths: string[];
+  findings: CompositionFinding[];
+}
+
+/**
+ * The document of `kind` in the file at `path` (absolute, or relative to the working directory), composed as the
+ * `compose` of its binding in contracts/ssot.config.yaml declares (docs/composition.md of ssot-contracts), with the
+ * values of the run (`run`) added. A fault of the composition is a ResolveError (its `errors` have the codes of
+ * ssot-contracts).
+ */
+export function composeFile(kind: DocumentKind, path: string, run: Record<string, unknown> = {}): ComposedFile {
+  const { source, file } = fileSource(kind, path, run);
+  // The source binds the file as the document as a whole: an Instance is a YAML document of the file.
+  const instances = loadInstances(source);
+  if (instances.length !== 1) throw new Error(`Expected one YAML document in ${absolutePath(file)}, found ${instances.length}`);
+  const [document] = instances;
+  return {
+    value: document.value as Record<string, unknown>,
+    path: absolutePath(file),
+    basePaths: document.bases.map(absolutePath),
+    findings: document.findings.map(({ code, severity, message, pointer, origin }) => ({
+      code,
+      severity,
+      message,
+      pointer,
+      ...(origin === undefined ? {} : { origin: { file: absolutePath(origin.file), path: origin.path } }),
+    })),
+  };
+}
+
+/** The artifact registry of a DSL (`artifact_binding` of the configuration, its paths resolved) and the `paths` of its `{NAME}` patterns. */
+export interface ArtifactRegistryBinding {
+  /** The registry file (absolute, or relative to the working directory) */
+  source: string;
+  /** The name of an artifact of the DSL to its name in the registry (a name that is not listed is the same name) */
+  mappings?: Record<string, string>;
+  /** The values of the `{NAME}` of the `path_patterns` of the artifacts */
+  paths?: Record<string, string>;
+}
+
+/**
+ * The lay-over of an artifact registry (`compose.overlay` of ssot-contracts): each artifact of the DSL takes the
+ * members of the artifact of the same name (or the name of `mappings`) of the `artifacts` of the registry, the
+ * `{NAME}` of its `path_patterns` are the values of `paths`, and an artifact without a counterpart, a member of the
+ * registry that no artifact names, and a type or authority that the two give differently are warnings.
+ */
+function artifactOverlay(registry: ArtifactRegistryBinding): Record<string, unknown> {
+  return {
+    select: "/artifacts/*",
+    file: rootPath(registry.source),
+    from: "/artifacts",
+    ...(registry.mappings === undefined ? {} : { mappings: registry.mappings }),
+    check: ["type", "authority"],
+    ...(registry.paths === undefined ? {} : { substitute: { at: "/path_patterns/*", values: registry.paths } }),
+    severity: "warning",
+    codes: { unmatched: "unbound-artifact", unused: "orphan-binding", conflict: "type-mismatch" },
+  };
 }
 
 /**
  * The DSL of the file at `path` (absolute, or relative to the working directory), composed as contracts/ssot.config.yaml
  * declares (docs/composition.md of ssot-contracts): its `$ref`s and `$refs`, its parents (`extends`) with their merge
- * operators, its `$clone`s, the inheritance of its tools, and the `${vars.NAME}` of its strings when `vars` are
- * given. A fault of the composition is a ResolveError (its `errors` have the codes of ssot-contracts).
+ * operators, its `$clone`s, the inheritance of its tools, the `${vars.NAME}` of its strings when `vars` are given,
+ * and the lay-over of the artifact registry when `registry` is given. A fault of the composition is a ResolveError
+ * (its `errors` have the codes of ssot-contracts).
  */
-export function resolveDsl(path: string, vars?: Readonly<Record<string, string>>): ResolveResult {
-  const { source, file } = fileSource("dsl", path, vars);
-  // The source binds the file as the DSL as a whole: an Instance is a YAML document of the file.
-  const instances = loadInstances(source);
-  if (instances.length !== 1) throw new Error(`Expected one YAML document in ${absolutePath(file)}, found ${instances.length}`);
-  const [dsl] = instances;
-  return { data: dsl.value as Record<string, unknown>, projectPath: absolutePath(file), basePaths: dsl.bases.map(absolutePath) };
+export function resolveDsl(path: string, vars?: Readonly<Record<string, string>>, registry?: ArtifactRegistryBinding): ResolveResult {
+  const run = {
+    ...(vars === undefined ? {} : { vars }),
+    ...(registry === undefined ? {} : { overlay: [artifactOverlay(registry)] }),
+  };
+  const { value, path: projectPath, basePaths, findings } = composeFile("dsl", path, run);
+  return { data: value, projectPath, basePaths, findings };
 }
 
 /** The resolved Schema of each Contract. The Contracts are embedded constants, so a Schema is resolved once per process. */

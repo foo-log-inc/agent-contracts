@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { writeFile, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { loadConfig, ConfigLoadError } from "../src/config/index.js";
+import { loadConfig, ConfigLoadError } from "../src/ssot/config.js";
 
 const TEMP_DIR = join(tmpdir(), "agc-tmp-config");
 

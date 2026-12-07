@@ -1074,24 +1074,24 @@ The resolved DSL contains both `no-force-push` (from base) and `english-only-cod
 
 Binding files support their own `extends` field, mirroring the DSL-level `extends` mechanism. This allows organizations to define shared base bindings (e.g., common guardrail implementations for Cursor or Git) and let individual projects extend them with project-specific additions or overrides.
 
-**Status**: Implemented in v0.11.x (`src/config/binding-loader.ts`, `src/config/binding-merger.ts`).
+**Status**: The composition of ssot-contracts (the `compose` of the binding of agent.binding in `contracts/ssot.config.yaml`: `extends: /extends`, `entry: [binding.yaml, binding.yml]`, `packages: true`; docs/composition.md of ssot-contracts), read by `loadBindings` (`src/ssot/config.ts`).
 
 #### 10.2.1 Resolution Pipeline
 
-When `loadBindings` encounters a binding file with an `extends` field, it resolves the base before schema validation:
+`loadBindings` composes each binding file before schema validation:
 
-1. Parse the binding YAML into a raw object
+1. Read the binding YAML
 2. If `extends` is present:
    a. Resolve the base path (local or npm package — see §10.2.3)
-   b. Load the base binding YAML recursively (the base may itself have `extends`)
-   c. Merge base and project using `mergeBinding()` (see §10.2.2)
-3. Validate the merged result against `SoftwareBindingSchema`
+   b. Compose the base binding recursively (the base may itself have `extends`)
+   c. Lay the project over the base (see §10.2.2)
+3. Validate the composed result against the Contract agent.binding, with the `default` of its Schema applied
 
-The `extends` field is stripped from the merged result, just like DSL `extends`.
+The `extends` field is stripped from the composed result, just like DSL `extends`.
 
 #### 10.2.2 Merge Semantics
 
-The `mergeBinding(base, project)` function applies field-specific merge strategies:
+The project is laid over the base by the merge of the composition of ssot-contracts, the same merge as that of a DSL:
 
 | Field | Merge Behavior |
 |-------|---------------|
@@ -1099,11 +1099,12 @@ The `mergeBinding(base, project)` function applies field-specific merge strategi
 | `version` | Project wins (scalar override) |
 | `guardrail_impl` | **Map merge** by guardrail ID. New IDs from the project are added. Same IDs are deep-merged (project fields override base fields within each guardrail entry). Merge operators (`$append`, `$prepend`, `$insert_after`, `$replace`, `$remove`) are supported on `checks` arrays when `extends` is present. |
 | `outputs` | **Map merge** by output ID. New output IDs from the project are added. Same IDs are deep-merged (project fields override base fields). |
+| `renders` | **Replace**. The project's array replaces the base's; `$append` and `$prepend` add to the base's array, `$remove` removes its entries by `id`. If only the base has `renders`, it is inherited as-is. |
 | `reporting` | **Deep merge**. Project fields override base fields recursively. If only the base has `reporting`, it is inherited as-is. |
-| passthrough fields (`x-*`, etc.) | Project wins for same keys; base keys not in the project are preserved. |
+| other fields (`x-*`, etc.) | **Deep merge** for objects; project wins for other values; base keys not in the project are preserved. |
 | `extends` | Stripped from the final merged result. |
 
-The merge implementation is `src/config/section-merger.ts` (the merge operators and the merge of the map, array and object sections).
+A merge operator needs `extends` (`operator-without-extends`). The faults of the composition are reported by their code of ssot-contracts (`extends-unresolved`, `extends-cycle`, `operator-conflict`, `operator-target-missing`, `yaml-error`, ...).
 
 **Example — disjoint guardrail_impl (typical project extension):**
 
@@ -1189,8 +1190,8 @@ The `extends` value is resolved using the same strategies as DSL `extends`:
 
 | Pattern | Resolution |
 |---------|-----------|
-| `./path` or `../path` | Relative to the binding file's directory |
-| `@scope/package` or `package-name` | npm package resolution via `import.meta.resolve` |
+| `./path`, `../path` or `/path` | Relative to the binding file's directory (`/path`: absolute) |
+| `@scope/package` or `package-name` | `node_modules/<name>` of the binding file's directory, then of each directory above it |
 
 **Local path resolution:**
 
@@ -1203,7 +1204,7 @@ The `extends` value is resolved using the same strategies as DSL `extends`:
 extends: "@my-org/agent-contracts-base-bindings"
 ```
 
-The loader uses `import.meta.resolve` to find the package, then looks for a `binding.yaml` entry file in the resolved directory.
+The loader looks for the package directory `node_modules/<name>` from the binding file's directory up to the root of the file system, the nearest first, then for a `binding.yaml` or `binding.yml` entry file in it.
 
 #### 10.2.4 Chained Inheritance
 
@@ -1337,4 +1338,4 @@ This validates the entire pipeline before broadening to more guardrails and bind
 | `reporting.commands` uses placeholder patterns | Templates expand placeholders without knowing the observability engine's CLI parameter format; recording backend is swappable |
 | Hook-event-level file generation with subshell script execution | One pre-commit file contains all guardrails; script exit codes don't affect other checks; block accumulation determines final exit |
 | Binding `extends` mirrors DSL `extends` semantics | Reuses the same merge operators and resolution strategies; organizations define shared base bindings, projects extend with additions; config lists only leaf bindings |
-| `mergeBinding` reuses DSL merger primitives (`mergeEntityMaps`, `deepMergeEntities`) | Consistent merge behavior across DSL and bindings; single source of truth for operator semantics; reduces implementation surface |
+| Binding `extends` is the composition of ssot-contracts, as DSL `extends` is | Consistent merge behavior across DSL and bindings; single source of truth for operator semantics; reduces implementation surface |

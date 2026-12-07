@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import { resolveDsl } from "../../src/ssot/index.js";
 import { validateSchema } from "../../src/ssot/validate.js";
 import { buildAuditContext } from "../../src/auditor/context-builder.js";
-import type { ResolvedConfig } from "../../src/config/types.js";
+import type { ResolvedConfig } from "../../src/ssot/config.js";
 
 const minimalDsl = resolve(import.meta.dirname, "../fixtures/minimal/agent-contracts.yaml");
 

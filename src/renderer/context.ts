@@ -17,7 +17,7 @@ import type {
 import { resolveAllOf } from "../json-schema/resolve-all-of.js";
 import { resolveSchemaRefs } from "../json-schema/resolve-schema-refs.js";
 import type { DslDerivation, EffectiveEffects } from "../ssot/index.js";
-import type { LoadedBinding } from "../config/binding-loader.js";
+import type { LoadedBinding } from "../ssot/config.js";
 
 export interface GlobalContext {
   system: Dsl["system"];

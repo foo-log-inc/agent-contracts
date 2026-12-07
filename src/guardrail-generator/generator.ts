@@ -2,8 +2,7 @@ import { readFile, writeFile, mkdir, chmod, unlink, copyFile } from "node:fs/pro
 import { resolve, dirname, extname, basename } from "node:path";
 import YAML from "yaml";
 import type { Dsl } from "../types.js";
-import type { ResolvedConfig } from "../config/types.js";
-import type { LoadedBinding } from "../config/binding-loader.js";
+import type { LoadedBinding, ResolvedConfig } from "../ssot/config.js";
 import type { BindingOutput, SoftwareBinding } from "../types.js";
 import type { ContextType } from "../types.js";
 import type {

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { resolveDsl } from "../../src/ssot/index.js";
 import { validateSchema } from "../../src/ssot/validate.js";
 import { runAudit } from "../../src/auditor/auditor.js";
-import type { ResolvedConfig } from "../../src/config/types.js";
+import type { ResolvedConfig } from "../../src/ssot/config.js";
 
 const { executeTask } = vi.hoisted(() => ({
   executeTask: vi.fn(async (_taskId: string, _options: unknown) => ({

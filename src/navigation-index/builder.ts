@@ -297,7 +297,7 @@ export function buildNavigationIndex(input: Partial<Dsl>, derivation: DslDerivat
 
   for (const [artifactId, artifactDef] of Object.entries(dsl.artifacts)) {
     // Artifacts are read from the caller-supplied DSL. When artifact_binding is
-    // configured, pass Bound DSL from resolveBound() so merged path_patterns apply.
+    // configured, pass the DSL that resolveDsl() composed with the artifact registry, so its path_patterns apply.
     const properties = defaultProperties(artifactDef);
     const agents = buildAgentMapping(dsl, artifactId);
     agentsByArtifact.set(artifactId, agents);

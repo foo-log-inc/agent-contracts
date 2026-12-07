@@ -12,12 +12,8 @@ import {
   type FunctionName,
   type Outcome,
 } from "../scripts/compose-baseline.js";
-import { checkDocument, resolveDsl } from "../src/ssot/index.js";
-import { resolveBound } from "../src/resolver/bound-resolve.js";
-import { resolveArtifactBinding } from "../src/resolver/artifact-binding.js";
-import { loadConfig } from "../src/config/loader.js";
-import { loadBindings } from "../src/config/binding-loader.js";
-import { mergeBinding } from "../src/config/binding-merger.js";
+import { checkDocument, composeFile, resolveDsl, type CompositionFinding } from "../src/ssot/index.js";
+import { ConfigLoadError, loadBindings, loadConfig } from "../src/ssot/config.js";
 
 /**
  * For every call that the tests of test/resolver/, test/loader/ and test/config/ made to a composition function, the
@@ -27,14 +23,21 @@ import { mergeBinding } from "../src/config/binding-merger.js";
  * `node --import tsx scripts/compose-baseline.ts --src <extracted directory> --commit <sha> --out <absolute path of cases.json>`
  * and never rewritten to make the comparison pass.
  *
- * The functions of the composition of a DSL (resolve, loadDsl, mergeDsl, resolveClone, substituteVars,
- * resolveToolExtends) are replaced by the composition of ssot-contracts that contracts/ssot.config.yaml declares, read
- * through resolveDsl (src/ssot/): a case gives its input to resolveDsl as a DSL file (an object is written as a file,
- * a base of mergeDsl as the file its `extends` names). A value is compared as JSON text; an error is compared by the
- * code of ssot-contracts that the error of the case corresponds to (errorCodeOf). The cases where the composition of
- * ssot-contracts differs from the code before are test/fixtures/compose-baseline/differences.json, each with the
- * reason; the actual differences and the declared differences must be identical.
- * The functions of the configuration and of the bindings are replayed as they are (their composition moves later).
+ * Every function is replaced by the composition of ssot-contracts that contracts/ssot.config.yaml declares:
+ * - the functions of the composition of a DSL (resolve, loadDsl, mergeDsl, resolveClone, substituteVars,
+ *   resolveToolExtends) by resolveDsl (src/ssot/): a case gives its input to resolveDsl as a DSL file (an object is
+ *   written as a file, a base of mergeDsl as the file its `extends` names);
+ * - the lay-over of the artifact registry (resolveBound, resolveArtifactBinding) by resolveDsl with the registry: the
+ *   artifacts of a case are written as a DSL file and the registry as a file; the warnings are compared by their
+ *   severity, their code and the name of the artifact (warningsOf);
+ * - the configuration and the bindings (loadConfig, loadBindings) by loadConfig and loadBindings of src/ssot/config.ts
+ *   (the team _defaults and the extends of a binding are the composition), and mergeBinding by the composition of a
+ *   binding file (composeFile) whose `extends` names the base of the case written as a file.
+ * A value is compared as JSON text; an error is compared by the code of ssot-contracts that the error of the case
+ * corresponds to (errorCodeOf), or, for a fault that is not one of the composition (a configuration file that is not
+ * found, a violation of the Schema of a configuration or a binding), as the same error. The cases where the
+ * composition of ssot-contracts differs from the code before are test/fixtures/compose-baseline/differences.json, each
+ * with the reason; the actual differences and the declared differences must be identical.
  */
 const FIXTURE = join(__dirname, "fixtures", "compose-baseline");
 const baseline = JSON.parse(readFileSync(join(FIXTURE, "cases.json"), "utf8")) as ComposeBaseline;
@@ -53,17 +56,39 @@ const declared = JSON.parse(readFileSync(join(FIXTURE, "differences.json"), "utf
 
 const DSL_FUNCTIONS: ReadonlySet<FunctionName> = new Set(["resolve", "loadDsl", "mergeDsl", "resolveClone", "substituteVars", "resolveToolExtends"]);
 
+/** The functions of the lay-over of the artifact registry: their value holds the warnings of the lay-over (`diagnostics`). */
+const OVERLAY_FUNCTIONS: ReadonlySet<FunctionName> = new Set(["resolveBound", "resolveArtifactBinding"]);
+
 /** An error of the composition, as a case records it: the codes of the errors of the ResolveError, in its message. */
 class CompositionFault extends Error {}
+
+function faultOf(error: ResolveError): CompositionFault {
+  return new CompositionFault(JSON.stringify([...new Set(error.errors.map((e) => e.code))]));
+}
 
 /** Calls the composition; a ResolveError becomes a CompositionFault with the codes of its errors. */
 function composed<T>(compose: () => T): T {
   try {
     return compose();
   } catch (error) {
-    if (error instanceof ResolveError) throw new CompositionFault(JSON.stringify([...new Set(error.errors.map((e) => e.code))]));
+    if (error instanceof ResolveError) throw faultOf(error);
     throw error;
   }
+}
+
+/** Calls a loader of src/ssot/config.ts; a ConfigLoadError of a fault of the composition (its cause, a ResolveError) becomes a CompositionFault with the codes of its errors. */
+async function loaded<T>(load: () => Promise<T>): Promise<T> {
+  try {
+    return await load();
+  } catch (error) {
+    if (error instanceof ConfigLoadError && error.cause instanceof ResolveError) throw faultOf(error.cause);
+    throw error;
+  }
+}
+
+/** The warnings of the lay-over of the artifact registry, as the composition reports them. */
+function laidOver(data: Record<string, unknown>, findings: CompositionFinding[], artifactsOnly: boolean): unknown {
+  return artifactsOnly ? { artifacts: data["artifacts"], diagnostics: findings } : { data, diagnostics: findings };
 }
 
 function writeDocument(path: string, value: unknown): string {
@@ -72,11 +97,16 @@ function writeDocument(path: string, value: unknown): string {
   return path;
 }
 
-/** The composition of a DSL in the place of each function of the code before, with `dir` (a new directory) for the files a case writes. */
+/** The composition in the place of each function of the code before, with `dir` (a new directory) for the files a case writes. */
 function compositionOf(dir: string): Record<FunctionName, ComposeFunction> {
   const record = (value: unknown): Record<string, unknown> => value as Record<string, unknown>;
   return {
-    resolve: ((path: string) => composed(() => resolveDsl(path))) as ComposeFunction,
+    // resolve returned the DSL and its files (without an artifact registry, resolveDsl finds nothing to report).
+    resolve: ((path: string) =>
+      composed(() => {
+        const { data, projectPath, basePaths } = resolveDsl(path);
+        return { data, projectPath, basePaths };
+      })) as ComposeFunction,
     loadDsl: ((path: string) =>
       composed(() => {
         const { data, projectPath } = resolveDsl(path);
@@ -96,16 +126,51 @@ function compositionOf(dir: string): Record<FunctionName, ComposeFunction> {
       composed(() => resolveDsl(writeDocument(join(dir, "dsl.yaml"), data), vars).data)) as ComposeFunction,
     resolveToolExtends: ((tools: unknown) =>
       composed(() => resolveDsl(writeDocument(join(dir, "dsl.yaml"), { tools })).data["tools"])) as ComposeFunction,
-    loadConfig,
-    loadBindings,
-    mergeBinding,
-    resolveBound,
-    resolveArtifactBinding,
+    loadConfig: ((path?: string) => loaded(() => loadConfig(path))) as ComposeFunction,
+    loadBindings: ((paths: string[]) => loaded(() => loadBindings(paths))) as ComposeFunction,
+    mergeBinding: ((base: unknown, project: unknown) =>
+      composed(() => {
+        // mergeBinding takes the base as an object: it is the file that the `extends` of the project names.
+        const overlay = record(project);
+        if (typeof overlay["extends"] === "string") writeDocument(join(dir, overlay["extends"]), base);
+        return composeFile("binding", writeDocument(join(dir, "project.yaml"), overlay)).value;
+      })) as ComposeFunction,
+    resolveBound: ((dsl: unknown, options: { artifactBinding?: { source: string; mappings?: Record<string, string> }; paths?: Record<string, string> }) =>
+      composed(() => {
+        const registry = options.artifactBinding === undefined ? undefined : { ...options.artifactBinding, paths: options.paths };
+        const { data, findings } = resolveDsl(writeDocument(join(dir, "dsl.yaml"), dsl), undefined, registry);
+        return laidOver(data, findings, false);
+      })) as ComposeFunction,
+    resolveArtifactBinding: ((artifacts: unknown, registry: { artifacts: unknown }, mappings?: Record<string, string>, paths?: Record<string, string>) =>
+      composed(() => {
+        const source = writeDocument(join(dir, "registry.yaml"), { artifacts: registry.artifacts });
+        const { data, findings } = resolveDsl(writeDocument(join(dir, "dsl.yaml"), { artifacts }), undefined, { source, mappings, paths });
+        return laidOver(data, findings, true);
+      })) as ComposeFunction,
   } as Record<FunctionName, ComposeFunction>;
 }
 
-/** What the composition gives in the place of an error of the code before: an error with a code of ssot-contracts, or a violation of the Schema of the DSL (agent.dsl). */
-type Expected = { code: string } | { schemaAt: string };
+/**
+ * A warning of the lay-over of the artifact registry as its severity, its code and the name it is about: a warning
+ * of the code before (`{ severity, rule, message }`, the name is the first quoted name of the message) or a finding of
+ * the composition (the artifact of `pointer`, or the member of the registry of `origin` for a member that no artifact
+ * names). The messages are not compared.
+ */
+function warningsOf(value: unknown): unknown {
+  const record = value as Record<string, unknown>;
+  const warnings = (record["diagnostics"] as Record<string, unknown>[]).map((w) => {
+    if ("rule" in w) return [w["severity"], w["rule"], /"([^"]*)"/.exec(String(w["message"]))?.[1]];
+    const at = w["code"] === "orphan-binding" ? String((w["origin"] as { path: string }).path) : String(w["pointer"]);
+    return [w["severity"], w["code"], at.slice(at.lastIndexOf("/") + 1).replace(/~1/g, "/").replace(/~0/g, "~")];
+  });
+  return { ...record, diagnostics: warnings };
+}
+
+/**
+ * What the composition gives in the place of an error of the code before: an error with a code of ssot-contracts, a
+ * violation of the Schema of the DSL (agent.dsl), or the same error (a fault that is not one of the composition).
+ */
+type Expected = { code: string } | { schemaAt: string } | { same: true };
 
 /**
  * The code of ssot-contracts for an error of the code before (the table of errors of the design of the replacement,
@@ -132,6 +197,11 @@ function errorCodeOf(item: Case): Expected {
     ["DslLoadError", /^Invalid YAML syntax/, { code: "yaml-error" }],
     ["DslLoadError", /^Missing DSL version/, { schemaAt: "" }],
     ["DslLoadError", /^Unsupported DSL version/, { schemaAt: "version" }],
+    ["ConfigLoadError", /^Failed to read (binding|config) file: /, { code: "instance-file-missing" }],
+    ["ConfigLoadError", /^Invalid YAML syntax in /, { code: "yaml-error" }],
+    ["ConfigLoadError", /^Circular binding extends detected: /, { code: "extends-cycle" }],
+    ["ConfigLoadError", /^(Base binding path not found|No binding\.yaml found in directory|Could not resolve binding extends package): /, { code: "extends-unresolved" }],
+    ["ConfigLoadError", /^(Config file not found: |Invalid (config|binding schema) in )/, { same: true }],
   ];
   if (type === "DslLoadError" && message.startsWith("File not found: ")) {
     // The file of the DSL itself is not a file of its binding; a file that a $ref names is not found by the composition.
@@ -171,14 +241,15 @@ function endOfChain(index: number): Case {
 /** The difference of the outcome of the composition from the recorded outcome of `item`, as text; undefined when they agree. */
 async function differenceOf(item: Case, outcome: Outcome): Promise<string | undefined> {
   const recorded = item.result;
-  if (!DSL_FUNCTIONS.has(item.fn)) {
-    return JSON.stringify(outcome) === JSON.stringify(recorded) ? undefined : `outcome ${JSON.stringify(outcome)}`;
-  }
   if (recorded.ok) {
     if (!outcome.ok) return `error ${outcome.error.type}: ${outcome.error.message}`;
-    return JSON.stringify(outcome.value, null, 2) === JSON.stringify(recorded.value, null, 2) ? undefined : "value";
+    const comparable = OVERLAY_FUNCTIONS.has(item.fn) ? warningsOf : (value: unknown) => value;
+    return JSON.stringify(comparable(outcome.value), null, 2) === JSON.stringify(comparable(recorded.value), null, 2) ? undefined : "value";
   }
   const expected = errorCodeOf(item);
+  if ("same" in expected) {
+    return JSON.stringify(outcome) === JSON.stringify(recorded) ? undefined : `outcome ${JSON.stringify(outcome)}`;
+  }
   if ("code" in expected) {
     if (outcome.ok) return "value";
     if (outcome.error.type !== "CompositionFault") return `error ${outcome.error.type}: ${outcome.error.message}`;
@@ -220,18 +291,17 @@ describe("the composition matches the recorded cases", () => {
     expect(baseline.cases.some((item) => !item.result.ok)).toBe(true);
   });
 
-  it("every error of a case of the composition of a DSL has its code of ssot-contracts", () => {
-    const errors = baseline.cases.filter((item) => DSL_FUNCTIONS.has(item.fn) && !item.result.ok);
+  it("every error of a case has its code of ssot-contracts, or is a fault that is not one of the composition", () => {
+    const errors = baseline.cases.filter((item) => !item.result.ok);
     expect(errors.length).toBeGreaterThan(0);
     for (const item of errors) expect(() => errorCodeOf(item)).not.toThrow();
   });
 
-  it("the declared differences name cases of the composition of a DSL, once each, with a reason", () => {
+  it("the declared differences name cases, once each, with a reason", () => {
     for (const d of declared) {
       const item = baseline.cases[d.case - 1];
       expect(item, `case ${d.case}`).toBeDefined();
       expect([item.fn, item.it]).toEqual([d.fn, d.it]);
-      expect(DSL_FUNCTIONS.has(d.fn)).toBe(true);
       expect(d.reason.length).toBeGreaterThan(0);
     }
     expect(new Set(declared.map((d) => d.case)).size).toBe(declared.length);

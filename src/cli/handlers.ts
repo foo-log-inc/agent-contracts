@@ -5,8 +5,7 @@ import { resolve as pathResolve } from "node:path";
 import { access } from "node:fs/promises";
 import { stringify, parse as parseYaml } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
-import { loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../config/index.js";
-import { resolveBound } from "../resolver/index.js";
+import { loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../ssot/config.js";
 import { deriveDsl, expandDefaults, resolveDsl } from "../ssot/index.js";
 import { validateSchema } from "../ssot/validate.js";
 import {
@@ -28,7 +27,7 @@ import {
 import type { AuditType, AuditConfig, OutputFormat as AuditOutputFormat } from "../auditor/index.js";
 import { formatDiagnostics, type OutputFormat } from "./format.js";
 import { getTeamEntries, isMultiTeamConfig } from "./multi-team.js";
-import type { ResolvedConfig, ResolvedTeamConfig } from "../config/types.js";
+import type { ResolvedArtifactBinding, ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
 import { runGenerateInterfaceCli } from "./commands/generate-interface.js";
 import { buildNavigationIndex } from "../navigation-index/index.js";
 import type { ProjectNavigationIndex } from "../navigation-index/index.js";
@@ -936,14 +935,11 @@ async function buildNavigationIndexForDsl(
   dslPath: string,
   vars: Record<string, string> | undefined,
   artifactFilter: string | undefined,
-  artifactBinding?: { source: string; mappings?: Record<string, string> },
+  artifactBinding?: ResolvedArtifactBinding,
   paths?: Record<string, string>,
 ): Promise<ProjectNavigationIndex> {
-  let data = resolveDsl(dslPath, vars).data;
-  if (artifactBinding) {
-    const boundResult = await resolveBound(data, { artifactBinding, paths });
-    data = boundResult.data;
-  }
+  // With an artifact registry, its artifacts are laid over those of the DSL (paths fill the {NAME} of their path_patterns).
+  const data = resolveDsl(dslPath, vars, artifactBinding === undefined ? undefined : { ...artifactBinding, paths }).data;
   const schemaResult = await validateSchema(data);
   if (!schemaResult.success) {
     const issues = schemaResult.diagnostics.map((d) => `  ${d.path}: ${d.message}`).join("\n");

@@ -1,8 +1,7 @@
 import { readFile, writeFile, mkdir, unlink } from "node:fs/promises";
 import { dirname, win32 } from "node:path";
 import type { Dsl } from "../types.js";
-import type { ResolvedRenderTarget, ContextType } from "../config/types.js";
-import type { LoadedBinding } from "../config/binding-loader.js";
+import type { ContextType, LoadedBinding, ResolvedRenderTarget } from "../ssot/config.js";
 import {
   buildPerAgentContext,
   buildSystemContext,

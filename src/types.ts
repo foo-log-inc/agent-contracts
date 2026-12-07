@@ -90,3 +90,34 @@ export type PolicyWhen = Policy["when"];
 export type RenderTarget = AgentContractsConfig["renders"][number];
 export type AuditConfig = AgentContractsConfig["audit"];
 export type ArtifactCoverageConfig = AgentContractsConfig["artifact_coverage"];
+
+// The merge operators of a document that extends another one (`$append`, `$prepend`, `$insert_after`, `$replace`,
+// `$remove`; their meaning is that of the composition of ssot-contracts, docs/composition.md).
+
+export interface AppendOperator {
+  $append: Record<string, unknown>;
+}
+
+export interface PrependOperator {
+  $prepend: Record<string, unknown>;
+}
+
+export interface InsertAfterOperator {
+  $insert_after: { after: string; entries: Record<string, unknown> };
+}
+
+export interface ReplaceOperator {
+  $replace: unknown;
+}
+
+export interface RemoveOperator {
+  $remove: (string | { id: string })[];
+}
+
+export type MergeableRecord<T> =
+  | Record<string, T>
+  | AppendOperator
+  | PrependOperator
+  | InsertAfterOperator
+  | ReplaceOperator
+  | RemoveOperator;

@@ -3,7 +3,7 @@ import { writeFile, mkdir, rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { Dsl } from "../src/types.js";
-import type { ResolvedRenderTarget } from "../src/config/types.js";
+import type { ResolvedRenderTarget } from "../src/ssot/config.js";
 import { renderFromConfig, checkDriftFromConfig } from "../src/renderer/renderer.js";
 
 const TEMP_DIR = join(tmpdir(), "agc-tmp-renderer");

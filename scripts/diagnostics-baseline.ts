@@ -138,7 +138,8 @@ export interface Code {
 
 export async function loadCode(src: string): Promise<Code> {
   const cli = (await import(pathToFileURL(join(src, "src/cli/handlers.ts")).href)) as { handlers: Code["handlers"] };
-  const config = (await import(pathToFileURL(join(src, "src/config/index.ts")).href)) as Code["config"];
+  // The loaders are a part of the public API (src/index.ts), wherever their module is.
+  const config = (await import(pathToFileURL(join(src, "src/index.ts")).href)) as Code["config"];
   return { handlers: cli.handlers, config };
 }
 
@@ -175,9 +176,17 @@ const LOADER_ERROR_CODES: [prefix: string, code: string][] = [
   ["Circular binding extends detected:", "binding-extends-circular"],
 ];
 
-/** The diagnostics of a loader failure: one per issue of an invalid document, otherwise one for the failure. */
-function loaderDiagnostics(message: string, normalize: (text: string) => string): Diagnostic[] {
-  const text = normalize(message);
+/**
+ * The diagnostics of a loader failure: one per issue of an invalid document, one per error of a fault of the
+ * composition of ssot-contracts (the cause of the error: a ResolveError, whose errors have a code), otherwise one for
+ * the failure.
+ */
+function loaderDiagnostics(err: unknown, normalize: (text: string) => string): Diagnostic[] {
+  const cause = err instanceof Error ? (err.cause as { errors?: unknown } | undefined) : undefined;
+  if (Array.isArray(cause?.errors)) {
+    return (cause.errors as { code: string; message: string }[]).map((e) => ({ path: "", message: normalize(e.message), code: e.code, severity: "error" }));
+  }
+  const text = normalize(err instanceof Error ? err.message : String(err));
   const invalid = /^Invalid (config|binding schema) in [^\n]*:\n/.exec(text);
   if (invalid) {
     return text
@@ -228,8 +237,7 @@ async function runOne(
       else await code.config.loadBindings([abs]);
       return { ...base, exitCode: 0, stdout: "", diagnostics: [], error: null };
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      return { ...base, exitCode: 1, stdout: "", diagnostics: loaderDiagnostics(message, normalize), error: null };
+      return { ...base, exitCode: 1, stdout: "", diagnostics: loaderDiagnostics(err, normalize), error: null };
     }
   }
 

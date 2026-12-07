@@ -1,18 +1,18 @@
 export type * from "./types.js";
-export type {
-  AppendOperator,
-  InsertAfterOperator,
-  MergeableRecord,
-  PrependOperator,
-  RemoveOperator,
-  ReplaceOperator,
-} from "./resolver/merge-operators.js";
 export { SCOPE_NODE_TYPES, ITERABLE_CONTEXT_TYPES } from "./context-types.js";
 export { resolveAllOf } from "./json-schema/resolve-all-of.js";
 export { resolveSchemaRefs } from "./json-schema/resolve-schema-refs.js";
-export { deriveDsl, expandDefaults, resolveDsl, type DslDerivation, type EffectiveEffects, type ResolveResult, type SlotLink } from "./ssot/index.js";
-export { resolveBound, resolveArtifactBinding, type BoundResolveOptions, type BoundResolveResult, type ArtifactBindingDiagnostic, type ArtifactBindingResult } from "./resolver/index.js";
-export { MergeError } from "./config/section-merger.js";
+export {
+  deriveDsl,
+  expandDefaults,
+  resolveDsl,
+  type ArtifactRegistryBinding,
+  type CompositionFinding,
+  type DslDerivation,
+  type EffectiveEffects,
+  type ResolveResult,
+  type SlotLink,
+} from "./ssot/index.js";
 export { validateSchema, type SchemaValidationResult, type DiagnosticMessage } from "./ssot/validate.js";
 export type { LintDiagnostic, Severity } from "./ssot/index.js";
 export {
@@ -61,7 +61,7 @@ export {
   type ResolvedArtifactBinding,
   type ResolvedRenderTarget,
   CONTEXT_TYPES,
-} from "./config/index.js";
+} from "./ssot/config.js";
 export { score, type ScoreResult, type DimensionResult } from "./scorer/index.js";
 export {
   buildNavigationIndex,

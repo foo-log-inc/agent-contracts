@@ -430,5 +430,233 @@
     },
     "category": "D-3",
     "reason": "`*` of the select of the declarations of `extensions` also selects the elements of an array: the element of the list that stands for the map is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own, besides the fault of `extensions` that the old code reports."
+  },
+  {
+    "input": "captured:binding-288063742d05",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "extends-unresolved",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-288063742d05",
+    "command": "binding",
+    "kind": "missing",
+    "row": {
+      "id": "binding-extends-not-found",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-9a9e87a19eee",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "extends-unresolved",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-9a9e87a19eee",
+    "command": "binding",
+    "kind": "missing",
+    "row": {
+      "id": "binding-extends-not-found",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-dc8d841704a3",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "extends-cycle",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-dc8d841704a3",
+    "command": "binding",
+    "kind": "missing",
+    "row": {
+      "id": "binding-extends-circular",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "yaml-error",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "yaml-error",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "yaml-error",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "yaml-error",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "missing",
+    "row": {
+      "id": "binding-yaml-syntax",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:config-999bf1f33aa7",
+    "command": "config",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+  },
+  {
+    "input": "captured:config-999bf1f33aa7",
+    "command": "config",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+  },
+  {
+    "input": "captured:config-999bf1f33aa7",
+    "command": "config",
+    "kind": "missing",
+    "row": {
+      "id": "schema-validation",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
   }
 ]

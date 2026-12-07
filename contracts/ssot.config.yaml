@@ -2,9 +2,10 @@
 # of its own Contract. Every Instance has scope document, so that the IDs are those of the document.
 # The files named here are the default names; a run replaces `files` by the document it validates.
 # Paths are relative to the root of a run (the repository root holds contracts/).
-# A run adds to `compose` the values of the run (src/ssot/source.ts): `vars` (the vars of the configuration) and
-# `defaults`. The bindings of one file have one `compose` (the file is composed once), so the bindings of a DSL
-# document name the `compose` of its first binding.
+# A run adds to `compose` the values of the run (src/ssot/source.ts): `vars` (the vars of the configuration), the
+# `overlay` of the artifact registry of the configuration (src/ssot/index.ts), and `defaults`. The bindings of one
+# file have one `compose` (the file is composed once), so the bindings of a DSL document name the `compose` of its
+# first binding.
 contracts: [contracts]
 instances:
   - files: [agent-contracts.yaml]
@@ -76,5 +77,31 @@ instances:
   - { files: [agent-contracts.yaml], contract: agent.extension-usage-policy@1.0.0, select: /policies/*/x-*, id: "policy.{1}.{2}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.extension-usage-guardrail@1.0.0, select: /guardrails/*/x-*, id: "guardrail.{1}.{2}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.extension-usage-guardrail-policy@1.0.0, select: /guardrail_policies/*/x-*, id: "guardrail_policy.{1}.{2}", scope: document, compose: *dsl }
-  - { files: [agent-contracts.config.yaml], contract: agent.config@1.0.0, id: config, scope: document }
-  - { files: [binding.yaml], contract: agent.binding@1.0.0, id: binding, scope: document }
+  - files: [agent-contracts.config.yaml]
+    contract: agent.config@1.0.0
+    id: config
+    scope: document
+    compose:
+      # Every team takes the members of the team _defaults, which stays and is checked as it is written: the bindings
+      # of _defaults before its own, the vars and the paths of _defaults under its own, and the active guardrail
+      # policy and the artifact binding of _defaults when it has none. The paths of the configuration are resolved
+      # after the composition (src/ssot/config.ts).
+      inherit:
+        - select: /teams/*
+          parent: _defaults
+          merge:
+            bindings: concat
+            vars: shallowIfAny
+            paths: shallowIfAny
+            active_guardrail_policy: absent
+            artifact_binding: absent
+          default: replace
+  - files: [binding.yaml]
+    contract: agent.binding@1.0.0
+    id: binding
+    scope: document
+    compose:
+      # The binding it extends: a path (./, ../, /) or a package (node_modules), a directory by its entry file.
+      extends: /extends
+      entry: [binding.yaml, binding.yml]
+      packages: true

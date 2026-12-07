@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import * as yaml from "yaml";
 import type { Dsl, ScopeNodeType } from "../types.js";
-import type { ResolvedConfig, ResolvedRenderTarget } from "../config/types.js";
+import type { ResolvedConfig, ResolvedRenderTarget } from "../ssot/config.js";
 import {
   buildPerAgentContext,
   type PerAgentContext,

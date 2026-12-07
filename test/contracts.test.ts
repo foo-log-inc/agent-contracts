@@ -5,7 +5,7 @@ import { parse } from "yaml";
 import { directorySource, resolve } from "ssot-contracts";
 import { listInputs, type Baseline, type Input } from "../scripts/diagnostics-baseline.js";
 import { CONTRACTS } from "../src/generated/embedded-assets/index.js";
-import { loadConfig } from "../src/config/index.js";
+import { loadConfig } from "../src/ssot/config.js";
 import { resolveDsl } from "../src/ssot/index.js";
 import { contractIds, elementOf, tokensOf, violationsOf, documentSource, type DocumentKind } from "./support/contracts.js";
 

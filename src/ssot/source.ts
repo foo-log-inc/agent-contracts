@@ -202,12 +202,17 @@ export function operationSource(document: unknown, outputs: readonly OperationOu
 /**
  * A source with the embedded Contracts and the file `path` (absolute, or relative to the working directory) of the
  * disk, bound as the document of `kind` as a whole (the binding that composes the file; the elements are bound when
- * the composed value is checked, documentSource) and composed as its `compose` declares, with `vars` (for the
- * `${vars.NAME}` of its strings) when they are given. The `default` of the Schemas is not applied: the value is the
- * document as it is composed. `file` is the path of the file relative to the root of the source.
+ * the composed value is checked, documentSource) and composed as its `compose` declares, with the values of the run
+ * (`run`: the `vars` of a DSL, the `overlay` of its artifact registry) added. The `default` of the Schemas is not
+ * applied: the value is the document as it is composed. `file` is the path of the file relative to the root of the
+ * source.
  */
-export function fileSource(kind: DocumentKind, path: string, vars?: Readonly<Record<string, string>>): { source: SpecSource; file: string } {
+export function fileSource(kind: DocumentKind, path: string, run: Compose = {}): { source: SpecSource; file: string } {
   const file = fromRoot(path);
-  const composeOf = (declared: Compose): Compose => ({ ...declared, ...(vars === undefined ? {} : { vars }) });
-  return { source: sourceOf((b) => contractOf(b) === DOCUMENT_CONTRACT[kind], file, composeOf), file };
+  return { source: sourceOf((b) => contractOf(b) === DOCUMENT_CONTRACT[kind], file, (declared) => ({ ...declared, ...run })), file };
+}
+
+/** The path of `path` (absolute, or relative to the working directory) relative to the root of a source, as a `compose` names a file. */
+export function rootPath(path: string): string {
+  return fromRoot(path);
 }

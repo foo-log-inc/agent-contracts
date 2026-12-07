@@ -6,7 +6,7 @@ import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import { buildPerAgentContext } from "../../src/renderer/context.js";
 import { renderFromConfig } from "../../src/renderer/renderer.js";
-import type { ResolvedRenderTarget } from "../../src/config/types.js";
+import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
 import { deriveDsl } from "../../src/ssot/index.js";
 
 const templateDir = join(resolve(import.meta.dirname, "../fixtures"), "templates");
