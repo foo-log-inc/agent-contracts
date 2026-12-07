@@ -96,7 +96,7 @@ x-diagnostics:
   relations:
     undeclaredStrict: [{ stage: schema, path: as-is }]
     undeclaredLoose: [{ stage: schema, path: as-is }]
-    undeclaredInfo: [{ commands: [lint], stage: reference, path: as-is }]
+    undeclaredInfo: [{ stage: lint, path: as-is }]
   behaviors:
-    inScope: [{ stage: schema, path: as-is }]
+    inScope: [{ stage: schema, path: as-is }, { stage: lint, path: as-is }]
     matchesDeclaredSchema: [{ stage: schema, path: as-is }]

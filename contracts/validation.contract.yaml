@@ -85,10 +85,10 @@ behaviors:
 x-diagnostics:
   behaviors:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
-    executorToolIsExecutable: [{ commands: [lint], stage: reference, path: as-is }]
-    blockingIsReferenced: [{ commands: [lint], stage: reference, path: as-is }]
+    executorToolIsExecutable: [{ stage: lint, path: as-is }]
+    blockingIsReferenced: [{ stage: lint, path: as-is }]
   relations:
-    executorToolDefined: [{ commands: [lint], path: as-is }]
+    executorToolDefined: [{ stage: lint, path: as-is }]
     targetArtifact: [{ commands: [validate, lint], path: as-is }]
     executorTool: [{ commands: [validate, lint], path: as-is }]
     executorAgent: [{ commands: [validate, lint], path: as-is }]

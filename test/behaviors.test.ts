@@ -78,9 +78,10 @@ describe("behaviors: every invariant says what it reports", () => {
     expect(entries, "x-diagnostics.behaviors").toBeDefined();
     expect(entries!.length).toBeGreaterThan(0);
     for (const entry of entries!) {
-      expect(["schema", "reference"]).toContain(entry.stage ?? "reference");
+      expect(["schema", "reference", "lint"]).toContain(entry.stage ?? "reference");
       expect(entry.path).toMatch(/^(as-is|array|parent:\d+|append:.+)$/);
       if ((entry.stage ?? "reference") === "reference") expect(entry.commands!.length, "commands").toBeGreaterThan(0);
+      else expect(entry.commands, "commands").toBeUndefined();
     }
   });
 

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 /**
- * The single-file bundle validates a DSL in a directory that has no node_modules, and its invariants (the Behaviors of
+ * The single-file bundle validates and lints a DSL in a directory that has no node_modules, and its invariants (the Behaviors of
  * the Contracts, generated at build time into src/generated/behaviors/ and bundled) run without `typescript`: the
  * process runs with a hook (test/support/forbid-typescript.mjs) that makes the resolution of `typescript` fail.
  */
@@ -29,8 +29,9 @@ describe("bundle validate without node_modules", () => {
     if (dir) rmSync(dir, { recursive: true, force: true });
   });
 
-  const validate = (file: string): { status: number | null; stdout: string; stderr: string } =>
-    spawnSync(process.execPath, ["--import", FORBID, "agent-contracts.bundle.mjs", "validate", file], { cwd: dir, encoding: "utf8" });
+  const run = (command: "validate" | "lint", file: string): { status: number | null; stdout: string; stderr: string } =>
+    spawnSync(process.execPath, ["--import", FORBID, "agent-contracts.bundle.mjs", command, file], { cwd: dir, encoding: "utf8" });
+  const validate = (file: string): ReturnType<typeof run> => run("validate", file);
 
   it("has no node_modules next to it", () => {
     expect(existsSync(join(dir, "node_modules"))).toBe(false);
@@ -56,6 +57,21 @@ describe("bundle validate without node_modules", () => {
     expect(result.status).toBe(1);
     for (const code of ["readonly-agent-has-writes", "artifact-owner-no-read", "prerequisite-not-readable", "result-handoff-not-returnable", "input-artifact-not-readable", "validation-executor-unreachable", "invalid-handoff-schema"]) {
       expect(result.stderr, code).toContain(code);
+    }
+  });
+
+  it("lints the sample", () => {
+    const result = run("lint", "sample.yaml");
+    expect(result.status).toBe(0);
+    expect(result.stderr).not.toContain("Error:");
+    expect(result.stderr).toContain("[entity-no-guardrails]");
+  });
+
+  it("reports the lint rules that the invariants and Relations find (stage lint)", () => {
+    const result = run("lint", "reference-stage.yaml");
+    expect(result.status).toBe(1);
+    for (const ruleId of ["task-agent-binding", "tool-execution", "validation-coverage", "deprecated-ownership-fields", "artifact-editors-not-empty", "artifact-ownership-consistency", "task-output-validation-completeness"]) {
+      expect(result.stderr, ruleId).toContain(`[${ruleId}]`);
     }
   });
 });

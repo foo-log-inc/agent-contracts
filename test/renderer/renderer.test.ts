@@ -4,13 +4,11 @@ import { tmpdir } from "node:os";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { type Dsl } from "../../src/types.js";
-import { dslOf } from "../support/dsl.js";
+import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 import { buildGlobalContext, buildPerAgentContext, buildWorkflowContext } from "../../src/renderer/context.js";
 import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";
 import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
 import { generateOverviewFlowchart } from "../../src/renderer/overview-flowchart.js";
-import { artifactOwnershipRule } from "../../src/linter/rules/artifact-ownership.js";
-import { toolCommandsRule } from "../../src/linter/rules/tool-commands.js";
 import type { ResolvedRenderTarget } from "../../src/config/types.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
@@ -934,7 +932,7 @@ describe("generateOverviewFlowchart", () => {
 });
 
 describe("linter: artifact-ownership", () => {
-  it("warns when agent produces artifact but is not in producers/editors", () => {
+  it("warns when agent produces artifact but is not in producers/editors", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
@@ -960,7 +958,7 @@ describe("linter: artifact-ownership", () => {
       },
       workflow: { w: { steps: [] } },
     });
-    const diagnostics = artifactOwnershipRule.run(dsl);
+    const diagnostics = await lintDiagnosticsOf(dsl, "artifact-ownership");
     expect(diagnostics.length).toBeGreaterThan(0);
     expect(diagnostics[0].ruleId).toBe("artifact-ownership");
     expect(diagnostics[0].message).toContain("produces artifact");
@@ -968,7 +966,7 @@ describe("linter: artifact-ownership", () => {
 });
 
 describe("linter: tool-commands", () => {
-  it("errors when command reads non-existent artifact", () => {
+  it("errors when command reads non-existent artifact", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
@@ -986,13 +984,13 @@ describe("linter: tool-commands", () => {
       },
       workflow: { w: { steps: [] } },
     });
-    const diagnostics = toolCommandsRule.run(dsl);
+    const diagnostics = await lintDiagnosticsOf(dsl, "tool-commands");
     expect(diagnostics.length).toBeGreaterThan(0);
     expect(diagnostics[0].ruleId).toBe("tool-commands");
     expect(diagnostics[0].message).toContain("nonexistent");
   });
 
-  it("warns when command writes artifact not in output_artifacts", () => {
+  it("warns when command writes artifact not in output_artifacts", async () => {
     const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
@@ -1014,7 +1012,7 @@ describe("linter: tool-commands", () => {
       },
       workflow: { w: { steps: [] } },
     });
-    const diagnostics = toolCommandsRule.run(dsl);
+    const diagnostics = await lintDiagnosticsOf(dsl, "tool-commands");
     const writeWarning = diagnostics.find((d: { message: string }) => d.message.includes("output_artifacts"));
     expect(writeWarning).toBeDefined();
   });

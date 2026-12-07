@@ -2,7 +2,6 @@ import type { Dsl } from "../../types.js";
 import {
   collectAgentArtifactConsumers,
   collectAgentArtifactProducers,
-  normalizeDerivedFrom,
   resolveAgentEffects,
   isNarrowOnlyOverride,
   resolveTaskEffects,
@@ -13,13 +12,13 @@ import type { LintRule, LintDiagnostic } from "../types.js";
 export const artifactDataflowRule: LintRule = {
   id: "artifact-dataflow",
   description:
-    "Check artifact producer/consumer coverage, derived_from consistency, and consumer read permissions",
+    "Check artifact producer/consumer coverage and that effects overrides narrow the derived effects",
 
   run(dsl: Dsl): LintDiagnostic[] {
     const diagnostics: LintDiagnostic[] = [];
     const resolvedTools = resolveToolExtends(dsl.tools);
 
-    for (const [artifactId, artifact] of Object.entries(dsl.artifacts)) {
+    for (const artifactId of Object.keys(dsl.artifacts)) {
       const producers = collectAgentArtifactProducers(dsl, artifactId, resolvedTools);
       const consumers = collectAgentArtifactConsumers(dsl, artifactId, resolvedTools);
 
@@ -39,34 +38,6 @@ export const artifactDataflowRule: LintRule = {
           path: `artifacts.${artifactId}`,
           message: `Artifact "${artifactId}" has no agent or tool that consumes it`,
         });
-      }
-
-      for (const sourceId of normalizeDerivedFrom(artifact.derived_from)) {
-        if (!dsl.artifacts[sourceId]) {
-          diagnostics.push({
-            ruleId: "artifact-dataflow",
-            severity: "error",
-            path: `artifacts.${artifactId}.derived_from`,
-            message: `derived_from references non-existent artifact "${sourceId}"`,
-          });
-        }
-      }
-
-      for (const consumerId of artifact.consumers ?? []) {
-        const agent = dsl.agents[consumerId];
-        if (
-          agent &&
-          !agent.can_read_artifacts.includes(artifactId) &&
-          !agent.can_write_artifacts.includes(artifactId) &&
-          !agent.own_artifacts.includes(artifactId)
-        ) {
-          diagnostics.push({
-            ruleId: "artifact-dataflow",
-            severity: "error",
-            path: `artifacts.${artifactId}.consumers`,
-            message: `Agent "${consumerId}" consumes artifact "${artifactId}" but lacks read access (can_read_artifacts)`,
-          });
-        }
       }
     }
 

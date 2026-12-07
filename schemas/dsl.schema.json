@@ -210,6 +210,9 @@
         "purpose"
       ],
       "properties": {
+        "x-ssot-id": {
+          "type": "string"
+        },
         "role_name": {
           "type": "string"
         },
@@ -500,6 +503,9 @@
         "category"
       ],
       "properties": {
+        "x-ssot-tool": {
+          "type": "string"
+        },
         "command": {
           "type": "string"
         },
@@ -559,6 +565,9 @@
         "action"
       ],
       "properties": {
+        "x-ssot-task": {
+          "type": "string"
+        },
         "id": {
           "type": "string"
         },
@@ -622,6 +631,9 @@
         "scope"
       ],
       "properties": {
+        "x-ssot-id": {
+          "type": "string"
+        },
         "description": {
           "type": "string"
         },
@@ -1021,6 +1033,9 @@
         "result_handoff"
       ],
       "properties": {
+        "x-ssot-id": {
+          "type": "string"
+        },
         "description": {
           "type": "string"
         },
@@ -1341,6 +1356,9 @@
         "blocking"
       ],
       "properties": {
+        "x-ssot-id": {
+          "type": "string"
+        },
         "target_artifact": {
           "type": "string"
         },

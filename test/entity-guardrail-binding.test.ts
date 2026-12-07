@@ -1,12 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../src/types.js";
-import { dslOf, referenceDiagnosticsOf } from "./support/dsl.js";
-import { lint } from "../src/linter/linter.js";
-import {
-  entityGuardrailUndefinedRule,
-  entityNoGuardrailsRule,
-  guardrailOrphanedRule,
-} from "../src/linter/rules/entity-guardrail-binding.js";
+import { dslOf, lintDiagnosticsOf, referenceDiagnosticsOf } from "./support/dsl.js";
 import { score } from "../src/scorer/scorer.js";
 import {
   resolveEffectiveGuardrails,
@@ -374,17 +368,17 @@ describe("reference diagnostics entity guardrail refs", () => {
 // -- Lint rules --
 
 describe("entity-guardrail-undefined lint rule", () => {
-  it("reports error when entity references undefined guardrail", () => {
+  it("reports error when entity references undefined guardrail", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["nonexistent"] } },
     });
-    const diags = entityGuardrailUndefinedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "entity-guardrail-undefined");
     expect(diags).toHaveLength(1);
     expect(diags[0].severity).toBe("error");
     expect(diags[0].message).toContain("nonexistent");
   });
 
-  it("reports errors for all entity types", () => {
+  it("reports errors for all entity types", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["bad1"], can_return_handoffs: ["h", "r"] } },
       tasks: {
@@ -403,84 +397,84 @@ describe("entity-guardrail-undefined lint rule", () => {
       },
       handoff_types: { h: { version: 1, schema: {} }, r: { version: 1, schema: {} } },
     });
-    const diags = entityGuardrailUndefinedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "entity-guardrail-undefined");
     expect(diags).toHaveLength(4);
   });
 
-  it("clean when all references are valid", () => {
+  it("clean when all references are valid", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const diags = entityGuardrailUndefinedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "entity-guardrail-undefined");
     expect(diags).toHaveLength(0);
   });
 });
 
 describe("entity-no-guardrails lint rule", () => {
-  it("reports info when entity has no effective guardrails", () => {
+  it("reports info when entity has no effective guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
-    const diags = entityNoGuardrailsRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "entity-no-guardrails");
     expect(diags).toHaveLength(1);
     expect(diags[0].severity).toBe("info");
     expect(diags[0].message).toContain("a1");
   });
 
-  it("clean when entity has entity-side guardrails", () => {
+  it("clean when entity has entity-side guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const diags = entityNoGuardrailsRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "entity-no-guardrails");
     expect(diags).toHaveLength(0);
   });
 
-  it("clean when entity has scope-side guardrails", () => {
+  it("clean when entity has scope-side guardrails", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       guardrails: { g1: { description: "d", scope: { agents: ["a1"] } } },
     });
-    const diags = entityNoGuardrailsRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "entity-no-guardrails");
     expect(diags).toHaveLength(0);
   });
 });
 
 describe("guardrail-orphaned lint rule", () => {
-  it("reports warning when guardrail is not referenced by any entity and has empty scope", () => {
+  it("reports warning when guardrail is not referenced by any entity and has empty scope", async () => {
     const dsl = makeDsl({
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const diags = guardrailOrphanedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "guardrail-orphaned");
     expect(diags).toHaveLength(1);
     expect(diags[0].severity).toBe("warning");
     expect(diags[0].message).toContain("g1");
   });
 
-  it("clean when guardrail is referenced by entity", () => {
+  it("clean when guardrail is referenced by entity", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["g1"] } },
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const diags = guardrailOrphanedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "guardrail-orphaned");
     expect(diags).toHaveLength(0);
   });
 
-  it("clean when guardrail has scope bindings", () => {
+  it("clean when guardrail has scope bindings", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       guardrails: { g1: { description: "d", scope: { agents: ["a1"] } } },
     });
-    const diags = guardrailOrphanedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "guardrail-orphaned");
     expect(diags).toHaveLength(0);
   });
 
-  it("clean when guardrail has workflow scope", () => {
+  it("clean when guardrail has workflow scope", async () => {
     const dsl = makeDsl({
       guardrails: { g1: { description: "d", scope: { workflows: ["implement"] } } },
     });
-    const diags = guardrailOrphanedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "guardrail-orphaned");
     expect(diags).toHaveLength(0);
   });
 });
@@ -542,30 +536,30 @@ describe("entity-guardrail-coverage scorer", () => {
   });
 });
 
-// -- Integration: lint() includes new rules --
+// -- Integration: lint reports the rules --
 
-describe("lint() integration", () => {
-  it("includes entity-guardrail-undefined diagnostics", () => {
+describe("lint integration", () => {
+  it("includes entity-guardrail-undefined diagnostics", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", guardrails: ["nonexistent"] } },
     });
-    const diags = lint(dsl);
+    const diags = await lintDiagnosticsOf(dsl);
     expect(diags.some((d) => d.ruleId === "entity-guardrail-undefined")).toBe(true);
   });
 
-  it("includes entity-no-guardrails diagnostics", () => {
+  it("includes entity-no-guardrails diagnostics", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
-    const diags = lint(dsl);
+    const diags = await lintDiagnosticsOf(dsl);
     expect(diags.some((d) => d.ruleId === "entity-no-guardrails")).toBe(true);
   });
 
-  it("includes guardrail-orphaned diagnostics", () => {
+  it("includes guardrail-orphaned diagnostics", async () => {
     const dsl = makeDsl({
       guardrails: { g1: { description: "d", scope: {} } },
     });
-    const diags = lint(dsl);
+    const diags = await lintDiagnosticsOf(dsl);
     expect(diags.some((d) => d.ruleId === "guardrail-orphaned")).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 import type { Dsl } from "../types.js";
-import { checkDocument, type Command, type StructureDiagnostic } from "./index.js";
+import { lint } from "../linter/linter.js";
+import { checkDocument, type Command, type LintDiagnostic, type StructureDiagnostic } from "./index.js";
 
 export type DiagnosticMessage = StructureDiagnostic;
 
@@ -14,6 +15,11 @@ export interface SchemaValidationResult {
    * handoff schemas. Empty when `success` is false: a DSL with a structural fault is reported by `diagnostics` alone.
    */
   references: Record<Command, DiagnosticMessage[]>;
+  /**
+   * The diagnostics of the lint rules (lint and check report them): the rules that the Contracts state, then the rules
+   * of src/linter/ that read the whole DSL. Empty when `success` is false, as `references`.
+   */
+  lint: LintDiagnostic[];
 }
 
 /**
@@ -49,13 +55,15 @@ export async function validateSchema(data: Record<string, unknown>): Promise<Sch
   const structure = await checkDocument("dsl", data);
   const diagnostics = [...deprecationWarnings, ...structure.diagnostics];
 
-  if (structure.value === undefined) return { success: false, diagnostics, references: structure.references };
+  if (structure.value === undefined) return { success: false, diagnostics, references: structure.references, lint: structure.lint };
 
   const success = diagnostics.every((d) => d.severity === "warning");
+  const value = structure.value as Dsl;
   return {
     success,
-    data: structure.value as Dsl,
+    data: value,
     diagnostics,
     references: success ? structure.references : { validate: [], lint: [] },
+    lint: success ? [...structure.lint, ...lint(value)] : [],
   };
 }

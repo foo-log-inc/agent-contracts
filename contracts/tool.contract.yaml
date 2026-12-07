@@ -94,10 +94,10 @@ x-diagnostics:
   behaviors:
     oneContractReference: [{ stage: schema, path: as-is }]
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
-    controlArtifactsHavePathPatterns: [{ commands: [lint], stage: reference, path: as-is }]
-    invokersCanExecute: [{ commands: [lint], stage: reference, path: array }]
+    controlArtifactsHavePathPatterns: [{ stage: lint, path: as-is }]
+    invokersCanExecute: [{ stage: lint, path: array }]
   relations:
     extends: [{ commands: [validate, lint], path: as-is }]
     invokableBy: [{ commands: [validate, lint], path: array }]
     artifactBindings: [{ commands: [validate, lint], path: "parent:1" }]
-    guardrails: [{ commands: [validate, lint], path: array }, { commands: [lint], code: entity-guardrail-undefined, path: array }]
+    guardrails: [{ commands: [validate, lint], path: array }, { stage: lint, code: entity-guardrail-undefined, path: array }]

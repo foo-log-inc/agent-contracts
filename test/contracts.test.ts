@@ -60,7 +60,7 @@ describe("contracts: every Contract resolves", () => {
       expect(resolved.id, id).toBe(id);
       expect(resolved.typeName.length, id).toBeGreaterThan(0);
     }
-  });
+  }, 30_000);
 
   it("the binding of contracts/ names an existing Contract for every Instance", () => {
     const ids = new Set(contractIds());

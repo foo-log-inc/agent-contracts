@@ -48,6 +48,7 @@ const CONTRACT_DOCUMENTS: Readonly<Record<string, unknown>> = Object.fromEntries
 interface DeclaredContract {
   id?: unknown;
   extends?: unknown;
+  inverseRelations?: unknown;
   "x-diagnostics"?: Record<string, unknown>;
 }
 
@@ -77,6 +78,15 @@ export function diagnosticsDeclarationOf(contract: string): Record<string, unkno
     }
   }
   return merged;
+}
+
+/** Whether `name` is an inverse Relation of the Contract with this id (`<id>` or `<id>@<version>`) or of an ancestor. */
+export function isInverseRelationOf(contract: string, name: string): boolean {
+  const declared = DECLARED_CONTRACTS.get(contract.split("@")[0]);
+  if (declared === undefined) return false;
+  const inverse = declared.inverseRelations;
+  if (typeof inverse === "object" && inverse !== null && Object.hasOwn(inverse, name)) return true;
+  return typeof declared.extends === "string" && isInverseRelationOf(declared.extends, name);
 }
 
 function contractOf(binding: Binding): string {

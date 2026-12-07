@@ -1,13 +1,7 @@
 import type { Dsl } from "../types.js";
+import type { LintDiagnostic } from "../ssot/diagnostics.js";
 
-export type Severity = "error" | "warning" | "info";
-
-export interface LintDiagnostic {
-  ruleId: string;
-  severity: Severity;
-  path: string;
-  message: string;
-}
+export type { LintDiagnostic, Severity } from "../ssot/diagnostics.js";
 
 export interface LintRule {
   id: string;

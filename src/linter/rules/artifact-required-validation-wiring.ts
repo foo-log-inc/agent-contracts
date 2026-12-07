@@ -25,26 +25,8 @@ export const artifactRequiredValidationWiringRule: LintRule = {
 
     for (const [artId, art] of Object.entries(dsl.artifacts)) {
       for (const reqValId of art.required_validations) {
-        const val = dsl.validations[reqValId];
-
-        if (!val) {
-          diagnostics.push({
-            ruleId: "artifact-required-validation-wiring",
-            severity: "error",
-            path: `artifacts.${artId}`,
-            message: `required_validation "${reqValId}" does not exist in validations`,
-          });
-          continue;
-        }
-
-        if (val.target_artifact !== artId) {
-          diagnostics.push({
-            ruleId: "artifact-required-validation-wiring",
-            severity: "error",
-            path: `artifacts.${artId}`,
-            message: `required_validation "${reqValId}" has target_artifact "${val.target_artifact}" instead of "${artId}"`,
-          });
-        }
+        // A required validation that does not exist is reported by the Relation requiredValidations of agent.artifact.
+        if (!dsl.validations[reqValId]) continue;
 
         if (!referencedValidations.has(reqValId)) {
           diagnostics.push({

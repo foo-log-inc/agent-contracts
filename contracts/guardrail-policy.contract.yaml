@@ -64,4 +64,4 @@ x-diagnostics:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
   relations:
     ruleGuardrails: [{ commands: [validate, lint], path: as-is }]
-    actionStates: [{ commands: [lint], path: as-is }]
+    actionStates: [{ stage: lint, path: as-is }]

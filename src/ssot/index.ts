@@ -1,7 +1,7 @@
 import { loadInstances, resolve, ResolveError, validate, type ErrorEntry, type SpecSource, type ValidateReport } from "ssot-contracts";
 import { orderByContract } from "./order.js";
 import { compiledBehaviors } from "../generated/behaviors/index.js";
-import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type StructureDiagnostic } from "./diagnostics.js";
+import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type StructureDiagnostic } from "./diagnostics.js";
 import { DOCUMENT_CONTRACT, documentSource, type DocumentKind } from "./source.js";
 
 /**
@@ -11,7 +11,7 @@ import { DOCUMENT_CONTRACT, documentSource, type DocumentKind } from "./source.j
  */
 
 export { selectsOf, type DocumentKind } from "./source.js";
-export { diagnosticPath, type Command, type StructureDiagnostic } from "./diagnostics.js";
+export { diagnosticPath, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
 
 /** The resolved Schema of each Contract. The Contracts are embedded constants, so a Schema is resolved once per process. */
 const SCHEMAS = new Map<string, Record<string, unknown>>();
@@ -53,6 +53,8 @@ export interface DocumentCheck {
    * fault (an error of `diagnostics`) is reported by `diagnostics` alone: its references are not read.
    */
   references: Record<Command, StructureDiagnostic[]>;
+  /** The diagnostics of the lint rules that the Contracts state. Empty for a document with a structural fault, as `references`. */
+  lint: LintDiagnostic[];
   /**
    * The document with the defaults applied; `undefined` when the document breaks a Schema (a diagnostic of code
    * `schema-validation`, the code of a violation the Contract declares no code for). A fault that a Contract gives a
@@ -126,8 +128,9 @@ export async function checkDocument(kind: DocumentKind, document: unknown): Prom
   const diagnostics = [...found.diagnostics, ...replaced];
   const sound = diagnostics.every((d) => d.severity === "warning");
   const references = sound ? found.references : { validate: [], lint: [] };
+  const lint = sound ? found.lint : [];
   const failed = diagnostics.some((d) => d.code === SCHEMA_VALIDATION && d.severity !== "warning");
-  return { diagnostics, references, value: failed ? undefined : documentValue(kind, source) };
+  return { diagnostics, references, lint, value: failed ? undefined : documentValue(kind, source) };
 }
 
 /**

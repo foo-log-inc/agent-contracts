@@ -229,17 +229,17 @@ behaviors:
     sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
 x-diagnostics:
   behaviors:
-    resultHandoffIsReturnable: [{ commands: [validate, lint], stage: reference, path: as-is }, { commands: [lint], code: task-agent-binding, path: as-is }]
-    inputArtifactsAreReadable: [{ commands: [validate, lint], stage: reference, path: as-is }, { commands: [lint], code: task-agent-binding, path: array }]
+    resultHandoffIsReturnable: [{ commands: [validate, lint], stage: reference, path: as-is }, { stage: lint, code: task-agent-binding, path: as-is }]
+    inputArtifactsAreReadable: [{ commands: [validate, lint], stage: reference, path: as-is }, { stage: lint, code: task-agent-binding, path: array }]
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
-    stepsProducingAreWritableByTarget: [{ commands: [lint], stage: reference, path: as-is }]
-    stepsReadingAreReadableByTarget: [{ commands: [lint], stage: reference, path: as-is }]
-    allowedFromAgentsCanInvokeTarget: [{ commands: [lint], stage: reference, path: array }]
-    stepsToolsAreExecutableByTarget: [{ commands: [lint], stage: reference, path: as-is }, { commands: [lint], code: tool-execution, path: as-is }]
-    stepsToolsAllowTarget: [{ commands: [lint], stage: reference, path: as-is }]
-    stepsProduceWritableByTarget: [{ commands: [lint], stage: reference, path: as-is }]
-    stepsReadReadableByTarget: [{ commands: [lint], stage: reference, path: as-is }]
-    producedArtifactsAreValidated: [{ commands: [lint], stage: reference, path: "parent:1" }]
+    stepsProducingAreWritableByTarget: [{ stage: lint, path: as-is }]
+    stepsReadingAreReadableByTarget: [{ stage: lint, path: as-is }]
+    allowedFromAgentsCanInvokeTarget: [{ stage: lint, path: array }]
+    stepsToolsAreExecutableByTarget: [{ stage: lint, path: as-is }, { stage: lint, code: tool-execution, path: as-is }]
+    stepsToolsAllowTarget: [{ stage: lint, path: as-is }]
+    stepsProduceWritableByTarget: [{ stage: lint, path: as-is }]
+    stepsReadReadableByTarget: [{ stage: lint, path: as-is }]
+    producedArtifactsAreValidated: [{ stage: lint, path: "parent:1" }]
   relations:
     targetAgent: [{ commands: [validate, lint], path: as-is }]
     allowedFromAgents: [{ commands: [validate, lint], path: array }]
@@ -248,4 +248,4 @@ x-diagnostics:
     resultHandoff: [{ commands: [validate, lint], path: as-is }]
     inputArtifacts: [{ commands: [validate, lint], path: array }]
     validations: [{ commands: [validate, lint], path: array }]
-    guardrails: [{ commands: [validate, lint], path: array }, { commands: [lint], code: entity-guardrail-undefined, path: array }]
+    guardrails: [{ commands: [validate, lint], path: array }, { stage: lint, code: entity-guardrail-undefined, path: array }]

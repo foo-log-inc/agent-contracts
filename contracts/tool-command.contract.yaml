@@ -57,7 +57,7 @@ behaviors:
 x-diagnostics:
   behaviors:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
-    writesAreOutputs: [{ commands: [lint], stage: reference, path: "parent:3" }]
+    writesAreOutputs: [{ stage: lint, path: "parent:3" }]
   relations:
-    reads: [{ commands: [lint], path: "parent:3" }]
-    writes: [{ commands: [lint], path: "parent:3" }]
+    reads: [{ stage: lint, path: "parent:3" }]
+    writes: [{ stage: lint, path: "parent:3" }]

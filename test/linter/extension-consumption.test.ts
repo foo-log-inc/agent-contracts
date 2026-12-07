@@ -1,11 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../../src/types.js";
-import { dslOf } from "../support/dsl.js";
-import {
-  extensionDeclaredButUnusedRule,
-  extensionScopeMismatchRule,
-  extensionUndeclaredUsageRule,
-} from "../../src/linter/rules/extension-consumption.js";
+import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
+import { validateSchema, type DiagnosticMessage } from "../../src/ssot/validate.js";
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
   return dslOf({
@@ -16,21 +12,21 @@ function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
 }
 
 describe("extensionDeclaredButUnusedRule", () => {
-  it("warns when a declared extension is never used", () => {
+  it("warns when a declared extension is never used", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-meta": { type: "string", required: false },
       },
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(1);
     expect(diags[0].severity).toBe("warning");
     expect(diags[0].path).toBe("extensions.x-meta");
     expect(diags[0].message).toContain("never used");
   });
 
-  it("no warning when declared extension is used on an agent", () => {
+  it("no warning when declared extension is used on an agent", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-notes": { type: "string", required: false },
@@ -39,11 +35,11 @@ describe("extensionDeclaredButUnusedRule", () => {
         a1: { role_name: "R", purpose: "P", "x-notes": "some note" },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("no warning when declared extension is used on a task", () => {
+  it("no warning when declared extension is used on a task", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-task-info": { type: "string", required: false },
@@ -57,11 +53,11 @@ describe("extensionDeclaredButUnusedRule", () => {
         },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("no warning when declared extension is used on system", () => {
+  it("no warning when declared extension is used on system", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-sys": { type: "object", required: false },
@@ -71,11 +67,11 @@ describe("extensionDeclaredButUnusedRule", () => {
         "x-sys": { tier: "prod" },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("warns for multiple declared-but-unused extensions", () => {
+  it("warns for multiple declared-but-unused extensions", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-a": { type: "string", required: false },
@@ -86,21 +82,21 @@ describe("extensionDeclaredButUnusedRule", () => {
         a1: { role_name: "R", purpose: "P", "x-a": "used" },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(2);
     const paths = diags.map((d) => d.path).sort();
     expect(paths).toEqual(["extensions.x-b", "extensions.x-c"]);
   });
 
-  it("returns empty when no extensions declared", () => {
+  it("returns empty when no extensions declared", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", "x-custom": "val" } },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("detects usage on artifacts", () => {
+  it("detects usage on artifacts", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-owner-team": { type: "string", required: false },
@@ -114,11 +110,11 @@ describe("extensionDeclaredButUnusedRule", () => {
         },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("detects usage on tools", () => {
+  it("detects usage on tools", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-rate-limit": { type: "string", required: false },
@@ -127,11 +123,11 @@ describe("extensionDeclaredButUnusedRule", () => {
         t1: { kind: "cli", invokable_by: [], "x-rate-limit": "low" },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("detects usage on workflows", () => {
+  it("detects usage on workflows", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-wf-meta": { type: "object", required: false },
@@ -142,11 +138,11 @@ describe("extensionDeclaredButUnusedRule", () => {
         },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("detects usage on policies", () => {
+  it("detects usage on policies", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-policy-meta": { type: "object", required: false },
@@ -158,11 +154,11 @@ describe("extensionDeclaredButUnusedRule", () => {
         },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("detects usage on validations", () => {
+  it("detects usage on validations", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-val-meta": { type: "object", required: false },
@@ -176,11 +172,11 @@ describe("extensionDeclaredButUnusedRule", () => {
         },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("detects usage on handoff_types", () => {
+  it("detects usage on handoff_types", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-ht-meta": { type: "object", required: false },
@@ -189,11 +185,11 @@ describe("extensionDeclaredButUnusedRule", () => {
         h1: { version: 1, schema: {}, "x-ht-meta": { stable: true } },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 
-  it("detects usage on guardrails", () => {
+  it("detects usage on guardrails", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-gr-meta": { type: "object", required: false },
@@ -202,13 +198,22 @@ describe("extensionDeclaredButUnusedRule", () => {
         g1: { description: "G", scope: {}, tags: [], "x-gr-meta": {} },
       },
     });
-    const diags = extensionDeclaredButUnusedRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-declared-unused");
     expect(diags).toHaveLength(0);
   });
 });
 
+/**
+ * The diagnostics of extension-scope-mismatch. The judgement is the invariant inScope of agent.extension-usage, a fault
+ * of the structure (an error, which stops lint): the lint rule of the same code reports the same judgement.
+ */
+async function scopeMismatchesOf(dsl: Dsl): Promise<DiagnosticMessage[]> {
+  const result = await validateSchema(structuredClone(dsl) as unknown as Record<string, unknown>);
+  return result.diagnostics.filter((d) => d.code === "extension-scope-mismatch");
+}
+
 describe("extensionScopeMismatchRule", () => {
-  it("warns when extension used outside declared scope", () => {
+  it("reports an error when extension used outside declared scope", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-agent-only": { type: "string", required: false, scope: ["agent"] },
@@ -223,15 +228,15 @@ describe("extensionScopeMismatchRule", () => {
         },
       },
     });
-    const diags = extensionScopeMismatchRule.run(dsl);
+    const diags = await scopeMismatchesOf(dsl);
     expect(diags).toHaveLength(1);
-    expect(diags[0].severity).toBe("warning");
+    expect(diags[0].severity).toBeUndefined();
     expect(diags[0].path).toBe("tasks.t1.x-agent-only");
     expect(diags[0].message).toContain("task");
     expect(diags[0].message).toContain("agent");
   });
 
-  it("no warning when extension used within declared scope", () => {
+  it("no warning when extension used within declared scope", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-agent-only": { type: "string", required: false, scope: ["agent"] },
@@ -240,11 +245,11 @@ describe("extensionScopeMismatchRule", () => {
         a1: { role_name: "R", purpose: "P", "x-agent-only": "correct" },
       },
     });
-    const diags = extensionScopeMismatchRule.run(dsl);
+    const diags = await scopeMismatchesOf(dsl);
     expect(diags).toHaveLength(0);
   });
 
-  it("no warning when extension has no declared scope", () => {
+  it("no warning when extension has no declared scope", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-anywhere": { type: "string", required: false },
@@ -261,11 +266,11 @@ describe("extensionScopeMismatchRule", () => {
         },
       },
     });
-    const diags = extensionScopeMismatchRule.run(dsl);
+    const diags = await scopeMismatchesOf(dsl);
     expect(diags).toHaveLength(0);
   });
 
-  it("no warning when extension has empty scope array", () => {
+  it("no warning when extension has empty scope array", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-flex": { type: "string", required: false, scope: [] },
@@ -274,11 +279,11 @@ describe("extensionScopeMismatchRule", () => {
         a1: { role_name: "R", purpose: "P", "x-flex": "ok" },
       },
     });
-    const diags = extensionScopeMismatchRule.run(dsl);
+    const diags = await scopeMismatchesOf(dsl);
     expect(diags).toHaveLength(0);
   });
 
-  it("detects multiple scope mismatches", () => {
+  it("detects multiple scope mismatches", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-tool-only": { type: "string", required: false, scope: ["tool"] },
@@ -295,21 +300,21 @@ describe("extensionScopeMismatchRule", () => {
         },
       },
     });
-    const diags = extensionScopeMismatchRule.run(dsl);
+    const diags = await scopeMismatchesOf(dsl);
     expect(diags).toHaveLength(2);
   });
 
-  it("returns empty when no extensions declared", () => {
+  it("returns empty when no extensions declared", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
     });
-    const diags = extensionScopeMismatchRule.run(dsl);
+    const diags = await scopeMismatchesOf(dsl);
     expect(diags).toHaveLength(0);
   });
 });
 
 describe("extensionUndeclaredUsageRule", () => {
-  it("reports info when x-* used but not declared (with extensions section present)", () => {
+  it("reports info when x-* used but not declared (with extensions section present)", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-declared": { type: "string", required: false },
@@ -318,14 +323,14 @@ describe("extensionUndeclaredUsageRule", () => {
         a1: { role_name: "R", purpose: "P", "x-declared": "ok", "x-undeclared": "hmm" },
       },
     });
-    const diags = extensionUndeclaredUsageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-undeclared-usage");
     expect(diags).toHaveLength(1);
     expect(diags[0].severity).toBe("info");
     expect(diags[0].path).toBe("agents.a1.x-undeclared");
     expect(diags[0].message).toContain("not declared");
   });
 
-  it("returns empty when all x-* usages are declared", () => {
+  it("returns empty when all x-* usages are declared", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-meta": { type: "string", required: false },
@@ -334,21 +339,21 @@ describe("extensionUndeclaredUsageRule", () => {
         a1: { role_name: "R", purpose: "P", "x-meta": "ok" },
       },
     });
-    const diags = extensionUndeclaredUsageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-undeclared-usage");
     expect(diags).toHaveLength(0);
   });
 
-  it("returns empty when extensions section is empty (no declarations to compare against)", () => {
+  it("returns empty when extensions section is empty (no declarations to compare against)", async () => {
     const dsl = makeDsl({
       agents: {
         a1: { role_name: "R", purpose: "P", "x-custom": "val" },
       },
     });
-    const diags = extensionUndeclaredUsageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-undeclared-usage");
     expect(diags).toHaveLength(0);
   });
 
-  it("reports multiple undeclared usages across entities", () => {
+  it("reports multiple undeclared usages across entities", async () => {
     const dsl = makeDsl({
       extensions: {
         "x-known": { type: "string", required: false },
@@ -358,7 +363,7 @@ describe("extensionUndeclaredUsageRule", () => {
         a2: { role_name: "R2", purpose: "P2", "x-unknown-b": "b" },
       },
     });
-    const diags = extensionUndeclaredUsageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "extension-undeclared-usage");
     expect(diags).toHaveLength(2);
     const paths = diags.map((d) => d.path).sort();
     expect(paths).toEqual(["agents.a1.x-unknown-a", "agents.a2.x-unknown-b"]);

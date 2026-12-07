@@ -1,41 +1,6 @@
 import type { Dsl } from "../../types.js";
 import type { LintRule, LintDiagnostic } from "../types.js";
 
-export const entityGuardrailUndefinedRule: LintRule = {
-  id: "entity-guardrail-undefined",
-  description:
-    "Entity references a guardrail ID not defined in guardrails",
-
-  run(dsl: Dsl): LintDiagnostic[] {
-    const diagnostics: LintDiagnostic[] = [];
-    const guardrailIds = new Set(Object.keys(dsl.guardrails));
-
-    const sections: Array<{ name: string; entities: Record<string, { guardrails?: string[] }> }> = [
-      { name: "agents", entities: dsl.agents },
-      { name: "tasks", entities: dsl.tasks },
-      { name: "tools", entities: dsl.tools },
-      { name: "artifacts", entities: dsl.artifacts },
-    ];
-
-    for (const { name, entities } of sections) {
-      for (const [entityId, entity] of Object.entries(entities)) {
-        for (const ref of entity.guardrails ?? []) {
-          if (!guardrailIds.has(ref)) {
-            diagnostics.push({
-              ruleId: "entity-guardrail-undefined",
-              severity: "error",
-              path: `${name}.${entityId}.guardrails`,
-              message: `${name.slice(0, -1)} "${entityId}" references guardrail "${ref}" which is not defined in guardrails`,
-            });
-          }
-        }
-      }
-    }
-
-    return diagnostics;
-  },
-};
-
 export const entityNoGuardrailsRule: LintRule = {
   id: "entity-no-guardrails",
   description:
@@ -78,54 +43,6 @@ export const entityNoGuardrailsRule: LintRule = {
             message: `${name.slice(0, -1)} "${entityId}" has no effective guardrails`,
           });
         }
-      }
-    }
-
-    return diagnostics;
-  },
-};
-
-export const guardrailOrphanedRule: LintRule = {
-  id: "guardrail-orphaned",
-  description:
-    "Guardrail is not referenced by any entity and not bound to any entity via scope",
-
-  run(dsl: Dsl): LintDiagnostic[] {
-    const diagnostics: LintDiagnostic[] = [];
-
-    const referencedByEntities = new Set<string>();
-    const sections: Array<Record<string, { guardrails?: string[] }>> = [
-      dsl.agents,
-      dsl.tasks,
-      dsl.tools,
-      dsl.artifacts,
-    ];
-    for (const entities of sections) {
-      for (const entity of Object.values(entities)) {
-        for (const ref of entity.guardrails ?? []) {
-          referencedByEntities.add(ref);
-        }
-      }
-    }
-
-    for (const [guardrailId, guardrail] of Object.entries(dsl.guardrails)) {
-      const hasEntityRef = referencedByEntities.has(guardrailId);
-
-      const scope = guardrail.scope;
-      const hasScopeBinding =
-        (scope.agents?.length ?? 0) > 0 ||
-        (scope.tasks?.length ?? 0) > 0 ||
-        (scope.tools?.length ?? 0) > 0 ||
-        (scope.artifacts?.length ?? 0) > 0 ||
-        (scope.workflows?.length ?? 0) > 0;
-
-      if (!hasEntityRef && !hasScopeBinding) {
-        diagnostics.push({
-          ruleId: "guardrail-orphaned",
-          severity: "warning",
-          path: `guardrails.${guardrailId}`,
-          message: `Guardrail "${guardrailId}" is not referenced by any entity and has no scope bindings`,
-        });
       }
     }
 

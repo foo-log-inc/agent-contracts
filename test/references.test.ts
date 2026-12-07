@@ -25,17 +25,21 @@ interface ContractFile {
   "x-diagnostics"?: { relations?: Record<string, { commands?: string[]; stage?: string; path: string }[]> };
 }
 
+/** Whether the first `x-diagnostics` entry of a Relation reports it as a fault of the references (the default stage). */
+function isReferenceStage(stage: string | undefined): boolean {
+  return (stage ?? "reference") === "reference";
+}
 
-/** The Relations of a Contract that report an unresolved reference as a fault of the references: the others read (severity none) or report a fault of the structure (the extensions, stage schema). */
+/** The Relations of a Contract that report an unresolved reference as a fault of the references: the others read (severity none), report a fault of the structure (the extensions, stage schema) or are lint rules (stage lint). */
 function reported(relations: NonNullable<ContractFile["relations"]>, contract: ContractFile): NonNullable<ContractFile["relations"]> {
   return Object.fromEntries(
-    Object.entries(relations).filter(([name, r]) => r.severity !== "none" && contract["x-diagnostics"]?.relations?.[name]?.[0]?.stage !== "schema"),
+    Object.entries(relations).filter(([name, r]) => r.severity !== "none" && isReferenceStage(contract["x-diagnostics"]?.relations?.[name]?.[0]?.stage)),
   );
 }
 
 /** The entries of `x-diagnostics.relations` of the Relations that report a fault of the references. */
 function reportedDiagnostics(contract: ContractFile): NonNullable<NonNullable<ContractFile["x-diagnostics"]>["relations"]> {
-  return Object.fromEntries(Object.entries(contract["x-diagnostics"]?.relations ?? {}).filter(([, entries]) => entries[0]?.stage !== "schema"));
+  return Object.fromEntries(Object.entries(contract["x-diagnostics"]?.relations ?? {}).filter(([, entries]) => isReferenceStage(entries[0]?.stage)));
 }
 
 /** The codes of the checks of the values that references name (the invariants of the Contracts), which a document that breaks a reference may break as well. */
@@ -89,7 +93,9 @@ describe("reference checks: every reference check has its Relation", () => {
       expect(entries, relationKey(row.contract, row.relation)).toBeDefined();
       expect(entries!.length, relationKey(row.contract, row.relation)).toBeGreaterThan(0);
       for (const entry of entries!) {
-        expect(entry.commands!.sort(), relationKey(row.contract, row.relation)).toEqual(["lint", "validate"]);
+        // A further entry of stage lint reports the same reference under the id of a lint rule as well.
+        if (entry.stage === "lint") expect(entry.commands, relationKey(row.contract, row.relation)).toBeUndefined();
+        else expect(entry.commands!.sort(), relationKey(row.contract, row.relation)).toEqual(["lint", "validate"]);
         expect(entry.path, relationKey(row.contract, row.relation)).toMatch(/^(as-is|array|parent:\d+|append:.+)$/);
       }
     }

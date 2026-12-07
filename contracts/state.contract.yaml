@@ -22,4 +22,4 @@ x-diagnostics:
   # A state listed twice is not a fault of the structure that validate reports (the list is read as a set).
   identity: ignore
   behaviors:
-    isReferenced: [{ commands: [lint], stage: reference, path: "parent:1" }]
+    isReferenced: [{ stage: lint, path: "parent:1" }]

@@ -14,7 +14,7 @@ export { expandDefaults } from "./ssot/index.js";
 export { loadDsl, DslLoadError, type LoadResult } from "./loader/index.js";
 export { resolve, mergeDsl, resolveBase, resolveBound, resolveArtifactBinding, resolveAgentEffects, resolveTaskEffects, resolveToolEffects, isNarrowOnlyOverride, collectAgentArtifactProducers, collectAgentArtifactConsumers, normalizeDerivedFrom, type EffectiveEffects, MergeError, CloneError, BaseResolveError, type ResolveResult, type BoundResolveOptions, type BoundResolveResult, type ArtifactBindingDiagnostic, type ArtifactBindingResult } from "./resolver/index.js";
 export { validateSchema, type SchemaValidationResult, type DiagnosticMessage } from "./ssot/validate.js";
-export { lint, builtinRules, yamlReservedKeySafetyRule, type LintRule, type LintDiagnostic, type Severity } from "./linter/index.js";
+export type { LintDiagnostic, Severity } from "./ssot/index.js";
 export {
   renderFromConfig,
   checkDriftFromConfig,

@@ -160,8 +160,8 @@ behaviors:
 x-diagnostics:
   behaviors:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
-    decisionOnHasRoutingKey: [{ commands: [lint], stage: reference, path: as-is }]
-    branchKeysAreNotYamlBooleans: [{ commands: [lint], stage: reference, path: as-is }]
+    decisionOnHasRoutingKey: [{ stage: lint, path: as-is }]
+    branchKeysAreNotYamlBooleans: [{ stage: lint, path: as-is }]
   relations:
     delegateTask: [{ commands: [validate, lint], path: as-is }]
     delegateFromAgent: [{ commands: [validate, lint], path: as-is }]

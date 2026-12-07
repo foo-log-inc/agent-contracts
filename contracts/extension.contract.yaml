@@ -35,4 +35,4 @@ behaviors:
       }
 x-diagnostics:
   behaviors:
-    isUsed: [{ commands: [lint], stage: reference, path: as-is }]
+    isUsed: [{ stage: lint, path: as-is }]

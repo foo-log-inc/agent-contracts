@@ -1,11 +1,10 @@
 import { resolve, join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../../src/types.js";
-import { dslOf } from "../support/dsl.js";
+import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 import { bindingCompletenessRule } from "../../src/linter/rules/binding-completeness.js";
 import { bindingDirectionMatchRule } from "../../src/linter/rules/binding-direction-match.js";
 import { slotDeclarationExistsRule } from "../../src/linter/rules/slot-declaration-exists.js";
-import { configPathConsistencyRule } from "../../src/linter/rules/config-path-consistency.js";
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 const speckeeperCliContract = join(fixturesDir, "cli-contracts/speckeeper-cli-contract.yaml");
@@ -261,7 +260,7 @@ describe("slotDeclarationExistsRule", () => {
 });
 
 describe("configPathConsistencyRule", () => {
-  it("emits info when control artifact has no path_patterns", () => {
+  it("emits info when control artifact has no path_patterns", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -286,7 +285,7 @@ describe("configPathConsistencyRule", () => {
       },
     });
 
-    const diags = configPathConsistencyRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "config-path-consistency");
     expect(diags.length).toBe(1);
     expect(diags[0].severity).toBe("info");
     expect(diags[0].ruleId).toBe("config-path-consistency");
@@ -294,7 +293,7 @@ describe("configPathConsistencyRule", () => {
     expect(diags[0].message).toContain("path_patterns");
   });
 
-  it("passes when control artifact has path_patterns", () => {
+  it("passes when control artifact has path_patterns", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -320,7 +319,7 @@ describe("configPathConsistencyRule", () => {
       },
     });
 
-    const diags = configPathConsistencyRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "config-path-consistency");
     expect(diags).toHaveLength(0);
   });
 });

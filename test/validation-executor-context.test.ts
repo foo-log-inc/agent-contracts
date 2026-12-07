@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { type Dsl } from "../src/types.js";
-import { dslOf } from "./support/dsl.js";
-import { lint } from "../src/linter/linter.js";
-import { validationExecutorNoContextRule } from "../src/linter/rules/validation-executor-no-context.js";
+import { dslOf, lintDiagnosticsOf } from "./support/dsl.js";
 import { resolveEntityValidations } from "../src/renderer/context.js";
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
@@ -41,7 +39,7 @@ describe("resolveEntityValidations", () => {
 });
 
 describe("validation-executor-no-context lint rule", () => {
-  it("warns when agent executor exists but can_perform_validations omits the validation", () => {
+  it("warns when agent executor exists but can_perform_validations omits the validation", async () => {
     const dsl = makeDsl({
       agents: { reviewer: { role_name: "R", purpose: "P", can_perform_validations: [] } },
       validations: {
@@ -54,14 +52,14 @@ describe("validation-executor-no-context lint rule", () => {
         },
       },
     });
-    const diags = validationExecutorNoContextRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "validation-executor-no-context");
     expect(diags).toHaveLength(1);
     expect(diags[0].severity).toBe("warning");
     expect(diags[0].ruleId).toBe("validation-executor-no-context");
     expect(diags[0].path).toBe("agents.reviewer.can_perform_validations");
   });
 
-  it("is clean when the agent lists the validation in can_perform_validations", () => {
+  it("is clean when the agent lists the validation in can_perform_validations", async () => {
     const dsl = makeDsl({
       agents: {
         reviewer: { role_name: "R", purpose: "P", can_perform_validations: ["code-review"] },
@@ -76,11 +74,11 @@ describe("validation-executor-no-context lint rule", () => {
         },
       },
     });
-    const diags = validationExecutorNoContextRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "validation-executor-no-context");
     expect(diags).toHaveLength(0);
   });
 
-  it("warns when tool executor is not defined in tools", () => {
+  it("warns when tool executor is not defined in tools", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: { t1: { kind: "cli", invokable_by: ["a1"] } },
@@ -94,12 +92,12 @@ describe("validation-executor-no-context lint rule", () => {
         },
       },
     });
-    const diags = validationExecutorNoContextRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "validation-executor-no-context");
     expect(diags).toHaveLength(1);
     expect(diags[0].path).toBe("validations.gate.executor");
   });
 
-  it("is clean for tool executor when the tool exists", () => {
+  it("is clean for tool executor when the tool exists", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       tools: { t1: { kind: "cli", invokable_by: ["a1"] } },
@@ -113,13 +111,13 @@ describe("validation-executor-no-context lint rule", () => {
         },
       },
     });
-    const diags = validationExecutorNoContextRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "validation-executor-no-context");
     expect(diags).toHaveLength(0);
   });
 });
 
-describe("lint() integration", () => {
-  it("includes validation-executor-no-context when agent wiring is wrong", () => {
+describe("lint integration", () => {
+  it("includes validation-executor-no-context when agent wiring is wrong", async () => {
     const dsl = makeDsl({
       agents: { reviewer: { role_name: "R", purpose: "P", can_perform_validations: [] } },
       validations: {
@@ -132,7 +130,7 @@ describe("lint() integration", () => {
         },
       },
     });
-    const diags = lint(dsl);
+    const diags = await lintDiagnosticsOf(dsl);
     expect(diags.some((d) => d.ruleId === "validation-executor-no-context")).toBe(true);
   });
 });

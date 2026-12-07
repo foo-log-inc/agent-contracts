@@ -78,8 +78,8 @@ behaviors:
 x-diagnostics:
   behaviors:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
-    isBound: [{ commands: [lint], stage: reference, path: as-is }]
-    hasPolicyRule: [{ commands: [lint], stage: reference, path: as-is }]
+    isBound: [{ stage: lint, path: as-is }]
+    hasPolicyRule: [{ stage: lint, path: as-is }]
   relations:
     scopeAgents: [{ commands: [validate, lint], path: array }]
     scopeTasks: [{ commands: [validate, lint], path: array }]

@@ -9,7 +9,6 @@ import { loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../co
 import { resolve, substituteVars, resolveBound } from "../resolver/index.js";
 import { expandDefaults } from "../ssot/index.js";
 import { validateSchema } from "../ssot/validate.js";
-import { lint } from "../linter/index.js";
 import {
   renderFromConfig,
   checkDriftFromConfig,
@@ -227,9 +226,9 @@ const handleLint: CommandHandlers["lint"] = async (dir, opts) => {
           continue;
         }
 
-        const tsDiagnostics = lint(schemaResult.data!);
+        const ruleDiagnostics = schemaResult.lint;
         const refDiags = schemaResult.references.lint;
-        const diagnostics = [...tsDiagnostics, ...refDiags, ...schemaWarnings];
+        const diagnostics = [...ruleDiagnostics, ...refDiags, ...schemaWarnings];
         if (diagnostics.length > 0) {
           allClean = false;
           const output = formatDiagnostics(diagnostics, {
@@ -269,9 +268,9 @@ const handleLint: CommandHandlers["lint"] = async (dir, opts) => {
       return;
     }
 
-    const tsDiagnostics = lint(schemaResult.data!);
+    const ruleDiagnostics = schemaResult.lint;
     const refDiags = schemaResult.references.lint;
-    const diagnostics = [...tsDiagnostics, ...refDiags, ...schemaWarnings];
+    const diagnostics = [...ruleDiagnostics, ...refDiags, ...schemaWarnings];
     if (diagnostics.length > 0) {
       const output = formatDiagnostics(diagnostics, {
         format: (opts.format ?? "text") as OutputFormat,
@@ -360,7 +359,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
           hasErrors = true;
         }
 
-        const lintDiags = lint(schemaResult.data!);
+        const lintDiags = schemaResult.lint;
         if (lintDiags.length > 0) {
           const output = formatDiagnostics(lintDiags, {
             format: (opts.format ?? "text") as OutputFormat,
@@ -446,7 +445,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
       hasErrors = true;
     }
 
-    const lintDiags = lint(schemaResult.data!);
+    const lintDiags = schemaResult.lint;
     if (lintDiags.length > 0) {
       const output = formatDiagnostics(lintDiags, {
         format: (opts.format ?? "text") as OutputFormat,

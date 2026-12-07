@@ -1,5 +1,5 @@
 import type { Dsl } from "../../src/types.js";
-import { applyDefaults } from "../../src/ssot/index.js";
+import { applyDefaults, type LintDiagnostic } from "../../src/ssot/index.js";
 import { validateSchema, type DiagnosticMessage } from "../../src/ssot/validate.js";
 
 /**
@@ -21,4 +21,17 @@ export async function referenceDiagnosticsOf(dsl: Dsl): Promise<DiagnosticMessag
     throw new Error(`The DSL does not pass the structure checks: ${JSON.stringify(result.diagnostics)}`);
   }
   return result.references.validate;
+}
+
+/**
+ * The diagnostics of the lint rules that `lint` reports for a DSL (as `dslOf` returns it): the rules that the
+ * Contracts state and the rules of src/linter/; only those of the rule `ruleId` when it is given. The DSL must pass
+ * the structure checks, as it does for the command.
+ */
+export async function lintDiagnosticsOf(dsl: Dsl, ruleId?: string): Promise<LintDiagnostic[]> {
+  const result = await validateSchema(structuredClone(dsl) as unknown as Record<string, unknown>);
+  if (!result.success) {
+    throw new Error(`The DSL does not pass the structure checks: ${JSON.stringify(result.diagnostics)}`);
+  }
+  return ruleId === undefined ? result.lint : result.lint.filter((d) => d.ruleId === ruleId);
 }
