@@ -228,6 +228,35 @@ describe("agent-contracts navigation-index", () => {
   });
 });
 
+describe("agent-contracts audit", () => {
+  // The mock adapter of agent-contracts-runtime (the default adapter) answers without an LLM; the tests read the
+  // format of the report, not its findings.
+  const auditConfig = join(tmpdir(), "agc-cli-audit.config.yaml");
+
+  beforeAll(() => {
+    writeFileSync(auditConfig, `dsl: ${minimalYaml}\n`);
+  });
+
+  afterAll(() => {
+    rmSync(auditConfig, { force: true });
+  });
+
+  it("--format json writes the report as JSON (--format is the alias of --report-format)", async () => {
+    const { stdout } = await run(["audit", "dsl", "--format", "json", "--config", auditConfig]);
+    expect(JSON.parse(stdout)).toMatchObject({ audit_type: "dsl" });
+  });
+
+  it("--report-format takes precedence over --format", async () => {
+    const { stdout } = await run(["audit", "dsl", "--format", "json", "--report-format", "text", "--config", auditConfig]);
+    expect(stdout).toContain("=== Audit: dsl");
+  });
+
+  it("writes the report as text when neither option is given", async () => {
+    const { stdout } = await run(["audit", "dsl", "--config", auditConfig]);
+    expect(stdout).toContain("=== Audit: dsl");
+  });
+});
+
 describe("error handling", () => {
   it("shows help on unknown command", async () => {
     const { stdout } = await run(["help"]);

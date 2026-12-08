@@ -666,7 +666,6 @@ command_sets:
             schema:
               type: string
               enum: [text, json, markdown]
-              default: text
 
         exits:
           '0':

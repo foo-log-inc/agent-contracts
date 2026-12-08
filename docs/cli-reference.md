@@ -383,7 +383,7 @@ agent-contracts audit dsl --scope agents:architect,implementer -c config.yaml
 | `--log-file` | -l | No |  | Write agent progress log to this file path. |
 | `--fail-on` |  | No | `"critical"` | Minimum finding severity that causes exit 10 (info|warning|error|critical). |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |
-| `--report-format` |  | No | `"text"` | Alias for --format. When both are specified, --report-format takes precedence. |
+| `--report-format` |  | No |  | Alias for --format. When both are specified, --report-format takes precedence. |
 
 #### Exit Codes
 
