@@ -7,7 +7,7 @@ import { type Dsl } from "../../src/types.js";
 import { contextOf, dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";
 import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
-import { renderTemplate } from "../../src/render-runtime/index.js";
+import { templateRenderer } from "../../src/render-runtime/index.js";
 import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
 import type { ConfigurationRun } from "../../src/ssot/index.js";
 
@@ -916,7 +916,7 @@ describe("the tables of the phases (overviewFlowchart of agent.dsl, in the conte
   it("is what the helper overviewFlowchart renders in a template of the system, at the top and in a block", async () => {
     const context = await contextOf(fullDsl, "system", "system");
     const template = "{{{overviewFlowchart dsl}}}|{{#each system.default_workflow_order}}{{#if @first}}{{{overviewFlowchart ../dsl}}}{{/if}}{{/each}}";
-    expect(renderTemplate(template, context)).toBe(`${context.overviewFlowchart}|${context.overviewFlowchart}`);
+    expect((await templateRenderer(fullDsl))(template, context)).toBe(`${context.overviewFlowchart}|${context.overviewFlowchart}`);
   });
 });
 

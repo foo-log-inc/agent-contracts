@@ -1,4 +1,7 @@
-import { renderTemplate } from "../../src/render-runtime/index.js";
+import { templateRenderer } from "../../src/render-runtime/index.js";
+
+/** The renderer of the templates without a DSL: the helpers of the handoffs take the values that a template gives them. */
+const renderTemplate = await templateRenderer();
 
 /**
  * The helpers handoffPayload, handoffEnvelope and lookupPayloadFields of the templates (renderers/template.yaml: the operations of

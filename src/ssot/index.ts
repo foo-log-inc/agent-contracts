@@ -363,8 +363,9 @@ export async function deriveDsl(dsl: unknown, contexts: readonly PromptContextKi
 
 /**
  * The function that runs the operations that the helpers of the Renderer Contracts `renderers` declare (their `helpers`): the Render
- * Runtime calls it with the value a template gives a helper. The Contracts are the embedded ones and the Behaviors the compiled ones.
+ * Runtime calls it with the value a template gives a helper, or with the ID of an Instance of `dsl` (a helper that declares `instance`).
+ * The Contracts are the embedded ones and the Behaviors the compiled ones; without `dsl`, there is no Instance.
  */
-export function helperOperationsOf(renderers: readonly unknown[]): Promise<RunOperation> {
-  return helperOperations(contractsSource(), renderers, { behaviors: compiledBehaviors });
+export function helperOperationsOf(renderers: readonly unknown[], dsl?: unknown): Promise<RunOperation> {
+  return helperOperations(dsl === undefined ? contractsSource() : operationSource(dsl, []), renderers, { behaviors: compiledBehaviors });
 }

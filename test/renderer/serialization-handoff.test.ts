@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "yaml";
-import { renderTemplate } from "../../src/render-runtime/index.js";
+import { templateRenderer } from "../../src/render-runtime/index.js";
 import { handoffEnvelope, handoffPayload, lookupPayloadFields } from "../support/handoff-helpers.js";
+
+const renderTemplate = await templateRenderer();
 
 /** The serialization helpers that the templates call (the standard helpers of ssot-contracts/render), rendered through the Render Runtime of agent-contracts. */
 const toYamlString = (value: unknown): string => renderTemplate("{{{yamlBlock value}}}", { value });

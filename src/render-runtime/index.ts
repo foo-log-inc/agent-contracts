@@ -1,5 +1,5 @@
 import { parse } from "yaml";
-import { createRenderRuntime, type RendererContract } from "ssot-contracts/render";
+import { createRenderRuntime, type RenderRuntime, type RendererContract } from "ssot-contracts/render";
 import { RENDERER_CONTRACTS, TEMPLATES } from "../generated/embedded-assets/index.js";
 import { helperOperationsOf } from "../ssot/index.js";
 import { templateHelpers } from "./helpers.js";
@@ -26,8 +26,21 @@ for (const text of Object.values(RENDERER_CONTRACTS)) {
   contracts.set(contract.id, contract);
 }
 
-// The helpers that a Renderer Contract declares (`helpers`) run the operations of the Contracts with the values a template gives them.
-const runtime = await createRenderRuntime({ validate: validateSchema, helpers: templateHelpers, operations: await helperOperationsOf([...contracts.values()]) });
+/**
+ * A Render Runtime whose declared helpers (`helpers` of a Renderer Contract) run the operations of the Contracts: with the values
+ * a template gives them, and on the Instances of `dsl` (a helper that declares `instance`).
+ */
+async function runtimeOf(dsl?: unknown): Promise<RenderRuntime> {
+  return createRenderRuntime({ validate: validateSchema, helpers: templateHelpers, operations: await helperOperationsOf([...contracts.values()], dsl) });
+}
+
+const runtime = await runtimeOf();
+
+function render(on: RenderRuntime, id: RendererId, input: unknown, resources: Readonly<Record<string, string>>): string {
+  const contract = contracts.get(id);
+  if (contract === undefined) throw new Error(`Unknown Renderer Contract: ${id}`);
+  return on.render({ contract, input, resources: { ...TEMPLATES, ...resources } }).content;
+}
 
 /**
  * Renders `input` with the Renderer Contract `id` and returns the text. The templates of the Renderer Contracts
@@ -35,12 +48,18 @@ const runtime = await createRenderRuntime({ validate: validateSchema, helpers: t
  * under the key the Renderer Contract gives it. Throws a `RenderError` when the render fails.
  */
 export function renderText(id: RendererId, input: unknown, resources: Readonly<Record<string, string>> = {}): string {
-  const contract = contracts.get(id);
-  if (contract === undefined) throw new Error(`Unknown Renderer Contract: ${id}`);
-  return runtime.render({ contract, input, resources: { ...TEMPLATES, ...resources } }).content;
+  return render(runtime, id, input, resources);
 }
 
 /** Renders a template that a configuration or a binding names (the Handlebars text) with the context of a render target. */
-export function renderTemplate(template: string, context: unknown): string {
-  return renderText(RENDERERS.template, context, { template });
+export type TemplateRenderer = (template: string, context: unknown) => string;
+
+/**
+ * The renderer of the templates of the render targets of `dsl` (the DSL as it is rendered, with the defaults applied): the helpers
+ * that name an Instance of the document (sequenceDiagram, overviewFlowchart) run its operations. Without `dsl`, a template that
+ * calls such a helper fails.
+ */
+export async function templateRenderer(dsl?: unknown): Promise<TemplateRenderer> {
+  const on = dsl === undefined ? runtime : await runtimeOf(dsl);
+  return (template, context) => render(on, RENDERERS.template, context, { template });
 }

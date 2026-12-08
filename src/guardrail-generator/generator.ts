@@ -21,7 +21,7 @@ import {
   hasUnresolvedPathVars,
 } from "../renderer/index.js";
 import { deriveDsl, type DslDerivation } from "../ssot/index.js";
-import { renderText, renderTemplate, RENDERERS } from "../render-runtime/index.js";
+import { renderText, templateRenderer, RENDERERS, type TemplateRenderer } from "../render-runtime/index.js";
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
   return typeof val === "object" && val !== null && !Array.isArray(val);
@@ -324,6 +324,9 @@ export async function generateGuardrails(
   let derivation: DslDerivation | undefined;
   const derivationOf = async (): Promise<DslDerivation> =>
     (derivation ??= await deriveDsl(dsl, contextKindsOf(loadedBindings.flatMap((lb) => (lb.binding.renders ?? []).map((r) => ({ context: r.context as ContextType }))))));
+  // The renderer of the templates of the outputs and the renders of the bindings for the DSL (templateRenderer), made once when a template is rendered.
+  let renderer: TemplateRenderer | undefined;
+  const renderTemplate = async (template: string, context: unknown): Promise<string> => (renderer ??= await templateRenderer(dsl))(template, context);
   const outputFiles: string[] = [];
   const diagnostics: GenerateDiagnostic[] = [];
 
@@ -518,7 +521,7 @@ export async function generateGuardrails(
             resolved_checks: groupChecks,
             current_group: groupKey,
           };
-          const rendered = renderTemplate(templateContent, groupCtx);
+          const rendered = await renderTemplate(templateContent, groupCtx);
 
           const groupTarget = resolve(targetPath, groupKey);
 
@@ -543,7 +546,7 @@ export async function generateGuardrails(
           outputFiles.push(groupTarget);
         }
       } else {
-        const rendered = renderTemplate(templateContent, ctx);
+        const rendered = await renderTemplate(templateContent, ctx);
 
         if (shouldSkipEmpty && rendered.trim().length === 0) {
           if (!dryRun) {
@@ -598,7 +601,7 @@ export async function generateGuardrails(
       if (context === "system" || context === "navigation_index") {
         const baseCtx = buildEntityContext(dsl, context, context, await derivationOf());
         const mergedCtx = { ...baseCtx, vars, paths, binding, resolved_checks: checkResult.resolved };
-        const rendered = renderTemplate(templateContent, mergedCtx);
+        const rendered = await renderTemplate(templateContent, mergedCtx);
 
         const resolvedOutput = resolveBindingRenderOutputPath(renderTarget.output, paths);
         const outputPath = resolve(config.configDir, resolvedOutput);
@@ -626,7 +629,7 @@ export async function generateGuardrails(
         for (const entityId of ids) {
           const entityCtx = buildEntityContext(dsl, context, entityId, await derivationOf());
           const mergedCtx = { ...entityCtx, vars, paths, binding, resolved_checks: checkResult.resolved };
-          const rendered = renderTemplate(templateContent, mergedCtx);
+          const rendered = await renderTemplate(templateContent, mergedCtx);
 
           const entity = section[entityId] as Record<string, unknown> | undefined;
           const expandedOutput = expandOutputPath(renderTarget.output, context, entityId, entity);

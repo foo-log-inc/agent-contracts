@@ -4,7 +4,7 @@ import type { Dsl } from "../types.js";
 import type { ContextType, ResolvedRenderTarget } from "../ssot/config.js";
 import { buildNavigationIndex } from "../navigation-index/index.js";
 import { deriveDsl, type ConfigurationRun, type DslDerivation, type PromptContextKind } from "../ssot/index.js";
-import { renderTemplate } from "../render-runtime/index.js";
+import { templateRenderer } from "../render-runtime/index.js";
 
 export interface RenderOptions {
   /** The configuration of the render (its file, its team, its DSL and its binding files): the context of the system has its bindings and the enforcement of its active guardrail policy. */
@@ -150,6 +150,7 @@ export async function renderFromConfig(
 ): Promise<string[]> {
   const outputFiles: string[] = [];
   const derivation = await deriveDsl(dsl, contextKindsOf(renderTargets), options?.configuration);
+  const renderTemplate = await templateRenderer(dsl);
 
   for (const target of renderTargets) {
     const templateContent = await loadTemplate(target.template);
@@ -217,6 +218,7 @@ export async function checkDriftFromConfig(
 ): Promise<{ hasDrift: boolean; diffs: string[] }> {
   const diffs: string[] = [];
   const derivation = await deriveDsl(dsl, contextKindsOf(renderTargets), options?.configuration);
+  const renderTemplate = await templateRenderer(dsl);
 
   for (const target of renderTargets) {
     const templateContent = await loadTemplate(target.template);
