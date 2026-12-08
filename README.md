@@ -1988,7 +1988,7 @@ That separation keeps runtime concerns and architecture concerns from being mixe
 | YAML parsing   | yaml                               |
 | Lint           | TypeScript custom rules            |
 | Templates      | Handlebars                         |
-| CLI            | commander                          |
+| CLI            | cli-contracts (the program generated from `cli-contract.yaml`) |
 | Testing        | Vitest                             |
 | Build          | tsup                               |
 
