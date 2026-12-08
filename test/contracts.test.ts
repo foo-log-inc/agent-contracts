@@ -95,9 +95,10 @@ describe("contracts: every Contract resolves", () => {
       b.contract.split("@")[0],
     );
     for (const id of bound) expect(ids.has(id), id).toBe(true);
-    // The Contracts that only declare a type (their Schemas are those the bound Contracts check) and the Contract of the
-    // files that a pointer Relation names (the CLI contract and the component contract of a tool) have no Instance.
-    const typeOnly = ["agent.cli-contract-slots", "agent.component-contract-slots", "agent.extension-usage", "agent.workflow-step-types"];
+    // The Contracts that only declare a type (their Schemas are those the bound Contracts check), the Contract of the
+    // files that a pointer Relation names (the CLI contract and the component contract of a tool) and the Contracts of the
+    // values that a template gives the helpers of renderers/template.yaml have no Instance.
+    const typeOnly = ["agent.cli-contract-slots", "agent.component-contract-slots", "agent.extension-usage", "agent.handoff-message", "agent.payload-schema", "agent.workflow-step-types"];
     expect([...ids].filter((id) => !bound.includes(id))).toEqual(typeOnly);
   });
 });
