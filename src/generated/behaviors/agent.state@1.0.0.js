@@ -17,7 +17,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, codegenPrimitives as cgp, materializeAbsentOpt } from "behavior-contracts/runtime";
+import { SPEC_VERSIONS, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -95,7 +95,7 @@ export function typedView_isReferenced(_scope) {
     return __out;
 }
 
-export const digest = "sha256:ed44c5a2138f66cc95e40fb23c91ab52c7388819359a717e5552adf0ed3d8e8c";
+export const digest = "sha256:6303944ece9092ff59cd8053b096289a8c0bb5df87b8cc0557e7f21e362554f4";
 export const className = "State";
 export const methods = [{"method":"isReferenced","behavior":"isReferenced","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"agent.state","version":"1.0.0","digest":"sha256:5122769841ede1dd62f5eee7495e1858551ddb67e40bbad60392055fa5f8d631"},"relations":["usedBy"],"path":"contracts/state.contract.yaml#/behaviors/isReferenced"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"value"}]],"methods":[["State.isReferenced",{"params":[["self",{"kind":"ref","name":"Self"}],["usedBy",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
