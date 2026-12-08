@@ -13,9 +13,10 @@ contracts: [contracts]
 leaves:
   AgentContracts: contracts/leaves.ts
 instances:
+  # The document as a whole has the ID of its system (the identity /system/id of agent.dsl), which the helpers of the
+  # templates name (renderers/template.yaml).
   - files: [agent-contracts.yaml]
     contract: agent.dsl@1.0.0
-    id: dsl
     scope: document
     compose: &dsl
       # The parents of the document: a path (./, ../, /) or a package (node_modules), a directory by its entry file.

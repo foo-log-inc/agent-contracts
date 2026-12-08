@@ -67,7 +67,7 @@ behaviors:
         ].join("\n");
         return {
           system: dslDocument === null ? null : "system",
-          dsl: dslDocument === null ? null : "dsl",
+          dsl: dslDocument === null ? null : dslDocument.system.id,
           overviewFlowchart: dslDocument === null ? null : dslDocument.overviewFlowchart,
           bindings: bound ? "bindings" : null,
           guardrailEnforcement: bound && activePolicy !== null ? entries : null,

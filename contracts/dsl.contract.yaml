@@ -292,6 +292,9 @@ behaviors:
             };
       }
 x-diagnostics:
+  # The ID of the document is that of its system (identity /system/id): a system without an ID is the violation of the
+  # Schemas (system, and its id), not another fault of the document.
+  identity: ignore
   behaviors:
     requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
     requiredValidationsAreReferenced: [{ stage: lint, path: as-is }]
