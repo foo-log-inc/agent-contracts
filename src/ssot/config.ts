@@ -62,7 +62,8 @@ export interface ResolvedRenderTarget {
  * file (absolute, or relative to the working directory) or as text, the kind of its context, the output file
  * (absolute, or relative to the working directory) with the values of the context in it (`{<context>.<member>}`),
  * the IDs of the elements it renders (`include`) or does not render (`exclude`), whether an empty output makes no
- * file (`skip_empty`), and the members added to the context of each template (`values`).
+ * file (`skip_empty`), the members added to the context of each template (`values`), and whether the files it
+ * writes are executable (`executable`, of the `renders` of a binding file).
  */
 export interface RenderTargetRun {
   template?: string;
@@ -73,6 +74,7 @@ export interface RenderTargetRun {
   exclude?: string[];
   skip_empty?: boolean;
   values?: Record<string, unknown>;
+  executable?: boolean;
 }
 
 export interface ResolvedArtifactBinding {
@@ -275,7 +277,8 @@ function narrowingOf(target: RenderTargetRun): Pick<GenerateBinding["input"], "i
  * Contract of the kind as the context (promptContext; with `configuration`, the context of the system is the
  * operation systemContext of the configuration or of its team), with `values` added. The output path takes the
  * values of the context: an element without a value that the path names (`{agent.x-path}`) makes no file
- * (`onMissing: skip`). A template given as text is a file of the run (`texts`).
+ * (`onMissing: skip`). The files of a target with `executable` have the permission bits 0755 (`mode`). A template
+ * given as text is a file of the run (`texts`).
  */
 export function generateBindingsOf(
   targets: readonly RenderTargetRun[],
@@ -304,6 +307,7 @@ export function generateBindingsOf(
       output: rootPath(target.output),
       onMissing: "skip",
       ...(target.skip_empty === true ? { skipEmpty: true } : {}),
+      ...(target.executable === true ? { mode: "0755" } : {}),
       resources: { template },
     };
   });

@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir, chmod, unlink, copyFile } from "node:fs/pro
 import { resolve, dirname, extname, basename } from "node:path";
 import YAML from "yaml";
 import type { Dsl } from "../types.js";
-import { madeFiles, renderTargets, type LoadedBinding, type ResolvedConfig } from "../ssot/config.js";
+import { madeFiles, renderTargets, type LoadedBinding, type RenderTargetRun, type ResolvedConfig } from "../ssot/config.js";
 import type { BindingOutput, SoftwareBinding } from "../types.js";
 import type { ContextType } from "../types.js";
 import type {
@@ -556,7 +556,11 @@ export async function generateGuardrails(
       }
     }
 
-    // Process binding renders (entity-iteration rendering with full DSL context)
+    // Process binding renders (entity-iteration rendering with full DSL context): each render target as a run renders it
+    // (src/ssot/config.ts renderTargets), all in one render: the context of its kind (the DSL alone, as a binding file names
+    // no configuration) with the vars, the paths, the binding and its resolved checks added, and the output path with the
+    // paths of the configuration in it, relative to the directory of the configuration.
+    const renderRuns: RenderTargetRun[] = [];
     for (const renderTarget of binding.renders ?? []) {
       let templateContent: string;
       if (renderTarget.inline_template) {
@@ -582,24 +586,19 @@ export async function generateGuardrails(
         continue;
       }
 
-      // The render target as a run renders it (src/ssot/config.ts renderTargets): the context of its kind (the DSL alone, as a binding file
-      // names no configuration) with the vars, the paths, the binding and its resolved checks added, and the output path with the paths of
-      // the configuration in it, relative to the directory of the configuration.
-      const files = madeFiles(await renderTargets(dsl, [{
+      renderRuns.push({
         inline_template: templateContent,
         context: renderTarget.context as ContextType,
         output: resolve(config.configDir, resolveBindingRenderOutputPath(renderTarget.output, paths)),
         ...(renderTarget.include === undefined ? {} : { include: renderTarget.include }),
         ...(renderTarget.exclude === undefined ? {} : { exclude: renderTarget.exclude }),
         ...(renderTarget.skip_empty === true ? { skip_empty: true } : {}),
+        ...(renderTarget.executable === true ? { executable: true } : {}),
         values: { vars, paths, binding, resolved_checks: checkResult.resolved },
-      }], { dryRun: !!dryRun }));
-      for (const outputPath of files) {
-        if (!dryRun && renderTarget.executable) {
-          await chmod(outputPath, 0o755);
-        }
-        outputFiles.push(outputPath);
-      }
+      });
+    }
+    if (renderRuns.length > 0) {
+      outputFiles.push(...madeFiles(await renderTargets(dsl, renderRuns, { dryRun: !!dryRun })));
     }
   }
 
