@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,40 @@ jobs:
         run: npx cli-contracts version-sync --check
       - name: Build
         run: npm run build
-      - name: Test
-        run: npm run test:ci
       - name: Verify package contents
         run: npm pack --dry-run
+
+  test:
+    # The test files are split into shards that run in parallel (vitest --shard): every file runs in exactly
+    # one shard. Each shard builds, as the tests read dist/.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --legacy-peer-deps --ignore-scripts
+      - name: Build
+        run: npm run build
+      - name: Test (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
+        run: npm run test:ci -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+  ci:
+    # The required status check of main: it passes only when the checks and every test shard passed.
+    if: always()
+    needs: [checks, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: The checks and every test shard passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "checks: $CHECKS, test: $TEST"
+          test "$CHECKS" = success && test "$TEST" = success
