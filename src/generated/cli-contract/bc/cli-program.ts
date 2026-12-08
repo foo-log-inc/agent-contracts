@@ -16,8 +16,8 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
-import type { AsyncExec, AsyncHandlers, Exec, ExecOutcome, Handlers, OpSpec, PortableType, Scope, Value } from "behavior-contracts/runtime";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "ssot-contracts/bc-runtime";
+import type { AsyncExec, AsyncHandlers, Exec, ExecOutcome, Handlers, OpSpec, PortableType, Scope, Value } from "ssot-contracts/bc-runtime";
 
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 } as const;

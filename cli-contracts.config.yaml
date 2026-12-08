@@ -22,4 +22,4 @@ generators:
       emitClient: false
       emitValidators: true
       emitProgram: true
-      runtimeImport: behavior-contracts/runtime
+      runtimeImport: ssot-contracts/bc-runtime

@@ -83,7 +83,7 @@
     "@types/node": "^26.6.6",
     "agent-contracts-runtime": "^0.36.15",
     "artifact-contracts": "^0.34.10",
-    "cli-contracts": "0.37.4",
+    "cli-contracts": "0.37.5",
     "esbuild": "^0.28.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
