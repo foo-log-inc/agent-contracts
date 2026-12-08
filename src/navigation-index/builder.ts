@@ -388,3 +388,15 @@ export function buildNavigationIndex(input: Partial<Dsl>, derivation: DslDerivat
     artifacts,
   };
 }
+
+/** The navigation index with the one artifact `artifactId` of `index`; an error when `index` has no such artifact. */
+export function selectArtifact(index: ProjectNavigationIndex, artifactId: string): ProjectNavigationIndex {
+  const node = index.artifacts[artifactId];
+  if (!node) {
+    throw new Error(`Artifact not found: ${artifactId}`);
+  }
+  return {
+    ...index,
+    artifacts: { [artifactId]: node },
+  };
+}

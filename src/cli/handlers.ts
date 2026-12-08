@@ -1,273 +1,142 @@
-import { writeFileSync } from "node:fs";
-import { existsSync, readFileSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { resolve as pathResolve } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { access } from "node:fs/promises";
-import { stringify, parse as parseYaml } from "yaml";
+import { dirname, join, resolve as pathResolve } from "node:path";
+import { stringify } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
-import { configFileOf, loadConfig, resolveDslPath, loadBindings, ConfigLoadError, renderTargets, madeFiles, driftFiles } from "../ssot/config.js";
+import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderTargets, madeFiles, driftFiles } from "../ssot/config.js";
+import type { ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
 import { deriveDsl, expandDefaults, resolveDsl, type ConfigurationRun } from "../ssot/index.js";
-import { validateSchema } from "../ssot/validate.js";
+import { validateSchema, type SchemaValidationResult } from "../ssot/validate.js";
 import { score } from "../scorer/index.js";
-import type { ScoreResult } from "../scorer/index.js";
 import { generateGuardrails } from "../guardrail-generator/index.js";
-import { generateInterface, defaultInterfaceOutput } from "../interface-generator/index.js";
-import {
-  runAudit,
-  runAllAudits,
-  formatAuditResult,
-  formatAuditResults,
-  computeExitCode,
-} from "../auditor/index.js";
-import type { AuditType, AuditConfig, OutputFormat as AuditOutputFormat } from "../auditor/index.js";
-import { formatDiagnostics, type OutputFormat } from "./format.js";
-import { getTeamEntries, isMultiTeamConfig } from "./multi-team.js";
-import type { ResolvedArtifactBinding, ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
+import { defaultInterfaceOutput, interfaceDiffers } from "../interface-generator/index.js";
+import { runAudit, runAllAudits, formatAuditResult, formatAuditResults, computeExitCode } from "../auditor/index.js";
+import type { AuditConfig, AuditType, OutputFormat as AuditOutputFormat } from "../auditor/index.js";
+import { formatDiagnostics, formatScoreText, type CliDiagnostic, type OutputFormat } from "./format.js";
+import { teamsOf, writeTeamHeader, type TeamRun } from "./multi-team.js";
 import { runGenerateInterfaceCli } from "./commands/generate-interface.js";
-import { buildNavigationIndex } from "../navigation-index/index.js";
-import type { ProjectNavigationIndex } from "../navigation-index/index.js";
-import { enumerateProjectFiles } from "../artifact-coverage/enumerator.js";
-import { buildCoverageReport, formatCoverageText } from "../artifact-coverage/reporter.js";
-import type { ArtifactCoverageReport } from "../artifact-coverage/types.js";
+import { buildNavigationIndex, selectArtifact, type ProjectNavigationIndex } from "../navigation-index/index.js";
+import { artifactFilesOf, buildCoverageReport, enumerateProjectFiles, formatCoverageText } from "../artifact-coverage/index.js";
 
-const DIR_DEFAULT = "agent-contracts.yaml";
+// ─── shared wiring ──────────────────────────────────────────────
+
+/** Ends a command that threw: its message on stderr and exit 1. `Config error:` heads the message of a configuration that cannot be loaded when `configError`. */
+function fail(err: unknown, configError = false): void {
+  const msg = err instanceof Error ? err.message : String(err);
+  process.stderr.write(configError && err instanceof ConfigLoadError ? `Config error: ${msg}\n` : `Error: ${msg}\n`);
+  process.exitCode = 1;
+}
+
+/** The configuration a command that needs one reads; null (with the error written and exit 1) when there is none. */
+async function requireConfig(path: string | undefined): Promise<ResolvedConfig | null> {
+  const config = await loadConfig(path);
+  if (!config) {
+    process.stderr.write("Error: agent-contracts.config.yaml not found. Use --config to specify path.\n");
+    process.exitCode = 1;
+  }
+  return config;
+}
+
+/** The result of the checks of the DSL of a team (resolved with the team's variables). */
+function checkTeam(team: ResolvedTeamConfig): Promise<SchemaValidationResult> {
+  return validateSchema(resolveDsl(team.dsl, team.vars).data);
+}
+
+function writeDiagnostics(diagnostics: CliDiagnostic[], opts: { format?: string; quiet?: boolean }): void {
+  const output = formatDiagnostics(diagnostics, { format: opts.format as OutputFormat, quiet: !!opts.quiet });
+  if (output) process.stderr.write(output + "\n");
+}
+
+/** The single value of a single DSL, else the values keyed by team. */
+function keyedByTeam<T>(teams: TeamRun[], values: T[]): T | Record<string, T> {
+  return teams[0].id === undefined ? values[0] : Object.fromEntries(teams.map((t, i) => [t.id, values[i]]));
+}
+
+/** The configuration a DSL is rendered with when its team names bindings (the context of the system then has them). */
+async function configurationOf(configPath: string | undefined, { id, team }: TeamRun): Promise<ConfigurationRun | undefined> {
+  if (team.bindings.length === 0) return undefined;
+  return { config: configFileOf(configPath), team: id, dsl: team.dsl, bindings: await loadBindings(team.bindings) };
+}
 
 // ─── resolve ────────────────────────────────────────────────────
 
 const handleResolve: CommandHandlers["resolve"] = async (dir, opts) => {
   try {
-    const config = await loadConfig(opts.config);
-
-    if (config !== null && isMultiTeamConfig(config)) {
-      const teamEntries = getTeamEntries(config, opts.team);
-      if (opts.format === "json") {
-        const out: Record<string, unknown> = {};
-        for (const [teamId, teamConfig] of teamEntries) {
-          let data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
-          if (opts.expandDefaults) data = await expandDefaults(data);
-          out[teamId] = data;
-        }
-        process.stdout.write(JSON.stringify(out, null, 2) + "\n");
-      } else {
-        for (const [teamId, teamConfig] of teamEntries) {
-          process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-          let data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
-          if (opts.expandDefaults) data = await expandDefaults(data);
-          process.stdout.write(stringify(data));
-        }
-      }
-      return;
-    }
-
-    const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    let data = resolveDsl(dslPath, config?.vars).data;
-    if (opts.expandDefaults) data = await expandDefaults(data);
-
+    const teams = teamsOf(await loadConfig(opts.config), opts.team, dir);
+    const resolved = async (team: ResolvedTeamConfig): Promise<Record<string, unknown>> => {
+      const data = resolveDsl(team.dsl, team.vars).data;
+      return opts.expandDefaults ? expandDefaults(data) : data;
+    };
     if (opts.format === "json") {
-      process.stdout.write(JSON.stringify(data, null, 2) + "\n");
-    } else {
-      process.stdout.write(stringify(data));
+      const values = [];
+      for (const { team } of teams) values.push(await resolved(team));
+      process.stdout.write(JSON.stringify(keyedByTeam(teams, values), null, 2) + "\n");
+      return;
+    }
+    for (const { id, team } of teams) {
+      writeTeamHeader(process.stdout, id);
+      process.stdout.write(stringify(await resolved(team)));
     }
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Error: ${msg}\n`);
-    process.exitCode = 1;
-    return;
+    fail(err);
   }
 };
 
-// ─── validate ───────────────────────────────────────────────────
+// ─── validate / lint ────────────────────────────────────────────
 
-const handleValidate: CommandHandlers["validate"] = async (dir, opts) => {
+/**
+ * validate and lint: the diagnostics of each team that `select` reports (and whether they fail the command), exit 1
+ * when a team fails, and `passed` when no team has a diagnostic.
+ */
+async function reportDiagnostics(
+  dir: string | undefined,
+  opts: { config?: string; team?: string; format: string; quiet: boolean; strict: boolean },
+  select: (result: SchemaValidationResult, warnings: SchemaValidationResult["diagnostics"]) => { diagnostics: CliDiagnostic[]; failed: boolean },
+  passed: string,
+): Promise<void> {
   try {
-    const config = await loadConfig(opts.config);
-
-    if (config !== null && isMultiTeamConfig(config)) {
-      const teamEntries = getTeamEntries(config, opts.team);
-      let hasErrors = false;
-      let allTeamsFullyClean = true;
-      for (const [teamId, teamConfig] of teamEntries) {
-        if (!opts.quiet) process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-        const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
-        const schemaResult = await validateSchema(data);
-        const schemaWarnings = schemaResult.diagnostics.filter(
-          (d) => d.severity === "warning",
-        );
-
-        if (!schemaResult.success) {
-          const output = formatDiagnostics(schemaResult.diagnostics, {
-            format: (opts.format ?? "text") as OutputFormat,
-            quiet: !!opts.quiet,
-          });
-          if (output) process.stderr.write(output + "\n");
-          hasErrors = true;
-          allTeamsFullyClean = false;
-          continue;
-        }
-
-        const refDiags = schemaResult.references.validate;
-        const allDiags = [...refDiags, ...schemaWarnings];
-        if (allDiags.length > 0) {
-          allTeamsFullyClean = false;
-          const output = formatDiagnostics(allDiags, {
-            format: (opts.format ?? "text") as OutputFormat,
-            quiet: !!opts.quiet,
-          });
-          if (output) process.stderr.write(output + "\n");
-          const hasWarnings = allDiags.some(
-            (d) => "severity" in d && d.severity === "warning",
-          );
-          if (refDiags.length > 0 || (opts.strict && hasWarnings)) {
-            hasErrors = true;
-          }
-        }
+    let failed = false;
+    let clean = true;
+    for (const { id, team } of teamsOf(await loadConfig(opts.config), opts.team, dir)) {
+      if (!opts.quiet) writeTeamHeader(process.stdout, id);
+      const result = await checkTeam(team);
+      if (!result.success) {
+        writeDiagnostics(result.diagnostics, opts);
+        failed = true;
+        clean = false;
+        continue;
       }
-      if (hasErrors) {
-        process.exitCode = 1;
-        return;
+      const selected = select(result, result.diagnostics.filter((d) => d.severity === "warning"));
+      if (selected.diagnostics.length > 0) {
+        clean = false;
+        writeDiagnostics(selected.diagnostics, opts);
+        if (selected.failed) failed = true;
       }
-      if (!opts.quiet && allTeamsFullyClean) process.stdout.write("Validation passed.\n");
-      return;
     }
-
-    const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    const data = resolveDsl(dslPath, config?.vars).data;
-    const schemaResult = await validateSchema(data);
-    const schemaWarnings = schemaResult.diagnostics.filter(
-      (d) => d.severity === "warning",
-    );
-
-    if (!schemaResult.success) {
-      const output = formatDiagnostics(schemaResult.diagnostics, {
-        format: (opts.format ?? "text") as OutputFormat,
-        quiet: !!opts.quiet,
-      });
-      if (output) process.stderr.write(output + "\n");
+    if (failed) {
       process.exitCode = 1;
       return;
     }
-
-    const refDiags = schemaResult.references.validate;
-    const allDiags = [...refDiags, ...schemaWarnings];
-    const hasWarnings = allDiags.some(
-      (d) => "severity" in d && d.severity === "warning",
-    );
-    if (allDiags.length > 0) {
-      const output = formatDiagnostics(allDiags, {
-        format: (opts.format ?? "text") as OutputFormat,
-        quiet: !!opts.quiet,
-      });
-      if (output) process.stderr.write(output + "\n");
-      if (refDiags.length > 0 || (opts.strict && hasWarnings)) {
-        process.exitCode = 1;
-        return;
-      }
-    }
-
-    if (!opts.quiet && allDiags.length === 0) process.stdout.write("Validation passed.\n");
+    if (!opts.quiet && clean) process.stdout.write(passed);
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Error: ${msg}\n`);
-    process.exitCode = 1;
-    return;
+    fail(err);
   }
-};
+}
 
-// ─── lint ───────────────────────────────────────────────────────
+const handleValidate: CommandHandlers["validate"] = (dir, opts) =>
+  reportDiagnostics(dir, opts, (result, warnings) => ({
+    diagnostics: [...result.references.validate, ...warnings],
+    failed: result.references.validate.length > 0 || (opts.strict && warnings.length > 0),
+  }), "Validation passed.\n");
 
-const handleLint: CommandHandlers["lint"] = async (dir, opts) => {
-  try {
-    const config = await loadConfig(opts.config);
-
-    if (config !== null && isMultiTeamConfig(config)) {
-      const teamEntries = getTeamEntries(config, opts.team);
-      let hasErrors = false;
-      let allClean = true;
-      for (const [teamId, teamConfig] of teamEntries) {
-        if (!opts.quiet) process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-        const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
-        const schemaResult = await validateSchema(data);
-        const schemaWarnings = schemaResult.diagnostics.filter(
-          (d) => d.severity === "warning",
-        );
-
-        if (!schemaResult.success) {
-          const output = formatDiagnostics(schemaResult.diagnostics, {
-            format: (opts.format ?? "text") as OutputFormat,
-            quiet: !!opts.quiet,
-          });
-          if (output) process.stderr.write(output + "\n");
-          hasErrors = true;
-          allClean = false;
-          continue;
-        }
-
-        const ruleDiagnostics = schemaResult.lint;
-        const refDiags = schemaResult.references.lint;
-        const diagnostics = [...ruleDiagnostics, ...refDiags, ...schemaWarnings];
-        if (diagnostics.length > 0) {
-          allClean = false;
-          const output = formatDiagnostics(diagnostics, {
-            format: (opts.format ?? "text") as OutputFormat,
-            quiet: !!opts.quiet,
-          });
-          if (output) process.stderr.write(output + "\n");
-          if (diagnostics.some((d) => d.severity === "error")) hasErrors = true;
-          if (opts.strict && diagnostics.some((d) => d.severity === "warning")) hasErrors = true;
-        }
-      }
-      if (hasErrors) {
-        process.exitCode = 1;
-        return;
-      }
-      if (!opts.quiet && allClean) process.stdout.write("Lint passed.\n");
-      return;
-    }
-
-    const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    const data = resolveDsl(dslPath, config?.vars).data;
-    const schemaResult = await validateSchema(data);
-    const schemaWarnings = schemaResult.diagnostics.filter(
-      (d) => d.severity === "warning",
-    );
-
-    if (!schemaResult.success) {
-      const output = formatDiagnostics(schemaResult.diagnostics, {
-        format: (opts.format ?? "text") as OutputFormat,
-        quiet: !!opts.quiet,
-      });
-      if (output) process.stderr.write(output + "\n");
-      process.exitCode = 1;
-      return;
-    }
-
-    const ruleDiagnostics = schemaResult.lint;
-    const refDiags = schemaResult.references.lint;
-    const diagnostics = [...ruleDiagnostics, ...refDiags, ...schemaWarnings];
-    if (diagnostics.length > 0) {
-      const output = formatDiagnostics(diagnostics, {
-        format: (opts.format ?? "text") as OutputFormat,
-        quiet: !!opts.quiet,
-      });
-      if (output) process.stderr.write(output + "\n");
-      if (diagnostics.some((d) => d.severity === "error")) {
-        process.exitCode = 1;
-        return;
-      }
-      if (opts.strict && diagnostics.some((d) => d.severity === "warning")) {
-        process.exitCode = 1;
-        return;
-      }
-    }
-
-    if (!opts.quiet && diagnostics.length === 0) process.stdout.write("Lint passed.\n");
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Error: ${msg}\n`);
-    process.exitCode = 1;
-    return;
-  }
-};
+const handleLint: CommandHandlers["lint"] = (dir, opts) =>
+  reportDiagnostics(dir, opts, (result, warnings) => {
+    const diagnostics = [...result.lint, ...result.references.lint, ...warnings];
+    return {
+      diagnostics,
+      failed: diagnostics.some((d) => d.severity === "error") || (opts.strict && diagnostics.some((d) => d.severity === "warning")),
+    };
+  }, "Lint passed.\n");
 
 // ─── render (deprecated) ────────────────────────────────────────
 
@@ -282,439 +151,168 @@ const handleRender: CommandHandlers["render"] = async (opts) => {
 // ─── check ──────────────────────────────────────────────────────
 
 const handleCheck: CommandHandlers["check"] = async (opts) => {
-  let hasErrors = false;
-
   try {
-    const config = await loadConfig(opts.config);
-    if (!config) {
-      process.stderr.write(
-        "Error: agent-contracts.config.yaml not found. Use --config to specify path.\n",
-      );
-      process.exitCode = 1;
-      return;
-    }
-
-    if (isMultiTeamConfig(config)) {
-      const teamEntries = getTeamEntries(config, opts.team);
-      for (const [teamId, teamConfig] of teamEntries) {
-        if (!opts.quiet) process.stderr.write(`\n--- Team: ${teamId} ---\n`);
-        const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
-
-        const schemaResult = await validateSchema(data);
-        const schemaWarnings = schemaResult.diagnostics.filter((d) => d.severity === "warning");
-        if (!schemaResult.success) {
-          const output = formatDiagnostics(schemaResult.diagnostics, {
-            format: (opts.format ?? "text") as OutputFormat,
-            quiet: !!opts.quiet,
-          });
-          if (output) process.stderr.write(output + "\n");
-          hasErrors = true;
-          continue;
-        }
-
-        const refDiags = schemaResult.references.validate;
-        const allRefDiags = [...refDiags, ...schemaWarnings];
-        if (allRefDiags.length > 0) {
-          const output = formatDiagnostics(allRefDiags, {
-            format: (opts.format ?? "text") as OutputFormat,
-            quiet: !!opts.quiet,
-          });
-          if (output) process.stderr.write(output + "\n");
-          hasErrors = true;
-        }
-
-        const lintDiags = schemaResult.lint;
-        if (lintDiags.length > 0) {
-          const output = formatDiagnostics(lintDiags, {
-            format: (opts.format ?? "text") as OutputFormat,
-            quiet: !!opts.quiet,
-          });
-          if (output) process.stderr.write(output + "\n");
-          if (lintDiags.some((d) => d.severity === "error")) hasErrors = true;
-          if (opts.strict && lintDiags.some((d) => d.severity === "warning")) hasErrors = true;
-        }
-
-        let configuration: ConfigurationRun | undefined;
-        if (teamConfig.bindings.length > 0) {
-          const loadedBindings = await loadBindings(teamConfig.bindings);
-          configuration = { config: configFileOf(opts.config), team: teamId, dsl: teamConfig.dsl, bindings: loadedBindings };
-        }
-        const drift = driftFiles(await renderTargets(schemaResult.data!, config.renders, { configuration, check: true }));
-        if (drift.length > 0) {
-          process.stderr.write(`Drift detected for team ${teamId} in:\n`);
-          for (const f of drift) process.stderr.write(`  ${f}\n`);
-          hasErrors = true;
-        }
+    const config = await requireConfig(opts.config);
+    if (!config) return;
+    const teams = teamsOf(config, opts.team);
+    let failed = false;
+    const checked: SchemaValidationResult[] = [];
+    for (const run of teams) {
+      const { id, team } = run;
+      if (!opts.quiet) writeTeamHeader(process.stderr, id);
+      const result = await checkTeam(team);
+      checked.push(result);
+      if (!result.success) {
+        writeDiagnostics(result.diagnostics, opts);
+        failed = true;
+        continue;
       }
 
-      if (!hasErrors) {
-        for (const [teamId, teamConfig] of teamEntries) {
-          const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
-          const schemaResult = await validateSchema(data);
-          if (!schemaResult.success || !schemaResult.data) continue;
-          const imports = schemaResult.data.imports;
-          if (!imports) continue;
-          for (const [importName, importDef] of Object.entries(imports)) {
-            const interfacePathRel = importDef?.interface;
-            if (typeof interfacePathRel !== "string") continue;
-            const interfacePath = pathResolve(dirname(teamConfig.dsl), interfacePathRel);
-            try {
-              await access(interfacePath);
-            } catch {
-              process.stderr.write(
-                `Cross-team error: Team "${teamId}" imports "${importName}" ` +
-                  `but interface file not found: ${interfacePath}\n`,
-              );
-              hasErrors = true;
-            }
+      const refDiags = [...result.references.validate, ...result.diagnostics.filter((d) => d.severity === "warning")];
+      if (refDiags.length > 0) {
+        writeDiagnostics(refDiags, opts);
+        failed = true;
+      }
+      if (result.lint.length > 0) {
+        writeDiagnostics(result.lint, opts);
+        if (result.lint.some((d) => d.severity === "error")) failed = true;
+        if (opts.strict && result.lint.some((d) => d.severity === "warning")) failed = true;
+      }
+
+      const drift = driftFiles(await renderTargets(result.data!, config.renders, { configuration: await configurationOf(opts.config, run), check: true }));
+      if (drift.length > 0) {
+        process.stderr.write(`Drift detected${id === undefined ? "" : ` for team ${id}`} in:\n`);
+        for (const f of drift) process.stderr.write(`  ${f}\n`);
+        failed = true;
+      }
+
+      // A single DSL: the team interface file the configuration's directory holds is the DSL's.
+      if (id === undefined && result.data!.team_interface) {
+        const interfacePath = join(config.configDir, defaultInterfaceOutput("yaml"));
+        if (existsSync(interfacePath) && interfaceDiffers(result.data!, readFileSync(interfacePath, "utf8"))) {
+          process.stderr.write("Drift detected in team-interface.yaml\n");
+          failed = true;
+        }
+      }
+    }
+
+    // Teams of a multi-team configuration: the interface file each import of a team names exists.
+    if (!failed && teams[0].id !== undefined) {
+      for (const [i, { id, team }] of teams.entries()) {
+        for (const [importName, importDef] of Object.entries(checked[i].data!.imports ?? {})) {
+          const interfacePathRel = importDef?.interface;
+          if (typeof interfacePathRel !== "string") continue;
+          const interfacePath = pathResolve(dirname(team.dsl), interfacePathRel);
+          try {
+            await access(interfacePath);
+          } catch {
+            process.stderr.write(
+              `Cross-team error: Team "${id}" imports "${importName}" ` +
+                `but interface file not found: ${interfacePath}\n`,
+            );
+            failed = true;
           }
         }
       }
-
-      if (hasErrors) {
-        process.exitCode = 1;
-        return;
-      }
-      if (!opts.quiet) process.stdout.write("All checks passed.\n");
-      return;
     }
 
-    const data = resolveDsl(config.dsl, config.vars).data;
-    const schemaResult = await validateSchema(data);
-    const schemaWarnings = schemaResult.diagnostics.filter((d) => d.severity === "warning");
-    if (!schemaResult.success) {
-      const output = formatDiagnostics(schemaResult.diagnostics, {
-        format: (opts.format ?? "text") as OutputFormat,
-        quiet: !!opts.quiet,
-      });
-      if (output) process.stderr.write(output + "\n");
-      process.exitCode = 1;
-      return;
-    }
-
-    const refDiags = schemaResult.references.validate;
-    const allRefDiags = [...refDiags, ...schemaWarnings];
-    if (allRefDiags.length > 0) {
-      const output = formatDiagnostics(allRefDiags, {
-        format: (opts.format ?? "text") as OutputFormat,
-        quiet: !!opts.quiet,
-      });
-      if (output) process.stderr.write(output + "\n");
-      hasErrors = true;
-    }
-
-    const lintDiags = schemaResult.lint;
-    if (lintDiags.length > 0) {
-      const output = formatDiagnostics(lintDiags, {
-        format: (opts.format ?? "text") as OutputFormat,
-        quiet: !!opts.quiet,
-      });
-      if (output) process.stderr.write(output + "\n");
-      if (lintDiags.some((d) => d.severity === "error")) hasErrors = true;
-      if (opts.strict && lintDiags.some((d) => d.severity === "warning")) hasErrors = true;
-    }
-
-    let configuration: ConfigurationRun | undefined;
-    if (config.bindings.length > 0) {
-      const loadedBindings = await loadBindings(config.bindings);
-      configuration = { config: configFileOf(opts.config), dsl: config.dsl, bindings: loadedBindings };
-    }
-    const drift = driftFiles(await renderTargets(schemaResult.data!, config.renders, { configuration, check: true }));
-    if (drift.length > 0) {
-      process.stderr.write("Drift detected in:\n");
-      for (const f of drift) process.stderr.write(`  ${f}\n`);
-      hasErrors = true;
-    }
-
-    if (schemaResult.data!.team_interface) {
-      const interfacePath = join(config.configDir, defaultInterfaceOutput("yaml"));
-      if (existsSync(interfacePath)) {
-        const result = generateInterface({ dsl: schemaResult.data!, dryRun: true, format: "yaml" });
-        const existing = readFileSync(interfacePath, "utf8");
-        const normalize = (raw: string): string => {
-          try {
-            const parsed = parseYaml(raw) as Record<string, unknown>;
-            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-              const { generated_at: _t, ...rest } = parsed;
-              return `${stringify(rest, { sortMapEntries: true })}\n`;
-            }
-          } catch { /* fall through */ }
-          return raw.trim();
-        };
-        if (normalize(existing) !== normalize(result.content)) {
-          process.stderr.write("Drift detected in team-interface.yaml\n");
-          hasErrors = true;
-        }
-      }
-    }
-
-    if (hasErrors) {
+    if (failed) {
       process.exitCode = 1;
       return;
     }
     if (!opts.quiet) process.stdout.write("All checks passed.\n");
   } catch (err) {
-    if (err instanceof ConfigLoadError) {
-      process.stderr.write(`Config error: ${err.message}\n`);
-      process.exitCode = 1;
-      return;
-    }
-    const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Error: ${msg}\n`);
-    process.exitCode = 1;
-    return;
+    fail(err, true);
   }
 };
 
 // ─── score ──────────────────────────────────────────────────────
 
-function formatScoreText(result: ScoreResult): string {
-  const lines: string[] = [];
-  lines.push(`DSL Completeness Score: ${result.overall}/100`);
-  lines.push("");
-  for (const d of result.dimensions) {
-    const detail = d.total > 0 ? ` (${d.score}/${d.total} ${d.id.split("-")[0]})` : "";
-    lines.push(`  ${d.label.padEnd(40)} ${String(d.percent).padStart(3)}%${detail}`);
-  }
-  const allRecs = result.dimensions.flatMap((d) => d.recommendations);
-  if (allRecs.length > 0) {
-    lines.push("");
-    lines.push("Recommendations:");
-    for (const rec of allRecs) lines.push(`  - ${rec}`);
-  }
-  return lines.join("\n");
-}
-
 const handleScore: CommandHandlers["score"] = async (dir, opts) => {
   try {
-    const config = await loadConfig(opts.config);
-
-    if (config !== null && isMultiTeamConfig(config)) {
-      const teamEntries = getTeamEntries(config, opts.team);
-      let thresholdNum: number | undefined;
-      if (opts.threshold !== undefined) {
-        thresholdNum = parseInt(String(opts.threshold), 10);
-        if (isNaN(thresholdNum)) {
-          process.stderr.write(`Error: --threshold must be a number, got "${opts.threshold}"\n`);
-          process.exitCode = 1;
-          return;
-        }
+    const threshold = opts.threshold === undefined ? undefined : parseInt(opts.threshold, 10);
+    let failed = false;
+    for (const { id, team } of teamsOf(await loadConfig(opts.config), opts.team, dir)) {
+      writeTeamHeader(process.stdout, id);
+      const result = await checkTeam(team);
+      if (!result.success) {
+        const issues = result.diagnostics.map((d) => `  ${d.path}: ${d.message}`).join("\n");
+        process.stderr.write(`Schema validation failed:\n${issues}\n`);
+        failed = true;
+        continue;
       }
-
-      let hasErrors = false;
-      for (const [teamId, teamConfig] of teamEntries) {
-        process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-        const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
-        const schemaResult = await validateSchema(data);
-        if (!schemaResult.success) {
-          const issues = schemaResult.diagnostics.map((d) => `  ${d.path}: ${d.message}`).join("\n");
-          process.stderr.write(`Schema validation failed:\n${issues}\n`);
-          hasErrors = true;
-          continue;
-        }
-        const result = score(schemaResult.data!);
-        if (opts.format === "json") {
-          process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-        } else {
-          process.stdout.write(formatScoreText(result) + "\n");
-        }
-        if (thresholdNum !== undefined && result.overall < thresholdNum) {
-          process.stderr.write(`Score ${result.overall} is below threshold ${thresholdNum}\n`);
-          hasErrors = true;
-        }
-      }
-      if (hasErrors) {
-        process.exitCode = 1;
-        return;
-      }
-      return;
-    }
-
-    const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    const data = resolveDsl(dslPath, config?.vars).data;
-    const schemaResult = await validateSchema(data);
-    if (!schemaResult.success) {
-      const issues = schemaResult.diagnostics.map((d) => `  ${d.path}: ${d.message}`).join("\n");
-      process.stderr.write(`Schema validation failed:\n${issues}\n`);
-      process.exitCode = 1;
-      return;
-    }
-    const result = score(schemaResult.data!);
-    if (opts.format === "json") {
-      process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-    } else {
-      process.stdout.write(formatScoreText(result) + "\n");
-    }
-    if (opts.threshold !== undefined) {
-      const threshold = parseInt(String(opts.threshold), 10);
-      if (isNaN(threshold)) {
-        process.stderr.write(`Error: --threshold must be a number, got "${opts.threshold}"\n`);
-        process.exitCode = 1;
-        return;
-      }
-      if (result.overall < threshold) {
-        process.stderr.write(`Score ${result.overall} is below threshold ${threshold}\n`);
-        process.exitCode = 1;
-        return;
+      const scored = score(result.data!);
+      process.stdout.write((opts.format === "json" ? JSON.stringify(scored, null, 2) : formatScoreText(scored)) + "\n");
+      if (threshold !== undefined && scored.overall < threshold) {
+        process.stderr.write(`Score ${scored.overall} is below threshold ${threshold}\n`);
+        failed = true;
       }
     }
+    if (failed) process.exitCode = 1;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Error: ${msg}\n`);
-    process.exitCode = 1;
-    return;
+    fail(err);
   }
 };
 
 // ─── audit ──────────────────────────────────────────────────────
 
-const AUDIT_TYPES = ["render", "dsl", "prompt", "extensions", "all"] as const;
-
-function parseAuditConfig(configObj: Record<string, unknown> | undefined): AuditConfig {
-  if (!configObj) return {};
-  const audit = configObj as Record<string, unknown>;
-  return {
-    adapter: audit.adapter as string | undefined,
-    model: audit.model as string | undefined,
-    temperature: audit.temperature as number | undefined,
-    cache_dir: audit.cache_dir as string | undefined,
-  };
-}
-
 async function runAuditForDsl(
-  dslPath: string,
-  vars: Record<string, string> | undefined,
-  configObj: Awaited<ReturnType<typeof loadConfig>> & object,
+  team: ResolvedTeamConfig,
+  config: ResolvedConfig,
+  auditConfig: AuditConfig,
   auditType: string,
-  auditOpts: { format: AuditOutputFormat; scope?: string; showPrompt: boolean; adapter?: string; model?: string; logFile?: string },
-  failOn?: string,
+  auditOpts: { format: AuditOutputFormat; scope?: string; showPrompt: boolean; logFile?: string },
+  failOn: string,
 ): Promise<{ exitCode: number; output: string }> {
-  const data = resolveDsl(dslPath, vars).data;
-  const schemaResult = await validateSchema(data);
-  if (!schemaResult.success) {
+  const result = await checkTeam(team);
+  if (!result.success) {
     process.stderr.write("Schema validation failed. Run 'agent-contracts validate' first.\n");
     return { exitCode: 1, output: "" };
   }
-  const auditConfig = parseAuditConfig(
-    (configObj as Record<string, unknown>).audit as Record<string, unknown> | undefined,
-  );
-  if (auditOpts.adapter) auditConfig.adapter = auditOpts.adapter;
-  if (auditOpts.model) auditConfig.model = auditOpts.model;
 
   if (auditType === "all") {
-    const results = await runAllAudits(schemaResult.data!, configObj, auditConfig, {
-      format: auditOpts.format,
-      scope: auditOpts.scope,
-      showPrompt: auditOpts.showPrompt,
-      logFile: auditOpts.logFile,
-    });
-    let output: string;
-    if (auditOpts.showPrompt) {
-      output = results.map((r) => `\n--- Audit prompt: ${r.auditType} ---\n${r.prompt}\n`).join("");
-    } else {
-      output = formatAuditResults(results, auditOpts.format) + "\n";
-    }
+    const results = await runAllAudits(result.data!, config, auditConfig, auditOpts);
+    const output = auditOpts.showPrompt
+      ? results.map((r) => `\n--- Audit prompt: ${r.auditType} ---\n${r.prompt}\n`).join("")
+      : formatAuditResults(results, auditOpts.format) + "\n";
     return { exitCode: computeExitCode(results, failOn), output };
   }
 
-  const result = await runAudit(schemaResult.data!, configObj, auditConfig, {
-    auditType: auditType as AuditType,
-    format: auditOpts.format,
-    scope: auditOpts.scope,
-    showPrompt: auditOpts.showPrompt,
-    logFile: auditOpts.logFile,
-  });
-  let output: string;
-  if (auditOpts.showPrompt) {
-    output = result.prompt + "\n";
-  } else {
-    output = formatAuditResult(result, auditOpts.format) + "\n";
-  }
-  return { exitCode: computeExitCode([result], failOn), output };
+  const audited = await runAudit(result.data!, config, auditConfig, { ...auditOpts, auditType: auditType as AuditType });
+  const output = auditOpts.showPrompt ? audited.prompt + "\n" : formatAuditResult(audited, auditOpts.format) + "\n";
+  return { exitCode: computeExitCode([audited], failOn), output };
 }
 
 const handleAudit: CommandHandlers["audit"] = async (type, opts) => {
-  const auditType = type ?? "all";
-  if (!AUDIT_TYPES.includes(auditType as (typeof AUDIT_TYPES)[number])) {
-    process.stderr.write(
-      `Unknown audit type: "${auditType}". Use one of: ${AUDIT_TYPES.join(", ")}\n`,
-    );
-    process.exitCode = 1;
-    return;
-  }
-
-  const format = (opts.reportFormat ?? opts.format ?? "text") as AuditOutputFormat;
-
   try {
-    const config = await loadConfig(opts.config);
-    if (!config) {
-      process.stderr.write(
-        "Error: agent-contracts.config.yaml not found. Use --config to specify path.\n",
-      );
-      process.exitCode = 1;
-      return;
-    }
+    const config = await requireConfig(opts.config);
+    if (!config) return;
+    const auditConfig: AuditConfig = { ...config.audit };
+    if (opts.adapter) auditConfig.adapter = opts.adapter;
+    if (opts.model) auditConfig.model = opts.model;
+    const auditOpts = { format: (opts.reportFormat ?? opts.format) as AuditOutputFormat, scope: opts.scope, showPrompt: !!opts.showPrompt, logFile: opts.logFile };
 
-    if (isMultiTeamConfig(config)) {
-      const teamEntries = getTeamEntries(config, opts.team);
-      let maxExit = 0;
-      const allOutput: string[] = [];
-      for (const [teamId, teamConfig] of teamEntries) {
-        process.stderr.write(`\n--- Team: ${teamId} ---\n`);
-        const result = await runAuditForDsl(
-          teamConfig.dsl,
-          teamConfig.vars,
-          config,
-          auditType,
-          { format, scope: opts.scope, showPrompt: !!opts.showPrompt, adapter: opts.adapter, model: opts.model, logFile: opts.logFile },
-          opts.failOn,
-        );
-        process.stdout.write(result.output);
-        allOutput.push(result.output);
-        if (result.exitCode > maxExit) maxExit = result.exitCode;
-      }
-      if (opts.output) writeFileSync(opts.output, allOutput.join(""), "utf8");
-      process.exitCode = maxExit;
-      return;
+    let exitCode = 0;
+    const outputs: string[] = [];
+    for (const { id, team } of teamsOf(config, opts.team)) {
+      writeTeamHeader(process.stderr, id);
+      const result = await runAuditForDsl(team, config, auditConfig, type ?? "all", auditOpts, opts.failOn);
+      process.stdout.write(result.output);
+      outputs.push(result.output);
+      exitCode = Math.max(exitCode, result.exitCode);
     }
-
-    const result = await runAuditForDsl(
-      config.dsl,
-      config.vars,
-      config,
-      auditType,
-      { format, scope: opts.scope, showPrompt: !!opts.showPrompt, adapter: opts.adapter, model: opts.model, logFile: opts.logFile },
-      opts.failOn,
-    );
-    process.stdout.write(result.output);
-    if (opts.output) writeFileSync(opts.output, result.output, "utf8");
-    process.exitCode = result.exitCode;
-    return;
+    if (opts.output) writeFileSync(opts.output, outputs.join(""), "utf8");
+    process.exitCode = exitCode;
   } catch (err) {
-    if (err instanceof ConfigLoadError) {
-      process.stderr.write(`Config error: ${err.message}\n`);
-      process.exitCode = 1;
-      return;
-    }
+    fail(err, true);
     const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Error: ${msg}\n`);
-    if (msg.includes("not installed")) {
-      process.exitCode = 11;
-      return;
-    }
-    if (msg.includes("adapter") || msg.includes("API")) {
-      process.exitCode = 12;
-      return;
-    }
-    process.exitCode = 1;
-    return;
+    if (err instanceof ConfigLoadError) return;
+    if (msg.includes("not installed")) process.exitCode = 11;
+    else if (msg.includes("adapter") || msg.includes("API")) process.exitCode = 12;
   }
 };
 
 // ─── generate ───────────────────────────────────────────────────
-
-const VALID_TYPES = ["templates", "guardrails", "interface"] as const;
-type GenerateType = (typeof VALID_TYPES)[number];
 
 function resolvedConfigForTeam(
   workspace: ResolvedConfig,
@@ -732,67 +330,41 @@ function resolvedConfigForTeam(
 }
 
 const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
-  if (type !== undefined && !(VALID_TYPES as readonly string[]).includes(type)) {
-    process.stderr.write(`Unknown generate type: ${type}\n`);
-    process.exitCode = 1;
-    return;
-  }
-
-  const fmt = opts.format ?? "yaml";
-  if (fmt !== "yaml" && fmt !== "json") {
-    process.stderr.write(`Invalid --format: expected yaml or json, got ${fmt}\n`);
-    process.exitCode = 1;
-    return;
-  }
-
-  const normalizedType = type as GenerateType | undefined;
   const targets = {
-    templates: normalizedType === undefined || normalizedType === "templates",
-    guardrails: normalizedType === undefined || normalizedType === "guardrails",
-    interface: normalizedType === undefined || normalizedType === "interface",
+    templates: type === undefined || type === "templates",
+    guardrails: type === undefined || type === "guardrails",
+    interface: type === undefined || type === "interface",
   };
 
   try {
-    const config = await loadConfig(opts.config);
-    if (!config) {
-      process.stderr.write(
-        "Error: agent-contracts.config.yaml not found. Use --config to specify path.\n",
-      );
-      process.exitCode = 1;
-      return;
-    }
+    const config = await requireConfig(opts.config);
+    if (!config) return;
 
-    const processTeam = async (
-      teamConfig: ResolvedTeamConfig,
-      teamLabel: string | undefined,
-    ): Promise<boolean> => {
+    /** Generates the targets for one team; true when it failed. */
+    const processTeam = async (run: TeamRun): Promise<boolean> => {
+      const { id, team } = run;
       let exitWithError = false;
-      const data = resolveDsl(teamConfig.dsl, teamConfig.vars).data;
-      const schemaResult = await validateSchema(data);
-      if (!schemaResult.success) {
+      const result = await checkTeam(team);
+      if (!result.success) {
         process.stderr.write(
-          `Schema validation failed${teamLabel ? ` for team ${teamLabel}` : ""}. Run 'agent-contracts validate' for details.\n`,
+          `Schema validation failed${id ? ` for team ${id}` : ""}. Run 'agent-contracts validate' for details.\n`,
         );
         return true;
       }
 
       if (targets.templates) {
-        let configuration: ConfigurationRun | undefined;
-        if (teamConfig.bindings.length > 0) {
-          const loadedBindings = await loadBindings(teamConfig.bindings);
-          configuration = { config: configFileOf(opts.config), team: teamLabel, dsl: teamConfig.dsl, bindings: loadedBindings };
-        }
+        const configuration = await configurationOf(opts.config, run);
         if (opts.check) {
-          const drift = driftFiles(await renderTargets(schemaResult.data!, config.renders, { configuration, check: true }));
+          const drift = driftFiles(await renderTargets(result.data!, config.renders, { configuration, check: true }));
           if (drift.length > 0) {
-            process.stderr.write(`Drift detected${teamLabel ? ` for team ${teamLabel}` : ""} in the following files:\n`);
+            process.stderr.write(`Drift detected${id ? ` for team ${id}` : ""} in the following files:\n`);
             for (const f of drift) process.stderr.write(`  ${f}\n`);
             exitWithError = true;
           } else if (!opts.quiet) {
             process.stdout.write("No drift detected.\n");
           }
         } else {
-          const files = madeFiles(await renderTargets(schemaResult.data!, config.renders, { configuration, dryRun: !!opts.dryRun }));
+          const files = madeFiles(await renderTargets(result.data!, config.renders, { configuration, dryRun: !!opts.dryRun }));
           if (!opts.quiet) {
             const action = opts.dryRun ? "Would render" : "Rendered";
             process.stdout.write(`${action} ${files.length} file(s):\n`);
@@ -802,44 +374,40 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       }
 
       if (targets.interface) {
-        if (schemaResult.data!.team_interface) {
+        if (result.data!.team_interface) {
           runGenerateInterfaceCli({
-            dsl: schemaResult.data!,
-            output: teamConfig.interfaceOutput ?? opts.output,
+            dsl: result.data!,
+            output: team.interfaceOutput ?? opts.output,
             dryRun: !!opts.dryRun,
-            format: fmt as "yaml" | "json",
+            format: opts.format as "yaml" | "json",
             quiet: !!opts.quiet,
           });
-        } else if (normalizedType === "interface") {
+        } else if (type === "interface") {
           process.stderr.write("Error: DSL has no team_interface section.\n");
           exitWithError = true;
         }
       }
 
       if (targets.guardrails) {
-        const loadedBindings = await loadBindings(teamConfig.bindings);
-        const cfgForTeam = teamLabel
-          ? resolvedConfigForTeam(config, teamConfig)
-          : config;
-        const result = await generateGuardrails({
-          dsl: schemaResult.data!,
-          config: cfgForTeam,
-          loadedBindings,
+        const generated = await generateGuardrails({
+          dsl: result.data!,
+          config: id ? resolvedConfigForTeam(config, team) : config,
+          loadedBindings: await loadBindings(team.bindings),
           filterBindings: opts.binding,
           dryRun: !!opts.dryRun,
         });
 
-        const errors = result.diagnostics.filter((d) => d.severity === "error");
-        const warnings = result.diagnostics.filter((d) => d.severity === "warning");
-        const infos = result.diagnostics.filter((d) => d.severity === "info");
+        const errors = generated.diagnostics.filter((d) => d.severity === "error");
+        const warnings = generated.diagnostics.filter((d) => d.severity === "warning");
+        const infos = generated.diagnostics.filter((d) => d.severity === "info");
 
         if (errors.length > 0) {
-          process.stderr.write(`Errors${teamLabel ? ` (team ${teamLabel})` : ""}:\n`);
+          process.stderr.write(`Errors${id ? ` (team ${id})` : ""}:\n`);
           for (const d of errors) process.stderr.write(`  error [${d.path}] ${d.message}\n`);
           exitWithError = true;
         }
         if (warnings.length > 0 && !opts.quiet) {
-          process.stderr.write(`Warnings${teamLabel ? ` (team ${teamLabel})` : ""}:\n`);
+          process.stderr.write(`Warnings${id ? ` (team ${id})` : ""}:\n`);
           for (const d of warnings) process.stderr.write(`  warning [${d.path}] ${d.message}\n`);
         }
         if (infos.length > 0 && !opts.quiet) {
@@ -847,277 +415,114 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
         }
         if (!opts.quiet) {
           const action = opts.dryRun ? "Would generate" : "Generated";
-          process.stdout.write(`${action} ${result.outputFiles.length} file(s):\n`);
-          for (const f of result.outputFiles) process.stdout.write(`  ${f}\n`);
+          process.stdout.write(`${action} ${generated.outputFiles.length} file(s):\n`);
+          for (const f of generated.outputFiles) process.stdout.write(`  ${f}\n`);
         }
       }
 
       return exitWithError;
     };
 
-    if (isMultiTeamConfig(config)) {
-      const teamEntries = getTeamEntries(config, opts.team);
-      let exitWithError = false;
-      for (const [teamId, teamConfig] of teamEntries) {
-        if (!opts.quiet) process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-        if (await processTeam(teamConfig, teamId)) exitWithError = true;
-      }
-      if (exitWithError) {
-        process.exitCode = 1;
-        return;
-      }
-      return;
+    let failed = false;
+    for (const run of teamsOf(config, opts.team)) {
+      if (!opts.quiet) writeTeamHeader(process.stdout, run.id);
+      if (await processTeam(run)) failed = true;
     }
-
-    const singleTeamConfig: ResolvedTeamConfig = {
-      dsl: config.dsl,
-      vars: config.vars,
-      bindings: config.bindings,
-      activeGuardrailPolicy: config.activeGuardrailPolicy,
-      paths: config.paths,
-    };
-    if (await processTeam(singleTeamConfig, undefined)) {
-      process.exitCode = 1;
-      return;
-    }
+    if (failed) process.exitCode = 1;
   } catch (err) {
-    if (err instanceof ConfigLoadError) {
-      process.stderr.write(`Config error: ${err.message}\n`);
-      process.exitCode = 1;
-      return;
-    }
-    const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Error: ${msg}\n`);
-    process.exitCode = 1;
-    return;
+    fail(err, true);
   }
 };
 
 // ─── navigation-index ───────────────────────────────────────────
 
-function filterIndexByArtifact(
-  index: ProjectNavigationIndex,
-  artifactId: string,
-): ProjectNavigationIndex {
-  const node = index.artifacts[artifactId];
-  if (!node) {
-    throw new Error(`Artifact not found: ${artifactId}`);
-  }
-  return {
-    ...index,
-    artifacts: { [artifactId]: node },
-  };
-}
+/** Written by navigationIndexOf after the issues of a DSL that fails the checks. */
+const SCHEMA_FAILED = "schema validation failed";
 
-function writeNavigationIndex(index: ProjectNavigationIndex, format: string): void {
-  if (format === "json") {
-    process.stdout.write(JSON.stringify(index, null, 2) + "\n");
-  } else {
-    process.stdout.write(stringify(index));
-  }
-}
-
-async function buildNavigationIndexForDsl(
-  dslPath: string,
-  vars: Record<string, string> | undefined,
-  artifactFilter: string | undefined,
-  artifactBinding?: ResolvedArtifactBinding,
-  paths?: Record<string, string>,
-): Promise<ProjectNavigationIndex> {
-  // With an artifact registry, its artifacts are laid over those of the DSL (paths fill the {NAME} of their path_patterns).
-  const data = resolveDsl(dslPath, vars, artifactBinding === undefined ? undefined : { ...artifactBinding, paths }).data;
-  const schemaResult = await validateSchema(data);
-  if (!schemaResult.success) {
-    const issues = schemaResult.diagnostics.map((d) => `  ${d.path}: ${d.message}`).join("\n");
+/**
+ * The navigation index of the DSL of a team (with its artifact registry laid over the artifacts of the DSL; its paths
+ * fill the {NAME} of their path_patterns). A DSL that fails the checks: its issues on stderr and an error.
+ */
+async function navigationIndexOf(team: ResolvedTeamConfig): Promise<ProjectNavigationIndex> {
+  const registry = team.artifactBinding === undefined ? undefined : { ...team.artifactBinding, paths: team.paths };
+  const result = await validateSchema(resolveDsl(team.dsl, team.vars, registry).data);
+  if (!result.success) {
+    const issues = result.diagnostics.map((d) => `  ${d.path}: ${d.message}`).join("\n");
     process.stderr.write(`Schema validation failed:\n${issues}\n`);
-    throw new Error("schema validation failed");
+    throw new Error(SCHEMA_FAILED);
   }
-  let index = buildNavigationIndex(schemaResult.data!, await deriveDsl(schemaResult.data!));
-  if (artifactFilter) {
-    index = filterIndexByArtifact(index, artifactFilter);
-  }
-  return index;
+  return buildNavigationIndex(result.data!, await deriveDsl(result.data!));
 }
 
 const handleNavigationIndex: CommandHandlers["navigationIndex"] = async (dir, opts) => {
-  const fmt = opts.format ?? "json";
-  if (fmt !== "json" && fmt !== "yaml") {
-    process.stderr.write(`Invalid --format: expected json or yaml, got ${fmt}\n`);
-    process.exitCode = 1;
-    return;
-  }
-
   try {
-    const config = await loadConfig(opts.config);
-
-    if (config !== null && isMultiTeamConfig(config)) {
-      const teamEntries = getTeamEntries(config, opts.team);
-      let hasErrors = false;
-
-      if (fmt === "json") {
-        const out: Record<string, ProjectNavigationIndex> = {};
-        for (const [teamId, teamConfig] of teamEntries) {
-          try {
-            out[teamId] = await buildNavigationIndexForDsl(
-              teamConfig.dsl,
-              teamConfig.vars,
-              opts.artifact,
-              teamConfig.artifactBinding,
-              teamConfig.paths,
-            );
-          } catch (err) {
-            if (err instanceof Error && err.message === "schema validation failed") {
-              hasErrors = true;
-              continue;
-            }
-            throw err;
-          }
-        }
-        if (hasErrors) {
-          process.exitCode = 1;
-          return;
-        }
-        process.stdout.write(JSON.stringify(out, null, 2) + "\n");
-      } else {
-        for (const [teamId, teamConfig] of teamEntries) {
-          if (!opts.quiet) process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-          try {
-            const index = await buildNavigationIndexForDsl(
-              teamConfig.dsl,
-              teamConfig.vars,
-              opts.artifact,
-              teamConfig.artifactBinding,
-              teamConfig.paths,
-            );
-            process.stdout.write(stringify(index));
-          } catch (err) {
-            if (err instanceof Error && err.message === "schema validation failed") {
-              hasErrors = true;
-              continue;
-            }
-            throw err;
-          }
-        }
-        if (hasErrors) {
-          process.exitCode = 1;
-          return;
-        }
+    const teams = teamsOf(await loadConfig(opts.config), opts.team, dir);
+    let failed = false;
+    const indexes: ProjectNavigationIndex[] = [];
+    for (const { id, team } of teams) {
+      if (opts.format === "yaml" && !opts.quiet) writeTeamHeader(process.stdout, id);
+      try {
+        const index = await navigationIndexOf(team);
+        indexes.push(opts.artifact ? selectArtifact(index, opts.artifact) : index);
+        if (opts.format === "yaml") process.stdout.write(stringify(indexes[indexes.length - 1]));
+      } catch (err) {
+        // A team of a multi-team configuration that fails the checks: the other teams still run.
+        if (id === undefined || !(err instanceof Error && err.message === SCHEMA_FAILED)) throw err;
+        failed = true;
       }
+    }
+    if (failed) {
+      process.exitCode = 1;
       return;
     }
-
-    const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    const index = await buildNavigationIndexForDsl(
-      dslPath, config?.vars, opts.artifact, config?.artifactBinding, config?.paths,
-    );
-    writeNavigationIndex(index, fmt);
+    if (opts.format === "json") process.stdout.write(JSON.stringify(keyedByTeam(teams, indexes), null, 2) + "\n");
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Error: ${msg}\n`);
-    process.exitCode = 1;
-    return;
+    fail(err);
   }
 };
 
 // ─── artifact-coverage ───────────────────────────────────────────
 
 const handleArtifactCoverage: CommandHandlers["artifactCoverage"] = async (dir, opts) => {
-  const fmt = opts.format ?? "text";
-  if (fmt !== "text" && fmt !== "json") {
-    process.stderr.write(`Invalid --format: expected text or json, got ${fmt}\n`);
-    process.exitCode = 1;
-    return;
-  }
-
   try {
     const config = await loadConfig(opts.config);
     const excludePatterns = config?.artifactCoverage?.exclude_patterns ?? [];
+    const teams = teamsOf(config, opts.team, dir);
 
-    if (config !== null && isMultiTeamConfig(config)) {
-      const teamEntries = getTeamEntries(config, opts.team);
-      const results: Record<string, ArtifactCoverageReport> = {};
-
-      for (const [teamId, teamConfig] of teamEntries) {
-        const index = await buildNavigationIndexForDsl(
-          teamConfig.dsl, teamConfig.vars, undefined,
-          teamConfig.artifactBinding, teamConfig.paths,
-        );
-        const artifactFiles = extractArtifactFiles(index);
-        const projectRoot = dirname(teamConfig.dsl);
-        const files = enumerateProjectFiles(projectRoot, excludePatterns);
-        results[teamId] = buildCoverageReport(files, artifactFiles);
-      }
-
-      if (fmt === "json") {
-        process.stdout.write(JSON.stringify(results, null, 2) + "\n");
-      } else {
-        for (const [teamId, report] of Object.entries(results)) {
-          process.stdout.write(`\n--- Team: ${teamId} ---\n`);
-          process.stdout.write(formatCoverageText(report));
-        }
-      }
-
-      if (opts.minCoverage !== undefined) {
-        const threshold = parseFloat(opts.minCoverage);
-        const allAbove = Object.values(results).every(
-          (r) => r.summary.coverage_percent >= threshold,
-        );
-        if (!allAbove) {
-          process.stderr.write(`Coverage below threshold (${threshold}%)\n`);
-          process.exitCode = 1;
-          return;
-        }
-      }
-      return;
+    const reports = [];
+    for (const { id, team } of teams) {
+      // The files of a team are those below its DSL; those of a single DSL are below its configuration, if any.
+      const artifactFiles = artifactFilesOf(await navigationIndexOf(team));
+      const projectRoot = id === undefined ? (config?.configDir ?? dirname(team.dsl)) : dirname(team.dsl);
+      reports.push(buildCoverageReport(enumerateProjectFiles(projectRoot, excludePatterns), artifactFiles));
     }
 
-    const dslPath = resolveDslPath(dir ?? DIR_DEFAULT, DIR_DEFAULT, config);
-    const index = await buildNavigationIndexForDsl(
-      dslPath, config?.vars, undefined, config?.artifactBinding, config?.paths,
-    );
-    const artifactFiles = extractArtifactFiles(index);
-    const projectRoot = config?.configDir ?? dirname(dslPath);
-    const files = enumerateProjectFiles(projectRoot, excludePatterns);
-    const report = buildCoverageReport(files, artifactFiles);
-
-    if (fmt === "json") {
-      process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    if (opts.format === "json") {
+      process.stdout.write(JSON.stringify(keyedByTeam(teams, reports), null, 2) + "\n");
     } else {
-      process.stdout.write(formatCoverageText(report));
+      for (const [i, { id }] of teams.entries()) {
+        writeTeamHeader(process.stdout, id);
+        process.stdout.write(formatCoverageText(reports[i]));
+      }
     }
 
     if (opts.minCoverage !== undefined) {
       const threshold = parseFloat(opts.minCoverage);
-      if (report.summary.coverage_percent < threshold) {
-        process.stderr.write(
-          `Coverage ${report.summary.coverage_percent}% is below threshold (${threshold}%)\n`,
-        );
+      if (teams[0].id === undefined) {
+        const percent = reports[0].summary.coverage_percent;
+        if (percent < threshold) {
+          process.stderr.write(`Coverage ${percent}% is below threshold (${threshold}%)\n`);
+          process.exitCode = 1;
+        }
+      } else if (!reports.every((r) => r.summary.coverage_percent >= threshold)) {
+        process.stderr.write(`Coverage below threshold (${threshold}%)\n`);
         process.exitCode = 1;
-        return;
       }
     }
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`Error: ${msg}\n`);
-    process.exitCode = 1;
-    return;
+    fail(err);
   }
 };
-
-function extractArtifactFiles(
-  index: ProjectNavigationIndex,
-): Record<string, { path_patterns: string[]; exclude_patterns: string[] }> {
-  const result: Record<string, { path_patterns: string[]; exclude_patterns: string[] }> = {};
-  for (const [id, node] of Object.entries(index.artifacts)) {
-    if (node.files.path_patterns.length > 0) {
-      result[id] = {
-        path_patterns: node.files.path_patterns,
-        exclude_patterns: node.files.exclude_patterns,
-      };
-    }
-  }
-  return result;
-}
 
 // ─── Export ─────────────────────────────────────────────────────
 
