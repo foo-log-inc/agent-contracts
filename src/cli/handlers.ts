@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { access } from "node:fs/promises";
-import { dirname, join, resolve as pathResolve } from "node:path";
+import { basename, dirname, join, resolve as pathResolve } from "node:path";
 import { stringify } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
 import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderTargets, madeFiles, driftFiles } from "../ssot/config.js";
@@ -186,18 +186,18 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
         failed = true;
       }
 
-      // A single DSL: the team interface file the configuration's directory holds is the DSL's.
-      if (id === undefined && result.data!.team_interface) {
-        const interfacePath = join(config.configDir, defaultInterfaceOutput("yaml"));
+      // The team interface file of the DSL: the one its team's interface_output names, else the configuration's directory's.
+      if (result.data!.team_interface) {
+        const interfacePath = team.interfaceOutput ?? join(config.configDir, defaultInterfaceOutput("yaml"));
         if (existsSync(interfacePath) && interfaceDiffers(result.data!, readFileSync(interfacePath, "utf8"))) {
-          process.stderr.write("Drift detected in team-interface.yaml\n");
+          process.stderr.write(`Drift detected${id === undefined ? "" : ` for team ${id}`} in ${basename(interfacePath)}\n`);
           failed = true;
         }
       }
     }
 
-    // Teams of a multi-team configuration: the interface file each import of a team names exists.
-    if (!failed && teams[0].id !== undefined) {
+    // The interface file each import of a DSL names exists.
+    if (!failed) {
       for (const [i, { id, team }] of teams.entries()) {
         for (const [importName, importDef] of Object.entries(checked[i].data!.imports ?? {})) {
           const interfacePathRel = importDef?.interface;
@@ -207,7 +207,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
             await access(interfacePath);
           } catch {
             process.stderr.write(
-              `Cross-team error: Team "${id}" imports "${importName}" ` +
+              `Cross-team error: ${id === undefined ? "The DSL" : `Team "${id}"`} imports "${importName}" ` +
                 `but interface file not found: ${interfacePath}\n`,
             );
             failed = true;
@@ -466,8 +466,8 @@ const handleNavigationIndex: CommandHandlers["navigationIndex"] = async (dir, op
         indexes.push(opts.artifact ? selectArtifact(index, opts.artifact) : index);
         if (opts.format === "yaml") process.stdout.write(stringify(indexes[indexes.length - 1]));
       } catch (err) {
-        // A team of a multi-team configuration that fails the checks: the other teams still run.
-        if (id === undefined || !(err instanceof Error && err.message === SCHEMA_FAILED)) throw err;
+        // A DSL that fails the checks (navigationIndexOf wrote its issues): the other teams still run.
+        if (!(err instanceof Error && err.message === SCHEMA_FAILED)) throw err;
         failed = true;
       }
     }

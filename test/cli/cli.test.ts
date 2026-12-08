@@ -2,7 +2,7 @@ import { resolve, join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
-import { rmSync, existsSync, writeFileSync } from "node:fs";
+import { rmSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 
 const exec = promisify(execFile);
@@ -255,6 +255,54 @@ describe("agent-contracts audit", () => {
     const { stdout } = await run(["audit", "dsl", "--config", auditConfig]);
     expect(stdout).toContain("=== Audit: dsl");
   });
+});
+
+describe("check and navigation-index check a single DSL and the teams of a multi-team configuration alike", () => {
+  const dir = join(tmpdir(), "agc-cli-teams");
+  /** A configuration of `shape` whose one DSL (the team `team` of a multi-team configuration) is `dsl`. */
+  const configOf = (shape: "single" | "multi", team: string, dsl: string, interfaceOutput?: string): string =>
+    shape === "single"
+      ? `dsl: ${dsl}\n`
+      : `teams:\n  ${team}:\n    dsl: ${dsl}\n${interfaceOutput ? `    interface_output: ${interfaceOutput}\n` : ""}`;
+
+  beforeAll(() => {
+    mkdirSync(dir, { recursive: true });
+    // provider: a team interface whose file (team-interface.yaml of the configuration's directory) is stale.
+    writeFileSync(join(dir, "provider.yaml"), `extends: ${minimalYaml}\nteam_interface:\n  version: 1\n  exposes:\n    artifacts:\n      - codebase\n`);
+    writeFileSync(join(dir, "team-interface.yaml"), "version: 1\nstale: true\n");
+    // consumer: an import whose interface file does not exist.
+    writeFileSync(join(dir, "consumer.yaml"), `extends: ${minimalYaml}\nimports:\n  provider:\n    interface: ./provider-interface.yaml\n    version: ">=1"\n`);
+    for (const shape of ["single", "multi"] as const) {
+      writeFileSync(join(dir, `provider-${shape}.config.yaml`), configOf(shape, "provider", "./provider.yaml", "./team-interface.yaml"));
+      writeFileSync(join(dir, `consumer-${shape}.config.yaml`), configOf(shape, "consumer", "./consumer.yaml"));
+      writeFileSync(join(dir, `invalid-${shape}.config.yaml`), configOf(shape, "invalid", join(fixturesDir, "invalid/wrong-version.yaml")));
+    }
+  });
+
+  afterAll(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  for (const shape of ["single", "multi"] as const) {
+    it(`check reports the drift of the team interface file (${shape})`, async () => {
+      const { exitCode, stderr } = await run(["check", "--config", join(dir, `provider-${shape}.config.yaml`)]);
+      expect(stderr).toMatch(/Drift detected.* in team-interface\.yaml/);
+      expect(exitCode).toBe(1);
+    });
+
+    it(`check reports an import whose interface file does not exist (${shape})`, async () => {
+      const { exitCode, stderr } = await run(["check", "--config", join(dir, `consumer-${shape}.config.yaml`)]);
+      expect(stderr).toContain(`imports "provider" but interface file not found: ${join(dir, "provider-interface.yaml")}`);
+      expect(exitCode).toBe(1);
+    });
+
+    it(`navigation-index writes the issues of a DSL that fails the checks, and no other error (${shape})`, async () => {
+      const { exitCode, stderr } = await run(["navigation-index", "--config", join(dir, `invalid-${shape}.config.yaml`)]);
+      expect(stderr).toContain("Schema validation failed:\n  version:");
+      expect(stderr).not.toContain("Error:");
+      expect(exitCode).toBe(1);
+    });
+  }
 });
 
 describe("error handling", () => {

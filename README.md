@@ -1070,7 +1070,7 @@ The `check` command detects drift between the declared `team_interface` and the 
 agent-contracts check -c agent-contracts.config.yaml
 ````
 
-If a `team-interface.yaml` exists and differs from what would be regenerated, the check reports drift.
+If a `team-interface.yaml` exists and differs from what would be regenerated, the check reports drift. For a team of a multi-team configuration, the file checked is the one its `interface_output` names (else `team-interface.yaml` in the configuration's directory).
 
 For managing multiple teams from a single configuration file (shared bindings, vars, and `--team` filtering), see [Multi-team configuration](#multi-team-configuration).
 
