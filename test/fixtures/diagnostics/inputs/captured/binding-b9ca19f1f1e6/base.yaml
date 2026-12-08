@@ -1,0 +1,7 @@
+software: observ
+version: 1
+reporting:
+  commands:
+    emit: 'observ emit {{id}}'
+  fail_open: true
+  timeout_ms: 5000

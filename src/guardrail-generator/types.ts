@@ -9,7 +9,7 @@ import type {
   Task,
   Check,
   Workflow,
-} from "../schema/index.js";
+} from "../types.js";
 
 export interface ResolvedCheck {
   guardrail_id: string;

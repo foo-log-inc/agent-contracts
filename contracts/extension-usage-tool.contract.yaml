@@ -1,0 +1,12 @@
+id: agent.extension-usage-tool
+version: 1.0.0
+typeName: ToolExtensionUsage
+authority: An extension member (`x-*`) of a tool of a DSL document.
+extends: agent.extension-usage@1.0.0
+behaviors:
+  nodeType:
+    kind: operation
+    modifiers: [override]
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "tool"; }

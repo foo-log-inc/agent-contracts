@@ -1,0 +1,9 @@
+version: 1
+system:
+  id: s
+  name: S
+tools:
+  t1:
+    kind: cli
+    cli_contract: cli.yaml
+    component_contract: c.yaml

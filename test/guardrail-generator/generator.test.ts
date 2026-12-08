@@ -2,14 +2,10 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { LoadedBinding } from "../../src/config/binding-loader.js";
-import type { ResolvedConfig } from "../../src/config/types.js";
+import type { LoadedBinding, ResolvedConfig } from "../../src/ssot/config.js";
 import { generateGuardrails } from "../../src/guardrail-generator/generator.js";
-import {
-  DslSchema,
-  type Dsl,
-  type SoftwareBinding,
-} from "../../src/schema/index.js";
+import { type Dsl, type SoftwareBinding } from "../../src/types.js";
+import { dslOf } from "../support/dsl.js";
 
 const createdDirs: string[] = [];
 
@@ -53,7 +49,7 @@ function minimalDsl(overrides: Partial<Record<string, unknown>> = {}): Dsl {
     },
     ...overrides,
   };
-  return DslSchema.parse(raw);
+  return dslOf(raw);
 }
 
 function baseResolvedConfig(

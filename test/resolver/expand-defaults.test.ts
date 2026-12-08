@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { expandDefaults } from "../../src/resolver/expand-defaults.js";
+import { expandDefaults } from "../../src/ssot/index.js";
 
 describe("expandDefaults", () => {
-  it("fills Zod default arrays on a minimal DSL", () => {
+  it("fills Zod default arrays on a minimal DSL", async () => {
     const data: Record<string, unknown> = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
     };
-    const expanded = expandDefaults(data);
+    const expanded = await expandDefaults(data);
     expect(expanded["agents"]).toEqual({});
     expect(expanded["tasks"]).toEqual({});
     expect(expanded["artifacts"]).toEqual({});
@@ -20,7 +20,7 @@ describe("expandDefaults", () => {
     expect(expanded["guardrail_policies"]).toEqual({});
   });
 
-  it("fills nested default arrays in agents", () => {
+  it("fills nested default arrays in agents", async () => {
     const data: Record<string, unknown> = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
@@ -28,7 +28,7 @@ describe("expandDefaults", () => {
         a1: { role_name: "R", purpose: "P" },
       },
     };
-    const expanded = expandDefaults(data);
+    const expanded = await expandDefaults(data);
     const agent = (expanded["agents"] as Record<string, Record<string, unknown>>)["a1"];
     expect(agent["can_read_artifacts"]).toEqual([]);
     expect(agent["can_write_artifacts"]).toEqual([]);
@@ -37,7 +37,7 @@ describe("expandDefaults", () => {
     expect(agent["can_return_handoffs"]).toEqual([]);
   });
 
-  it("fills workflow entry_conditions and external_participants defaults", () => {
+  it("fills workflow entry_conditions and external_participants defaults", async () => {
     const data: Record<string, unknown> = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -47,13 +47,13 @@ describe("expandDefaults", () => {
         },
       },
     };
-    const expanded = expandDefaults(data);
+    const expanded = await expandDefaults(data);
     const wf = (expanded["workflow"] as Record<string, Record<string, unknown>>)["impl"];
     expect(wf["entry_conditions"]).toEqual([]);
     expect(wf["external_participants"]).toEqual([]);
   });
 
-  it("preserves existing values and does not overwrite them", () => {
+  it("preserves existing values and does not overwrite them", async () => {
     const data: Record<string, unknown> = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
@@ -61,14 +61,14 @@ describe("expandDefaults", () => {
         a1: { role_name: "R", purpose: "P", can_read_artifacts: ["art1"] },
       },
     };
-    const expanded = expandDefaults(data);
+    const expanded = await expandDefaults(data);
     const agent = (expanded["agents"] as Record<string, Record<string, unknown>>)["a1"];
     expect(agent["can_read_artifacts"]).toEqual(["art1"]);
   });
 
-  it("returns original data when schema parsing fails", () => {
+  it("returns original data when schema parsing fails", async () => {
     const badData = { invalid: true } as unknown as Record<string, unknown>;
-    const result = expandDefaults(badData);
+    const result = await expandDefaults(badData);
     expect(result).toEqual(badData);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { isMultiTeamConfig, getTeamEntries } from "../../src/cli/multi-team.js";
-import type { ResolvedConfig, ResolvedTeamConfig } from "../../src/config/types.js";
+import type { ResolvedConfig, ResolvedTeamConfig } from "../../src/ssot/config.js";
 
 function makeConfig(teams?: Record<string, ResolvedTeamConfig>): ResolvedConfig {
   return {

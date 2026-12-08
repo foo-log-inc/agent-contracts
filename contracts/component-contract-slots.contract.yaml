@@ -1,0 +1,22 @@
+id: agent.component-contract-slots
+version: 1.0.0
+typeName: ComponentContractSlots
+authority: The artifact slots of the component contract that a tool names (component_contract), of the file and of each of its operations. The other members of the file are not read. A file whose slots are not of this shape is not read (as a file that does not exist).
+schema:
+  type: object
+  properties:
+    artifact_slots: { $ref: "#/$defs/ArtifactSlots" }
+    operations:
+      type: object
+      additionalProperties:
+        type: object
+        properties:
+          artifact_slots: { $ref: "#/$defs/ArtifactSlots" }
+  $defs:
+    # A slot is the name of an artifact (read and write) or an object with its direction.
+    ArtifactSlots:
+      type: object
+      additionalProperties:
+        if: { type: object }
+        then: { required: [direction], properties: { direction: { enum: [read, write, readwrite] } } }
+        else: { type: string }

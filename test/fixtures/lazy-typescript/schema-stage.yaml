@@ -1,0 +1,25 @@
+# A document whose structural faults the invariants and the Relations of the Contracts report (stage schema): a tool that
+# names both contracts, an extension out of its scope, one that breaks its schema, one that is not declared, and a
+# required extension that is missing.
+version: 1
+system:
+  id: s
+  name: S
+  default_workflow_order: [w]
+extensions:
+  x-tool-only: { type: string, scope: [tool] }
+  x-label: { type: string, schema: { type: string, minLength: 3 } }
+  x-needed: { type: string, required: true, scope: [artifact] }
+agents:
+  a:
+    role_name: A
+    purpose: p
+    x-tool-only: misplaced
+    x-label: ab
+    x-unknown: 1
+tools:
+  t:
+    cli_contract: cli.yaml
+    component_contract: component.yaml
+artifacts:
+  art: { type: code }

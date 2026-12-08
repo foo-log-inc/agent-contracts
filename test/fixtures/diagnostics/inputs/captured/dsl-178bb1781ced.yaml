@@ -1,0 +1,14 @@
+version: 1
+system:
+  id: s
+  name: S
+agents:
+  reviewer:
+    role_name: R
+    purpose: P
+    audit_checklist:
+      - a
+      - b
+tasks:
+  t1:
+    description: d

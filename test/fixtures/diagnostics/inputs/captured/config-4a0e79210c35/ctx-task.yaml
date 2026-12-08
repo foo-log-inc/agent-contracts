@@ -1,0 +1,5 @@
+dsl: ./a.yaml
+renders:
+  - template: ./t.hbs
+    context: task
+    output: ./out/{task.id}.md

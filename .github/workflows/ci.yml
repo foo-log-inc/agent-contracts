@@ -9,13 +9,13 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - name: Install
         run: npm ci --legacy-peer-deps --ignore-scripts
@@ -40,7 +40,53 @@ jobs:
         run: npx cli-contracts version-sync --check
       - name: Build
         run: npm run build
-      - name: Test
-        run: npm run test:ci
+      - name: Generated files match the committed files
+        # `npm run build` runs every generator (the CLI program and docs/cli-reference.md of cli-contract.yaml,
+        # the embedded assets, the compiled Behaviors, the types and schemas/dsl.schema.json): a file it changes
+        # or adds is a generated file that differs from the committed one.
+        run: |
+          git diff --exit-code
+          status="$(git status --porcelain)"
+          if [ -n "$status" ]; then
+            echo "$status"
+            exit 1
+          fi
       - name: Verify package contents
         run: npm pack --dry-run
+
+  test:
+    # The test files are split into shards that run in parallel (vitest --shard): every file runs in exactly
+    # one shard. A shard bundles dist/ (tsup), which the tests read, and runs none of the generators of
+    # `npm run build`: the tests that compare a committed generated file with what its generator writes then
+    # compare the committed file (the checks job runs the generators).
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --legacy-peer-deps --ignore-scripts
+      - name: Bundle dist (no generators)
+        run: npx tsup
+      - name: Test (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
+        run: npm run test:ci -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+  ci:
+    # The required status check of main: it passes only when the checks and every test shard passed.
+    if: always()
+    needs: [checks, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: The checks and every test shard passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "checks: $CHECKS, test: $TEST"
+          test "$CHECKS" = success && test "$TEST" = success

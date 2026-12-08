@@ -18,7 +18,7 @@
 agent-contracts の実装を読むと、ガードレイルは **4 つの関心事**に分離されている。これが
 artifact にも適用すべきテンプレート。
 
-### 1.1 抽象宣言（DSL・汎用）— `src/schema/guardrail.ts`
+### 1.1 抽象宣言（DSL・汎用）— `contracts/guardrail.contract.yaml`
 
 ```ts
 GuardrailSchema = {
@@ -39,7 +39,7 @@ GuardrailPolicyRule = { guardrail: string; severity; action; allow_override; ...
 
 「どの guardrail を どの severity/action で強制するか」の決定。これも抽象。
 
-### 1.3 具象 binding（プロジェクト固有）— `src/schema/binding.ts` `SoftwareBinding`
+### 1.3 具象 binding（プロジェクト固有）— `contracts/binding.contract.yaml` `SoftwareBinding`
 
 ```ts
 SoftwareBinding = {
@@ -68,7 +68,7 @@ resolveBindingTargetPath(target, config.paths, software):
   target.replace("{var}", config.paths[var])    // 具象パスは config.paths から注入
 ```
 
-`SoftwareBinding` は `extends`（パッケージ / 相対パス）で合成可能（`binding-loader.ts`）。
+`SoftwareBinding` は `extends`（パッケージ / 相対パス）で合成可能（ssot-contracts の合成。`contracts/ssot.config.yaml` の agent.binding の `compose`、読み込みは `src/ssot/config.ts` の `loadBindings`）。
 
 ### 1.5 抽出される原則
 
@@ -90,11 +90,11 @@ agent / tool / guardrail は **既に artifact を抽象 ID で参照してい�
 
 | 参照元 | フィールド | 値 | 所在 |
 |--------|-----------|----|----|
-| Agent | `own_artifacts` / `can_read_artifacts` / `can_write_artifacts` | artifact ID 配列 | `schema/agent.ts` |
-| Tool | `input_artifacts` / `output_artifacts` / `artifact_bindings` | artifact ID（と slot→ID） | `schema/tool.ts` |
-| Guardrail | `scope.artifacts` | artifact ID 配列 | `schema/guardrail.ts` |
+| Agent | `own_artifacts` / `can_read_artifacts` / `can_write_artifacts` | artifact ID 配列 | `contracts/agent.contract.yaml` |
+| Tool | `input_artifacts` / `output_artifacts` / `artifact_bindings` | artifact ID（と slot→ID） | `contracts/tool.contract.yaml` |
+| Guardrail | `scope.artifacts` | artifact ID 配列 | `contracts/guardrail.contract.yaml` |
 
-**ところが artifact の定義そのものが具象を含んでいる** — `schema/artifact.ts`:
+**ところが artifact の定義そのものが具象を含んでいる** — `contracts/artifact.contract.yaml`:
 
 ```ts
 ArtifactSchema = {

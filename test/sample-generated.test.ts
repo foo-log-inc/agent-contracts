@@ -30,7 +30,7 @@ describe("sample: committed generated files match the generator", () => {
     });
     const stdout = vi.spyOn(process.stdout, "write").mockReturnValue(true);
     try {
-      await createProgram(handlers, "0.0.0").parseAsync([
+      await createProgram(handlers, "0.0.0").parse([
         "node", "agent-contracts", "generate", "guardrails",
         "-c", join(work, "sample", "agent-contracts.config.yaml"),
       ]);
@@ -56,7 +56,7 @@ describe("sample: generating again does not change the generated files", () => {
       cpSync(SAMPLE, join(work, "sample"), { recursive: true });
       const stdout = vi.spyOn(process.stdout, "write").mockReturnValue(true);
       try {
-        await createProgram(handlers, "0.0.0").parseAsync([
+        await createProgram(handlers, "0.0.0").parse([
           "node", "agent-contracts", "generate", "guardrails",
           "-c", join(work, "sample", "agent-contracts.config.yaml"),
         ]);

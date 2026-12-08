@@ -1,0 +1,6 @@
+dsl: ./a.yaml
+renders:
+  - template: ./t.hbs
+    context: system
+    output: ./out.md
+    include: [x]

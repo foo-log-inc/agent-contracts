@@ -1,0 +1,372 @@
+id: agent.workflow
+version: 1.0.0
+typeName: Workflow
+authority: An entity of the workflow section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [steps]
+  properties:
+    description: { type: string }
+    entry_conditions: { type: array, items: { type: string }, default: [] }
+    trigger: { type: string }
+    steps: { type: array, items: { x-ssot-type: agent.workflow-step-types } }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
+    external_participants:
+      type: array
+      default: []
+      items:
+        type: object
+        required: [id, kind, label]
+        properties:
+          id: { type: string }
+          kind: { enum: [actor, participant] }
+          label: { type: string }
+          description: { type: string }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  registered: { target: agent.workflow-ref, via: "", key: true, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The elements of the document that the context and the diagrams of the workflow read (promptContext, phaseOperations, sequenceDiagram): the tasks with the tools and the artifacts of their steps and the steps themselves, the tools with the categories of their commands.
+  allTasks: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [stepReferences, diagramSteps] }
+  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [commandCategories] }
+  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allValidations: { target: agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  # The steps of the workflow, in their order, with what its context reads of each.
+  steps: { source: agent.workflow-step, relation: workflow, with: [contextReferences, branchList] }
+behaviors:
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the workflow - the workflow and the tasks of the document that it runs or whose steps name them (each with its ID); the agents (those of the tasks, then those of the steps), their tools and those of the steps of the tasks, the artifacts of the tasks and of the agents, and the validations of the steps and of the tasks, each once in that order and only when defined; and the document. A map of IDs holds the values of the document.
+    output:
+      /workflow: { instance: agent.workflow, add: { id: "{id}" } }
+      /relatedAgents: { entries: true }
+      /relatedAgents/*/value: { instance: agent.agent }
+      /relatedTasks/*: { instance: agent.task, add: { id: "{id}" } }
+      /relatedTools: { entries: true }
+      /relatedTools/*/value: { instance: agent.tool }
+      /relatedArtifacts: { entries: true }
+      /relatedArtifacts/*/value: { instance: agent.artifact }
+      /relatedValidations: { entries: true }
+      /relatedValidations/*/value: { instance: agent.validation }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, steps: WorkflowStepBase$contextReferences$branchList[], allTasks: Task$stepReferences$diagramSteps[], allAgents: Agent[], allTools: Tool$commandCategories[], allArtifacts: Artifact[], allValidations: Validation[]): { workflow: string; relatedAgents: { key: string; value: string }[]; relatedTasks: string[]; relatedTools: { key: string; value: string }[]; relatedArtifacts: { key: string; value: string }[]; relatedValidations: { key: string; value: string }[]; dsl: string } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const related: string[] = this.relatedTaskIds(self, steps, allTasks);
+        const tasks: Task$stepReferences$diagramSteps[] = allTasks.filter((t) => related.includes(t["x-ssot-id"] ?? ""));
+        const agentIds: string[] = [...tasks.map((t) => [t.target_agent, ...(t.allowed_from_agents ?? [])]).flat(), ...steps.map((s) => s.contextReferences.agents).flat()]
+          .reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const agents: Agent[] = agentIds.map((a) => allAgents.filter((d) => (d["x-ssot-id"] ?? "") === a)).flat();
+        const toolIds: string[] = [...agents.map((a) => a.can_execute_tools ?? []).flat(), ...tasks.map((t) => t.stepReferences.tools).flat()]
+          .reduce<string[]>((acc, t) => (acc.includes(t) ? acc : [...acc, t]), [] as string[]);
+        const artifactIds: string[] = [
+          ...tasks.map((t) => [...t.input_artifacts, ...t.stepReferences.artifacts]).flat(),
+          ...agents.map((a) => [...(a.can_read_artifacts ?? []), ...(a.can_write_artifacts ?? [])]).flat(),
+        ].reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const validationIds: string[] = [...steps.map((s) => s.contextReferences.validations).flat(), ...tasks.map((t) => t.validations ?? []).flat()]
+          .reduce<string[]>((acc, v) => (acc.includes(v) ? acc : [...acc, v]), [] as string[]);
+        const tools: string[] = allTools.map((t) => t["x-ssot-id"] ?? "");
+        const artifacts: string[] = allArtifacts.map((a) => a["x-ssot-id"] ?? "");
+        const validations: string[] = allValidations.map((v) => v["x-ssot-id"] ?? "");
+        return {
+          workflow: id,
+          relatedAgents: agents.map((a) => ({ key: a["x-ssot-id"] ?? "", value: a["x-ssot-id"] ?? "" })),
+          relatedTasks: tasks.map((t) => t["x-ssot-id"] ?? ""),
+          relatedTools: toolIds.filter((t) => tools.includes(t)).map((t) => ({ key: t, value: t })),
+          relatedArtifacts: artifactIds.filter((a) => artifacts.includes(a)).map((a) => ({ key: a, value: a })),
+          relatedValidations: validationIds.filter((v) => validations.includes(v)).map((v) => ({ key: v, value: v })),
+          dsl: "",
+        };
+      }
+  relatedTaskIds:
+    kind: operation
+    description: The IDs of the tasks of the document that the workflow runs (their `workflow`) or whose steps name them (contextReferences of agent.workflow-step), in the order of the document - the tasks of the context of the workflow and of its sequence diagram.
+    source: |
+      @behavior static relatedTaskIds(self: Self, steps: WorkflowStepBase$contextReferences$branchList[], allTasks: Task$stepReferences$diagramSteps[]): string[] {
+        const id: string = self["x-ssot-id"] ?? "";
+        const named: string[] = steps.map((s) => s.contextReferences.tasks).flat();
+        const ids: string[] = allTasks.filter((t) => t.workflow === id || named.includes(t["x-ssot-id"] ?? "")).map((t) => t["x-ssot-id"] ?? "");
+        return ids;
+      }
+  sequenceDiagram:
+    kind: operation
+    description: >-
+      The Mermaid sequence diagram of the workflow (the helper sequenceDiagram). The participants are its external participants, then the agents (read-only ones in
+      the box Audit), the tools and the artifacts of the document that its steps involve, in the order they first appear, each with a unique alias. A step of a
+      task names one of the tasks of the workflow (relatedTaskIds). The steps follow in their order, consecutive steps of one group in a par block; the agent of the
+      last delegate or handoff step runs the gate, validation and decision steps that follow it.
+    source: |
+      @behavior static sequenceDiagram(self: Self, steps: WorkflowStepBase$contextReferences$branchList[], allTasks: Task$stepReferences$diagramSteps[], allAgents: Agent[], allTools: Tool$commandCategories[], allArtifacts: Artifact[], allValidations: Validation[]): string {
+        const id: string = self["x-ssot-id"] ?? "";
+        const related: string[] = this.relatedTaskIds(self, steps, allTasks);
+        const tasks: Task$stepReferences$diagramSteps[] = allTasks.filter((t) => related.includes(t["x-ssot-id"] ?? ""));
+        const externals: { id: string; kind: string; label: string }[] = (self.external_participants ?? []).map((e) => ({ id: e.id, kind: e.kind, label: e.label }));
+        // Each step with the agent of the last delegate or handoff step before it, and its segment: consecutive steps of one group share one.
+        const walked: { last: string; seg: Int; group: string; views: { type: string; from: string; task: string; group: string; gate: string; handoff: string; validation: string; retry: boolean; condition: string; fix: string; revalidate: string; branches: { key: string; values: string[] }[]; last: string; seg: Int }[] } = steps.reduce<{ last: string; seg: Int; group: string; views: { type: string; from: string; task: string; group: string; gate: string; handoff: string; validation: string; retry: boolean; condition: string; fix: string; revalidate: string; branches: { key: string; values: string[] }[]; last: string; seg: Int }[] }>(
+          (acc, s) => ({
+            last: s.type === "delegate" || (s.type === "handoff" && (s.from_agent ?? "") !== "") ? (s.from_agent ?? "") : acc.last,
+            seg: (s.group ?? "") !== "" && acc.group === (s.group ?? "") ? acc.seg : ((acc.seg + 1) as Int),
+            group: s.group ?? "",
+            views: [
+              ...acc.views,
+              {
+                type: s.type,
+                from: s.from_agent ?? "",
+                task: s.task ?? "",
+                group: s.group ?? "",
+                gate: s.gate_kind ?? "",
+                handoff: s.handoff_kind ?? "",
+                validation: s.validation ?? "",
+                retry: s.retry !== null,
+                condition: s.retry?.condition ?? "",
+                fix: s.retry?.fix_task ?? "",
+                revalidate: s.retry?.revalidate_task ?? "",
+                branches: s.branchList,
+                last: acc.last,
+                seg: (s.group ?? "") !== "" && acc.group === (s.group ?? "") ? acc.seg : ((acc.seg + 1) as Int),
+              },
+            ],
+          }),
+          { last: "", seg: 0 as Int, group: "", views: [] as { type: string; from: string; task: string; group: string; gate: string; handoff: string; validation: string; retry: boolean; condition: string; fix: string; revalidate: string; branches: { key: string; values: string[] }[]; last: string; seg: Int }[] },
+        );
+        // What the steps involve, in their order: the agent of a delegate (or handoff) step, the agent, the tools and the artifacts of its task and of the fix task
+        // of its retry, the agent of the revalidate task, and the executor and the target artifact of a validation step.
+        const refs: { kind: string; id: string }[] = walked.views
+          .map((v) => [
+            ...(v.type === "delegate" || (v.type === "handoff" && v.from !== "") ? [{ kind: "agent", id: v.from }] : []),
+            ...[...(v.type === "delegate" || (v.type === "handoff" && v.task !== "") ? [v.task] : []), ...((v.type === "delegate" || v.type === "handoff") && v.retry ? [v.fix] : [])]
+              .map((tid) => tasks.filter((t) => (t["x-ssot-id"] ?? "") === tid).map((t) => [
+                { kind: "agent", id: t.target_agent },
+                ...t.diagramSteps.map((e) => [...(e.tool === "" ? [] : [{ kind: "tool", id: e.tool }]), ...(e.produces === "" ? [] : [{ kind: "artifact", id: e.produces }]), ...(e.reads === "" ? [] : [{ kind: "artifact", id: e.reads }])]).flat(),
+              ]).flat())
+              .flat(),
+            ...tasks.filter((t) => (v.type === "delegate" || v.type === "handoff") && v.retry && v.revalidate !== "" && (t["x-ssot-id"] ?? "") === v.revalidate).map((t) => ({ kind: "agent", id: t.target_agent })),
+            ...allValidations
+              .filter((d) => v.type === "validation" && (d["x-ssot-id"] ?? "") === v.validation)
+              .map((d) => [
+                ...(d.executor_type === "agent" && (d.executor ?? "") !== "" ? [{ kind: "agent", id: d.executor ?? "" }] : (d.executor ?? "") !== "" ? [{ kind: "tool", id: d.executor ?? "" }] : []),
+                { kind: "artifact", id: d.target_artifact },
+              ])
+              .flat(),
+          ])
+          .flat();
+        const agentIds: string[] = refs.filter((r) => r.kind === "agent").map((r) => r.id).reduce<string[]>((acc, x) => (acc.includes(x) ? acc : [...acc, x]), [] as string[]);
+        const toolIds: string[] = refs.filter((r) => r.kind === "tool").map((r) => r.id).reduce<string[]>((acc, x) => (acc.includes(x) ? acc : [...acc, x]), [] as string[]);
+        const artifactIds: string[] = refs.filter((r) => r.kind === "artifact").map((r) => r.id).reduce<string[]>((acc, x) => (acc.includes(x) ? acc : [...acc, x]), [] as string[]);
+        const readOnly: string[] = allAgents.filter((a) => a.mode === "read-only").map((a) => a["x-ssot-id"] ?? "");
+        // The alias of an agent: the first 4 characters of its role name, or the initials of its words (split at runs of white space).
+        const split: { id: string; role: string; parts: { words: string[]; cur: string; ws: boolean } }[] = allAgents.map((a) => ({
+          id: a["x-ssot-id"] ?? "",
+          role: a.role_name,
+          parts: [...a.role_name].reduce<{ words: string[]; cur: string; ws: boolean }>(
+            (acc, c) => (/^\s$/.test(c) ? (acc.ws ? acc : { words: [...acc.words, acc.cur], cur: "", ws: true }) : { words: acc.words, cur: acc.cur + c, ws: false }),
+            { words: [] as string[], cur: "", ws: false },
+          ),
+        }));
+        const named: { id: string; role: string; preferred: string }[] = split.map((a) => ({
+          id: a.id,
+          role: a.role,
+          preferred: [...(a.parts.words.length === 0 ? a.parts.cur.slice(0, 4) : [...a.parts.words, a.parts.cur].reduce<string>((acc, w) => acc + w.slice(0, 1), ""))].map((c) => (/^[a-zA-Z0-9_]$/.test(c) ? c : "_")).join(""),
+        }));
+        const candidates: { id: string; preferred: string; label: string; group: string }[] = [
+          ...externals.map((e) => ({ id: e.id, preferred: [...e.id].map((c) => (/^[a-zA-Z0-9_]$/.test(c) ? c : "_")).join(""), label: e.label, group: "external" })),
+          ...agentIds.filter((a) => !readOnly.includes(a)).map((a) => named.filter((n) => n.id === a).map((n) => ({ id: a, preferred: n.preferred, label: n.role, group: "agents" }))).flat(),
+          ...agentIds.filter((a) => readOnly.includes(a)).map((a) => named.filter((n) => n.id === a).map((n) => ({ id: a, preferred: n.preferred, label: n.role, group: "audit" }))).flat(),
+          ...toolIds.filter((t) => allTools.some((x) => (x["x-ssot-id"] ?? "") === t)).map((t) => ({ id: t, preferred: [...t].map((c) => (/^[a-zA-Z0-9_]$/.test(c) ? c : "_")).join(""), label: t, group: "toolchain" })),
+          ...artifactIds.filter((r) => allArtifacts.some((x) => (x["x-ssot-id"] ?? "") === r)).map((r) => ({ id: r, preferred: [...r].map((c) => (/^[a-zA-Z0-9_]$/.test(c) ? c : "_")).join(""), label: r, group: "artifacts" })),
+        ];
+        // Each alias is the preferred one, or the first of it followed by 2, 3, … that no earlier participant has.
+        const participants: { id: string; alias: string; label: string; group: string }[] = candidates.reduce<{ id: string; alias: string; label: string; group: string }[]>(
+          (acc, c) => [
+            ...acc,
+            {
+              id: c.id,
+              alias: [c.preferred, ...acc.reduce<string[]>((xs, x) => [...xs, c.preferred + String((xs.length + 2) as Int)], [] as string[])].filter((a) => !acc.some((x) => x.alias === a))[0] ?? c.preferred,
+              label: c.label,
+              group: c.group,
+            },
+          ],
+          [] as { id: string; alias: string; label: string; group: string }[],
+        );
+        // The alias of an ID: that of the first participant with it, else the ID with the characters other than letters, digits and _ replaced by _.
+        const aliases: { id: string; alias: string }[] = [
+          ...participants.map((p) => ({ id: p.id, alias: p.alias })),
+          ...refs.map((r) => ({ id: r.id, alias: [...r.id].map((c) => (/^[a-zA-Z0-9_]$/.test(c) ? c : "_")).join("") })),
+        ];
+        // The lines of the execution steps of each task, without the indentation: the agent of the task reads, writes, uses a tool or acts by itself.
+        const taskLines: { id: string; target: string; result: string; lines: string[] }[] = tasks.map((t) => ({
+          id: t["x-ssot-id"] ?? "",
+          target: aliases.filter((a) => a.id === t.target_agent)[0]?.alias ?? "",
+          result: t.result_handoff,
+          lines: t.diagramSteps
+            .map((e) => [
+              ...(e.reads === "" ? [] : [(aliases.filter((a) => a.id === t.target_agent)[0]?.alias ?? "") + "->>" + (aliases.filter((a) => a.id === e.reads)[0]?.alias ?? "") + ": [R] " + e.action]),
+              ...(e.produces === "" ? [] : [(aliases.filter((a) => a.id === t.target_agent)[0]?.alias ?? "") + "->>" + (aliases.filter((a) => a.id === e.produces)[0]?.alias ?? "") + ": [W] " + e.action]),
+              ...(e.tool === "" ? [] : [(aliases.filter((a) => a.id === t.target_agent)[0]?.alias ?? "") + "->>" + (aliases.filter((a) => a.id === e.tool)[0]?.alias ?? "") + ": " + e.action]),
+              ...(e.reads === "" && e.produces === "" && e.tool === "" ? [(aliases.filter((a) => a.id === t.target_agent)[0]?.alias ?? "") + "->>" + (aliases.filter((a) => a.id === t.target_agent)[0]?.alias ?? "") + ": " + e.action] : []),
+            ])
+            .flat(),
+        }));
+        const validationViews: { id: string; executor: string; target: string; artifact: string }[] = allValidations
+          .filter((d) => (d.executor ?? "") !== "")
+          .map((d) => ({ id: d["x-ssot-id"] ?? "", executor: aliases.filter((a) => a.id === (d.executor ?? ""))[0]?.alias ?? "", target: d.target_artifact, artifact: aliases.filter((a) => a.id === d.target_artifact)[0]?.alias ?? "" }));
+        // Each step with its indentation (a step of a par block is indented once more) and the aliases of its agent and of the agent before it.
+        const prepared: { v: { type: string; from: string; task: string; group: string; gate: string; handoff: string; validation: string; retry: boolean; condition: string; fix: string; revalidate: string; branches: { key: string; values: string[] }[]; last: string; seg: Int }; par: boolean; ind: string; inner: string; from: string; last: string }[] = walked.views.map((v) => ({
+          v: v,
+          par: v.group !== "" && walked.views.filter((w) => w.seg === v.seg).length > 1,
+          ind: v.group !== "" && walked.views.filter((w) => w.seg === v.seg).length > 1 ? "        " : "    ",
+          inner: v.group !== "" && walked.views.filter((w) => w.seg === v.seg).length > 1 ? "            " : "        ",
+          from: aliases.filter((a) => v.from !== "" && a.id === v.from)[0]?.alias ?? "",
+          last: aliases.filter((a) => v.last !== "" && a.id === v.last)[0]?.alias ?? "",
+        }));
+        // The lines of the task of a delegate or handoff step (the agent of a handoff step, when it has one, delegates to it), and of the retry of the step.
+        const parts: { p: { v: { type: string; from: string; task: string; group: string; gate: string; handoff: string; validation: string; retry: boolean; condition: string; fix: string; revalidate: string; branches: { key: string; values: string[] }[]; last: string; seg: Int }; par: boolean; ind: string; inner: string; from: string; last: string }; delegated: string[]; retry: string[] }[] = prepared.map((p) => ({
+          p: p,
+          delegated: taskLines.filter((t) => t.id === p.v.task).map((t) => [...(p.from === "" && p.v.type === "handoff" ? [] : [p.ind + p.from + "->>" + t.target + ": delegate " + p.v.task]), ...t.lines.map((l) => p.ind + l), ...(p.from === "" && p.v.type === "handoff" ? [] : [p.ind + t.target + "-->>" + p.from + ": " + t.result])]).flat(),
+          retry: [
+            ...((p.v.type === "delegate" || p.v.type === "handoff") && p.v.retry ? [p.ind + "opt " + p.v.condition] : []),
+            ...taskLines.filter((t) => (p.v.type === "delegate" || p.v.type === "handoff") && p.v.retry && t.id === p.v.fix).map((t) => [...(p.from === "" ? [] : [p.inner + p.from + "->>" + t.target + ": fix " + p.v.fix]), ...t.lines.map((l) => p.inner + l), ...(p.from === "" ? [] : [p.inner + t.target + "-->>" + p.from + ": " + t.result])]).flat(),
+            ...taskLines.filter((t) => (p.v.type === "delegate" || p.v.type === "handoff") && p.v.retry && p.v.revalidate !== "" && p.from !== "" && t.id === p.v.revalidate).map((t) => [p.inner + p.from + "->>" + t.target + ": revalidate " + p.v.revalidate, p.inner + t.target + "-->>" + p.from + ": " + t.result]).flat(),
+            ...((p.v.type === "delegate" || p.v.type === "handoff") && p.v.retry ? [p.ind + "end"] : []),
+          ],
+        }));
+        const stepLines: { seg: Int; group: string; par: boolean; lines: string[] }[] = parts.map((q) => ({
+          seg: q.p.v.seg,
+          group: q.p.v.group,
+          par: q.p.par,
+          lines: [
+            ...(q.p.v.type === "delegate" ? q.delegated : []),
+            ...(q.p.v.type === "handoff" ? (q.p.v.task === "" ? (q.p.from === "" ? [] : [q.p.ind + q.p.from + "->>" + q.p.from + ": " + q.p.v.handoff]) : q.delegated) : []),
+            ...q.retry,
+            ...(q.p.v.type === "gate" && q.p.last !== "" ? [q.p.ind + q.p.last + "->>" + q.p.last + ": " + q.p.v.gate] : []),
+            ...validationViews
+              .filter((x) => q.p.v.type === "validation" && x.id === q.p.v.validation)
+              .map((x) => [...(q.p.last !== "" && q.p.last !== x.executor ? [q.p.ind + q.p.last + "->>" + x.executor + ": " + q.p.v.validation] : []), q.p.ind + x.executor + "->>" + x.artifact + ": [R] " + x.target, ...(q.p.last !== "" && q.p.last !== x.executor ? [q.p.ind + x.executor + "-->>" + q.p.last + ": results"] : [])])
+              .flat(),
+            ...q.p.v.branches
+              .filter((b) => q.p.v.type === "decision")
+              .reduce<{ first: boolean; out: string[] }>((acc, b) => ({ first: false, out: [...acc.out, q.p.ind + (acc.first ? "alt " : "else ") + b.key, ...(q.p.last === "" ? [] : [q.p.ind + "    Note over " + q.p.last + ": " + b.values.join(", ")])] }), { first: true, out: [] as string[] }).out,
+            ...(q.p.v.type === "decision" && q.p.v.branches.length > 0 ? [q.p.ind + "end"] : []),
+          ],
+        }));
+        // The steps by segment: the steps of a group of two or more in a par block (separated by and), each other step after an empty line.
+        const segments: Int[] = stepLines.map((s) => s.seg).reduce<Int[]>((acc, x) => (acc.includes(x) ? acc : [...acc, x]), [] as Int[]);
+        const body: string[] = segments
+          .map((seg) => [
+            ...(stepLines.filter((s) => s.seg === seg && s.par).length > 0 ? ["", "    par " + (stepLines.filter((s) => s.seg === seg)[0]?.group ?? "")] : []),
+            ...stepLines
+              .filter((s) => s.seg === seg)
+              .reduce<{ first: boolean; out: string[] }>((acc, s) => ({ first: false, out: [...acc.out, ...(s.par ? (acc.first ? [] : ["    and"]) : [""]), ...s.lines] }), { first: true, out: [] as string[] }).out,
+            ...(stepLines.filter((s) => s.seg === seg && s.par).length > 0 ? ["    end"] : []),
+          ])
+          .flat();
+        const boxes: { group: string; label: string; color: string }[] = [
+          { group: "agents", label: "Agents", color: "rgb(200,220,255)" },
+          { group: "audit", label: "Audit", color: "rgb(255,220,220)" },
+          { group: "toolchain", label: "Toolchain", color: "rgb(220,255,220)" },
+          { group: "artifacts", label: "Artifacts", color: "rgb(255,230,210)" },
+        ];
+        // The participants by box: the external ones (an actor or a participant, as the last external participant with the ID says), then the groups of boxes.
+        const participantLines: string[] = [
+          ...(externals.length === 0 ? [] : ["    box rgb(255,245,230) External"]),
+          ...participants.filter((p) => p.group === "external").map((p) => "    " + (externals.filter((e) => e.id === p.id).reduce<string>((acc, e) => e.kind, "") === "actor" ? "actor" : "participant") + " " + p.alias + (p.alias === p.label ? "" : " as " + p.label)),
+          ...(externals.length === 0 ? [] : ["    end"]),
+          ...boxes
+            .map((b) => [
+              ...(participants.filter((p) => p.group === b.group).length === 0 ? [] : ["    box " + b.color + " " + b.label]),
+              ...participants.filter((p) => p.group === b.group).map((p) => "    participant " + p.alias + (p.alias === p.label ? "" : " as " + p.label)),
+              ...(participants.filter((p) => p.group === b.group).length === 0 ? [] : ["    end"]),
+            ])
+            .flat(),
+        ];
+        const color: string = AgentContracts.hashToColor(id, 0.15, 0.95);
+        const description: string = self.description ?? "";
+        const trigger: string = self.trigger ?? "";
+        const firstAlias: string = participants[0]?.alias ?? "";
+        const lastAlias: string = participants.reduce<string>((acc, p) => p.alias, "");
+        const actorAlias: string = aliases.filter((a) => a.id === (externals.filter((e) => e.kind === "actor")[0]?.id ?? ""))[0]?.alias ?? "";
+        const firstAgents: string[] = participants.filter((p) => p.group === "agents" || p.group === "audit").map((p) => p.alias);
+        const lines: string[] = [
+          "sequenceDiagram",
+          ...participantLines,
+          "",
+          "    rect " + color,
+          ...(participants.length === 0 ? [] : ["    Note over " + firstAlias + "," + lastAlias + ": " + (description === "" ? id : id + " — " + description)]),
+          ...(trigger !== "" && externals.some((e) => e.kind === "actor") && firstAgents.length > 0 ? ["    " + actorAlias + "->>" + (firstAgents[0] ?? "") + ": " + trigger] : []),
+          ...body,
+          "",
+          "    end",
+        ];
+        return lines.join("\n");
+      }
+  phaseOperations:
+    kind: operation
+    description: >-
+      What the agents, the artifacts and the tools do in the workflow as a phase of the tables of the phases of the document (the operation overviewFlowchart of
+      agent.dsl), in the order of the steps - a delegate step (or a handoff step with an agent) makes its agent delegate; a delegate or handoff step with a task
+      (of the document) makes the agent of the task execute, and each execution step of the task reads (R) and writes (W) artifacts and uses its tool (the
+      categories of the commands of the tool, or ✓); a validation step (of the document) makes its executor validate (an agent) or verify (a tool), and its target
+      artifact validated (V).
+    source: |
+      @behavior static phaseOperations(self: Self, steps: WorkflowStepBase$contextReferences$branchList[], allTasks: Task$stepReferences$diagramSteps[], allTools: Tool$commandCategories[], allValidations: Validation[]): { kind: string; id: string; op: string }[] {
+        // The members of each step that the operations read, in the order of the steps.
+        const views: { type: string; from: string; task: string; validation: string }[] = steps.reduce<{ type: string; from: string; task: string; validation: string }[]>((acc, s) => [...acc, { type: s.type, from: s.from_agent ?? "", task: s.task ?? "", validation: s.validation ?? "" }], [] as { type: string; from: string; task: string; validation: string }[]);
+        const operations: { kind: string; id: string; op: string }[] = views
+          .map((s) => [
+            ...(s.type === "delegate" || (s.type === "handoff" && s.from !== "") ? [{ kind: "agent", id: s.from, op: "delegate" }] : []),
+            ...allTasks
+              .filter((t) => (s.type === "delegate" || s.type === "handoff") && s.task !== "" && (t["x-ssot-id"] ?? "") === s.task)
+              .map((t) => [
+                { kind: "agent", id: t.target_agent, op: "execute" },
+                ...t.diagramSteps
+                  .map((e) => [
+                    ...(e.reads === "" ? [] : [{ kind: "artifact", id: e.reads, op: "R" }]),
+                    ...(e.produces === "" ? [] : [{ kind: "artifact", id: e.produces, op: "W" }]),
+                    ...(e.tool === ""
+                      ? []
+                      : (allTools.filter((x) => (x["x-ssot-id"] ?? "") === e.tool).map((x) => x.commandCategories).flat().length === 0
+                          ? ["✓"]
+                          : allTools.filter((x) => (x["x-ssot-id"] ?? "") === e.tool).map((x) => x.commandCategories).flat()
+                        ).map((op) => ({ kind: "tool", id: e.tool, op: op }))),
+                  ])
+                  .flat(),
+              ])
+              .flat(),
+            ...allValidations
+              .filter((v) => s.type === "validation" && (v["x-ssot-id"] ?? "") === s.validation)
+              .map((v) => [
+                ...(v.executor_type === "agent" && (v.executor ?? "") !== ""
+                  ? [{ kind: "agent", id: v.executor ?? "", op: "validate" }]
+                  : (v.executor ?? "") !== ""
+                    ? [{ kind: "tool", id: v.executor ?? "", op: "verification" }]
+                    : []),
+                { kind: "artifact", id: v.target_artifact, op: "V" },
+              ])
+              .flat(),
+          ])
+          .flat();
+        return operations;
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "workflow"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+  relations:
+    registered: [{ commands: [validate, lint], path: as-is }]

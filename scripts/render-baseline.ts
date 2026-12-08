@@ -120,7 +120,7 @@ const AUDIT_TYPES = ["render", "dsl", "prompt", "extensions", "all"] as const;
 
 /** Every run, in execution order. */
 const RUNS: Run[] = [
-  // templates: renderFromConfig
+  // templates: the render targets of the configuration (renderTargets)
   { id: "templates-sample", route: "templates", cwd: "sample", commands: [["generate", "templates", "-c", SAMPLE_CONFIG]] },
   { id: "templates-minimal", route: "templates", cwd: "test/fixtures/minimal", commands: [["generate", "templates", "-c", "agent-contracts.config.yaml"]] },
   { id: "templates-with-bindings", route: "templates", cwd: "test/fixtures/with-bindings", commands: [["generate", "templates", "-c", "agent-contracts.config.yaml"]] },
@@ -318,7 +318,7 @@ async function runCli(args: string[]): Promise<void> {
   const { handlers } = await import("../src/cli/handlers.js");
   const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as { version: string };
   const program = createProgram(handlers, pkg.version);
-  await program.parseAsync(["node", "agent-contracts", ...args]);
+  await program.parse(["node", "agent-contracts", ...args]);
   const flushed = (stream: NodeJS.WriteStream): Promise<void> =>
     new Promise((done) => stream.write("", () => done()));
   await flushed(process.stdout);

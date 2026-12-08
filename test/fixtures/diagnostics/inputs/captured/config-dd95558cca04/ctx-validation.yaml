@@ -1,0 +1,5 @@
+dsl: ./a.yaml
+renders:
+  - template: ./t.hbs
+    context: validation
+    output: ./out/{validation.id}.md

@@ -63,7 +63,7 @@ effectiveGuardrails(entityType, entityId) =
   ∪ Set(guardrailId for each guardrail where scope.{entityType} includes entityId)
 ```
 
-Resolved guardrails are injected into each entity's `PerEntityContext.relatedGuardrails` so templates can render them into prompts.
+Resolved guardrails are the `relatedGuardrails` of the context of each entity (the operation `relatedGuardrails`, contracts/prompt-context.ts), so templates can render them into prompts.
 
 #### Agent-level enforcement
 
@@ -79,7 +79,7 @@ enforcedGuardrails(agentId) =
 
 A guardrail attributed to agents (listed in `scope.agents`, or referenced by an agent's `guardrails`) applies only to those agents.
 
-A parallel mechanism exists for validations: `resolveEntityValidations()` resolves validation IDs into `EntityValidationEntry[]` and injects them as `relatedValidations` into agent, task, and tool contexts. See Issue #19.
+A parallel mechanism exists for validations: the contexts of the agents, the tasks and the tools hold their validations as `relatedValidations` (the operation `promptContext` of their Contracts, each entry the operation `promptEntry` of `agent.validation`).
 
 | Existing | Purpose | Guardrail Relation |
 |----------|---------|-------------------|
@@ -201,7 +201,7 @@ artifacts:
     guardrails: [english-only-code, protect-generated-files]
 ```
 
-For each entity, the effective guardrails are the union of `entity.guardrails[]` (entity-side) and `guardrails[].scope.{entity_type}` (scope-side), deduplicated. Each resolved entry tracks its `source`: `"entity"`, `"scope"`, or `"both"`. Results are injected into `PerEntityContext.relatedGuardrails` as `EntityGuardrailEntry[]`.
+For each entity, the effective guardrails are the union of `entity.guardrails[]` (entity-side) and `guardrails[].scope.{entity_type}` (scope-side), deduplicated. Each resolved entry tracks its `source`: `"entity"`, `"scope"`, or `"both"`. The entries are the `relatedGuardrails` of the context of the entity.
 
 ### 2.2 `guardrail_policies:` Section
 
@@ -332,8 +332,9 @@ Policy rules support state-dependent action via the conditional form:
 
 ### 2.3 Updated DslSchema
 
+The members of the document are those of `contracts/dsl.contract.yaml` (§12), written below in the notation of zod.
+
 ```typescript
-// src/schema/dsl.ts
 export const DslSchema = z
   .object({
     version: z.literal(1),
@@ -384,8 +385,9 @@ system:
 
 ### 3.1 Updated AgentContractsConfigSchema
 
+The configuration is `contracts/config.contract.yaml` (a team: `TeamConfig` of `contracts/common.yaml`), written below in the notation of zod.
+
 ```typescript
-// src/config/types.ts
 export const TeamConfigSchema = z.object({
   dsl: z.string().optional(),
   bindings: z.array(z.string()).default([]),
@@ -470,7 +472,7 @@ Existing configs without guardrail fields continue to work without modification.
 
 ### 4.1 File Location
 
-New module at `src/schema/binding.ts`.
+`contracts/binding.contract.yaml` (the Contract agent.binding, type `SoftwareBinding`; §12). The Schema below is written in the notation of zod.
 
 ### 4.2 SoftwareBindingSchema
 
@@ -825,7 +827,7 @@ If a binding target contains `{name}` but `config.paths` does not define `name`,
 
 ### 6.1 Additions to `checkReferences()`
 
-The existing reference checker in `src/validator/reference-resolver.ts` is extended with guardrail-specific checks.
+The guardrail-specific reference checks are the Relations of `contracts/guardrail.contract.yaml` (`scope`) and `contracts/guardrail-policy.contract.yaml` (`rules[].guardrail`, `action.when`).
 
 #### New ID Sets
 
@@ -950,7 +952,7 @@ agent-contracts generate guardrails -c agent-contracts.config.yaml --binding cur
 
 ### 8.3 Context Types Update
 
-`CONTEXT_TYPES` in `src/config/types.ts` is extended:
+The context types (`ContextType` of `contracts/common.yaml`, listed as `CONTEXT_TYPES` in `src/context-types.ts`) are extended:
 
 ```typescript
 export const CONTEXT_TYPES = [
@@ -1082,24 +1084,24 @@ The resolved DSL contains both `no-force-push` (from base) and `english-only-cod
 
 Binding files support their own `extends` field, mirroring the DSL-level `extends` mechanism. This allows organizations to define shared base bindings (e.g., common guardrail implementations for Cursor or Git) and let individual projects extend them with project-specific additions or overrides.
 
-**Status**: Implemented in v0.11.x (`src/config/binding-loader.ts`, `src/config/binding-merger.ts`).
+**Status**: The composition of ssot-contracts (the `compose` of the binding of agent.binding in `contracts/ssot.config.yaml`: `extends: /extends`, `entry: [binding.yaml, binding.yml]`, `packages: true`, `merge: { /renders: concat }`; docs/composition.md of ssot-contracts), read by `loadBindings` (`src/ssot/config.ts`).
 
 #### 10.2.1 Resolution Pipeline
 
-When `loadBindings` encounters a binding file with an `extends` field, it resolves the base before schema validation:
+`loadBindings` composes each binding file before schema validation:
 
-1. Parse the binding YAML into a raw object
+1. Read the binding YAML
 2. If `extends` is present:
    a. Resolve the base path (local or npm package — see §10.2.3)
-   b. Load the base binding YAML recursively (the base may itself have `extends`)
-   c. Merge base and project using `mergeBinding()` (see §10.2.2)
-3. Validate the merged result against `SoftwareBindingSchema`
+   b. Compose the base binding recursively (the base may itself have `extends`)
+   c. Lay the project over the base (see §10.2.2)
+3. Validate the composed result against the Contract agent.binding, with the `default` of its Schema applied
 
-The `extends` field is stripped from the merged result, just like DSL `extends`.
+The `extends` field is stripped from the composed result, just like DSL `extends`.
 
 #### 10.2.2 Merge Semantics
 
-The `mergeBinding(base, project)` function applies field-specific merge strategies:
+The project is laid over the base by the merge of the composition of ssot-contracts, the same merge as that of a DSL:
 
 | Field | Merge Behavior |
 |-------|---------------|
@@ -1107,11 +1109,12 @@ The `mergeBinding(base, project)` function applies field-specific merge strategi
 | `version` | Project wins (scalar override) |
 | `guardrail_impl` | **Map merge** by guardrail ID. New IDs from the project are added. Same IDs are deep-merged (project fields override base fields within each guardrail entry). Merge operators (`$append`, `$prepend`, `$insert_after`, `$replace`, `$remove`) are supported on `checks` arrays when `extends` is present. |
 | `outputs` | **Map merge** by output ID. New output IDs from the project are added. Same IDs are deep-merged (project fields override base fields). |
+| `renders` | **Concatenation** (`merge: { /renders: concat }` of the `compose`). The base's entries, then the project's. A merge operator is applied instead of the concatenation: `$replace` replaces the base's array, `$append` and `$prepend` add to it, `$remove` removes its entries by `id`. If only the base has `renders`, it is inherited as-is. |
 | `reporting` | **Deep merge**. Project fields override base fields recursively. If only the base has `reporting`, it is inherited as-is. |
-| passthrough fields (`x-*`, etc.) | Project wins for same keys; base keys not in the project are preserved. |
+| other fields (`x-*`, etc.) | **Deep merge** for objects; project wins for other values; base keys not in the project are preserved. |
 | `extends` | Stripped from the final merged result. |
 
-The merge implementation reuses `mergeEntityMaps` and `deepMergeEntities` from the DSL merger (`src/resolver/merger.ts`), ensuring consistent operator behavior.
+A merge operator needs `extends` (`operator-without-extends`). The faults of the composition are reported by their code of ssot-contracts (`extends-unresolved`, `extends-cycle`, `operator-conflict`, `operator-target-missing`, `yaml-error`, ...).
 
 **Example — disjoint guardrail_impl (typical project extension):**
 
@@ -1197,8 +1200,8 @@ The `extends` value is resolved using the same strategies as DSL `extends`:
 
 | Pattern | Resolution |
 |---------|-----------|
-| `./path` or `../path` | Relative to the binding file's directory |
-| `@scope/package` or `package-name` | npm package resolution via `import.meta.resolve` |
+| `./path`, `../path` or `/path` | Relative to the binding file's directory (`/path`: absolute) |
+| `@scope/package` or `package-name` | `node_modules/<name>` of the binding file's directory, then of each directory above it |
 
 **Local path resolution:**
 
@@ -1211,7 +1214,7 @@ The `extends` value is resolved using the same strategies as DSL `extends`:
 extends: "@my-org/agent-contracts-base-bindings"
 ```
 
-The loader uses `import.meta.resolve` to find the package, then looks for a `binding.yaml` entry file in the resolved directory.
+The loader looks for the package directory `node_modules/<name>` from the binding file's directory up to the root of the file system, the nearest first, then for a `binding.yaml` or `binding.yml` entry file in it.
 
 #### 10.2.4 Chained Inheritance
 
@@ -1295,9 +1298,9 @@ In `patch` mode, the generator reads the existing `hooks.json`, adds entries to 
 
 ## 12. JSON Schema Updates
 
-The `scripts/generate-json-schema.ts` script generates `schemas/dsl.schema.json` from the Zod `DslSchema`. Since `guardrails` and `guardrail_policies` are added to `DslSchema`, they are automatically included in the generated JSON Schema.
+The Schema of the DSL is defined by the Contracts in `contracts/` (`contracts/dsl.contract.yaml` for the document, one `*.contract.yaml` per section entity). `guardrails` and `guardrail_policies` are members of `contracts/dsl.contract.yaml`, and their entities are checked by `contracts/guardrail.contract.yaml` and `contracts/guardrail-policy.contract.yaml`. The types (`src/generated/contract-types.ts`) are generated from these Contracts by `npm run types:generate` (`npm run types:check` verifies that the committed file is current).
 
-Additionally, a new schema file `schemas/binding.schema.json` should be generated from `SoftwareBindingSchema` to enable IDE validation for binding YAML files.
+The software binding is defined by `contracts/binding.contract.yaml` in the same way (type `SoftwareBinding`).
 
 ---
 
@@ -1345,4 +1348,4 @@ This validates the entire pipeline before broadening to more guardrails and bind
 | `reporting.commands` uses placeholder patterns | Templates expand placeholders without knowing the observability engine's CLI parameter format; recording backend is swappable |
 | Hook-event-level file generation with subshell script execution | One pre-commit file contains all guardrails; script exit codes don't affect other checks; block accumulation determines final exit |
 | Binding `extends` mirrors DSL `extends` semantics | Reuses the same merge operators and resolution strategies; organizations define shared base bindings, projects extend with additions; config lists only leaf bindings |
-| `mergeBinding` reuses DSL merger primitives (`mergeEntityMaps`, `deepMergeEntities`) | Consistent merge behavior across DSL and bindings; single source of truth for operator semantics; reduces implementation surface |
+| Binding `extends` is the composition of ssot-contracts, as DSL `extends` is | Consistent merge behavior across DSL and bindings; single source of truth for operator semantics; reduces implementation surface |

@@ -1,4 +1,4 @@
-export { buildNavigationIndex } from "./builder.js";
+export { buildNavigationIndex, selectArtifact } from "./builder.js";
 export type {
   ProjectNavigationIndex,
   CompiledArtifactNode,

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
+import { type Dsl } from "../../src/types.js";
+import { dslOf } from "../support/dsl.js";
 import { score } from "../../src/scorer/scorer.js";
 import type { ScoreResult } from "../../src/scorer/types.js";
 
@@ -10,11 +11,11 @@ const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 
 function loadDsl(rel: string): Dsl {
   const data = parseYaml(readFileSync(join(fixturesDir, rel), "utf8"));
-  return DslSchema.parse(data);
+  return dslOf(data);
 }
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     ...partial,

@@ -1,0 +1,12 @@
+id: agent.extension-usage-guardrail
+version: 1.0.0
+typeName: GuardrailExtensionUsage
+authority: An extension member (`x-*`) of a guardrail of a DSL document.
+extends: agent.extension-usage@1.0.0
+behaviors:
+  nodeType:
+    kind: operation
+    modifiers: [override]
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "guardrail"; }

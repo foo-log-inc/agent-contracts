@@ -1,0 +1,72 @@
+version: 1
+system:
+  id: sys
+  name: System
+  default_workflow_order:
+    - feature-implement
+    - w1
+agents:
+  a1:
+    role_name: R
+    purpose: P
+    can_read_artifacts:
+      - api_contract
+artifacts:
+  api_contract:
+    type: code
+    owner: a1
+    producers:
+      - a1
+    editors:
+      - a1
+    consumers:
+      - a1
+    states:
+      - draft
+handoff_types:
+  task-delegation:
+    version: 1
+    schema:
+      type: object
+  feature-request:
+    version: 1
+    schema:
+      type: object
+  implementation-result:
+    version: 1
+    schema:
+      type: object
+  h-in:
+    version: 1
+    schema:
+      type: object
+  h-out:
+    version: 1
+    schema:
+      type: object
+workflow:
+  feature-implement:
+    steps:
+      - type: handoff
+        handoff_kind: task-delegation
+  w1:
+    steps:
+      - type: team_task
+        to_team: backend
+        workflow: implement
+        handoff: h-in
+        expects: h-out
+imports:
+  backend:
+    interface: ./teams/backend/team-interface.yaml
+team_interface:
+  version: 1
+  accepts:
+    workflows:
+      implement:
+        internal_workflow: feature-implement
+        input_handoff: feature-request
+        output_handoff: implementation-result
+  exposes:
+    artifacts:
+      - ghost-artifact

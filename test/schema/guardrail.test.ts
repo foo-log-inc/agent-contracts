@@ -10,11 +10,11 @@ import {
   MatcherSchema,
   ReportingSchema,
   SoftwareBindingSchema,
-} from "../../src/schema/index.js";
+} from "../support/contract-schemas.js";
 
 describe("GuardrailSchema", () => {
-  it("parses minimal valid guardrail (description + scope only)", () => {
-    const g = GuardrailSchema.parse({
+  it("parses minimal valid guardrail (description + scope only)", async () => {
+    const g = await GuardrailSchema.parse({
       description: "No secrets in prompts",
       scope: {},
     });
@@ -23,8 +23,8 @@ describe("GuardrailSchema", () => {
     expect(g.tags).toEqual([]);
   });
 
-  it("parses full guardrail with all fields", () => {
-    const g = GuardrailSchema.parse({
+  it("parses full guardrail with all fields", async () => {
+    const g = await GuardrailSchema.parse({
       description: "Full guardrail",
       scope: {
         agents: ["architect"],
@@ -47,26 +47,26 @@ describe("GuardrailSchema", () => {
     expect(g.exemptions).toEqual(["emergency-break-glass"]);
   });
 
-  it("defaults tags to [] when omitted", () => {
-    const g = GuardrailSchema.parse({
+  it("defaults tags to [] when omitted", async () => {
+    const g = await GuardrailSchema.parse({
       description: "d",
       scope: {},
     });
     expect(g.tags).toEqual([]);
   });
 
-  it("rejects missing description", () => {
-    const r = GuardrailSchema.safeParse({ scope: {} });
+  it("rejects missing description", async () => {
+    const r = await GuardrailSchema.safeParse({ scope: {} });
     expect(r.success).toBe(false);
   });
 
-  it("rejects missing scope", () => {
-    const r = GuardrailSchema.safeParse({ description: "d" });
+  it("rejects missing scope", async () => {
+    const r = await GuardrailSchema.safeParse({ description: "d" });
     expect(r.success).toBe(false);
   });
 
-  it("allows x- passthrough properties", () => {
-    const g = GuardrailSchema.parse({
+  it("allows x- passthrough properties", async () => {
+    const g = await GuardrailSchema.parse({
       description: "d",
       scope: {},
       "x-guardrail-meta": { tier: 1 },
@@ -76,8 +76,8 @@ describe("GuardrailSchema", () => {
     });
   });
 
-  it("scope allows passthrough properties", () => {
-    const g = GuardrailSchema.parse({
+  it("scope allows passthrough properties", async () => {
+    const g = await GuardrailSchema.parse({
       description: "d",
       scope: { agents: ["a"], "x-scope-extra": true },
     });
@@ -92,16 +92,16 @@ describe("GuardrailPolicySchema", () => {
     action: "warn" as const,
   };
 
-  it("parses minimal policy (rules array with one rule)", () => {
-    const p = GuardrailPolicySchema.parse({
+  it("parses minimal policy (rules array with one rule)", async () => {
+    const p = await GuardrailPolicySchema.parse({
       rules: [minimalRule],
     });
     expect(p.rules).toHaveLength(1);
     expect(p.rules[0].allow_override).toBe(false);
   });
 
-  it("parses full policy with description and multiple rules", () => {
-    const p = GuardrailPolicySchema.parse({
+  it("parses full policy with description and multiple rules", async () => {
+    const p = await GuardrailPolicySchema.parse({
       description: "Org defaults",
       rules: [
         { ...minimalRule, guardrail: "a" },
@@ -119,33 +119,33 @@ describe("GuardrailPolicySchema", () => {
     expect(p.rules[1].override_requires).toEqual(["lead"]);
   });
 
-  it("accepts all severity values", () => {
+  it("accepts all severity values", async () => {
     const severities = ["critical", "mandatory", "warning", "info"] as const;
     for (const severity of severities) {
-      const p = GuardrailPolicySchema.parse({
+      const p = await GuardrailPolicySchema.parse({
         rules: [{ guardrail: "g", severity, action: "info" }],
       });
       expect(p.rules[0].severity).toBe(severity);
     }
   });
 
-  it("accepts all action values", () => {
+  it("accepts all action values", async () => {
     const actions = ["block", "warn", "shadow", "info"] as const;
     for (const action of actions) {
-      const p = GuardrailPolicySchema.parse({
+      const p = await GuardrailPolicySchema.parse({
         rules: [{ guardrail: "g", severity: "info", action }],
       });
       expect(p.rules[0].action).toBe(action);
     }
   });
 
-  it("defaults allow_override to false", () => {
-    const p = GuardrailPolicySchema.parse({ rules: [minimalRule] });
+  it("defaults allow_override to false", async () => {
+    const p = await GuardrailPolicySchema.parse({ rules: [minimalRule] });
     expect(p.rules[0].allow_override).toBe(false);
   });
 
-  it("parses escalation with target and condition", () => {
-    const p = GuardrailPolicySchema.parse({
+  it("parses escalation with target and condition", async () => {
+    const p = await GuardrailPolicySchema.parse({
       rules: [
         {
           ...minimalRule,
@@ -159,8 +159,8 @@ describe("GuardrailPolicySchema", () => {
     });
   });
 
-  it("rejects invalid severity", () => {
-    const r = GuardrailPolicyRuleSchema.safeParse({
+  it("rejects invalid severity", async () => {
+    const r = await GuardrailPolicyRuleSchema.safeParse({
       guardrail: "g",
       severity: "fatal",
       action: "block",
@@ -168,8 +168,8 @@ describe("GuardrailPolicySchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects invalid action", () => {
-    const r = GuardrailPolicyRuleSchema.safeParse({
+  it("rejects invalid action", async () => {
+    const r = await GuardrailPolicyRuleSchema.safeParse({
       guardrail: "g",
       severity: "critical",
       action: "halt",
@@ -177,8 +177,8 @@ describe("GuardrailPolicySchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("parses string action (backward compat)", () => {
-    const r = GuardrailPolicyRuleSchema.parse({
+  it("parses string action (backward compat)", async () => {
+    const r = await GuardrailPolicyRuleSchema.parse({
       guardrail: "g",
       severity: "critical",
       action: "block",
@@ -186,8 +186,8 @@ describe("GuardrailPolicySchema", () => {
     expect(r.action).toBe("block");
   });
 
-  it("parses conditional action object", () => {
-    const r = GuardrailPolicyRuleSchema.parse({
+  it("parses conditional action object", async () => {
+    const r = await GuardrailPolicyRuleSchema.parse({
       guardrail: "g",
       severity: "critical",
       action: { default: "block", when: { maintenance: "shadow" } },
@@ -198,8 +198,8 @@ describe("GuardrailPolicySchema", () => {
     });
   });
 
-  it("rejects invalid default in conditional action", () => {
-    const r = GuardrailPolicyRuleSchema.safeParse({
+  it("rejects invalid default in conditional action", async () => {
+    const r = await GuardrailPolicyRuleSchema.safeParse({
       guardrail: "g",
       severity: "critical",
       action: { default: "invalid" },
@@ -207,8 +207,8 @@ describe("GuardrailPolicySchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects invalid when values in conditional action", () => {
-    const r = GuardrailPolicyRuleSchema.safeParse({
+  it("rejects invalid when values in conditional action", async () => {
+    const r = await GuardrailPolicyRuleSchema.safeParse({
       guardrail: "g",
       severity: "critical",
       action: { default: "block", when: { maintenance: "invalid" } },
@@ -216,8 +216,8 @@ describe("GuardrailPolicySchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("accepts empty when in conditional action", () => {
-    const r = GuardrailPolicyRuleSchema.parse({
+  it("accepts empty when in conditional action", async () => {
+    const r = await GuardrailPolicyRuleSchema.parse({
       guardrail: "g",
       severity: "critical",
       action: { default: "block", when: {} },
@@ -225,8 +225,8 @@ describe("GuardrailPolicySchema", () => {
     expect(r.action).toEqual({ default: "block", when: {} });
   });
 
-  it("rejects conditional action missing when field", () => {
-    const r = GuardrailPolicyRuleSchema.safeParse({
+  it("rejects conditional action missing when field", async () => {
+    const r = await GuardrailPolicyRuleSchema.safeParse({
       guardrail: "g",
       severity: "critical",
       action: { default: "block" },
@@ -234,8 +234,8 @@ describe("GuardrailPolicySchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects conditional action missing default field", () => {
-    const r = GuardrailPolicyRuleSchema.safeParse({
+  it("rejects conditional action missing default field", async () => {
+    const r = await GuardrailPolicyRuleSchema.safeParse({
       guardrail: "g",
       severity: "critical",
       action: { when: { maintenance: "shadow" } },
@@ -243,16 +243,16 @@ describe("GuardrailPolicySchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects missing guardrail in rule", () => {
-    const r = GuardrailPolicyRuleSchema.safeParse({
+  it("rejects missing guardrail in rule", async () => {
+    const r = await GuardrailPolicyRuleSchema.safeParse({
       severity: "critical",
       action: "block",
     });
     expect(r.success).toBe(false);
   });
 
-  it("allows passthrough on policy and rules", () => {
-    const p = GuardrailPolicySchema.parse({
+  it("allows passthrough on policy and rules", async () => {
+    const p = await GuardrailPolicySchema.parse({
       rules: [
         {
           ...minimalRule,
@@ -269,16 +269,16 @@ describe("GuardrailPolicySchema", () => {
 });
 
 describe("GuardrailPolicyRuleEscalationSchema", () => {
-  it("parses minimal escalation", () => {
-    const e = GuardrailPolicyRuleEscalationSchema.parse({
+  it("parses minimal escalation", async () => {
+    const e = await GuardrailPolicyRuleEscalationSchema.parse({
       target: "owner",
     });
     expect(e.target).toBe("owner");
     expect(e.condition).toBeUndefined();
   });
 
-  it("allows passthrough on escalation", () => {
-    const e = GuardrailPolicyRuleEscalationSchema.parse({
+  it("allows passthrough on escalation", async () => {
+    const e = await GuardrailPolicyRuleEscalationSchema.parse({
       target: "t",
       "x-esc": 1,
     });
@@ -287,8 +287,8 @@ describe("GuardrailPolicyRuleEscalationSchema", () => {
 });
 
 describe("MatcherSchema", () => {
-  it("parses command_regex matcher", () => {
-    const m = MatcherSchema.parse({
+  it("parses command_regex matcher", async () => {
+    const m = await MatcherSchema.parse({
       type: "command_regex",
       pattern: "^rm\\s",
     });
@@ -298,8 +298,8 @@ describe("MatcherSchema", () => {
     }
   });
 
-  it("parses content_regex matcher with file_glob and exclude_glob", () => {
-    const m = MatcherSchema.parse({
+  it("parses content_regex matcher with file_glob and exclude_glob", async () => {
+    const m = await MatcherSchema.parse({
       type: "content_regex",
       pattern: "API_KEY",
       file_glob: "**/*.ts",
@@ -313,8 +313,8 @@ describe("MatcherSchema", () => {
     }
   });
 
-  it("parses file_glob matcher", () => {
-    const m = MatcherSchema.parse({
+  it("parses file_glob matcher", async () => {
+    const m = await MatcherSchema.parse({
       type: "file_glob",
       pattern: "*.pem",
     });
@@ -324,46 +324,8 @@ describe("MatcherSchema", () => {
     }
   });
 
-  it("parses assignment_scope matcher", () => {
-    const m = MatcherSchema.parse({
-      type: "assignment_scope",
-      op: "push",
-      assignments_file: "generated/progress/assignments.json",
-      repositories_file: "generated/progress/repositories.json",
-    });
-    expect(m.type).toBe("assignment_scope");
-    if (m.type === "assignment_scope") {
-      expect(m.op).toBe("push");
-      expect(m.assignments_file).toBe("generated/progress/assignments.json");
-      expect(m.repositories_file).toBe("generated/progress/repositories.json");
-    }
-  });
-
-  it("rejects assignment_scope matcher with invalid op", () => {
-    const r = MatcherSchema.safeParse({
-      type: "assignment_scope",
-      op: "rebase",
-      assignments_file: "a.json",
-      repositories_file: "r.json",
-    });
-    expect(r.success).toBe(false);
-  });
-
-  it.each([
-    ["assignments_file is absent", { repositories_file: "r.json" }, "assignments_file"],
-    ["repositories_file is absent", { assignments_file: "a.json" }, "repositories_file"],
-    ["assignments_file is empty", { assignments_file: "", repositories_file: "r.json" }, "assignments_file"],
-    ["repositories_file is empty", { assignments_file: "a.json", repositories_file: "" }, "repositories_file"],
-  ])("rejects assignment_scope matcher when %s", (_name, files, field) => {
-    const r = MatcherSchema.safeParse({ type: "assignment_scope", op: "merge", ...files });
-    expect(r.success).toBe(false);
-    if (!r.success) {
-      expect(r.error.issues.map((issue) => issue.path.join("."))).toContain(field);
-    }
-  });
-
-  it("rejects unknown type", () => {
-    const r = MatcherSchema.safeParse({
+  it("rejects unknown type", async () => {
+    const r = await MatcherSchema.safeParse({
       type: "unknown_matcher",
       pattern: "x",
     });
@@ -372,25 +334,25 @@ describe("MatcherSchema", () => {
 });
 
 describe("CheckSchema", () => {
-  it("parses with matcher only", () => {
-    const c = CheckSchema.parse({
+  it("parses with matcher only", async () => {
+    const c = await CheckSchema.parse({
       matcher: { type: "file_glob", pattern: "*.key" },
     });
     expect(c.matcher?.type).toBe("file_glob");
   });
 
-  it("parses with script only", () => {
-    const c = CheckSchema.parse({ script: "scripts/check.sh" });
+  it("parses with script only", async () => {
+    const c = await CheckSchema.parse({ script: "scripts/check.sh" });
     expect(c.script).toBe("scripts/check.sh");
   });
 
-  it("parses with message", () => {
-    const c = CheckSchema.parse({ message: "Do not commit credentials" });
+  it("parses with message", async () => {
+    const c = await CheckSchema.parse({ message: "Do not commit credentials" });
     expect(c.message).toBe("Do not commit credentials");
   });
 
-  it("allows passthrough fields (hook_event, git_hook, etc.)", () => {
-    const c = CheckSchema.parse({
+  it("allows passthrough fields (hook_event, git_hook, etc.)", async () => {
+    const c = await CheckSchema.parse({
       hook_event: "pre_commit",
       git_hook: "pre-commit",
     });
@@ -398,8 +360,8 @@ describe("CheckSchema", () => {
     expect((c as Record<string, unknown>).git_hook).toBe("pre-commit");
   });
 
-  it("parses empty check (all optional)", () => {
-    const c = CheckSchema.parse({});
+  it("parses empty check (all optional)", async () => {
+    const c = await CheckSchema.parse({});
     expect(c.matcher).toBeUndefined();
     expect(c.script).toBeUndefined();
     expect(c.message).toBeUndefined();
@@ -407,8 +369,8 @@ describe("CheckSchema", () => {
 });
 
 describe("BindingOutputSchema", () => {
-  it("parses with template", () => {
-    const o = BindingOutputSchema.parse({
+  it("parses with template", async () => {
+    const o = await BindingOutputSchema.parse({
       target: "out.md",
       template: "tmpl.md",
     });
@@ -416,29 +378,29 @@ describe("BindingOutputSchema", () => {
     expect(o.inline_template).toBeUndefined();
   });
 
-  it("parses with inline_template", () => {
-    const o = BindingOutputSchema.parse({
+  it("parses with inline_template", async () => {
+    const o = await BindingOutputSchema.parse({
       target: "out.md",
       inline_template: "{{name}}",
     });
     expect(o.inline_template).toBe("{{name}}");
   });
 
-  it('defaults mode to "write"', () => {
-    const o = BindingOutputSchema.parse({ target: "t" });
+  it('defaults mode to "write"', async () => {
+    const o = await BindingOutputSchema.parse({ target: "t" });
     expect(o.mode).toBe("write");
   });
 
-  it('accepts mode "patch"', () => {
-    const o = BindingOutputSchema.parse({
+  it('accepts mode "patch"', async () => {
+    const o = await BindingOutputSchema.parse({
       target: "t",
       mode: "patch",
     });
     expect(o.mode).toBe("patch");
   });
 
-  it("parses with source (file copy)", () => {
-    const o = BindingOutputSchema.parse({
+  it("parses with source (file copy)", async () => {
+    const o = await BindingOutputSchema.parse({
       target: "out.lua",
       source: "scripts/enrich.lua",
     });
@@ -447,8 +409,8 @@ describe("BindingOutputSchema", () => {
     expect(o.inline_template).toBeUndefined();
   });
 
-  it("rejects both template AND inline_template (mutual exclusion refine)", () => {
-    const r = BindingOutputSchema.safeParse({
+  it("rejects both template AND inline_template (mutual exclusion refine)", async () => {
+    const r = await BindingOutputSchema.safeParse({
       target: "t",
       template: "a",
       inline_template: "b",
@@ -456,8 +418,8 @@ describe("BindingOutputSchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects template AND source together", () => {
-    const r = BindingOutputSchema.safeParse({
+  it("rejects template AND source together", async () => {
+    const r = await BindingOutputSchema.safeParse({
       target: "t",
       template: "a",
       source: "b",
@@ -465,8 +427,8 @@ describe("BindingOutputSchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects inline_template AND source together", () => {
-    const r = BindingOutputSchema.safeParse({
+  it("rejects inline_template AND source together", async () => {
+    const r = await BindingOutputSchema.safeParse({
       target: "t",
       inline_template: "a",
       source: "b",
@@ -474,8 +436,8 @@ describe("BindingOutputSchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects all three specified", () => {
-    const r = BindingOutputSchema.safeParse({
+  it("rejects all three specified", async () => {
+    const r = await BindingOutputSchema.safeParse({
       target: "t",
       template: "a",
       inline_template: "b",
@@ -484,8 +446,8 @@ describe("BindingOutputSchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("parses patch mode with format and patch_strategy", () => {
-    const o = BindingOutputSchema.parse({
+  it("parses patch mode with format and patch_strategy", async () => {
+    const o = await BindingOutputSchema.parse({
       target: "config.json",
       template: "patch.json.hbs",
       mode: "patch",
@@ -497,8 +459,8 @@ describe("BindingOutputSchema", () => {
     expect(o.patch_strategy).toBe("deep_merge");
   });
 
-  it("parses patch mode with array_merge_key", () => {
-    const o = BindingOutputSchema.parse({
+  it("parses patch mode with array_merge_key", async () => {
+    const o = await BindingOutputSchema.parse({
       target: "hooks.json",
       inline_template: "[]",
       mode: "patch",
@@ -509,8 +471,8 @@ describe("BindingOutputSchema", () => {
     expect(o.array_merge_key).toBe("id");
   });
 
-  it("accepts format yaml", () => {
-    const o = BindingOutputSchema.parse({
+  it("accepts format yaml", async () => {
+    const o = await BindingOutputSchema.parse({
       target: "config.yaml",
       inline_template: "x",
       mode: "patch",
@@ -519,8 +481,8 @@ describe("BindingOutputSchema", () => {
     expect(o.format).toBe("yaml");
   });
 
-  it("accepts format text", () => {
-    const o = BindingOutputSchema.parse({
+  it("accepts format text", async () => {
+    const o = await BindingOutputSchema.parse({
       target: "log.txt",
       inline_template: "x",
       mode: "patch",
@@ -529,8 +491,8 @@ describe("BindingOutputSchema", () => {
     expect(o.format).toBe("text");
   });
 
-  it("parses with group_by and executable", () => {
-    const o = BindingOutputSchema.parse({
+  it("parses with group_by and executable", async () => {
+    const o = await BindingOutputSchema.parse({
       target: "reports/*.md",
       group_by: "session",
       executable: false,
@@ -539,8 +501,8 @@ describe("BindingOutputSchema", () => {
     expect(o.executable).toBe(false);
   });
 
-  it("allows passthrough", () => {
-    const o = BindingOutputSchema.parse({
+  it("allows passthrough", async () => {
+    const o = await BindingOutputSchema.parse({
       target: "t",
       "x-output-meta": { priority: 2 },
     });
@@ -551,8 +513,8 @@ describe("BindingOutputSchema", () => {
 });
 
 describe("ReportingSchema", () => {
-  it("parses with commands, defaults fail_open and timeout_ms", () => {
-    const r = ReportingSchema.parse({
+  it("parses with commands, defaults fail_open and timeout_ms", async () => {
+    const r = await ReportingSchema.parse({
       commands: { lint: "npm run lint" },
     });
     expect(r.commands).toEqual({ lint: "npm run lint" });
@@ -560,8 +522,8 @@ describe("ReportingSchema", () => {
     expect(r.timeout_ms).toBe(5000);
   });
 
-  it("parses with explicit fail_open and timeout_ms", () => {
-    const r = ReportingSchema.parse({
+  it("parses with explicit fail_open and timeout_ms", async () => {
+    const r = await ReportingSchema.parse({
       commands: { a: "b" },
       fail_open: false,
       timeout_ms: 12000,
@@ -570,16 +532,16 @@ describe("ReportingSchema", () => {
     expect(r.timeout_ms).toBe(12000);
   });
 
-  it("rejects missing commands", () => {
-    const r = ReportingSchema.safeParse({
+  it("rejects missing commands", async () => {
+    const r = await ReportingSchema.safeParse({
       fail_open: true,
       timeout_ms: 1000,
     });
     expect(r.success).toBe(false);
   });
 
-  it("allows passthrough", () => {
-    const r = ReportingSchema.parse({
+  it("allows passthrough", async () => {
+    const r = await ReportingSchema.parse({
       commands: { x: "y" },
       "x-reporting": true,
     });
@@ -588,8 +550,8 @@ describe("ReportingSchema", () => {
 });
 
 describe("SoftwareBindingSchema", () => {
-  it("parses minimal binding (software + version: 1)", () => {
-    const b = SoftwareBindingSchema.parse({
+  it("parses minimal binding (software + version: 1)", async () => {
+    const b = await SoftwareBindingSchema.parse({
       software: "cursor-hooks",
       version: 1,
     });
@@ -597,8 +559,8 @@ describe("SoftwareBindingSchema", () => {
     expect(b.version).toBe(1);
   });
 
-  it("parses full binding with guardrail_impl, outputs, reporting, extends", () => {
-    const b = SoftwareBindingSchema.parse({
+  it("parses full binding with guardrail_impl, outputs, reporting, extends", async () => {
+    const b = await SoftwareBindingSchema.parse({
       software: "observ-cli",
       version: 1,
       extends: "@org/base-binding",
@@ -630,23 +592,23 @@ describe("SoftwareBindingSchema", () => {
     expect(b.reporting?.commands.emit).toBe("observ emit");
   });
 
-  it("rejects wrong version number", () => {
-    const r = SoftwareBindingSchema.safeParse({
+  it("rejects wrong version number", async () => {
+    const r = await SoftwareBindingSchema.safeParse({
       software: "s",
       version: 2,
     });
     expect(r.success).toBe(false);
   });
 
-  it("rejects missing software", () => {
-    const r = SoftwareBindingSchema.safeParse({
+  it("rejects missing software", async () => {
+    const r = await SoftwareBindingSchema.safeParse({
       version: 1,
     });
     expect(r.success).toBe(false);
   });
 
-  it("allows passthrough", () => {
-    const b = SoftwareBindingSchema.parse({
+  it("allows passthrough", async () => {
+    const b = await SoftwareBindingSchema.parse({
       software: "s",
       version: 1,
       "x-binding-meta": "extra",
@@ -654,8 +616,8 @@ describe("SoftwareBindingSchema", () => {
     expect((b as Record<string, unknown>)["x-binding-meta"]).toBe("extra");
   });
 
-  it("accepts renders array in binding", () => {
-    const b = SoftwareBindingSchema.parse({
+  it("accepts renders array in binding", async () => {
+    const b = await SoftwareBindingSchema.parse({
       software: "cursor",
       version: 1,
       renders: [
@@ -676,8 +638,8 @@ describe("SoftwareBindingSchema", () => {
     expect(b.renders![1].context).toBe("system");
   });
 
-  it("accepts binding with no renders", () => {
-    const b = SoftwareBindingSchema.parse({
+  it("accepts binding with no renders", async () => {
+    const b = await SoftwareBindingSchema.parse({
       software: "s",
       version: 1,
     });
@@ -686,8 +648,8 @@ describe("SoftwareBindingSchema", () => {
 });
 
 describe("BindingRenderTargetSchema", () => {
-  it("parses valid render target with inline_template", () => {
-    const r = BindingRenderTargetSchema.parse({
+  it("parses valid render target with inline_template", async () => {
+    const r = await BindingRenderTargetSchema.parse({
       context: "agent",
       output: "{out}/{agent.id}.md",
       inline_template: "# {{agent.role_name}}",
@@ -696,8 +658,8 @@ describe("BindingRenderTargetSchema", () => {
     expect(r.inline_template).toContain("role_name");
   });
 
-  it("parses valid render target with template file", () => {
-    const r = BindingRenderTargetSchema.parse({
+  it("parses valid render target with template file", async () => {
+    const r = await BindingRenderTargetSchema.parse({
       context: "system",
       output: "out.md",
       template: "./templates/sys.hbs",
@@ -705,8 +667,8 @@ describe("BindingRenderTargetSchema", () => {
     expect(r.template).toBe("./templates/sys.hbs");
   });
 
-  it("rejects when both template and inline_template are set", () => {
-    const r = BindingRenderTargetSchema.safeParse({
+  it("rejects when both template and inline_template are set", async () => {
+    const r = await BindingRenderTargetSchema.safeParse({
       context: "system",
       output: "out.md",
       template: "t.hbs",
@@ -715,16 +677,16 @@ describe("BindingRenderTargetSchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects when neither template nor inline_template is set", () => {
-    const r = BindingRenderTargetSchema.safeParse({
+  it("rejects when neither template nor inline_template is set", async () => {
+    const r = await BindingRenderTargetSchema.safeParse({
       context: "system",
       output: "out.md",
     });
     expect(r.success).toBe(false);
   });
 
-  it("rejects when both include and exclude are set", () => {
-    const r = BindingRenderTargetSchema.safeParse({
+  it("rejects when both include and exclude are set", async () => {
+    const r = await BindingRenderTargetSchema.safeParse({
       context: "agent",
       output: "{agent.id}.md",
       inline_template: "x",
@@ -734,8 +696,8 @@ describe("BindingRenderTargetSchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects include/exclude with system context", () => {
-    const r = BindingRenderTargetSchema.safeParse({
+  it("rejects include/exclude with system context", async () => {
+    const r = await BindingRenderTargetSchema.safeParse({
       context: "system",
       output: "out.md",
       inline_template: "x",
@@ -744,9 +706,9 @@ describe("BindingRenderTargetSchema", () => {
     expect(r.success).toBe(false);
   });
 
-  it("accepts all valid context types", () => {
+  it("accepts all valid context types", async () => {
     for (const ctx of ["agent", "task", "artifact", "tool", "workflow", "system"]) {
-      const r = BindingRenderTargetSchema.safeParse({
+      const r = await BindingRenderTargetSchema.safeParse({
         context: ctx,
         output: "out.md",
         inline_template: "x",
@@ -755,8 +717,8 @@ describe("BindingRenderTargetSchema", () => {
     }
   });
 
-  it("allows passthrough fields", () => {
-    const r = BindingRenderTargetSchema.parse({
+  it("allows passthrough fields", async () => {
+    const r = await BindingRenderTargetSchema.parse({
       context: "system",
       output: "out.md",
       inline_template: "x",

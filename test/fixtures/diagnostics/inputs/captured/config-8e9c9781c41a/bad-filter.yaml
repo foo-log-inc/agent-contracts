@@ -1,0 +1,7 @@
+dsl: ./a.yaml
+renders:
+  - template: ./t.hbs
+    context: agent
+    output: ./out.md
+    include: [a]
+    exclude: [b]

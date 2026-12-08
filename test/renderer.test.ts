@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { writeFile, mkdir, rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import type { Dsl } from "../src/schema/index.js";
-import type { ResolvedRenderTarget } from "../src/config/types.js";
-import { renderFromConfig, checkDriftFromConfig } from "../src/renderer/renderer.js";
+import type { Dsl } from "../src/types.js";
+import type { ResolvedRenderTarget } from "../src/ssot/config.js";
+import { driftOf, renderFiles } from "./support/render.js";
 
 const TEMP_DIR = join(tmpdir(), "agc-tmp-renderer");
 
@@ -59,7 +59,7 @@ afterEach(async () => {
   await rm(TEMP_DIR, { recursive: true, force: true });
 });
 
-describe("renderFromConfig", () => {
+describe("renderTargets", () => {
   it("renders system context to single file", async () => {
     const tplPath = join(TEMP_DIR, "tpl", "overview.hbs");
     await writeFile(tplPath, "# {{system.name}}");
@@ -69,7 +69,7 @@ describe("renderFromConfig", () => {
       { template: tplPath, context: "system", output: outPath },
     ];
     const dsl = createMinimalDsl();
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
 
     expect(files).toEqual([outPath]);
     const content = await readFile(outPath, "utf8");
@@ -85,7 +85,7 @@ describe("renderFromConfig", () => {
       { template: tplPath, context: "agent", output: outPattern },
     ];
     const dsl = createMinimalDsl();
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
 
     expect(files).toHaveLength(2);
 
@@ -117,7 +117,7 @@ describe("renderFromConfig", () => {
       },
     ];
     const dsl = createMinimalDsl();
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
 
     expect(files).toHaveLength(1);
     expect(files[0]).toContain("dev.md");
@@ -137,7 +137,7 @@ describe("renderFromConfig", () => {
       },
     ];
     const dsl = createMinimalDsl();
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
 
     expect(files).toHaveLength(1);
     expect(files[0]).toContain("reviewer.md");
@@ -157,7 +157,7 @@ describe("renderFromConfig", () => {
       },
     ];
     const dsl = createMinimalDsl();
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
 
     const content = await readFile(join(TEMP_DIR, "out", "dev.md"), "utf8");
     expect(content).toBe("dev in Test System");
@@ -172,7 +172,7 @@ describe("renderFromConfig", () => {
       { template: tplPath, context: "system", output: outPath },
     ];
     const dsl = createMinimalDsl();
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
 
     const content = await readFile(outPath, "utf8");
     expect(content).toContain("Test System");
@@ -191,7 +191,7 @@ describe("escaping of values", () => {
     const dsl = createMinimalDsl();
     dsl.system.name = special;
 
-    await renderFromConfig(dsl, [{ template: tplPath, context: "system", output: outPath }]);
+    await renderFiles(dsl, [{ template: tplPath, context: "system", output: outPath }]);
 
     expect(await readFile(outPath, "utf8")).toBe(special);
   });
@@ -204,10 +204,10 @@ describe("escaping of values", () => {
     dsl.system.name = special;
     const targets: ResolvedRenderTarget[] = [{ template: tplPath, context: "system", output: outPath }];
 
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
     await writeFile(outPath, special);
 
-    expect((await checkDriftFromConfig(dsl, targets)).hasDrift).toBe(false);
+    expect(await driftOf(dsl, targets)).toEqual([]);
   });
 });
 
@@ -229,7 +229,7 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "agent", output: outPattern },
     ];
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
     const content = await readFile(join(TEMP_DIR, "out", "dev.md"), "utf8");
     expect(content).toBe("spec, code, plan");
   });
@@ -254,7 +254,7 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "agent", output: outPattern },
     ];
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
     const content = await readFile(join(TEMP_DIR, "out", "dev.md"), "utf8");
     expect(content).toBe("YES");
   });
@@ -267,7 +267,7 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "system", output: outPath },
     ];
-    await renderFromConfig(createMinimalDsl(), targets);
+    await renderFiles(createMinimalDsl(), targets);
     const content = await readFile(outPath, "utf8");
     expect(content).toContain("dev");
     expect(content).toContain("reviewer");
@@ -281,7 +281,7 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "system", output: outPath },
     ];
-    await renderFromConfig(createMinimalDsl(), targets);
+    await renderFiles(createMinimalDsl(), targets);
     const content = await readFile(outPath, "utf8");
     expect(content).toBe("agents=2 phases=1");
   });
@@ -310,7 +310,7 @@ describe("Handlebars helpers", () => {
     ];
     const tplContent = "{{#each (filterByField system.x-items \"status\" \"active\")}}{{this.name}} {{/each}}";
     await writeFile(tplPath, tplContent);
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
     const content = await readFile(outPath, "utf8");
     expect(content).toBe("a c ");
   });
@@ -326,7 +326,7 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "system", output: outPath },
     ];
-    await renderFromConfig(createMinimalDsl(), targets);
+    await renderFiles(createMinimalDsl(), targets);
     const content = await readFile(outPath, "utf8");
     expect(content).toBe("OR AND NOT");
   });
@@ -342,7 +342,7 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "system", output: outPath },
     ];
-    await renderFromConfig(createMinimalDsl(), targets);
+    await renderFiles(createMinimalDsl(), targets);
     const content = await readFile(outPath, "utf8");
     expect(content).toBe("MANY");
   });
@@ -355,7 +355,7 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "agent", output: outPattern },
     ];
-    await renderFromConfig(createMinimalDsl(), targets);
+    await renderFiles(createMinimalDsl(), targets);
     const content = await readFile(join(TEMP_DIR, "out", "dev.md"), "utf8");
     expect(content).toContain('"role_name": "Developer"');
   });
@@ -381,7 +381,7 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "handoff_type", output: outPattern },
     ];
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
     const content = await readFile(
       join(TEMP_DIR, "out", "task-request.md"),
       "utf8",
@@ -421,7 +421,7 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "handoff_type", output: outPattern },
     ];
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
     const content = await readFile(
       join(TEMP_DIR, "out", "task-request.md"),
       "utf8",
@@ -461,14 +461,14 @@ describe("Handlebars helpers", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: tplPath, context: "system", output: outPath },
     ];
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
     const content = await readFile(outPath, "utf8");
     expect(content).toContain("alpha:2");
     expect(content).toContain("beta:1");
   });
 });
 
-describe("checkDriftFromConfig", () => {
+describe("the drift of the render targets (renderTargets with check)", () => {
   it("reports no drift when files match", async () => {
     const tplPath = join(TEMP_DIR, "tpl", "agent.hbs");
     await writeFile(tplPath, "{{agent.id}}");
@@ -479,10 +479,9 @@ describe("checkDriftFromConfig", () => {
     ];
     const dsl = createMinimalDsl();
 
-    await renderFromConfig(dsl, targets);
-    const { hasDrift, diffs } = await checkDriftFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
+    const diffs = await driftOf(dsl, targets);
 
-    expect(hasDrift).toBe(false);
     expect(diffs).toHaveLength(0);
   });
 
@@ -496,11 +495,10 @@ describe("checkDriftFromConfig", () => {
     ];
     const dsl = createMinimalDsl();
 
-    await renderFromConfig(dsl, targets);
+    await renderFiles(dsl, targets);
     await writeFile(join(TEMP_DIR, "out", "dev.md"), "modified content");
 
-    const { hasDrift, diffs } = await checkDriftFromConfig(dsl, targets);
-    expect(hasDrift).toBe(true);
+    const diffs = await driftOf(dsl, targets);
     expect(diffs).toHaveLength(1);
     expect(diffs[0]).toContain("dev.md");
   });
@@ -515,8 +513,7 @@ describe("checkDriftFromConfig", () => {
     ];
     const dsl = createMinimalDsl();
 
-    const { hasDrift, diffs } = await checkDriftFromConfig(dsl, targets);
-    expect(hasDrift).toBe(true);
+    const diffs = await driftOf(dsl, targets);
     expect(diffs).toEqual([outPath]);
   });
 });

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
-import { lint } from "../../src/linter/linter.js";
+import { type Dsl } from "../../src/types.js";
+import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 
 function makeDsl(partial: Record<string, unknown>): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     ...partial,
@@ -13,7 +13,7 @@ function makeDsl(partial: Record<string, unknown>): Dsl {
 const agent = { role_name: "A", purpose: "P" };
 
 describe("key casing rules", () => {
-  it("warns on a non-kebab-case key in each section", () => {
+  it("warns on a non-kebab-case key in each section", async () => {
     const dsl = makeDsl({
       agents: { mainArchitect: agent },
       tasks: {
@@ -34,7 +34,7 @@ describe("key casing rules", () => {
       handoff_types: { Task_Delegation: { version: 1, schema: {} } },
       policies: { NoForce: { when: {} } },
     });
-    const casing = lint(dsl).filter((d) => d.ruleId.endsWith("-key-casing"));
+    const casing = (await lintDiagnosticsOf(dsl)).filter((d) => d.ruleId.endsWith("-key-casing"));
     expect(casing).toEqual([
       { ruleId: "agent-key-casing", severity: "warning", path: "agents.mainArchitect", message: "Agent keys must use kebab-case" },
       { ruleId: "task-key-casing", severity: "warning", path: "tasks.Implement_Feature", message: "Task keys must use kebab-case" },
@@ -46,19 +46,19 @@ describe("key casing rules", () => {
     ]);
   });
 
-  it("passes kebab-case keys", () => {
+  it("passes kebab-case keys", async () => {
     const dsl = makeDsl({ agents: { "main-architect": agent, "agent-1": agent } });
-    expect(lint(dsl).filter((d) => d.ruleId.endsWith("-key-casing"))).toEqual([]);
+    expect((await lintDiagnosticsOf(dsl)).filter((d) => d.ruleId.endsWith("-key-casing"))).toEqual([]);
   });
 });
 
 describe("artifact-editors-not-empty", () => {
-  it("reports empty editors when another deprecated ownership field is set", () => {
+  it("reports empty editors when another deprecated ownership field is set", async () => {
     const dsl = makeDsl({
       agents: { implementer: agent },
       artifacts: { codebase: { type: "code", owner: "implementer" } },
     });
-    expect(lint(dsl).filter((d) => d.ruleId === "artifact-editors-not-empty")).toEqual([
+    expect((await lintDiagnosticsOf(dsl)).filter((d) => d.ruleId === "artifact-editors-not-empty")).toEqual([
       {
         ruleId: "artifact-editors-not-empty",
         severity: "info",
@@ -68,8 +68,8 @@ describe("artifact-editors-not-empty", () => {
     ]);
   });
 
-  it("skips empty editors when all deprecated ownership fields are empty", () => {
+  it("skips empty editors when all deprecated ownership fields are empty", async () => {
     const dsl = makeDsl({ artifacts: { codebase: { type: "code" } } });
-    expect(lint(dsl).filter((d) => d.ruleId === "artifact-editors-not-empty")).toEqual([]);
+    expect((await lintDiagnosticsOf(dsl)).filter((d) => d.ruleId === "artifact-editors-not-empty")).toEqual([]);
   });
 });

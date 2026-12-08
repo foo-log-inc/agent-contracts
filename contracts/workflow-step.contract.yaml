@@ -1,0 +1,254 @@
+id: agent.workflow-step
+version: 1.0.0
+typeName: WorkflowStepBase
+authority: A step of a workflow. The `type` member selects the shape of the step; only the shape of that type is checked, so that a fault is reported once, at the member that carries it. The shapes are those of workflow-step-shapes.yaml.
+schema:
+  type: object
+  required: [type]
+  properties:
+    type: { enum: [delegate, gate, handoff, validation, decision, team_task, evaluate] }
+    # The members that the lint rules of the decision step read; the shape of the type states them.
+    on: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/on" }
+    routing_key: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/routing_key" }
+    branches: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/branches" }
+    # The members of every shape, in an order that keeps the order of each shape (a member that the Schema names comes before the others, src/ssot/order.ts).
+    # The diagrams of the workflow read some of them (the operations sequenceDiagram and phaseOperations of agent.workflow); the shape of the type checks them.
+    description: {}
+    gate_kind: { $ref: "workflow-step-shapes.yaml#/$defs/GateStep/properties/gate_kind" }
+    model_class: {}
+    handoff_kind: { $ref: "workflow-step-shapes.yaml#/$defs/HandoffStep/properties/handoff_kind" }
+    validation: { $ref: "workflow-step-shapes.yaml#/$defs/ValidationStep/properties/validation" }
+    to_team: {}
+    workflow: {}
+    handoff: {}
+    expects: {}
+    task: { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep/properties/task" }
+    from_agent: { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep/properties/from_agent" }
+    evaluator_agent: {}
+    loop_to: {}
+    max_iterations: {}
+    inject_as: {}
+    on_exhausted: {}
+    group: { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep/properties/group" }
+    depends_on: {}
+    max_retries: {}
+    max_follow_ups: {}
+    retry: { type: object, properties: { condition: { type: string }, fix_task: { type: string }, revalidate_task: { type: string } } }
+  allOf:
+    - if: { required: [type], properties: { type: { const: delegate } } }
+      then: { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep" }
+    - if: { required: [type], properties: { type: { const: gate } } }
+      then: { $ref: "workflow-step-shapes.yaml#/$defs/GateStep" }
+    - if: { required: [type], properties: { type: { const: handoff } } }
+      then: { $ref: "workflow-step-shapes.yaml#/$defs/HandoffStep" }
+    - if: { required: [type], properties: { type: { const: validation } } }
+      then: { $ref: "workflow-step-shapes.yaml#/$defs/ValidationStep" }
+    - if: { required: [type], properties: { type: { const: decision } } }
+      then: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep" }
+    - if: { required: [type], properties: { type: { const: team_task } } }
+      then: { $ref: "workflow-step-shapes.yaml#/$defs/TeamTaskStep" }
+    - if: { required: [type], properties: { type: { const: evaluate } } }
+      then: { $ref: "workflow-step-shapes.yaml#/$defs/EvaluateStep" }
+relations:
+  delegateTask:
+    target: agent.task
+    via: /task
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: delegate } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in tasks'
+  delegateFromAgent:
+    target: agent.agent
+    via: /from_agent
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: delegate } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in agents'
+  gateKind:
+    target: agent.handoff-type
+    via: /gate_kind
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: gate } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in handoff_types'
+  handoffKind:
+    target: agent.handoff-type
+    via: /handoff_kind
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: handoff } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in handoff_types'
+  handoffTask:
+    target: agent.task
+    via: /task
+    cardinality: one
+    optional: true
+    when: { instance: { required: [type], properties: { type: { const: handoff } } }, value: { minLength: 1 } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in tasks'
+  handoffFromAgent:
+    target: agent.agent
+    via: /from_agent
+    cardinality: one
+    optional: true
+    when: { instance: { required: [type], properties: { type: { const: handoff } } }, value: { minLength: 1 } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in agents'
+  validation:
+    target: agent.validation
+    via: /validation
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: validation } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in validations'
+  toTeam:
+    target: agent.team-import
+    via: /to_team
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: team_task } } }, document: { required: [imports] } }
+    code: team-import-not-found
+    message: 'Reference "{value}" not found in imports'
+  toTeamWithoutImports:
+    target: agent.team-import
+    via: /to_team
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: team_task } } }, document: { not: { required: [imports] } } }
+    code: team-task-missing-imports
+    message: 'team_task step references team "{value}" but dsl.imports is not defined'
+  teamTaskHandoff:
+    target: agent.handoff-type
+    via: /handoff
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: team_task } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in handoff_types'
+  teamTaskExpects:
+    target: agent.handoff-type
+    via: /expects
+    cardinality: one
+    when: { instance: { required: [type], properties: { type: { const: team_task } } } }
+    code: reference-not-found
+    message: 'Reference "{value}" not found in handoff_types'
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The workflow of the step, and what the context of the workflow reads of the step when it is defined (contextReferences; an unresolved reference is reported by the Relations above).
+  workflow: { target: agent.workflow, via: /x-ssot-workflow, cardinality: one, severity: none }
+  contextTask:
+    target: agent.task
+    via: /task
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { required: [type], properties: { type: { enum: [delegate, handoff] } } } }
+  contextFixTask:
+    target: agent.task
+    via: /retry/fix_task
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { anyOf: [{ required: [type], properties: { type: { const: delegate } } }, { required: [type, task], properties: { type: { const: handoff }, task: { minLength: 1 } } }] } }
+  contextRevalidateTask:
+    target: agent.task
+    via: /retry/revalidate_task
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { anyOf: [{ required: [type], properties: { type: { const: delegate } } }, { required: [type, task], properties: { type: { const: handoff }, task: { minLength: 1 } } }] } }
+  contextFromAgent:
+    target: agent.agent
+    via: /from_agent
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { required: [type], properties: { type: { enum: [delegate, handoff] } } } }
+  contextValidation:
+    target: agent.validation
+    via: /validation
+    cardinality: one
+    optional: true
+    severity: none
+    when: { instance: { required: [type], properties: { type: { const: validation } } } }
+behaviors:
+  contextReferences:
+    kind: operation
+    description: What the context of the workflow reads of the step - the tasks it names (its task, and the fix and revalidate tasks of its retry), the agent it names (the agent it delegates from, or the agent that executes its validation) and its validation; each only when it is defined.
+    source: |
+      @behavior static contextReferences(self: Self, contextTask: Task | null, contextFixTask: Task | null, contextRevalidateTask: Task | null, contextFromAgent: Agent | null, contextValidation: Validation | null): { tasks: string[]; agents: string[]; validations: string[] } {
+        const task: string = contextTask === null ? "" : (contextTask["x-ssot-id"] ?? "");
+        const fix: string = contextFixTask === null ? "" : (contextFixTask["x-ssot-id"] ?? "");
+        const revalidate: string = contextRevalidateTask === null ? "" : (contextRevalidateTask["x-ssot-id"] ?? "");
+        const from: string = contextFromAgent === null ? "" : (contextFromAgent["x-ssot-id"] ?? "");
+        const validation: string = contextValidation === null ? "" : (contextValidation["x-ssot-id"] ?? "");
+        const executor: string = contextValidation === null ? "" : contextValidation.executor_type === "agent" ? (contextValidation.executor ?? "") : "";
+        return {
+          tasks: [task, fix, revalidate].filter((t) => t !== ""),
+          agents: [from, executor].filter((a) => a !== ""),
+          validations: [validation].filter((v) => v !== ""),
+        };
+      }
+  branchList:
+    kind: operation
+    description: The branches of the step in the order of the document, each with its values (empty for a step without branches) - the alternatives of a decision step in the sequence diagram of its workflow.
+    source: |
+      @behavior static branchList(self: Self): { key: string; values: string[] }[] {
+        const branches: Record<string, string[]> = self.branches ?? {};
+        const names: string[] = Std.memberNames(self.branches);
+        const list: { key: string; values: string[] }[] = names.map((k) => ({ key: k, values: branches[k] ?? [] }));
+        return list;
+      }
+  decisionOnHasRoutingKey:
+    kind: invariant
+    severity: warning
+    code: yaml-reserved-key-safety
+    description: A decision step names its routing key by routing_key, not by the member `on` (a YAML 1.1 reserved word).
+    source: |
+      @behavior static decisionOnHasRoutingKey(self: Self): VerdictWithItems {
+        return self.type === "decision" && self.on !== null && self.routing_key === null
+          ? { valid: false, reason: "", items: [{ path: "/on", reason: "Field name \"on\" is a YAML 1.1 reserved word and may be interpreted as boolean true by some parsers. Use \"routing_key\" instead." }] }
+          : { valid: true, reason: "", items: [] as VerdictItem[] };
+      }
+  branchKeysAreNotYamlBooleans:
+    kind: invariant
+    severity: warning
+    code: yaml-reserved-key-safety
+    description: No branch key of a decision step is a YAML 1.1 reserved word (on, off, yes, no, true, false, y, n in any case).
+    source: |
+      @behavior static branchKeysAreNotYamlBooleans(self: Self): VerdictWithItems {
+        const branches: Record<string, string[]> = self.branches ?? {};
+        const items: VerdictItem[] = Object.keys(branches)
+          .filter((key) => self.type === "decision" && /^([oO][nN]|[oO][fF][fF]|[yY][eE][sS]|[nN][oO]|[tT][rR][uU][eE]|[fF][aA][lL][sS][eE]|[yY]|[nN])$/.test(key))
+          .map((key) => ({
+            path: "/branches/" + [...key].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+            reason: "Branch key \"" + key + "\" is a YAML 1.1 reserved word and may be interpreted as a boolean by some parsers. Consider quoting or renaming.",
+          }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "workflow_step"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    decisionOnHasRoutingKey: [{ stage: lint, path: as-is }]
+    branchKeysAreNotYamlBooleans: [{ stage: lint, path: as-is }]
+  relations:
+    delegateTask: [{ commands: [validate, lint], path: as-is }]
+    delegateFromAgent: [{ commands: [validate, lint], path: as-is }]
+    gateKind: [{ commands: [validate, lint], path: as-is }]
+    handoffKind: [{ commands: [validate, lint], path: as-is }]
+    handoffTask: [{ commands: [validate, lint], path: as-is }]
+    handoffFromAgent: [{ commands: [validate, lint], path: as-is }]
+    validation: [{ commands: [validate, lint], path: as-is }]
+    toTeam: [{ commands: [validate, lint], path: as-is }]
+    toTeamWithoutImports: [{ commands: [validate, lint], path: as-is }]
+    teamTaskHandoff: [{ commands: [validate, lint], path: as-is }]
+    teamTaskExpects: [{ commands: [validate, lint], path: as-is }]

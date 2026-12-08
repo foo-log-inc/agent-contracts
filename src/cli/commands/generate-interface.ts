@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Dsl } from "../../schema/index.js";
+import type { Dsl } from "../../types.js";
 import { generateInterface, defaultInterfaceOutput } from "../../interface-generator/index.js";
 
 export interface RunGenerateInterfaceCliOptions {

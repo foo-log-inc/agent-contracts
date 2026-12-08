@@ -43,7 +43,7 @@
 ### 2.1 概要
 
 base 定義をコピーし、差分を merge し、別 ID の定義として emit する **resolve 時オペレーター**。
-`tool.extends`（`src/resolver/tool-extends.ts`）の一般化だが、エンティティを上書きするのではなく
+`tool.extends`（ssot-contracts の合成の `inherit`。`contracts/ssot.config.yaml` の `select: /tools/*`）の一般化だが、エンティティを上書きするのではなく
 **新規 ID で追加する**点が異なる。
 
 base はクラスやテンプレートではなく**既存の具象オブジェクト**であるため、`$instantiate` ではなく
@@ -257,7 +257,7 @@ resolveToolExtends (tools map 内の extends chain)
   ↓
 substituteVars (${vars.*} 置換)
   ↓
-expandDefaults (optional — Zod defaults を展開)
+expandDefaults (optional — Contract の default と compose.defaults が与える既定値を展開)
   ↓
 → Resolved DSL（agent-contracts 単体の完全定義）
 ```
@@ -319,26 +319,26 @@ Bound resolve の入力と出力:
 
 | ファイル | 変更 |
 |----------|------|
-| `src/config/types.ts` | `artifact_binding` フィールド追加（optional） |
+| `contracts/config.contract.yaml`（`contracts/common.yaml` の `ArtifactBindingConfig`） | `artifact_binding` フィールド追加（optional） |
 
 ### 4.2 resolver 変更
 
 | ファイル | 変更 |
 |----------|------|
-| `src/resolver/clone.ts` (新規) | `resolveClone()` 実装 |
-| `src/resolver/resolve.ts` | パイプラインに `resolveClone` フェーズ追加 |
-| `src/resolver/artifact-binding.ts` (新規) | `resolveArtifactBinding()` — artifact-contracts.yaml との合成 |
+| ssot-contracts の合成（docs/composition.md of ssot-contracts） | `$clone` の展開 |
+| `src/ssot/index.ts` の `resolveDsl` | `contracts/ssot.config.yaml` の `compose` の合成で `$clone` を展開 |
+| `src/ssot/index.ts` の `artifactOverlay` | artifact-contracts.yaml との合成（ssot-contracts の `compose.overlay`） |
 
 ### 4.3 変更不要
 
 | ファイル | 根拠 |
 |----------|------|
-| `src/schema/agent.ts` | `can_read/write_artifacts` は既存フィールド |
-| `src/schema/artifact.ts` | 既存の `type` / `authority` で分類は十分 |
-| `src/schema/task.ts` | `input_artifacts` で artifact を直接参照（既存） |
-| `src/schema/dsl.ts` | 新規 top-level セクション追加なし |
-| `src/resolver/tool-extends.ts` | tool は `$clone` 対象外 |
-| `src/resolver/merger.ts` | 新規セクション追加なし |
+| `contracts/agent.contract.yaml` | `can_read/write_artifacts` は既存フィールド |
+| `contracts/artifact.contract.yaml` | 既存の `type` / `authority` で分類は十分 |
+| `contracts/task.contract.yaml` | `input_artifacts` で artifact を直接参照（既存） |
+| `contracts/dsl.contract.yaml` | 新規 top-level セクション追加なし |
+| `contracts/ssot.config.yaml` の tool の `inherit` | tool は `$clone` 対象外 |
+| `contracts/ssot.config.yaml` の `compose`（ssot-contracts の合成の merge） | 新規セクション追加なし |
 | runtime (`task-runner.ts` 等) | resolve 後は通常の定義。runtime 変更不要 |
 
 ---

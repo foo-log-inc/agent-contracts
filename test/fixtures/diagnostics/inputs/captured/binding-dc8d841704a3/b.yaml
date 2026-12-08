@@ -1,0 +1,3 @@
+extends: ./a.yaml
+software: x
+version: 1

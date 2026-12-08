@@ -1,0 +1,11 @@
+version: 1
+system:
+  id: s
+  name: S
+extensions:
+  x-foo: should-be-an-object
+agents:
+  a:
+    role_name: R
+    purpose: P
+    x-foo: 1

@@ -1,0 +1,726 @@
+[
+  {
+    "input": "captured:dsl-110cf169e3c0",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-110cf169e3c0",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-98fad4d0c2d8",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-98fad4d0c2d8",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-ff0d988cefd9",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-ff0d988cefd9",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/bad-type",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/bad-type",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/missing-version",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/missing-version",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/wrong-version",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "fixtures/invalid/wrong-version",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "baseline failed",
+    "category": "D-3",
+    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+  },
+  {
+    "input": "captured:dsl-0ef299c4a5ed",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items/properties/kind/enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-0ef299c4a5ed",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-0ef299c4a5ed",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-0ef299c4a5ed",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema.properties.findings.items.properties.kind.enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-1b7738764c1d",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-262e12fd032a",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/properties/status/enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-262e12fd032a",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.properties.status.enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-7a226fc8008c",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/properties/status/enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-7a226fc8008c",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.properties.status.enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema/type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-a28d11c41cb5",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.h.schema.type",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-c95a099da0e1",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items/properties/kind/enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-c95a099da0e1",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-c95a099da0e1",
+    "command": "validate",
+    "kind": "missing",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema/properties/findings/items",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-c95a099da0e1",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "invalid-handoff-schema",
+      "path": "handoff_types.report.schema.properties.findings.items.properties.kind.enum",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
+  },
+  {
+    "input": "captured:dsl-f768f8fc0421",
+    "command": "validate",
+    "kind": "extra",
+    "row": {
+      "id": "schema-validation",
+      "path": "extensions[0]",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "`*` of the select of the declarations of `extensions` also selects the elements of an array: the element of the list that stands for the map is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own, besides the fault of `extensions` that the old code reports."
+  },
+  {
+    "input": "captured:dsl-f768f8fc0421",
+    "command": "lint",
+    "kind": "extra",
+    "row": {
+      "id": "schema-validation",
+      "path": "extensions[0]",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "`*` of the select of the declarations of `extensions` also selects the elements of an array: the element of the list that stands for the map is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own, besides the fault of `extensions` that the old code reports."
+  },
+  {
+    "input": "captured:binding-288063742d05",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "extends-unresolved",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-288063742d05",
+    "command": "binding",
+    "kind": "missing",
+    "row": {
+      "id": "binding-extends-not-found",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-9a9e87a19eee",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "extends-unresolved",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-9a9e87a19eee",
+    "command": "binding",
+    "kind": "missing",
+    "row": {
+      "id": "binding-extends-not-found",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-dc8d841704a3",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "extends-cycle",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-dc8d841704a3",
+    "command": "binding",
+    "kind": "missing",
+    "row": {
+      "id": "binding-extends-circular",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-3",
+    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "yaml-error",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "yaml-error",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "yaml-error",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "extra",
+    "row": {
+      "id": "yaml-error",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:binding-5e668dfbab1a",
+    "command": "binding",
+    "kind": "missing",
+    "row": {
+      "id": "binding-yaml-syntax",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+  },
+  {
+    "input": "captured:config-999bf1f33aa7",
+    "command": "config",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+  },
+  {
+    "input": "captured:config-999bf1f33aa7",
+    "command": "config",
+    "kind": "extra",
+    "row": {
+      "id": "not-json-compatible",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+  },
+  {
+    "input": "captured:config-999bf1f33aa7",
+    "command": "config",
+    "kind": "missing",
+    "row": {
+      "id": "schema-validation",
+      "path": "",
+      "severity": "error"
+    },
+    "category": "D-4",
+    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+  },
+  {
+    "input": "captured:dsl-2da4980033e3",
+    "command": "validate",
+    "kind": "exit",
+    "detail": "0 -> 1",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-2da4980033e3",
+    "command": "lint",
+    "kind": "exit",
+    "detail": "0 -> 1",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-2da4980033e3",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "actual failed",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-502205710dc7",
+    "command": "validate",
+    "kind": "failure",
+    "detail": "actual failed",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-502205710dc7",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "actual failed",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-cc632c9e5e29",
+    "command": "validate",
+    "kind": "exit",
+    "detail": "0 -> 1",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-cc632c9e5e29",
+    "command": "lint",
+    "kind": "exit",
+    "detail": "0 -> 1",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  },
+  {
+    "input": "captured:dsl-cc632c9e5e29",
+    "command": "lint",
+    "kind": "failure",
+    "detail": "actual failed",
+    "category": "D-3",
+    "reason": "The document has both a deprecated name of a member and its new name (x-extensions and extensions, or x-extensions-strict and extensions_strict). The deprecated names are read as the new names by compose.rename of ssot-contracts (contracts/ssot.config.yaml), which rejects a document that has both with the error rename-conflict (docs/composition.md of ssot-contracts, rename): validate and lint stop with exit code 1 and the error, where the code before kept the new name, ignored the deprecated one and reported no warning."
+  }
+]

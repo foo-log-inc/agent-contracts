@@ -3,7 +3,7 @@ cli_contracts: 0.1.0
 
 info:
   title: agent-contracts CLI
-  version: 0.35.19
+  version: 0.36.1
   description: >-
     Declarative YAML DSL toolkit for defining, validating, and rendering
     multi-agent development workflows. Provides static validation,
@@ -111,7 +111,7 @@ command_sets:
 
           - name: expand-defaults
             description: >-
-              Expand all Zod default values in output. Fields like
+              Expand all default values of the Contracts in output. Fields like
               required_validations, tags, and can_read_artifacts are
               written explicitly instead of relying on schema defaults.
             schema:
@@ -136,7 +136,7 @@ command_sets:
       validate:
         summary: Validate DSL against schema and check references.
         description: >-
-          Validates the resolved DSL against the Zod schema, checks
+          Validates the resolved DSL against the Contracts (contracts/), checks
           inter-entity references (agent→task, task→artifact, etc.),
           and validates handoff schemas. Reports diagnostics with
           severity levels.
@@ -666,7 +666,6 @@ command_sets:
             schema:
               type: string
               enum: [text, json, markdown]
-              default: text
 
         exits:
           '0':
@@ -707,12 +706,8 @@ command_sets:
         x-agent:
           riskLevel: medium
           requiresConfirmation: false
-          idempotent: false
           sideEffects:
             - network
-          sideEffectNote: >-
-            Network calls to LLM provider when adapter is not mock.
-            Filesystem write only when --output is specified.
           safeDryRunOption: show-prompt
           expectedDurationMs: 120000
           retryableExitCodes: [1, 12]
@@ -988,6 +983,8 @@ command_sets:
             value_name: number
             schema:
               type: number
+              minimum: 0
+              maximum: 100
 
         exits:
           '0':

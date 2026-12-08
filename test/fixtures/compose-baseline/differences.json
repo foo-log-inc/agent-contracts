@@ -1,0 +1,16 @@
+[
+  {
+    "case": 101,
+    "fn": "loadDsl",
+    "it": "loadDsl > single file loading > loads full fixture with x- properties",
+    "actual": "error CompositionFault: [\"extends-unresolved\"]",
+    "reason": "loadDsl read a DSL without its parents ($ref and $refs only); the reading of a DSL is now the one composition (resolveDsl), which reads the parents as well. The fixture extends the package @agent-contracts/base-team, which is not installed: the composition is extends-unresolved, as resolve of the code before was for the same file (BaseResolveError, and the error of validate and lint of fixtures/full in test/fixtures/diagnostics/baseline.json)."
+  },
+  {
+    "case": 134,
+    "fn": "loadBindings",
+    "it": "loadBindings > throws ConfigLoadError for invalid YAML syntax",
+    "actual": "error [\"yaml-error\",\"not-json-compatible\"]",
+    "reason": "The binding file (`:` / `  :` / `   {{{{`) is a fault of the YAML syntax for both (yaml-error); the reader of ssot-contracts reports, for the same text, a second fault as well: the flow mapping whose key is a mapping is not a JSON value (not-json-compatible). The loader before stopped at the first fault of the YAML parser."
+  }
+]

@@ -1,0 +1,8 @@
+version: 1
+system:
+  id: s
+  name: S
+workflow:
+  w:
+    steps:
+      - type: decision

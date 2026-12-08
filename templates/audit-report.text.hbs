@@ -1,0 +1,25 @@
+=== Audit: {{auditType}} (task: {{taskId}}) ===
+Status: {{status}}
+{{#if errorMessage}}
+Error: {{errorMessage}}
+{{~else if data}}
+Dimensions: {{data.total_dimensions}} (PASS: {{data.pass_count}}, MISS: {{data.miss_count}}, PARTIAL: {{defaultTo data.partial_count 0}})
+{{#if data.critical_gaps}}
+
+Critical Gaps:
+{{#each data.critical_gaps}}
+  [{{defaultTo severity "?"}}] {{defaultTo dimension "?"}} — {{defaultTo agent "system"}} ({{defaultTo gap_type "unknown"}})
+{{/each}}
+{{/if}}
+{{#if data.recommendations}}
+
+Recommendations:
+{{#each data.recommendations}}
+  [{{defaultTo priority "?"}}] {{defaultTo description ""}} ({{defaultTo fix_type "?"}})
+{{/each}}
+{{/if}}
+
+Follow-ups used: {{followUpsUsed}}, Retries used: {{retriesUsed}}
+{{~else}}
+(No structured data returned)
+{{~/if}}

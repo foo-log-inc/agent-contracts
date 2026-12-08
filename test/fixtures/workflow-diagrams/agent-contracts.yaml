@@ -1,0 +1,72 @@
+# The steps, the tasks and the participants that the diagrams of a workflow read (test/renderer/document-helpers.test.ts): groups (par),
+# retries with fix and revalidate tasks (one of another workflow, one missing), a handoff step without a task, decision branches out of code point order,
+# validation steps of an agent and of a tool, read-only agents, aliases that collide, external participants with an actor, and IDs to sanitize.
+version: 1
+system:
+  id: edge
+  name: Edge
+  default_workflow_order: [w1, w2, w1, missing]
+agents:
+  arch: { role_name: "Software Architect", purpose: p, can_execute_tools: [t1] }
+  arch2: { role_name: "Software  Architect", purpose: p }
+  rev: { role_name: Reviewer, purpose: p, mode: read-only }
+  "x y": { role_name: " lead space", purpose: p }
+  imp: { role_name: Implementer, purpose: p }
+tasks:
+  t-a:
+    description: d
+    target_agent: imp
+    workflow: w1
+    input_artifacts: []
+    invocation_handoff: h
+    result_handoff: h
+    execution_steps:
+      - { id: s1, action: "write code", produces_artifact: code, uses_tool: t1 }
+      - { id: s2, action: "read spec", reads_artifact: spec, produces_artifact: spec }
+      - { id: s3, action: "think" }
+      - { id: s4, action: "use other", uses_tool: t2 }
+      - { id: s5, action: "use none", uses_tool: nope }
+  t-fix: { description: d, target_agent: arch2, workflow: w2, input_artifacts: [], invocation_handoff: h, result_handoff: h2 }
+  t-rv: { description: d, target_agent: rev, workflow: w1, input_artifacts: [], invocation_handoff: h, result_handoff: h }
+  t-x: { description: d, target_agent: "x y", workflow: w2, input_artifacts: [], invocation_handoff: h, result_handoff: h, execution_steps: [{ id: a, action: go, reads_artifact: code }] }
+artifacts:
+  code: { type: code }
+  spec: { type: document }
+  "spec.v2": { type: document }
+tools:
+  t1: { commands: [{ command: a, category: build }, { command: b, category: test }, { command: c, category: build }] }
+  t2: { commands: [] }
+validations:
+  v1: { target_artifact: code, kind: mechanical, blocking: true, executor_type: agent, executor: rev }
+  v2: { target_artifact: spec, kind: mechanical, blocking: true, executor_type: tool, executor: t1 }
+  v3: { target_artifact: "spec.v2", kind: mechanical, blocking: false }
+handoff_types:
+  h: { version: 1, schema: { type: object } }
+  h2: { version: 1, schema: { type: object } }
+workflow:
+  w1:
+    description: first workflow
+    trigger: start it
+    external_participants:
+      - { id: user-1, kind: actor, label: User }
+      - { id: sys, kind: participant, label: sys }
+      - { id: user-1, kind: participant, label: User again }
+    steps:
+      - { type: delegate, task: t-a, from_agent: arch, group: g1, retry: { condition: "fails", fix_task: t-a, revalidate_task: t-rv } }
+      - { type: delegate, task: t-a, from_agent: arch2, group: g1 }
+      - { type: gate, gate_kind: h, group: g2 }
+      - { type: validation, validation: v1, group: g1 }
+      - { type: validation, validation: v2 }
+      - { type: validation, validation: v3 }
+      - { type: decision, routing_key: k, branches: { zeta: [a, b], alpha: [c], mid: [] } }
+      - { type: handoff, handoff_kind: h, from_agent: arch }
+      - { type: handoff, handoff_kind: h, retry: { condition: c, fix_task: t-fix } }
+      - { type: handoff, handoff_kind: h, task: t-a }
+      - { type: delegate, task: missing-task, from_agent: ghost, retry: { condition: c2, fix_task: t-x, revalidate_task: missing } }
+  w2:
+    steps:
+      - { type: gate, gate_kind: h }
+      - { type: decision, routing_key: k, branches: { b: [x] } }
+      - { type: delegate, task: t-fix, from_agent: rev, group: solo }
+      - { type: handoff, handoff_kind: h, task: t-x, group: pair }
+      - { type: handoff, handoff_kind: h, from_agent: imp, group: pair }

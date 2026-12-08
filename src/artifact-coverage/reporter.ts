@@ -5,6 +5,7 @@ import type {
   PerArtifactEntry,
 } from "./types.js";
 import { matchFileToArtifacts } from "./matcher.js";
+import type { ProjectNavigationIndex } from "../navigation-index/index.js";
 
 export function buildCoverageReport(
   files: string[],
@@ -112,4 +113,18 @@ function groupByDirectory(files: string[]): [string, number][] {
     dirs[dir] = (dirs[dir] ?? 0) + 1;
   }
   return Object.entries(dirs).sort((a, b) => b[1] - a[1]);
+}
+
+/** The file patterns of each artifact of a navigation index that declares at least one path pattern. */
+export function artifactFilesOf(index: ProjectNavigationIndex): Record<string, ArtifactFileInfo> {
+  const result: Record<string, ArtifactFileInfo> = {};
+  for (const [id, node] of Object.entries(index.artifacts)) {
+    if (node.files.path_patterns.length > 0) {
+      result[id] = {
+        path_patterns: node.files.path_patterns,
+        exclude_patterns: node.files.exclude_patterns,
+      };
+    }
+  }
+  return result;
 }

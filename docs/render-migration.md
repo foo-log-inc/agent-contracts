@@ -8,41 +8,37 @@ agent-contracts の既存の成果物の生成処理を、ssot-contracts の ren
 
 ## 1. 出力の経路の一覧
 
-出力の経路は、入口の関数ごとに分けて記載する。「書き出し箇所」は、`git grep -n -E "writeFile(Sync)?\(" -- src ':!src/generated'` の出力のうち、その経路に対応する箇所である。
+出力の経路は、入口の関数ごとに分けて記載する。表のファイル:行は、現在のコードの位置である。「書き出し箇所」は、`git grep -n -E "writeFile(Sync)?\(" -- src ':!src/generated'` の出力のうち、その経路に対応する箇所である。
 
 | 経路 | 入口の関数（ファイル:行） | 呼び出し元のコマンド | 出力のファイル | テンプレート | 入力 | 書き出し箇所 |
 |---|---|---|---|---|---|---|
-| T-1 | `renderFromConfig`（`src/renderer/renderer.ts:429`）、書き出しは `emitRenderedOutput`（`src/renderer/renderer.ts:412`） | `generate templates`（`src/cli/handlers.ts:853`）。非推奨の `render`（`src/cli/handlers.ts:304`）も同じ経路を呼ぶ | 設定の `renders[].output` のパターン。`{<context>.id}`・`{<context>.<field>}` を `expandOutputPath`（`src/renderer/renderer.ts:310`）で展開する。`skip_empty` が真で出力が空白のみの場合は、書かずにファイルを削除する（`removeIfExists`、`src/renderer/renderer.ts:400`） | 設定の `renders[].template` が指す Handlebars のファイル（`noEscape: true`、`src/renderer/renderer.ts:438`）。helper は `src/renderer/renderer.ts` の 27 件 | DSL（`resolve` → `substituteVars` → `validateSchema`）、設定の `renders`、`RenderOptions`（`loadedBindings`・`activeGuardrailPolicy`）。context は 12 種（`src/schema/context-type.ts:3` の `CONTEXT_TYPES`） | `src/renderer/renderer.ts:424` |
-| T-2 | `checkDriftFromConfig`（`src/renderer/renderer.ts:499`） | `generate templates --check`（`src/cli/handlers.ts:844`）、`check`（`src/cli/handlers.ts:382`、`src/cli/handlers.ts:470`） | 書き込まない。T-1 と同じ描画を行い、既存のファイルとの相違を報告する | T-1 と同じ | T-1 と同じ | なし（読み取りのみ） |
-| G-1 | `generateGuardrails`（`src/guardrail-generator/generator.ts:389`）の `builtin:` の分岐、内容は `generateBuiltinContent`（`src/guardrail-generator/generator.ts:358`） | `generate guardrails`（`src/cli/handlers.ts:885`） | binding の `outputs.<id>.target`（`{paths の変数}` を `resolveBindingTargetPath` で展開） | テンプレートのファイルは無い。組み込みの 5 種（`event-mapping`・`task-patterns`・`artifact-lookup`・`recorder`・`git-hook`）をコードで生成する | binding の `event_mapping`・`reporting`、DSL の `tasks`・`artifacts`・`agents` | `src/guardrail-generator/generator.ts:536` |
-| G-2 | `generateGuardrails` の `source` の分岐 | `generate guardrails` | binding の `outputs.<id>.target` | なし。`source` のファイルをそのままコピーする（`copyFile`、`src/guardrail-generator/generator.ts:494`）。`executable` が真の場合は 0755 にする | binding の `outputs.<id>.source` | なし（`copyFile` のため `writeFile` の検索の対象外。次の章の `copyFile` の検索で確認する） |
-| G-3 | `generateGuardrails` の `group_by` の分岐 | `generate guardrails` | `target` の下に、`group_by` の値ごとのファイル | binding の `outputs.<id>.template` のファイル、または `inline_template`（`noEscape: true`）。helper は `json`・`expand` の 2 件（`src/guardrail-generator/generator.ts:28`、`src/guardrail-generator/generator.ts:33`）。`mode: patch` の場合は `applyPatch`（`src/guardrail-generator/generator.ts:167`）で既存のファイルに統合する | 解決済みの検査（`resolveChecks`）を `group_by` の項目でグループ化した物、DSL、binding | `src/guardrail-generator/generator.ts:605` |
-| G-4 | `generateGuardrails` の `outputs` の通常の分岐 | `generate guardrails` | binding の `outputs.<id>.target` | G-3 と同じ（`template` または `inline_template`、`mode: patch` の統合を含む） | 解決済みの検査、DSL、binding | `src/guardrail-generator/generator.ts:627` |
-| G-5 | `generateGuardrails` の `renders`（context が `system`・`navigation_index`） | `generate guardrails` | binding の `renders[].output`（`{paths の変数}` を `resolveBindingRenderOutputPath`、`src/guardrail-generator/generator.ts:736` で展開） | `renders[].template` のファイル、または `inline_template`（`noEscape: true`） | `buildSystemContext`・`buildNavigationIndex` の context に `vars`・`paths`・`binding`・`resolved_checks` を加えた物 | `src/guardrail-generator/generator.ts:687` |
-| G-6 | `generateGuardrails` の `renders`（context が実体ごとの種別） | `generate guardrails` | G-5 と同じ（`{<context>.id}` の展開を含む） | G-5 と同じ | `buildEntityContext` の context に G-5 と同じ値を加えた物 | `src/guardrail-generator/generator.ts:718` |
-| I-1 | `runGenerateInterfaceCli`（`src/cli/commands/generate-interface.ts:14`）、内容は `generateInterface`（`src/interface-generator/generator.ts:86`） | `generate interface`（`src/cli/handlers.ts:867`） | `--output`、チームの設定の `interface_output`、または `team-interface.<format>`（`defaultInterfaceOutput`。yaml は `team-interface.yaml`、json は `team-interface.json`。実行時のカレントディレクトリからの相対）。`--dry-run` の場合は標準出力 | なし。`yaml` の `stringify`（`sortMapEntries: true`）または `JSON.stringify` で直接生成する | DSL の `team_interface`・`system`・`handoff_types`・`artifacts` | `src/cli/commands/generate-interface.ts:28` |
-| U-1 | `handleAudit`（`src/cli/handlers.ts:691`）→ `runAuditForDsl`（`src/cli/handlers.ts:638`）→ `runAudit`（`src/auditor/auditor.ts:40`）・`runAllAudits`（`src/auditor/auditor.ts:109`）→ `formatAuditResult`（`src/auditor/formatter.ts:100`） | `audit <type> --output`（単一チームの設定） | `--output` のパス | なし。`--show-prompt` の場合は監査のプロンプトの本文、それ以外は model の呼び出しの結果を整形した文字列 | DSL、設定の `audit` | `src/cli/handlers.ts:745` |
-| U-2 | U-1 と同じ。複数チームの設定では全チームの出力を連結する | `audit <type> --output`（複数チームの設定） | `--output` のパス | U-1 と同じ | U-1 と同じ（チームごと） | `src/cli/handlers.ts:731` |
+| T-1 | `renderTargets`（`src/ssot/config.ts:333`）。設定の `renders` を `generateBindingsOf`（`src/ssot/config.ts:283`。変換の 1 か所）で ssot-contracts の `generate` の binding にし、`generateFiles`（`src/ssot/index.ts:396`）が `generate` を実行する。作ったファイルの一覧は `madeFiles`（`src/ssot/config.ts:344`） | `generate templates`（`src/cli/handlers.ts:374`）。非推奨の `render`（`src/cli/handlers.ts:150`）も同じ経路を呼ぶ | 設定の `renders[].output` のパターン。`{<context>.<member>}` は `generate` の出力のパスの placeholder として文脈の値で埋める（値の無い要素はファイルを作らない。`onMissing: skip`）。`skip_empty` が真で出力が空白のみの場合は、書かずにファイルを削除する（`generate` の binding の `skipEmpty`） | Renderer Contract `renderers/template.yaml`（`agent-contracts.template`）。テンプレートは、設定の `renders[].template` が指す Handlebars のファイルを `generate` の binding の資源 `template` として渡す。helper は ssot-contracts の標準の helper、`renderers/template.yaml` の `helpers` の宣言（Contract の operation）、`src/render-runtime/helpers.ts` の 2 件 | DSL（`resolveDsl` → `validateSchema`）、設定の `renders`、binding を持つ設定（`ConfigurationRun`）。文脈は種類の Contract の operation `promptContext`（binding を持つ設定の `system` は agent.team の `systemContext`、`navigation_index` は agent.navigation-index の Instance）。context は 12 種（`src/context-types.ts:9` の `CONTEXT_TYPES`） | なし（ssot-contracts の `generate` が書く。`writeFile` の検索の対象外） |
+| T-2 | `renderTargets` の `check`（`src/ssot/config.ts:333`）と `driftFiles`（`src/ssot/config.ts:349`） | `generate templates --check`（`src/cli/handlers.ts:365`）、`check`（`src/cli/handlers.ts:189`） | 書き込まない。T-1 と同じ描画を `generate` の `check` で行い、既存のファイルとの相違（`drift`）を報告する | T-1 と同じ | T-1 と同じ | なし（読み取りのみ） |
+| G-1 | `generateGuardrails`（`src/guardrail-generator/generator.ts:310`）の `builtin:` の分岐、内容は `generateBuiltinContent`（`src/guardrail-generator/generator.ts:294`）が表 `BUILTINS`（`src/guardrail-generator/generator.ts:278`）で選ぶ | `generate guardrails`（`src/cli/handlers.ts:399`） | binding の `outputs.<id>.target`（`{paths の変数}` を `resolveBindingTargetPath` で展開） | 組み込みの 5 種。`event-mapping`・`task-patterns`・`artifact-lookup` は Renderer Contract `renderers/json-document.yaml`（Engine `json`、テンプレートなし）。`recorder` は `renderers/builtin-recorder.yaml` と `templates/builtin-recorder.sh.hbs`。`git-hook` は `renderers/builtin-git-hook.yaml` と `templates/builtin-git-hook.sh.hbs` | binding の `event_mapping`・`reporting`、DSL の `tasks`・`artifacts`・`agents` | `src/guardrail-generator/generator.ts:460` |
+| G-2 | `generateGuardrails` の `source` の分岐 | `generate guardrails` | binding の `outputs.<id>.target` | なし。`source` のファイルをそのままコピーする（`copyFile`、`src/guardrail-generator/generator.ts:418`）。生成ではなくコピーのため、Renderer を介さない。`executable` が真の場合は 0755 にする | binding の `outputs.<id>.source` | なし（`copyFile` のため `writeFile` の検索の対象外。次の章の `copyFile` の検索で確認する） |
+| G-3 | `generateGuardrails` の `group_by` の分岐（`src/guardrail-generator/generator.ts:493`） | `generate guardrails` | `target` の下に、`group_by` の値ごとのファイル | `renderers/template.yaml`。テンプレートは、binding の `outputs.<id>.template` のファイル、または `inline_template` を `templateRenderer`（`src/render-runtime/index.ts:61`）で描画する。helper は T-1 と同じ（ssot-contracts の標準の helper の `json`・`expand` を含む）。`mode: patch` の場合は `applyPatch`（`src/guardrail-generator/generator.ts:159`）で既存のファイルに統合し、JSON・YAML の直列化は `renderers/json-document.yaml`・`renderers/yaml-document.yaml` | 解決済みの検査（`resolveChecks`）を `group_by` の項目でグループ化した物、DSL、binding | `src/guardrail-generator/generator.ts:528` |
+| G-4 | `generateGuardrails` の `outputs` の通常の分岐（`src/guardrail-generator/generator.ts:536`） | `generate guardrails` | binding の `outputs.<id>.target` | G-3 と同じ（`template` または `inline_template`、`mode: patch` の統合を含む） | 解決済みの検査、DSL、binding | `src/guardrail-generator/generator.ts:549` |
+| G-5 | `generateGuardrails` の `renders`（context が `system`・`navigation_index`。`src/guardrail-generator/generator.ts:559`）。binding ごとに、全ての `renders` を 1 回の `renderTargets`（T-1 と同じ。`src/guardrail-generator/generator.ts:601`）で描画する | `generate guardrails` | binding の `renders[].output`（`{paths の変数}` を `resolveBindingRenderOutputPath`、`src/guardrail-generator/generator.ts:612` で展開し、`{<context>.<member>}` は T-1 と同じ）。`skip_empty` は T-1 と同じ。`executable` が真の対象は `generate` の binding の `mode: "0755"`（`generateBindingsOf`、`src/ssot/config.ts:283`） | `renderers/template.yaml`。テンプレートは `renders[].template` のファイル、または `inline_template` | 文脈は agent.system の operation `promptContext`（binding のファイルは設定を名指さないため、DSL だけの文脈）と、`buildNavigationIndex`（`src/navigation-index/builder.ts:272`）が作る agent.navigation-index の Instance。`generate` の binding の `values` で `vars`・`paths`・`binding`・`resolved_checks` を加える | なし（T-1 と同じ） |
+| G-6 | `generateGuardrails` の `renders`（context が実体ごとの種別。`src/guardrail-generator/generator.ts:559`）。G-5 と同じ 1 回の `renderTargets` で描画する | `generate guardrails` | G-5 と同じ（`{<context>.id}` の展開を含む） | G-5 と同じ | 種類の Contract の operation `promptContext` の出力に、G-5 と同じ値を加えた物 | なし（T-1 と同じ） |
+| I-1 | `runGenerateInterfaceCli`（`src/cli/commands/generate-interface.ts:14`）、内容は `generateInterface`（`src/interface-generator/generator.ts:92`） | `generate interface`（`src/cli/handlers.ts:385`） | `--output`、チームの設定の `interface_output`、または `team-interface.<format>`（`defaultInterfaceOutput`、`src/interface-generator/generator.ts:87`。yaml は `team-interface.yaml`、json は `team-interface.json`。実行時のカレントディレクトリからの相対）。`--dry-run` の場合は標準出力 | yaml は `renderers/team-interface-yaml.yaml`（Engine `yaml`）、json は `renderers/json-document.yaml`（Engine `json`）。テンプレートなし | DSL の `team_interface`・`system`・`handoff_types`・`artifacts` | `src/cli/commands/generate-interface.ts:28` |
+| U-1 | `handleAudit`（`src/cli/handlers.ts:293`）→ `runAuditForDsl`（`src/cli/handlers.ts:266`）→ `runAudit`（`src/auditor/auditor.ts:40`）・`runAllAudits`（`src/auditor/auditor.ts:109`）→ `formatAuditResult`（`src/auditor/formatter.ts:21`） | `audit <type> --output`（単一チームの設定） | `--output` のパス | model の呼び出しの結果の整形は、text が `renderers/audit-report-text.yaml` と `templates/audit-report.text.hbs`、markdown が `renderers/audit-report-markdown.yaml` と `templates/audit-report.md.hbs`、json が `renderers/audit-report-json.yaml`（Engine `json`）。`--show-prompt` の出力（プロンプトの本文）は 8 章のとおり整形の対象外 | DSL、設定の `audit` | `src/cli/handlers.ts:311` |
+| U-2 | U-1 と同じ。複数チームの設定では全チームの出力を連結する（`formatAuditResults`、`src/auditor/formatter.ts:32`） | `audit <type> --output`（複数チームの設定） | `--output` のパス | U-1 と同じ | U-1 と同じ（チームごと） | U-1 と同じ（`src/cli/handlers.ts:311`） |
 
-書き込まない出力の経路として、`navigation-index`（`src/cli/handlers.ts:1007`）は標準出力のみに出力する。`scripts/generate-json-schema.ts` は `schemas/dsl.schema.json` を書き出すビルド用のスクリプトであり、`src` の外のため本書の対象外とする。
+書き込まない出力の経路として、`navigation-index`（`src/cli/handlers.ts:461`）は標準出力のみに出力する。`schemas/dsl.schema.json` は、Contract から `ssot-contracts schema`（`npm run schema:generate`）で生成する（本書の作成時は `src` の外のため対象外であった）。
 
 ## 2. 書き出し箇所と一覧の対応の照合
 
-`git grep -n -E "writeFile(Sync)?\(" -- src ':!src/generated'` の出力（`b4b5286`）は次の 9 件である。
+`git grep -n -E "writeFile(Sync)?\(" -- src ':!src/generated'` の出力（現在のコード）は次の 5 件である。T-1・T-2・G-5・G-6 のファイルは ssot-contracts の `generate` が書くため、この検索の対象外である。
 
 ```
 src/cli/commands/generate-interface.ts:28:  writeFileSync(result.outputPath, result.content, "utf8");
-src/cli/handlers.ts:731:      if (opts.output) writeFileSync(opts.output, allOutput.join(""), "utf8");
-src/cli/handlers.ts:745:    if (opts.output) writeFileSync(opts.output, result.output, "utf8");
-src/guardrail-generator/generator.ts:536:            await writeFile(targetPath, builtinContent, "utf8");
-src/guardrail-generator/generator.ts:605:            await writeFile(groupTarget, output, "utf8");
-src/guardrail-generator/generator.ts:627:            await writeFile(targetPath, output, "utf8");
-src/guardrail-generator/generator.ts:687:          await writeFile(outputPath, rendered, "utf8");
-src/guardrail-generator/generator.ts:718:            await writeFile(outputPath, rendered, "utf8");
-src/renderer/renderer.ts:424:    await writeFile(outputPath, output, "utf8");
+src/cli/handlers.ts:311:    if (opts.output) writeFileSync(opts.output, outputs.join(""), "utf8");
+src/guardrail-generator/generator.ts:460:            await writeFile(targetPath, builtinContent, "utf8");
+src/guardrail-generator/generator.ts:528:            await writeFile(groupTarget, output, "utf8");
+src/guardrail-generator/generator.ts:549:            await writeFile(targetPath, output, "utf8");
 ```
 
-`git grep` の件数は、次のコマンドで確認する（出力は 9）。
+`git grep` の件数は、次のコマンドで確認する（出力は 5）。
 
 ```bash
 git grep -n -E "writeFile(Sync)?\(" -- src ':!src/generated' | wc -l
@@ -62,7 +58,7 @@ done
 git grep -n -E "copyFile|appendFile|createWriteStream|outputFile\b" -- src ':!src/generated' | grep -v "^src/guardrail-generator/generator.ts:1:"
 ```
 
-出力は `src/guardrail-generator/generator.ts:494`（G-2）の 1 件のみである。
+出力は `src/guardrail-generator/generator.ts:418`（G-2）の 1 件のみである。
 
 
 ## 3. 基準
@@ -178,12 +174,12 @@ diff -r <1 回目の出力先> <2 回目の出力先> && echo "差分なし"    
 
 | 経路 | 値 | 所在 | 基準での扱い |
 |---|---|---|---|
-| I-1 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/interface-generator/generator.ts:91`（`new Date().toISOString()`）。出力の `generated_at` の項目（R-08、R-09 の各 1 件のファイルと、R-26 の標準出力） | スクリプトが時計を `2026-01-01T00:00:00.000Z` に固定する |
-| T-1、G-5 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/navigation-index/builder.ts:392`。context が `navigation_index` の場合の context の値。基準の入力（IN-6、IN-10）のテンプレートは出力しない | 出力に現れないため、基準のファイルには含まれない |
-| I-1、T-1、G-1〜G-6 | 絶対パス | 標準出力の「Wrote <絶対パス>」（`src/cli/commands/generate-interface.ts:31`）と、描画したファイルの一覧（`src/cli/handlers.ts:860`、`src/cli/handlers.ts:912`）。ファイルの内容には含まれない | 標準出力は、R-26 を除いて基準に含めない（R-26 の標準出力に絶対パスは含まれない）。基準のファイルに作業用のディレクトリの絶対パスが含まれないことを、`manifest.json` の `volatileValues`（種別 `work-path`）の検出が 0 件であることで確認した |
+| I-1 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/interface-generator/generator.ts:97`（`new Date().toISOString()`）。出力の `generated_at` の項目（R-08、R-09 の各 1 件のファイルと、R-26 の標準出力） | スクリプトが時計を `2026-01-01T00:00:00.000Z` に固定する |
+| T-1、G-5 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/navigation-index/builder.ts:383`。context が `navigation_index` の場合の context の値。基準の入力（IN-6、IN-10）のテンプレートは出力しない | 出力に現れないため、基準のファイルには含まれない |
+| I-1、T-1、G-1〜G-6 | 絶対パス | 標準出力の「Wrote <絶対パス>」（`src/cli/commands/generate-interface.ts:31`）と、描画したファイルの一覧（`src/cli/handlers.ts:378`、`src/cli/handlers.ts:426`）。ファイルの内容には含まれない | 標準出力は、R-26 を除いて基準に含めない（R-26 の標準出力に絶対パスは含まれない）。基準のファイルに作業用のディレクトリの絶対パスが含まれないことを、`manifest.json` の `volatileValues`（種別 `work-path`）の検出が 0 件であることで確認した |
 | T-1、G-1〜G-6 | 乱数・UUID | `src` に `Math.random`・`randomUUID`・`randomBytes` の使用は無い（`git grep` の出力が 0 件）。基準のファイルに UUID は含まれない（`volatileValues` の種別 `uuid` が 0 件） | 該当なし |
 | 全経路 | ファイルのパーミッション | `executable` が真の出力は 0755（`manifest.json` の `mode` に記録した） | 基準の比較の対象に含めるかは、置き換えの段階で決める |
-| G-3、G-4 | 既存のファイルの内容（`mode: patch`） | `applyPatch`（`src/guardrail-generator/generator.ts:167`）が、書き込み先に既に有るファイルを読んで統合する。基準の入力には、コミット済みの `sample/.cursor/guardrails/policy.json`（IN-1）と、`inputs/guardrails-patch/out/` の既存のファイル（IN-11）が含まれる | 入力の一部として固定される（実行のたびに作業用のディレクトリを新しくコピーする） |
+| G-3、G-4 | 既存のファイルの内容（`mode: patch`） | `applyPatch`（`src/guardrail-generator/generator.ts:159`）が、書き込み先に既に有るファイルを読んで統合する。基準の入力には、コミット済みの `sample/.cursor/guardrails/policy.json`（IN-1）と、`inputs/guardrails-patch/out/` の既存のファイル（IN-11）が含まれる | 入力の一部として固定される（実行のたびに作業用のディレクトリを新しくコピーする） |
 
 ## 5. 入力の無かった経路・方式の被覆
 
@@ -191,10 +187,10 @@ diff -r <1 回目の出力先> <2 回目の出力先> && echo "差分なし"    
 
 | 列挙の項目 | 内容 | 行の数 |
 |---|---|---|
-| E-1 | G-1 の `builtin:` の組み込み 5 種（`src/guardrail-generator/generator.ts:358` の `generateBuiltinContent` の `case`） | 5 |
-| E-2 | G-5・G-6 の `binding.renders`（`src/guardrail-generator/generator.ts:638`〜`:726`）: テンプレートのファイル・`inline_template`、`system`・`navigation_index`・実体ごと、`exclude` | 5 |
-| E-3 | `mode: patch` の方式（`applyPatch`、`src/guardrail-generator/generator.ts:167`）: `text`・`bash` の追記（`:186`）、`section_append` の置換と追加（`:182`）、書き込み先が無い場合（`:197`）、`array_append`（`:201`）、`deep_merge`（`:213`）。`json` の `deep_merge` は IN-1 が被覆する | 8 |
-| E-4 | `skip_empty` による削除 5 箇所（`src/renderer/renderer.ts:418`、`src/guardrail-generator/generator.ts:592`・`:616`・`:678`・`:709`） | 5 |
+| E-1 | G-1 の `builtin:` の組み込み 5 種（`src/guardrail-generator/generator.ts:278` の表 `BUILTINS` の項目） | 5 |
+| E-2 | G-5・G-6 の `binding.renders`（`src/guardrail-generator/generator.ts:559`〜`:602`）: テンプレートのファイル・`inline_template`、`system`・`navigation_index`・実体ごと、`exclude` | 5 |
+| E-3 | `mode: patch` の方式（`applyPatch`、`src/guardrail-generator/generator.ts:159`）: `text`・`bash` の追記（`:178`）、`section_append` の置換と追加（`:175`）、書き込み先が無い場合（`:189`）、`array_append`（`:194`）、`deep_merge`（`:205`）。`json` の `deep_merge` は IN-1 が被覆する | 8 |
+| E-4 | `skip_empty` による削除の 5 経路（T-1・G-5・G-6 は `generateBindingsOf` の `skipEmpty`〔`src/ssot/config.ts:309`。ssot-contracts の `generate` が削除する〕、G-3・G-4 は `src/guardrail-generator/generator.ts:515`・`:538`） | 5 |
 | E-5 | context 12 種のうち、IN-1〜IN-7 が被覆しない 8 種 | 8 |
 | E-6 | T-2（`--check`）のドリフト無しと有り | 2 |
 | E-7 | `--dry-run`（`generate templates`・`generate guardrails`・`generate interface`） | 3 |
@@ -246,11 +242,11 @@ diff -r <1 回目の出力先> <2 回目の出力先> && echo "差分なし"    
 
 ```bash
 # E-1: builtin の数
-sed -n '358,377p' src/guardrail-generator/generator.ts | grep -c 'case "'                                    # 5
-# E-4: skip_empty による削除の箇所の数
-echo $(( $(grep -c 'shouldSkipEmpty &&' src/guardrail-generator/generator.ts) + $(grep -c 'if (skipEmpty && isEffectivelyEmpty(output)' src/renderer/renderer.ts) ))   # 5
+sed -n '/^const BUILTINS/,/^};/p' src/guardrail-generator/generator.ts | grep -c '^  "[a-z-]*": '              # 5
+# E-4: skip_empty による削除の経路の数（generateBindingsOf の 1 箇所を T-1・G-5・G-6 の 3 経路が通る）
+echo $(( $(grep -c 'shouldSkipEmpty &&' src/guardrail-generator/generator.ts) + 3 * $(grep -c 'skipEmpty: true' src/ssot/config.ts) ))   # 5
 # E-5: context 12 種のうち、IN-1〜IN-7 が被覆する agent・tool・system・navigation_index を除いた数
-echo $(( $(sed -n '/CONTEXT_TYPES = \[/,/\] as const/p' src/schema/context-type.ts | grep -c '^  "') - 4 ))     # 8
+echo $(( $(sed -n '/CONTEXT_TYPES = \[/,/\] as const/p' src/context-types.ts | grep -c '^  "') - 4 ))     # 8
 # 各項目の行の数
 for e in E-1 E-2 E-3 E-4 E-5 E-6 E-7; do echo "$e $(grep -c "^| C-[0-9]* | $e |" docs/render-migration.md)"; done
 # 5 / 5（E-2 は 5）/ 8 / 5 / 8 / 2 / 3
@@ -336,3 +332,31 @@ U-1・U-2 の出力のうち、`--show-prompt` を付けない場合の整形（
 - 整形の関数の戻り値は末尾に改行を持たず、CLI（`handlers.ts` の `formatAuditResult(...) + "\n"`）が改行を加えている。ssot-contracts の json Engine は末尾を LF 1 つにするため、整形の関数の戻り値を基準と一致させるには、Renderer 側（テンプレートの空白制御 `~`、json は Renderer の出力の扱い）で合わせる。出力に後処理を足して合わせることはしない。基準（R-30）と CLI の出力（R-10〜R-15 の `-o` の出力）の両方で確認する
 - markdown の表のセルの `|` はエスケープしない（現状の出力の挙動。R-30 の `full` が `Add constraint rendering | table cell` で固定している）
 - `{{ }}` の値は、エスケープしない mediaType（`text/plain`・`text/markdown`・`application/json`）を使うため、HTML のエスケープを受けない（R-30 の特殊文字の値で確認する）
+
+## 9. 置き換えの結果
+
+### 9.1 専用の生成の処理が残っていないことの確認
+
+Handlebars の呼び出し・helper の登録は `src/render-runtime/` に集約している。次のコマンドの出力は、Handlebars の語を含むコメント 1 行（`src/render-runtime/index.ts:53`）のみである。入力・Renderer Contract・Engine の設定の JSON Schema の検証は、ssot-contracts の Render Runtime の既定の検証（`ssot-contracts/render` の `validateSchema`）を使い、agent-contracts は JSON Schema の処理系を持たない。
+
+```bash
+git grep -n -E "Handlebars|from \"handlebars\"|registerHelper|\.compile\(" -- src ':!src/generated' | grep -v "^src/render-runtime/helpers.ts"
+```
+
+置き換えの前（`b4b5286`）は、`src/renderer/renderer.ts` に 30 行、`src/guardrail-generator/generator.ts` に 9 行の Handlebars の記述があった（`git show b4b5286:<ファイル> | grep -c Handlebars`）。
+
+直列化・整形の専用の処理（`stringify`・`JSON.stringify(…, null, 2)`・行の連結による整形）は、`src/interface-generator`・`src/guardrail-generator`・`src/auditor/formatter.ts` に残っていない。残る 1 件は次のとおりで、成果物を直接生成しない。
+
+| 箇所 | 内容 |
+|---|---|
+| `src/guardrail-generator/generator.ts:274` | シェルの引数の引用符付けの文字列を、`git-hook` の Renderer の入力（`command`）に加える |
+
+`src/interface-generator/generator.ts:116`（`interfaceDiffers`）の `stringify` は、`check`（`src/cli/handlers.ts:199`）が既存のファイルとの相違を比較する前に正規化する処理であり、ファイルを生成しない。
+
+### 9.2 一致の確認
+
+置き換えの後の出力は、基準の全 97 ファイルと `manifest.json` がバイト一致する（`test/render-baseline.test.ts` の 3 件）。基準のファイルは書き換えていない。末尾の改行は、テンプレートの空白制御（`templates/audit-report.md.hbs` の `{{#each}}` の行の内側へ改行を移す）で合わせた。
+
+### 9.3 埋め込みの資産
+
+`contracts/`（`*.yaml` と、Behavior が `sourceRef` で取り込む `*.ts`）・`renderers/`・`templates/` は、単一ファイルのバンドルに含めるため `src/generated/embedded-assets/index.ts` に埋め込む。`npm run generate:embedded-assets` で生成し、`test/embedded-assets.test.ts` が元のファイルとの一致を確認する。Contract の Behavior（invariant・operation）は、実行時に `typescript` を要しないよう、`npm run behaviors:compile` が `src/generated/behaviors/` に生成した JavaScript を `src/ssot/` が `validate` に渡す。`npm run behaviors:check` と `test/behaviors.test.ts` が Contract との一致を確認する。

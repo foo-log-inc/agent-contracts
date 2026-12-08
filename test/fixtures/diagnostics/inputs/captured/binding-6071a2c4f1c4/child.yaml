@@ -1,0 +1,7 @@
+extends: ./parent.yaml
+software: cursor
+version: 1
+guardrail_impl:
+  gr-child:
+    checks:
+      - message: child

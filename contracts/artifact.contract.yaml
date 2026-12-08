@@ -1,0 +1,325 @@
+id: agent.artifact
+version: 1.0.0
+typeName: Artifact
+authority: An entity of the artifacts section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [type]
+  properties:
+    type: { type: string }
+    description: { type: string }
+    owner: { type: string }
+    producers: { type: array, items: { type: string }, default: [] }
+    editors: { type: array, items: { type: string }, default: [] }
+    consumers: { type: array, items: { type: string }, default: [] }
+    states: { type: array, items: { type: string }, default: [] }
+    required_validations: { type: array, items: { type: string }, default: [] }
+    visibility: { type: string }
+    classification: { type: string }
+    guardrails: { type: array, items: { type: string } }
+    authority: { enum: [canonical, derived, generated, control] }
+    path_patterns: { type: array, items: { type: string } }
+    exclude_patterns: { type: array, items: { type: string } }
+    manual_edit: { enum: [allowed, discouraged, forbidden] }
+    change_control: { enum: [none, approval-required, regeneration-required] }
+    derived_from:
+      oneOf:
+        - { type: string }
+        - { type: array, items: { type: string } }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  owner: { target: agent.agent, via: /owner, cardinality: one, optional: true, when: { value: { minLength: 1 } }, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  producers: { target: agent.agent, via: /producers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  editors: { target: agent.agent, via: /editors, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  consumers: { target: agent.agent, via: /consumers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  requiredValidations: { target: agent.validation, via: /required_validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
+  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  derivedFromOne:
+    target: agent.artifact
+    via: /derived_from
+    cardinality: one
+    when: { instance: { required: [derived_from], properties: { derived_from: { type: string, minLength: 1 } } } }
+    code: artifact-dataflow
+    message: 'derived_from references non-existent artifact "{value}"'
+  derivedFromMany:
+    target: agent.artifact
+    via: /derived_from
+    cardinality: many
+    when: { instance: { required: [derived_from], properties: { derived_from: { type: array } } } }
+    code: artifact-dataflow
+    message: 'derived_from references non-existent artifact "{value}"'
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+  # The agents, the tasks (with the artifacts of their steps) and the tools (with the slots of their CLI contracts) that may produce or consume the artifact.
+  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  tasksWithSteps: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [stepArtifacts] }
+  toolsWithSlots: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [cliSlots] }
+  # The validations, the guardrails and the guardrail policies of the document, which the context of the artifact reads (promptContext).
+  allValidations: { target: agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none }
+  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  validations: { source: agent.validation, relation: targetArtifact }
+behaviors:
+  hasProducer:
+    kind: invariant
+    severity: warning
+    code: artifact-dataflow
+    description: Some agent, task or tool produces the artifact, or it lists producers or editors.
+    source: |
+      @behavior static hasProducer(self: Self, allAgents: Agent[], tasksWithSteps: Task$stepArtifacts[], toolsWithSlots: Tool$cliSlots[]): Verdict {
+        const id: string = self["x-ssot-id"] ?? "";
+        return allAgents.map((a) => a.can_write_artifacts ?? []).some((w) => w.includes(id)) ||
+          tasksWithSteps.map((t) => t.stepArtifacts.produces).some((p) => p.includes(id)) ||
+          toolsWithSlots.map((t) => ({ files: t.output_artifacts ?? [], view: t.cliSlots })).some((t) => t.files.includes(id) || (t.view.resolved && t.view.links.some((l) => l.artifact === id && l.direction === "write"))) ||
+          (self.producers ?? []).length > 0 ||
+          (self.editors ?? []).length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + id + "\" has no agent or tool that produces it" };
+      }
+  hasConsumer:
+    kind: invariant
+    severity: warning
+    code: artifact-dataflow
+    description: Some agent, task or tool consumes the artifact, or it lists consumers.
+    source: |
+      @behavior static hasConsumer(self: Self, allAgents: Agent[], tasksWithSteps: Task$stepArtifacts[], toolsWithSlots: Tool$cliSlots[]): Verdict {
+        const id: string = self["x-ssot-id"] ?? "";
+        return allAgents.map((a) => a.can_read_artifacts ?? []).some((r) => r.includes(id)) ||
+          tasksWithSteps.map((t) => [...(t.input_artifacts ?? []), ...t.stepArtifacts.reads]).some((r) => r.includes(id)) ||
+          toolsWithSlots.map((t) => ({ files: t.input_artifacts ?? [], view: t.cliSlots })).some((t) => t.files.includes(id) || (t.view.resolved && t.view.links.some((l) => l.artifact === id && l.direction === "read"))) ||
+          (self.consumers ?? []).length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + id + "\" has no agent or tool that consumes it" };
+      }
+  consumersCanRead:
+    kind: invariant
+    severity: error
+    code: artifact-dataflow
+    description: Every consumer agent of the artifact has access to it (it reads, writes or owns it).
+    source: |
+      @behavior static consumersCanRead(self: Self, consumers: Agent[]): VerdictWithItems {
+        const id: string = self["x-ssot-id"] ?? "";
+        const walked: { next: Int; items: VerdictItem[] } = consumers.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, agent) => ({
+            next: acc.next + 1,
+            items: !(agent.can_read_artifacts ?? []).includes(id) && !(agent.can_write_artifacts ?? []).includes(id) && !(agent.own_artifacts ?? []).includes(id)
+              ? [...acc.items, { path: `/consumers/${acc.next as Int}`, reason: "Agent \"" + (agent["x-ssot-id"] ?? "") + "\" consumes artifact \"" + id + "\" but lacks read access (can_read_artifacts)" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  ownerListsIt:
+    kind: invariant
+    severity: warning
+    code: artifact-ownership-consistency
+    description: The agent named by the deprecated owner lists the artifact in own_artifacts.
+    source: |
+      @behavior static ownerListsIt(self: Self, owner: Agent | null): VerdictWithItems {
+        return owner !== null && !(owner.own_artifacts ?? []).includes(self["x-ssot-id"] ?? "")
+          ? { valid: false, reason: "", items: [{ path: "/owner", reason: "Artifact \"" + (self["x-ssot-id"] ?? "") + "\" has deprecated owner \"" + (self.owner ?? "") + "\" but agent does not list it in own_artifacts" }] }
+          : { valid: true, reason: "", items: [] as VerdictItem[] };
+      }
+  requiredValidationsTargetThis:
+    kind: invariant
+    severity: error
+    code: artifact-required-validation-wiring
+    description: Every required validation has this artifact as its target.
+    source: |
+      @behavior static requiredValidationsTargetThis(self: Self, requiredValidations: Validation[]): VerdictWithItems {
+        const id: string = self["x-ssot-id"] ?? "";
+        const walked: { next: Int; items: VerdictItem[] } = requiredValidations.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, v) => ({
+            next: acc.next + 1,
+            items: v.target_artifact !== id
+              ? [...acc.items, { path: `/required_validations/${acc.next as Int}`, reason: "required_validation \"" + (v["x-ssot-id"] ?? "") + "\" has target_artifact \"" + v.target_artifact + "\" instead of \"" + id + "\"" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  deprecatedOwnershipFields:
+    kind: invariant
+    severity: warning
+    code: deprecated-ownership-fields
+    description: The artifact states ownership on the agents (own_artifacts, can_write_artifacts, can_read_artifacts), not by owner, producers, editors and consumers.
+    source: |
+      @behavior static deprecatedOwnershipFields(self: Self): VerdictWithItems {
+        const id: string = self["x-ssot-id"] ?? "";
+        const note: string = ". Declare ownership on agents via own_artifacts, can_write_artifacts, and can_read_artifacts instead.";
+        const items: VerdictItem[] = [
+          ...((self.owner ?? "") !== "" ? [{ path: "/owner", reason: "Artifact \"" + id + "\" uses deprecated field \"owner\"" + note }] : [] as VerdictItem[]),
+          ...((self.producers ?? []).length > 0 ? [{ path: "/producers", reason: "Artifact \"" + id + "\" uses deprecated field \"producers\"" + note }] : [] as VerdictItem[]),
+          ...((self.editors ?? []).length > 0 ? [{ path: "/editors", reason: "Artifact \"" + id + "\" uses deprecated field \"editors\"" + note }] : [] as VerdictItem[]),
+          ...((self.consumers ?? []).length > 0 ? [{ path: "/consumers", reason: "Artifact \"" + id + "\" uses deprecated field \"consumers\"" + note }] : [] as VerdictItem[]),
+        ];
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  editorsNotEmpty:
+    kind: invariant
+    severity: info
+    code: artifact-editors-not-empty
+    description: An artifact that uses a deprecated ownership field lists editors.
+    source: |
+      @behavior static editorsNotEmpty(self: Self): VerdictWithItems {
+        const used: boolean = (self.owner ?? "") !== "" || (self.producers ?? []).length > 0 || (self.editors ?? []).length > 0 || (self.consumers ?? []).length > 0;
+        return used && (self.editors ?? []).length === 0
+          ? { valid: false, reason: "", items: [{ path: "/editors", reason: "editors must not be empty" }] }
+          : { valid: true, reason: "", items: [] as VerdictItem[] };
+      }
+  hasValidation:
+    kind: invariant
+    severity: warning
+    code: validation-coverage
+    description: Some validation has the artifact as its target.
+    source: |
+      @behavior static hasValidation(self: Self, validations: Validation[]): Verdict {
+        return validations.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + (self["x-ssot-id"] ?? "") + "\" has no validations defined" };
+      }
+  strictTypeHasMechanicalValidation:
+    kind: invariant
+    severity: warning
+    code: validation-coverage
+    description: A code, config or schema artifact that has validations has a mechanical or schema validation.
+    source: |
+      @behavior static strictTypeHasMechanicalValidation(self: Self, validations: Validation[]): Verdict {
+        const strict: boolean = self.type === "code" || self.type === "config" || self.type === "schema";
+        return validations.length === 0 || !strict || validations.some((v) => v.kind === "mechanical" || v.kind === "schema")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + (self["x-ssot-id"] ?? "") + "\" (type: " + self.type + ") lacks mechanical or schema validation" };
+      }
+  requiredValidationsNotEmpty:
+    kind: invariant
+    severity: warning
+    code: validation-coverage
+    description: The artifact lists required_validations.
+    source: |
+      @behavior static requiredValidationsNotEmpty(self: Self): Verdict {
+        return (self.required_validations ?? []).length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact \"" + (self["x-ssot-id"] ?? "") + "\" has empty required_validations" };
+      }
+  ownerCanRead:
+    kind: invariant
+    code: artifact-owner-no-read
+    description: When the owner agent lists any artifact in can_read_artifacts, the artifact is one of them.
+    source: |
+      @behavior static ownerCanRead(self: Self, owner: Agent | null): VerdictWithItems {
+        const readable: string[] = owner === null ? [] : (owner.can_read_artifacts ?? []);
+        return readable.length === 0 || readable.includes(self["x-ssot-id"] ?? "")
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: [{ path: "/owner", reason: "Agent owns artifact \"" + (self["x-ssot-id"] ?? "") + "\" but cannot read it (missing from can_read_artifacts)" }] };
+      }
+  requiredValidationsAreReachable:
+    kind: invariant
+    code: validation-executor-unreachable
+    description: A validation that the artifact requires and whose executor is a tool names a tool that has agents in invokable_by.
+    source: |
+      @behavior static requiredValidationsAreReachable(self: Self, requiredValidations: Validation[], allTools: Tool[]): VerdictWithItems {
+        const walked: { next: Int; items: VerdictItem[] } = requiredValidations.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, v) => ({
+            next: acc.next + 1,
+            items: v.executor_type === "tool" && (v.executor ?? "") !== "" && allTools.some((t) => (t["x-ssot-id"] ?? "") === (v.executor ?? "") && (t.invokable_by ?? []).length === 0)
+              ? [...acc.items, { path: `/required_validations/${acc.next as Int}`, reason: "Validation uses tool \"" + (v.executor ?? "") + "\" which has no agents in invokable_by" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the artifact - the artifact (with its ID); the tools that read or write it and the validations that target it (in the order of the document); the agents that it names as its producers, consumers and editors (in its order, each once); the workflows of the tasks whose target agent can write it or whose steps produce it (in the order of the tasks, each once); its guardrails; and the document. A map of IDs holds the values of the document.
+    output:
+      /artifact: { instance: agent.artifact, add: { id: "{id}" } }
+      /relatedTools: { entries: true }
+      /relatedTools/*/value: { instance: agent.tool }
+      /relatedValidations: { entries: true }
+      /relatedValidations/*/value: { instance: agent.validation }
+      /producerAgents: { entries: true }
+      /producerAgents/*/value: { instance: agent.agent }
+      /consumerAgents: { entries: true }
+      /consumerAgents/*/value: { instance: agent.agent }
+      /editorAgents: { entries: true }
+      /editorAgents/*/value: { instance: agent.agent }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, allTools: Tool[], allValidations: Validation[], allAgents: Agent[], tasksWithSteps: Task$stepArtifacts[], allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[]): { artifact: string; relatedTools: { key: string; value: string }[]; relatedValidations: { key: string; value: string }[]; producerAgents: { key: string; value: string }[]; consumerAgents: { key: string; value: string }[]; editorAgents: { key: string; value: string }[]; createdInWorkflows: string[]; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; dsl: string } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const agents: string[] = allAgents.map((a) => a["x-ssot-id"] ?? "");
+        const tools: string[] = allTools.filter((t) => (t.input_artifacts ?? []).includes(id) || (t.output_artifacts ?? []).includes(id)).map((t) => t["x-ssot-id"] ?? "");
+        const validations: string[] = allValidations.filter((v) => v.target_artifact === id).map((v) => v["x-ssot-id"] ?? "");
+        const producers: string[] = (self.producers ?? []).filter((a) => agents.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const consumers: string[] = (self.consumers ?? []).filter((a) => agents.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const editors: string[] = (self.editors ?? []).filter((a) => agents.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const writers: string[] = allAgents.filter((a) => (a.can_write_artifacts ?? []).includes(id)).map((a) => a["x-ssot-id"] ?? "");
+        const created: string[] = tasksWithSteps.reduce<string[]>(
+          (acc, t) => (acc.includes(t.workflow) ? acc : writers.includes(t.target_agent) || t.stepArtifacts.produces.includes(id) ? [...acc, t.workflow] : acc),
+          [] as string[],
+        );
+        return {
+          artifact: id,
+          relatedTools: tools.map((t) => ({ key: t, value: t })),
+          relatedValidations: validations.map((v) => ({ key: v, value: v })),
+          producerAgents: producers.map((a) => ({ key: a, value: a })),
+          consumerAgents: consumers.map((a) => ({ key: a, value: a })),
+          editorAgents: editors.map((a) => ({ key: a, value: a })),
+          createdInWorkflows: created,
+          relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
+          dsl: "",
+        };
+      }
+  relatedGuardrails:
+    kind: operation
+    description: The guardrails of the artifact as the entries of its context.
+    sourceRef: ./prompt-context.ts#PromptContext.relatedGuardrails
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "artifact"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    ownerCanRead: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    requiredValidationsAreReachable: [{ commands: [validate, lint], stage: reference, path: array }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    consumersCanRead: [{ stage: lint, path: array }]
+    hasProducer: [{ stage: lint, path: as-is }]
+    hasConsumer: [{ stage: lint, path: as-is }]
+    ownerListsIt: [{ stage: lint, path: as-is }]
+    requiredValidationsTargetThis: [{ stage: lint, path: "parent:2" }]
+    deprecatedOwnershipFields: [{ stage: lint, path: as-is }]
+    editorsNotEmpty: [{ stage: lint, path: as-is }]
+    hasValidation: [{ stage: lint, path: as-is }]
+    strictTypeHasMechanicalValidation: [{ stage: lint, path: as-is }]
+    requiredValidationsNotEmpty: [{ stage: lint, path: as-is }]
+  relations:
+    derivedFromOne: [{ stage: lint, path: as-is }]
+    derivedFromMany: [{ stage: lint, path: array }]
+    owner: [{ commands: [validate, lint], path: as-is }]
+    producers: [{ commands: [validate, lint], path: array }]
+    editors: [{ commands: [validate, lint], path: array }]
+    consumers: [{ commands: [validate, lint], path: array }]
+    requiredValidations: [{ commands: [validate, lint], path: array }, { stage: lint, code: artifact-required-validation-wiring, path: "parent:2" }]
+    guardrails: [{ commands: [validate, lint], path: array }, { stage: lint, code: entity-guardrail-undefined, path: array }]

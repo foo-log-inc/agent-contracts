@@ -1,0 +1,11 @@
+version: 1
+system:
+  id: sys
+  name: System
+  default_workflow_order:
+    - a
+    - b
+imports:
+  backend:
+    interface: ./backend-interface.yaml
+    version: ">=1"

@@ -3,14 +3,17 @@ import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { parse as parseYaml } from "yaml";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
-import { buildGlobalContext, buildPerAgentContext, buildWorkflowContext } from "../../src/renderer/context.js";
-import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";
-import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
-import { generateOverviewFlowchart } from "../../src/renderer/overview-flowchart.js";
-import { artifactOwnershipRule } from "../../src/linter/rules/artifact-ownership.js";
-import { toolCommandsRule } from "../../src/linter/rules/tool-commands.js";
-import type { ResolvedRenderTarget } from "../../src/config/types.js";
+import { type Dsl } from "../../src/types.js";
+import { contextOf, dslOf, lintDiagnosticsOf } from "../support/dsl.js";
+import { driftOf, renderFiles } from "../support/render.js";
+import { templateRenderer } from "../../src/render-runtime/index.js";
+import { renderTargets, type ResolvedRenderTarget } from "../../src/ssot/config.js";
+import type { ConfigurationRun, GeneratedFile } from "../../src/ssot/index.js";
+
+/** The sequence diagram of the workflow `id` of `dsl`: the helper sequenceDiagram in the context of the workflow (the operation sequenceDiagram of agent.workflow). */
+async function sequenceDiagramOf(dsl: Dsl, id: string): Promise<string> {
+  return (await templateRenderer(dsl))("{{{sequenceDiagram}}}", await contextOf(dsl, "workflow", id));
+}
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 const templateDir = join(fixturesDir, "templates");
@@ -22,7 +25,7 @@ beforeAll(() => {
   const data = parseYaml(
     readFileSync(join(fixturesDir, "full/agent-contracts.yaml"), "utf8"),
   );
-  fullDsl = DslSchema.parse(data);
+  fullDsl = dslOf(data);
 });
 
 afterAll(() => {
@@ -31,44 +34,30 @@ afterAll(() => {
   }
 });
 
-describe("buildGlobalContext", () => {
-  it("includes all entities and x- properties", () => {
-    const ctx = buildGlobalContext(fullDsl);
-    expect(ctx.system.id).toBe("full-system");
-    expect(Object.keys(ctx.agents).length).toBeGreaterThan(0);
-    expect(Object.keys(ctx.tasks).length).toBeGreaterThan(0);
-    expect(Object.keys(ctx.artifacts).length).toBeGreaterThan(0);
-    expect((ctx.system as Record<string, unknown>)["x-system-meta"]).toBeDefined();
-  });
-});
-
-describe("buildPerAgentContext", () => {
-  it("builds context for agent with related tasks, artifacts, tools", () => {
-    const agent = { ...fullDsl.agents["main-architect"], id: "main-architect" };
-    const ctx = buildPerAgentContext(fullDsl, agent);
+describe("the context of an agent (promptContext of agent.agent)", () => {
+  it("builds context for agent with related tasks, artifacts, tools", async () => {
+    const ctx = await contextOf(fullDsl, "agent", "main-architect");
 
     expect(ctx.agent.id).toBe("main-architect");
     expect(Object.keys(ctx.relatedArtifacts).length).toBeGreaterThan(0);
     expect(Object.keys(ctx.relatedTools).length).toBeGreaterThan(0);
   });
 
-  it("includes dsl reference in context", () => {
-    const agent = { ...fullDsl.agents["main-architect"], id: "main-architect" };
-    const ctx = buildPerAgentContext(fullDsl, agent);
-    expect(ctx.dsl).toBe(fullDsl);
+  it("includes dsl reference in context", async () => {
+    const ctx = await contextOf(fullDsl, "agent", "main-architect");
+    expect(ctx.dsl).toEqual(fullDsl);
   });
 
-  it("merges behavioral specs: Agent + Task responsibilities combined", () => {
-    const agent = { ...fullDsl.agents["implementer"], id: "implementer" };
-    const ctx = buildPerAgentContext(fullDsl, agent);
+  it("merges behavioral specs: Agent + Task responsibilities combined", async () => {
+    const ctx = await contextOf(fullDsl, "agent", "implementer");
 
     expect(ctx.mergedBehavior.responsibilities.length).toBeGreaterThan(0);
     expect(ctx.mergedBehavior.execution_steps.length).toBeGreaterThan(0);
     expect(ctx.mergedBehavior.completion_criteria.length).toBeGreaterThan(0);
   });
 
-  it("preserves example field on relatedHandoffTypes entries", () => {
-    const dsl = DslSchema.parse({
+  it("preserves example field on relatedHandoffTypes entries", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: {
@@ -90,14 +79,13 @@ describe("buildPerAgentContext", () => {
         },
       },
     });
-    const agent = { ...dsl.agents["a1"], id: "a1" };
-    const ctx = buildPerAgentContext(dsl, agent);
+    const ctx = await contextOf(dsl, "agent", "a1");
     expect(ctx.relatedHandoffTypes["ht-with-ex"].example).toEqual({ x: "hello" });
     expect(ctx.relatedHandoffTypes["ht-without-ex"].example).toBeUndefined();
   });
 
-  it("extractSchemaFieldNames handles allOf schemas", () => {
-    const dsl = DslSchema.parse({
+  it("extractSchemaFieldNames handles allOf schemas", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: {
@@ -150,15 +138,14 @@ describe("buildPerAgentContext", () => {
         },
       },
     });
-    const agent = { ...dsl.agents["a1"], id: "a1" };
-    const ctx = buildPerAgentContext(dsl, agent);
+    const ctx = await contextOf(dsl, "agent", "a1");
     expect(ctx.delegatableTasks[0].invocation_payload_keys).toEqual(
       expect.arrayContaining(["from_agent", "to_agent", "payload"]),
     );
   });
 
-  it("rules merge: task rule with same id overrides agent rule", () => {
-    const dsl = DslSchema.parse({
+  it("rules merge: task rule with same id overrides agent rule", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: {
@@ -185,9 +172,8 @@ describe("buildPerAgentContext", () => {
         },
       },
     });
-    const agent = { ...dsl.agents["a1"], id: "a1" };
-    const ctx = buildPerAgentContext(dsl, agent);
-    const r1 = ctx.mergedBehavior.rules.find((r) => r["id"] === "R1");
+    const ctx = await contextOf(dsl, "agent", "a1");
+    const r1 = (ctx.mergedBehavior.rules as Record<string, unknown>[]).find((r) => r["id"] === "R1");
     expect(r1!["description"]).toBe("Task version");
     expect(r1!["severity"]).toBe("recommended");
   });
@@ -205,7 +191,7 @@ function navigationIndexTarget(tpl: string, out: string): ResolvedRenderTarget {
   return { template: tpl, context: "navigation_index", output: out };
 }
 
-describe("renderFromConfig", () => {
+describe("renderTargets", () => {
   it("generates per-agent md files", async () => {
     const targets: ResolvedRenderTarget[] = [
       agentTarget(
@@ -213,7 +199,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     expect(files.length).toBeGreaterThan(0);
 
     const implFile = files.find((f) => f.includes("implementer"));
@@ -230,7 +216,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "overview.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     const overviewFile = files.find((f) => f.includes("overview"));
     expect(overviewFile).toBeDefined();
     const content = readFileSync(overviewFile!, "utf8");
@@ -246,7 +232,7 @@ describe("renderFromConfig", () => {
         outputPath,
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     expect(files).toEqual([outputPath]);
     const content = readFileSync(outputPath, "utf8");
     expect(content).toContain("System: full-system");
@@ -261,7 +247,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     const archFile = files.find((f) => f.includes("main-architect"));
     expect(archFile).toBeDefined();
     const content = readFileSync(archFile!, "utf8");
@@ -276,7 +262,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     const twFile = files.find((f) => f.includes("test-writer"));
     expect(twFile).toBeDefined();
     const content = readFileSync(twFile!, "utf8");
@@ -291,7 +277,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     const archFile = files.find((f) => f.includes("main-architect"));
     expect(archFile).toBeDefined();
     const content = readFileSync(archFile!, "utf8");
@@ -305,7 +291,7 @@ describe("renderFromConfig", () => {
   });
 
   it("omits relatedArtifacts section when agent has no related artifacts", async () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["impl"] },
       agents: { a1: { role_name: "R", purpose: "P" } },
@@ -316,7 +302,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     const content = readFileSync(files[0], "utf8");
     expect(content).not.toContain("## Related Artifacts");
     expect(content).not.toContain("## Available Tools");
@@ -324,7 +310,7 @@ describe("renderFromConfig", () => {
   });
 });
 
-describe("checkDriftFromConfig", () => {
+describe("the drift of the render targets (renderTargets with check)", () => {
   it("returns no drift when files are up to date", async () => {
     const targets: ResolvedRenderTarget[] = [
       agentTarget(
@@ -336,10 +322,9 @@ describe("checkDriftFromConfig", () => {
         join(outputDir, "overview.md"),
       ),
     ];
-    await renderFromConfig(fullDsl, targets);
-    const result = await checkDriftFromConfig(fullDsl, targets);
-    expect(result.hasDrift).toBe(false);
-    expect(result.diffs).toHaveLength(0);
+    await renderFiles(fullDsl, targets);
+    const result = await driftOf(fullDsl, targets);
+    expect(result).toHaveLength(0);
   });
 
   it("returns no drift for navigation-index when file is up to date", async () => {
@@ -350,10 +335,9 @@ describe("checkDriftFromConfig", () => {
         outputPath,
       ),
     ];
-    await renderFromConfig(fullDsl, targets);
-    const result = await checkDriftFromConfig(fullDsl, targets);
-    expect(result.hasDrift).toBe(false);
-    expect(result.diffs).toHaveLength(0);
+    await renderFiles(fullDsl, targets);
+    const result = await driftOf(fullDsl, targets);
+    expect(result).toHaveLength(0);
   });
 
   it("returns drift for navigation-index when file is missing", async () => {
@@ -364,9 +348,8 @@ describe("checkDriftFromConfig", () => {
         join(emptyDir, "navigation-index.txt"),
       ),
     ];
-    const result = await checkDriftFromConfig(fullDsl, targets);
-    expect(result.hasDrift).toBe(true);
-    expect(result.diffs).toContain(join(emptyDir, "navigation-index.txt"));
+    const result = await driftOf(fullDsl, targets);
+    expect(result).toContain(join(emptyDir, "navigation-index.txt"));
   });
 
   it("returns drift when files are missing", async () => {
@@ -381,9 +364,8 @@ describe("checkDriftFromConfig", () => {
         join(emptyDir, "overview.md"),
       ),
     ];
-    const result = await checkDriftFromConfig(fullDsl, targets);
-    expect(result.hasDrift).toBe(true);
-    expect(result.diffs.length).toBeGreaterThan(0);
+    const result = await driftOf(fullDsl, targets);
+    expect(result.length).toBeGreaterThan(0);
   });
 });
 
@@ -400,7 +382,7 @@ describe("skip_empty", () => {
     }
   });
 
-  const dslWithXScript = DslSchema.parse({
+  const dslWithXScript = dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["w"] },
     agents: {
@@ -427,13 +409,27 @@ describe("skip_empty", () => {
         { skip_empty: true },
       ),
     ];
-    const files = await renderFromConfig(dslWithXScript, targets);
+    const files = await renderFiles(dslWithXScript, targets);
     expect(files).toContain(join(skipEmptyDir, "with-script.sh"));
     expect(files).not.toContain(join(skipEmptyDir, "without-script.sh"));
     expect(existsSync(join(skipEmptyDir, "with-script.sh"))).toBe(true);
     expect(existsSync(join(skipEmptyDir, "without-script.sh"))).toBe(false);
     const content = readFileSync(join(skipEmptyDir, "with-script.sh"), "utf8");
     expect(content).toContain("echo hello");
+  });
+
+  it("reports an empty output of skip_empty without a file as skipped, and a file of the same content as unchanged", async () => {
+    const statusDir = join(skipEmptyDir, "status");
+    const targets: ResolvedRenderTarget[] = [
+      toolTarget(join(templateDir, "tool-script.sh.hbs"), join(statusDir, "{tool.id}.sh"), { skip_empty: true }),
+    ];
+    const statusOf = (files: readonly GeneratedFile[]) => Object.fromEntries(files.map((f) => [f.path, f.status]));
+    const withScript = join(statusDir, "with-script.sh");
+    const withoutScript = join(statusDir, "without-script.sh");
+    expect(statusOf(await renderTargets(dslWithXScript, targets, { dryRun: true }))[withoutScript]).toBe("skipped");
+    expect(statusOf(await renderTargets(dslWithXScript, targets))).toEqual({ [withScript]: "written", [withoutScript]: "skipped" });
+    expect(statusOf(await renderTargets(dslWithXScript, targets, { check: true }))).toEqual({ [withScript]: "unchanged", [withoutScript]: "skipped" });
+    expect(existsSync(withoutScript)).toBe(false);
   });
 
   it("deletes pre-existing file when template output becomes empty with skip_empty", async () => {
@@ -449,7 +445,7 @@ describe("skip_empty", () => {
         { skip_empty: true },
       ),
     ];
-    await renderFromConfig(dslWithXScript, targets);
+    await renderFiles(dslWithXScript, targets);
     expect(existsSync(staleFile)).toBe(false);
   });
 
@@ -461,7 +457,7 @@ describe("skip_empty", () => {
         join(noSkipDir, "{tool.id}.sh"),
       ),
     ];
-    const files = await renderFromConfig(dslWithXScript, targets);
+    const files = await renderFiles(dslWithXScript, targets);
     expect(files).toContain(join(noSkipDir, "without-script.sh"));
     expect(existsSync(join(noSkipDir, "without-script.sh"))).toBe(true);
   });
@@ -475,9 +471,9 @@ describe("skip_empty", () => {
         { skip_empty: true },
       ),
     ];
-    await renderFromConfig(dslWithXScript, targets);
-    const result = await checkDriftFromConfig(dslWithXScript, targets);
-    expect(result.hasDrift).toBe(false);
+    await renderFiles(dslWithXScript, targets);
+    const result = await driftOf(dslWithXScript, targets);
+    expect(result).toEqual([]);
   });
 
   it("checkDrift reports drift when file exists but output is empty with skip_empty", async () => {
@@ -493,15 +489,14 @@ describe("skip_empty", () => {
         { skip_empty: true },
       ),
     ];
-    const result = await checkDriftFromConfig(dslWithXScript, targets);
-    expect(result.diffs).toContain(staleFile);
+    const result = await driftOf(dslWithXScript, targets);
+    expect(result).toContain(staleFile);
   });
 });
 
-describe("generateSequenceDiagram", () => {
-  it("generates valid mermaid structure from fixture DSL", () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+describe("the helper sequenceDiagram (the operation sequenceDiagram of agent.workflow)", () => {
+  it("generates valid mermaid structure from fixture DSL", async () => {
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("sequenceDiagram");
     expect(output).toContain("participant");
@@ -509,58 +504,52 @@ describe("generateSequenceDiagram", () => {
     expect(output).toContain("Note over ");
   });
 
-  it("emits [R] for reads_artifact and [W] for produces_artifact", () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+  it("emits [R] for reads_artifact and [W] for produces_artifact", async () => {
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("[R] Read spec-md");
     expect(output).toContain("[W] Change codebase");
   });
 
-  it("emits tool invocation arrows from uses_tool", () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+  it("emits tool invocation arrows from uses_tool", async () => {
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("eslint_runner");
     expect(output).toContain("Change codebase");
   });
 
-  it("emits delegation and result_handoff arrows", () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+  it("emits delegation and result_handoff arrows", async () => {
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("delegate implement-feature");
     expect(output).toContain("dependency-evidence");
   });
 
-  it("emits validation step with executor and target_artifact", () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+  it("emits validation step with executor and target_artifact", async () => {
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("code-lint");
     expect(output).toContain("[R] codebase");
   });
 
-  it("emits alt/else for decision step", () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+  it("emits alt/else for decision step", async () => {
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("alt PASS");
     expect(output).toContain("else BLOCK");
     expect(output).toMatch(/end/);
   });
 
-  it("groups participants into Agents, Toolchain, Artifacts boxes", () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+  it("groups participants into Agents, Toolchain, Artifacts boxes", async () => {
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("box rgb(200,220,255) Agents");
     expect(output).toContain("box rgb(220,255,220) Toolchain");
     expect(output).toContain("box rgb(255,230,210) Artifacts");
   });
 
-  it("includes description in workflow Note when present", () => {
-    const dsl = DslSchema.parse({
+  it("includes description in workflow Note when present", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["build"] },
       agents: {
@@ -592,13 +581,12 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "build");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "build");
     expect(output).toContain("build — Build phase summary");
   });
 
-  it("handles handoff step without task (task-less handoff)", () => {
-    const dsl = DslSchema.parse({
+  it("handles handoff step without task (task-less handoff)", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["flow"] },
       agents: {
@@ -612,14 +600,13 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "flow");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "flow");
     expect(output).toContain("sequenceDiagram");
     expect(output).toContain("notify");
   });
 
-  it("emits external_participants as actor/participant in External box", () => {
-    const dsl = DslSchema.parse({
+  it("emits external_participants as actor/participant in External box", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["flow"] },
       agents: {
@@ -649,23 +636,21 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "flow");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "flow");
     expect(output).toContain("box rgb(255,245,230) External");
     expect(output).toContain("actor user as User");
     expect(output).toContain("participant ta as Tech Advisory");
     expect(output).toContain("user->>"); // trigger arrow
   });
 
-  it("emits opt block for retry on handoff step", () => {
-    const ctx = buildWorkflowContext(fullDsl, "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+  it("emits opt block for retry on handoff step", async () => {
+    const output = await sequenceDiagramOf(fullDsl, "implement");
     expect(output).toContain("opt Lint failures found");
     expect(output).toContain("fix implement-feature");
   });
 
-  it("emits par block for grouped steps", () => {
-    const dsl = DslSchema.parse({
+  it("emits par block for grouped steps", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["audit"] },
       agents: {
@@ -702,15 +687,14 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "audit");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "audit");
     expect(output).toContain("par police-audit");
     expect(output).toContain("and");
     expect(output).toContain("box rgb(255,220,220) Audit");
   });
 
-  it("emits delegate step with task and result arrows", () => {
-    const dsl = DslSchema.parse({
+  it("emits delegate step with task and result arrows", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["build"] },
       agents: {
@@ -742,15 +726,14 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "build");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "build");
     expect(output).toContain("delegate write-code");
     expect(output).toContain("result");
     expect(output).toContain("[W] Write files");
   });
 
-  it("emits gate step as self-note on last from_agent", () => {
-    const dsl = DslSchema.parse({
+  it("emits gate step as self-note on last from_agent", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["review"] },
       agents: {
@@ -783,14 +766,13 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "review");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "review");
     expect(output).toContain("delegate do-work");
     expect(output).toContain("evidence-gate");
   });
 
-  it("emits retry block for delegate step", () => {
-    const dsl = DslSchema.parse({
+  it("emits retry block for delegate step", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["build"] },
       agents: {
@@ -821,14 +803,13 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "build");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "build");
     expect(output).toContain("opt Lint failures");
     expect(output).toContain("fix write-code");
   });
 
-  it("emits par block for grouped delegate steps", () => {
-    const dsl = DslSchema.parse({
+  it("emits par block for grouped delegate steps", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["audit"] },
       agents: {
@@ -865,23 +846,21 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "audit");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "audit");
     expect(output).toContain("par police-audit");
     expect(output).toContain("and");
     expect(output).toContain("box rgb(255,220,220) Audit");
   });
 
-  it("generates sequence diagram with delegate and gate from fixture", () => {
-    const ctx = buildWorkflowContext(fullDsl, "specify");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+  it("generates sequence diagram with delegate and gate from fixture", async () => {
+    const output = await sequenceDiagramOf(fullDsl, "specify");
     expect(output).toContain("sequenceDiagram");
     expect(output).toContain("delegate run-spec-lint");
     expect(output).toContain("evidence-gate-verdict");
   });
 
-  it("separates read-only agents into Audit box", () => {
-    const dsl = DslSchema.parse({
+  it("separates read-only agents into Audit box", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["check"] },
       agents: {
@@ -907,24 +886,25 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = buildWorkflowContext(dsl, "check");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "check");
     expect(output).toContain("box rgb(200,220,255) Agents");
     expect(output).toContain("box rgb(255,220,220) Audit");
   });
 });
 
-describe("generateOverviewFlowchart", () => {
-  it("generates Agent/Artifact/Tool × Phase matrix tables", () => {
-    const output = generateOverviewFlowchart(fullDsl);
+describe("the tables of the phases (the helper overviewFlowchart: the operation overviewFlowchart of agent.dsl)", () => {
+  const overviewOf = async (dsl: Dsl): Promise<string> => (await templateRenderer(dsl))("{{{overviewFlowchart dsl}}}", await contextOf(dsl, "system", "system"));
+
+  it("generates Agent/Artifact/Tool × Phase matrix tables", async () => {
+    const output = await overviewOf(fullDsl);
     expect(output).toContain("#### Agent × Phase");
     expect(output).toContain("#### Artifact × Phase");
     expect(output).toContain("#### Tool × Phase");
     expect(output).toContain("implement");
   });
 
-  it("shows operation types (delegate, execute, R, W, V) in cells", () => {
-    const output = generateOverviewFlowchart(fullDsl);
+  it("shows operation types (delegate, execute, R, W, V) in cells", async () => {
+    const output = await overviewOf(fullDsl);
     expect(output).toContain("delegate");
     expect(output).toContain("execute");
     expect(output).toMatch(/\bR\b/);
@@ -933,8 +913,8 @@ describe("generateOverviewFlowchart", () => {
 });
 
 describe("linter: artifact-ownership", () => {
-  it("warns when agent produces artifact but is not in producers/editors", () => {
-    const dsl = DslSchema.parse({
+  it("warns when agent produces artifact but is not in producers/editors", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
       agents: {
@@ -959,7 +939,7 @@ describe("linter: artifact-ownership", () => {
       },
       workflow: { w: { steps: [] } },
     });
-    const diagnostics = artifactOwnershipRule.run(dsl);
+    const diagnostics = await lintDiagnosticsOf(dsl, "artifact-ownership");
     expect(diagnostics.length).toBeGreaterThan(0);
     expect(diagnostics[0].ruleId).toBe("artifact-ownership");
     expect(diagnostics[0].message).toContain("produces artifact");
@@ -967,8 +947,8 @@ describe("linter: artifact-ownership", () => {
 });
 
 describe("linter: tool-commands", () => {
-  it("errors when command reads non-existent artifact", () => {
-    const dsl = DslSchema.parse({
+  it("errors when command reads non-existent artifact", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
       agents: {
@@ -985,14 +965,14 @@ describe("linter: tool-commands", () => {
       },
       workflow: { w: { steps: [] } },
     });
-    const diagnostics = toolCommandsRule.run(dsl);
+    const diagnostics = await lintDiagnosticsOf(dsl, "tool-commands");
     expect(diagnostics.length).toBeGreaterThan(0);
     expect(diagnostics[0].ruleId).toBe("tool-commands");
     expect(diagnostics[0].message).toContain("nonexistent");
   });
 
-  it("warns when command writes artifact not in output_artifacts", () => {
-    const dsl = DslSchema.parse({
+  it("warns when command writes artifact not in output_artifacts", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
       agents: {
@@ -1013,20 +993,31 @@ describe("linter: tool-commands", () => {
       },
       workflow: { w: { steps: [] } },
     });
-    const diagnostics = toolCommandsRule.run(dsl);
+    const diagnostics = await lintDiagnosticsOf(dsl, "tool-commands");
     const writeWarning = diagnostics.find((d: { message: string }) => d.message.includes("output_artifacts"));
     expect(writeWarning).toBeDefined();
   });
 });
 
-describe("renderFromConfig with bindings", () => {
+/**
+ * The configuration of a render with bindings in `outputDir`: a configuration file `<name>.config.yaml` that names the
+ * DSL `<name>.yaml`, the binding files of `bindings` (by their names) and the active guardrail policy `policy`.
+ */
+function configurationOf(name: string, bindings: Record<string, unknown>, policy: string): ConfigurationRun {
+  mkdirSync(outputDir, { recursive: true });
+  const config = join(outputDir, `${name}.config.yaml`);
+  writeFileSync(config, `dsl: ./${name}.yaml\nbindings: [${Object.keys(bindings).map((b) => `./${b}`).join(", ")}]\nactive_guardrail_policy: ${policy}\n`, "utf8");
+  return { config, dsl: join(outputDir, `${name}.yaml`), bindings: Object.entries(bindings).map(([file, binding]) => ({ filePath: join(outputDir, file), binding })) };
+}
+
+describe("renderTargets with bindings", () => {
   it("passes bindings to system context template", async () => {
     const templatePath = join(outputDir, "binding-test.md.hbs");
     const outputPath = join(outputDir, "binding-test.md");
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "{{#if guardrailEnforcement}}HAS_ENFORCEMENT{{else}}NO_ENFORCEMENT{{/if}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       guardrails: {
@@ -1041,9 +1032,8 @@ describe("renderFromConfig with bindings", () => {
       { template: templatePath, context: "system", output: outputPath },
     ];
 
-    const loadedBindings = [{
-      filePath: "/test.yaml",
-      binding: {
+    const configuration = configurationOf("binding-test", {
+      "test.yaml": {
         software: "cursor",
         version: 1 as const,
         guardrail_impl: {
@@ -1052,12 +1042,9 @@ describe("renderFromConfig with bindings", () => {
           },
         },
       },
-    }];
+    }, "main");
 
-    const files = await renderFromConfig(dsl, targets, {
-      loadedBindings,
-      activeGuardrailPolicy: "main",
-    });
+    const files = await renderFiles(dsl, targets, { configuration });
 
     expect(files).toHaveLength(1);
     const content = readFileSync(outputPath, "utf8");
@@ -1070,7 +1057,7 @@ describe("renderFromConfig with bindings", () => {
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "{{#if guardrailEnforcement}}HAS{{else}}NONE{{/if}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     });
@@ -1079,10 +1066,27 @@ describe("renderFromConfig with bindings", () => {
       { template: templatePath, context: "system", output: outputPath },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     expect(files).toHaveLength(1);
     const content = readFileSync(outputPath, "utf8");
     expect(content).toBe("NONE");
+  });
+
+  it("renders the helpers that name an Instance of the document in the context of the system of a configuration as in that of the DSL", async () => {
+    mkdirSync(outputDir, { recursive: true });
+    const templatePath = join(outputDir, "document-helpers.md.hbs");
+    writeFileSync(templatePath, "{{{overviewFlowchart dsl}}}|{{{overviewFlowchart}}}|{{#each dsl.workflow}}{{{sequenceDiagram @key ../dsl}}}{{/each}}", "utf8");
+    const rendered = async (output: string, configuration?: ConfigurationRun): Promise<string> => {
+      await renderFiles(fullDsl, [{ template: templatePath, context: "system", output }], configuration === undefined ? {} : { configuration });
+      return readFileSync(output, "utf8");
+    };
+
+    const ofDsl = await rendered(join(outputDir, "document-helpers-dsl.md"));
+    const ofConfiguration = await rendered(join(outputDir, "document-helpers-configuration.md"), configurationOf("document-helpers", {}, "main"));
+
+    expect(ofDsl).toContain("#### Agent × Phase");
+    expect(ofDsl).toContain("sequenceDiagram");
+    expect(ofConfiguration).toBe(ofDsl);
   });
 });
 
@@ -1093,7 +1097,7 @@ describe("guardrailCoverageMatrix helper", () => {
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "{{{guardrailCoverageMatrix}}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       guardrails: {
@@ -1108,12 +1112,8 @@ describe("guardrailCoverageMatrix helper", () => {
       { template: templatePath, context: "system", output: outputPath },
     ];
 
-    const files = await renderFromConfig(dsl, targets, {
-      loadedBindings: [{
-        filePath: "/b.yaml",
-        binding: { software: "cursor", version: 1 as const },
-      }],
-      activeGuardrailPolicy: "main",
+    const files = await renderFiles(dsl, targets, {
+      configuration: configurationOf("matrix-test", { "b.yaml": { software: "cursor", version: 1 as const } }, "main"),
     });
 
     expect(files).toHaveLength(1);
@@ -1124,13 +1124,48 @@ describe("guardrailCoverageMatrix helper", () => {
     expect(content).toContain("editor");
   });
 
+  it("shows a conditional action (an object) as its JSON text in both tables", async () => {
+    const templatePath = join(outputDir, "conditional-matrix.md.hbs");
+    const outputPath = join(outputDir, "conditional-matrix.md");
+    mkdirSync(outputDir, { recursive: true });
+    writeFileSync(templatePath, "{{{guardrailCoverageMatrix}}}\n{{{taskGuardrailMatrix}}}", "utf8");
+
+    const dsl = dslOf({
+      version: 1,
+      system: { id: "s", name: "S", default_workflow_order: ["implement"], states: ["release"] },
+      agents: { dev: { role_name: "Developer", purpose: "Implements" } },
+      tasks: { build: { description: "Build", target_agent: "dev", allowed_from_agents: ["dev"], workflow: "implement", input_artifacts: [], invocation_handoff: "h", result_handoff: "h" } },
+      handoff_types: { h: { version: 1, schema: { type: "object" } } },
+      workflow: { implement: { steps: [{ type: "delegate", task: "build", from_agent: "dev" }] } },
+      guardrails: {
+        "no-force-push": { description: "No force push", scope: { tasks: ["build"] }, tags: [] },
+      },
+      guardrail_policies: {
+        main: { rules: [{ guardrail: "no-force-push", severity: "critical", action: { default: "warn", when: { release: "block" } } }] },
+      },
+    });
+
+    const targets: ResolvedRenderTarget[] = [
+      { template: templatePath, context: "system", output: outputPath },
+    ];
+    await renderFiles(dsl, targets, {
+      configuration: configurationOf("conditional-matrix", { "b.yaml": { software: "cursor", version: 1 as const } }, "main"),
+    });
+
+    const content = readFileSync(outputPath, "utf8");
+    const action = '{"default":"warn","when":{"release":"block"}}';
+    expect(content).toContain(`| no-force-push | critical | ${action} |`);
+    expect(content).toContain(`| build | ${action} |`);
+    expect(content).not.toContain("[object Object]");
+  });
+
   it("returns empty string when no enforcement data", async () => {
     const templatePath = join(outputDir, "empty-matrix.md.hbs");
     const outputPath = join(outputDir, "empty-matrix.md");
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "START{{{guardrailCoverageMatrix}}}END", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     });
@@ -1139,94 +1174,87 @@ describe("guardrailCoverageMatrix helper", () => {
       { template: templatePath, context: "system", output: outputPath },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     expect(files).toHaveLength(1);
     const content = readFileSync(outputPath, "utf8");
     expect(content).toBe("STARTEND");
   });
 });
 
-describe("expandOutputPath", () => {
-  it("expands {context.id} without entity", () => {
-    const result = expandOutputPath("out/{agent.id}/file.md", "agent", "my-agent");
-    expect(result).toBe("out/my-agent/file.md");
-  });
-
-  it("expands {context.id} with entity", () => {
-    const entity = { role_name: "architect", "x-claude-path": "backend" };
-    const result = expandOutputPath("out/{agent.id}/file.md", "agent", "my-agent", entity);
-    expect(result).toBe("out/my-agent/file.md");
-  });
-
-  it("expands standard fields from entity", () => {
-    const entity = { role_name: "architect", "x-claude-path": "backend" };
-    const result = expandOutputPath("{agent.role_name}/file.md", "agent", "my-agent", entity);
-    expect(result).toBe("architect/file.md");
-  });
-
-  it("expands x-* extension fields from entity", () => {
-    const entity = { role_name: "architect", "x-claude-path": "packages/backend" };
-    const result = expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent", entity);
-    expect(result).toBe("../packages/backend/CLAUDE.md");
-  });
-
-  it("leaves pattern unresolved when field is undefined", () => {
-    const entity = { role_name: "architect" };
-    const result = expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent", entity);
-    expect(result).toBe("../{agent.x-claude-path}/CLAUDE.md");
-  });
-
-  it("leaves pattern unresolved when entity is undefined", () => {
-    const result = expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent");
-    expect(result).toBe("../{agent.x-claude-path}/CLAUDE.md");
-  });
-
-  it("leaves pattern unresolved when field value is not a string", () => {
-    const entity = { "x-path": 123 };
-    const result = expandOutputPath("../{agent.x-path}/CLAUDE.md", "agent", "my-agent", entity);
-    expect(result).toBe("../{agent.x-path}/CLAUDE.md");
-  });
-
-  it("expands multiple different fields in one pattern", () => {
-    const entity = { "x-claude-path": "frontend", role_name: "dev" };
-    const result = expandOutputPath("{agent.x-claude-path}/{agent.role_name}/{agent.id}.md", "agent", "ui-agent", entity);
-    expect(result).toBe("frontend/dev/ui-agent.md");
-  });
-
-  it("works with guardrail context", () => {
-    const entity = { severity: "critical" };
-    const result = expandOutputPath("guardrails/{guardrail.id}/{guardrail.severity}.md", "guardrail", "no-force-push", entity);
-    expect(result).toBe("guardrails/no-force-push/critical.md");
-  });
-
-  it("rejects an entity id containing a '..' segment", () => {
-    expect(() => expandOutputPath("out/agents/{agent.id}.md", "agent", "../escaped/dummy")).toThrow(
-      /\{agent\.id\} of agent "\.\.\/escaped\/dummy" must not contain/,
+describe("the output path of a render target (the values of the context of the element in it)", () => {
+  const pathDir = join(tmpdir(), "agc-output-path", "out");
+  const template = join(templateDir, "agent-prompt.md.hbs");
+  /** The files that a dry run of an agent target with the output `pattern` (below pathDir) makes for the agent `id` with the members `agent`. */
+  const pathsOf = (pattern: string, agent: Record<string, unknown> = {}, id = "my-agent"): Promise<string[]> =>
+    renderFiles(
+      dslOf({ version: 1, system: { id: "s", name: "S", default_workflow_order: [] }, agents: { [id]: { role_name: "architect", purpose: "P", ...agent } } }),
+      [agentTarget(template, join(pathDir, pattern))],
+      { dryRun: true },
     );
+
+  it("expands {context.id}", async () => {
+    expect(await pathsOf("out/{agent.id}/file.md")).toEqual([join(pathDir, "out/my-agent/file.md")]);
   });
 
-  it("rejects a field value containing a '..' segment", () => {
-    const entity = { "x-claude-path": "packages/../../outside" };
-    expect(() => expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent", entity)).toThrow(
-      /\{agent\.x-claude-path\}/,
-    );
+  it("expands standard fields of the element", async () => {
+    expect(await pathsOf("{agent.role_name}/file.md", { "x-claude-path": "backend" })).toEqual([join(pathDir, "architect/file.md")]);
   });
 
-  it("rejects a backslash-separated '..' segment", () => {
-    expect(() => expandOutputPath("out/{agent.id}.md", "agent", "..\\escaped")).toThrow(/\{agent\.id\}/);
+  it("expands x-* extension fields of the element", async () => {
+    expect(await pathsOf("../{agent.x-claude-path}/CLAUDE.md", { "x-claude-path": "packages/backend" })).toEqual([join(pathDir, "../packages/backend/CLAUDE.md")]);
   });
 
-  it("rejects an absolute value", () => {
-    const entity = { "x-path": "/etc/cron.d/job" };
-    expect(() => expandOutputPath("{agent.x-path}.md", "agent", "my-agent", entity)).toThrow(/\{agent\.x-path\}/);
+  it("makes no file when the field is undefined", async () => {
+    expect(await pathsOf("../{agent.x-claude-path}/CLAUDE.md")).toEqual([]);
   });
 
-  it("accepts dots that are not a '..' segment", () => {
-    expect(expandOutputPath("out/{agent.id}.md", "agent", "implementer.api..v2")).toBe("out/implementer.api..v2.md");
+  it("makes no file when the field value is neither a string nor an integer", async () => {
+    expect(await pathsOf("../{agent.x-path}/CLAUDE.md", { "x-path": { dir: "a" } })).toEqual([]);
+    expect(await pathsOf("../{agent.x-path}/CLAUDE.md", { "x-path": 1.5 })).toEqual([]);
+  });
+
+  it("writes an integer field value in decimal", async () => {
+    expect(await pathsOf("../{agent.x-path}/CLAUDE.md", { "x-path": 123 })).toEqual([join(pathDir, "../123/CLAUDE.md")]);
+  });
+
+  it("expands multiple different fields in one pattern", async () => {
+    expect(await pathsOf("{agent.x-claude-path}/{agent.role_name}/{agent.id}.md", { "x-claude-path": "frontend", role_name: "dev" }, "ui-agent")).toEqual([
+      join(pathDir, "frontend/dev/ui-agent.md"),
+    ]);
+  });
+
+  it("works with guardrail context", async () => {
+    const dsl = dslOf({
+      version: 1,
+      system: { id: "s", name: "S", default_workflow_order: [] },
+      guardrails: { "no-force-push": { description: "No force push", scope: { tools: [] }, tags: [], "x-severity": "critical" } },
+    });
+    const files = await renderFiles(dsl, [{ template, context: "guardrail", output: join(pathDir, "guardrails/{guardrail.id}/{guardrail.x-severity}.md") }], { dryRun: true });
+    expect(files).toEqual([join(pathDir, "guardrails/no-force-push/critical.md")]);
+  });
+
+  it("rejects an element id containing a '..' segment", async () => {
+    await expect(pathsOf("out/agents/{agent.id}.md", {}, "../escaped/dummy")).rejects.toThrow(/must be relative and have no empty segment, '\.', '\.\.' or '\\'/);
+  });
+
+  it("rejects a field value containing a '..' segment", async () => {
+    await expect(pathsOf("../{agent.x-claude-path}/CLAUDE.md", { "x-claude-path": "packages/../../outside" })).rejects.toThrow(/must be relative/);
+  });
+
+  it("rejects a backslash-separated '..' segment", async () => {
+    await expect(pathsOf("out/{agent.id}.md", {}, "..\\escaped")).rejects.toThrow(/must be relative/);
+  });
+
+  it("rejects an absolute value", async () => {
+    await expect(pathsOf("{agent.x-path}.md", { "x-path": "/etc/cron.d/job" })).rejects.toThrow(/must be relative/);
+  });
+
+  it("accepts dots that are not a '..' segment", async () => {
+    expect(await pathsOf("out/{agent.id}.md", {}, "implementer.api..v2")).toEqual([join(pathDir, "out/implementer.api..v2.md")]);
   });
 });
 
-describe("renderFromConfig output path containment", () => {
+describe("renderTargets output path containment", () => {
   const containDir = join(tmpdir(), "agc-contain-output");
 
   afterAll(() => {
@@ -1234,18 +1262,18 @@ describe("renderFromConfig output path containment", () => {
   });
 
   it("fails without writing outside the output pattern prefix", async () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       agents: { "../escaped/dummy": { role_name: "D", purpose: "P" } },
     });
     const targets = [agentTarget(join(templateDir, "agent-prompt.md.hbs"), join(containDir, "agents", "{agent.id}.md"))];
-    await expect(renderFromConfig(dsl, targets)).rejects.toThrow(/must not contain/);
+    await expect(renderFiles(dsl, targets)).rejects.toThrow(/must be relative/);
     expect(existsSync(join(containDir, "escaped", "dummy.md"))).toBe(false);
   });
 });
 
-describe("renderFromConfig dryRun", () => {
+describe("renderTargets dryRun", () => {
   const dryDir = join(tmpdir(), "agc-dry-run-output");
 
   afterAll(() => {
@@ -1257,14 +1285,14 @@ describe("renderFromConfig dryRun", () => {
       agentTarget(join(templateDir, "agent-prompt.md.hbs"), join(dryDir, "{agent.id}.md")),
       systemTarget(join(templateDir, "overview.md.hbs"), join(dryDir, "overview.md")),
     ];
-    const files = await renderFromConfig(fullDsl, targets, { dryRun: true });
+    const files = await renderFiles(fullDsl, targets, { dryRun: true });
     expect(files).toContain(join(dryDir, "main-architect.md"));
     expect(files).toContain(join(dryDir, "overview.md"));
     expect(existsSync(dryDir)).toBe(false);
   });
 
   it("does not delete an existing file for skip_empty", async () => {
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: [] },
       agents: { dev: { role_name: "Dev", purpose: "P", can_execute_tools: ["without-script"] } },
@@ -1274,36 +1302,18 @@ describe("renderFromConfig dryRun", () => {
     mkdirSync(dryDir, { recursive: true });
     writeFileSync(stale, "stale", "utf8");
     const targets = [toolTarget(join(templateDir, "tool-script.sh.hbs"), join(dryDir, "{tool.id}.sh"), { skip_empty: true })];
-    await renderFromConfig(dsl, targets, { dryRun: true });
+    await renderFiles(dsl, targets, { dryRun: true });
     expect(readFileSync(stale, "utf8")).toBe("stale");
   });
 });
 
-describe("hasUnresolvedPathVars", () => {
-  it("returns false for fully resolved path", () => {
-    expect(hasUnresolvedPathVars("out/my-agent/file.md")).toBe(false);
-  });
-
-  it("returns true for path with unresolved variable", () => {
-    expect(hasUnresolvedPathVars("../{agent.x-claude-path}/CLAUDE.md")).toBe(true);
-  });
-
-  it("returns true for path with multiple unresolved variables", () => {
-    expect(hasUnresolvedPathVars("{agent.x-path}/{agent.name}/file.md")).toBe(true);
-  });
-
-  it("returns false for path with no braces", () => {
-    expect(hasUnresolvedPathVars("simple/path/file.md")).toBe(false);
-  });
-});
-
-describe("renderFromConfig - unresolved path skipping", () => {
+describe("renderTargets - unresolved path skipping", () => {
   it("skips rendering when output path has unresolved variables", async () => {
     const templatePath = join(outputDir, "skip-unresolved.hbs");
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "content for {{agent.id}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       agents: {
@@ -1320,7 +1330,7 @@ describe("renderFromConfig - unresolved path skipping", () => {
       },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     expect(files).toHaveLength(1);
     expect(files[0]).toContain("packages/app/CLAUDE.md");
   });
@@ -1330,7 +1340,7 @@ describe("renderFromConfig - unresolved path skipping", () => {
     mkdirSync(outputDir, { recursive: true });
     writeFileSync(templatePath, "hi {{agent.id}}", "utf8");
 
-    const dsl = DslSchema.parse({
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       agents: {
@@ -1347,7 +1357,7 @@ describe("renderFromConfig - unresolved path skipping", () => {
       },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     expect(files).toHaveLength(2);
   });
 });

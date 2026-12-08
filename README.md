@@ -357,10 +357,10 @@ Design regressions become testable.
 * **Multi-team collaboration** via `team_interface` (public boundary), `imports` (team consumption), and `team_task` (cross-team delegation)
 * **YAML safety linting** for reserved word collision detection across YAML 1.1/1.2
 * **`extensions` declarations** with scope, schema validation, and strict enforcement for custom `x-*` fields
-* **`resolve --expand-defaults`** to materialize all Zod schema defaults in output
+* **`resolve --expand-defaults`** to materialize all defaults of the Contract Schemas in output
 * **DSL completeness scoring** with 7 dimensions, text/JSON output, and `--threshold` CI gate
 * **LLM-based semantic audit** — design coherence, prompt fidelity, and completeness checks via Claude, OpenAI, Gemini, or Cursor adapters
-* **JSON Schema for editor support and external tooling**
+* **JSON Schema for editor support and external tooling** — `schemas/dsl.schema.json` is generated from the Contracts in `contracts/` by `npm run schema:generate` (`ssot-contracts schema --contract agent.dsl`); `npm run schema:check` verifies that the committed file is current
 * **CI-friendly workflow checks**
 
 ---
@@ -573,7 +573,7 @@ handoff_types:
 
 This is particularly useful for sharing common schema fragments across multiple `handoff_types` entries via `components.schemas`.
 
-JSON Pointer references are resolved in the same processing phase as file `$ref` — before Zod validation. They can be used anywhere in the document, not just within `handoff_types`.
+JSON Pointer references are resolved in the same processing phase as file `$ref` — before the Schema validation. They can be used anywhere in the document, not just within `handoff_types`.
 
 ---
 
@@ -703,7 +703,7 @@ Each key must start with `x-` (validated at schema level). The declaration suppo
 | `extension-required-missing` | error | Required extension missing on an in-scope entity |
 | `undeclared-extension` | warning/error | Extension not declared in `extensions` (error when `extensions_strict: true`) |
 
-> **Backward compatibility:** `x-extensions` and `x-extensions-strict` are still accepted as deprecated aliases. They produce a `deprecated-property` warning and are normalized to `extensions` / `extensions_strict` during validation.
+> **Backward compatibility:** `x-extensions` and `x-extensions-strict` are still accepted as deprecated aliases. They produce a `deprecated-property` warning and are read as `extensions` / `extensions_strict` during validation. A document that has both a deprecated name and its new name is rejected (`rename-conflict`).
 
 ---
 
@@ -1070,7 +1070,7 @@ The `check` command detects drift between the declared `team_interface` and the 
 agent-contracts check -c agent-contracts.config.yaml
 ````
 
-If a `team-interface.yaml` exists and differs from what would be regenerated, the check reports drift.
+If a `team-interface.yaml` exists and differs from what would be regenerated, the check reports drift. For a team of a multi-team configuration, the file checked is the one its `interface_output` names (else `team-interface.yaml` in the configuration's directory).
 
 For managing multiple teams from a single configuration file (shared bindings, vars, and `--team` filtering), see [Multi-team configuration](#multi-team-configuration).
 
@@ -1125,8 +1125,7 @@ This ensures that merged strings from both base and project are substituted, and
 If a placeholder references an undefined variable, the command exits with an error:
 
 ````
-VarsSubstitutionError: Undefined variable "repo_url" in value "Repository: ${vars.repo_url}"
-  Defined vars: project_name, language
+Error: variable-undefined: the variable "repo_url" of "Repository: ${vars.repo_url}" is not defined in compose.vars (defined: project_name, language)
 ````
 
 ### Notes
@@ -1214,7 +1213,7 @@ The output follows the [CLI Contracts](https://github.com/foo-log-inc/cli-contra
 | Option | Description |
 |--------|-------------|
 | `--format <text\|json>` | Output format (default: `text`) |
-| `--expand-defaults` | Expand all Zod default values in output. Fields like `required_validations: []`, `tags: []`, and `can_read_artifacts: []` are written explicitly instead of being silently applied by schema defaults. |
+| `--expand-defaults` | Expand all default values of the Contracts in output. Fields like `required_validations: []`, `tags: []`, and `can_read_artifacts: []` are written explicitly instead of being silently applied by schema defaults. |
 | `-c, --config <path>` | Path to `agent-contracts.config.yaml` |
 | `--team <id>` | Limit to one team (multi-team config only) |
 
@@ -1384,7 +1383,7 @@ teams:
 * `bindings` — `_defaults` bindings are prepended before team-specific bindings
 * `vars` — shallow merge; team values win
 * `paths` — shallow merge; team values win
-* `active_guardrail_policy` — team wins when present
+* `active_guardrail_policy`, `artifact_binding` — team wins when present
 
 All commands accept `--team <id>` to run against a single team:
 
@@ -1717,13 +1716,13 @@ Merge behavior:
 | `software` | Project wins |
 | `guardrail_impl` | Map merge by guardrail ID (new IDs added; same ID deep-merged) |
 | `outputs` | Map merge by output ID (project overrides base) |
-| `renders` | Array concatenation (base renders + project renders) |
+| `renders` | Array concatenation (base renders + project renders); `$replace` replaces the base renders |
 | `reporting` | Deep merge (project fields override base) |
-| passthrough fields | Project wins |
+| other fields | Deep merge for objects; project wins for other values |
 
 All merge operators (`$append`, `$prepend`, `$insert_after`, `$replace`, `$remove`) work within binding `extends`, the same as DSL `extends`.
 
-Chained inheritance (grandparent → parent → child) and both local path (`./`, `../`) and npm package references are supported. Circular extends are detected and rejected.
+Chained inheritance (grandparent → parent → child) and both local path (`./`, `../`, `/`) and npm package references (`node_modules/<name>` of the binding file's directory or a directory above it) are supported. Circular extends are detected and rejected.
 
 When using binding `extends`, the config only needs to list the child binding:
 
@@ -1826,7 +1825,7 @@ Checks:
 * required fields
 * types
 * enums
-* handoff schema shape (meta-validated as valid JSON Schema via ajv)
+* handoff schema shape (meta-validated as valid JSON Schema by ssot-contracts)
 * `allOf` composition in handoff schemas
 * invalid custom properties without `x-` prefix (checked at all nesting levels)
 * `extensions` declaration validation — scope, schema, required, and undeclared checks
@@ -1987,11 +1986,11 @@ That separation keeps runtime concerns and architecture concerns from being mixe
 | Category       | Choice                             |
 | -------------- | ---------------------------------- |
 | Language       | TypeScript (ESM, strict mode)      |
-| Schema         | Zod + ajv (JSON Schema meta-validation) |
+| Schema         | ssot-contracts (Contracts in `contracts/`) |
 | YAML parsing   | yaml                               |
 | Lint           | TypeScript custom rules            |
 | Templates      | Handlebars                         |
-| CLI            | commander                          |
+| CLI            | cli-contracts (the program generated from `cli-contract.yaml`) |
 | Testing        | Vitest                             |
 | Build          | tsup                               |
 

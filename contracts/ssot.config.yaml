@@ -1,0 +1,133 @@
+# The binding of an agent-contracts DSL document: the document itself and each entity of its sections as an Instance
+# of its own Contract. Every Instance has scope document, so that the IDs are those of the document.
+# The files named here are the default names; a run replaces `files` by the document it validates.
+# Paths are relative to the root of a run (the repository root holds contracts/).
+# A run reads a document in two steps (src/ssot/source.ts): the file is composed as `compose` declares, without its
+# `rename`, with the values of the run added (`vars`, the vars of the configuration, and the `overlay` of the artifact
+# registry of the configuration, src/ssot/index.ts); the composed document is then checked with the `rename` of
+# `compose` and `defaults`. The bindings of one file have one `compose` (the file is composed once), so the bindings of
+# a DSL document name the `compose` of its first binding.
+contracts: [contracts]
+# The Leaves that the Behaviors call (what the BC vocabulary cannot express). A run of src/ssot/source.ts mounts the module at
+# the same path, so that the summary of the inputs of the generated Behaviors (the path and the source of each Leaf) is the same.
+leaves:
+  AgentContracts: contracts/leaves.ts
+instances:
+  # The document as a whole has the ID of its system (the identity /system/id of agent.dsl), which the helpers of the
+  # templates name (renderers/template.yaml).
+  - files: [agent-contracts.yaml]
+    contract: agent.dsl@1.0.0
+    scope: document
+    compose: &dsl
+      # The parents of the document: a path (./, ../, /) or a package (node_modules), a directory by its entry file.
+      extends: /extends
+      entry: [agent-contracts.yaml, agent-contracts.yml]
+      packages: true
+      # $ref and $refs: files, fragments of files and directories of files.
+      refs: true
+      # A tool takes the values of the tool its `extends` names, member by member.
+      inherit:
+        - select: /tools/*
+          key: extends
+          merge:
+            artifact_bindings: shallow
+            kind: absent
+            cli_contract: absent
+            component_contract: absent
+            description: absent
+            invokable_by: empty
+            input_artifacts: empty
+            output_artifacts: empty
+            side_effects: empty
+            commands: empty
+            guardrails: absent
+          default: replace
+      # The deprecated names of the members that declare the extensions are read as their new names, each with a
+      # warning. The names are read in the composed document that is checked (src/ssot/source.ts), not in each file
+      # that the composition reads.
+      rename:
+        - { from: /x-extensions, to: /extensions, severity: warning, code: deprecated-property }
+        - { from: /x-extensions-strict, to: /extensions_strict, severity: warning, code: deprecated-property }
+  - { files: [agent-contracts.yaml], contract: agent.system@1.0.0, select: /system, id: system, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.workflow-ref@1.0.0, select: /system/default_workflow_order/*, id: "{value}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.state@1.0.0, select: /system/states/*, id: "{value}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.agent@1.0.0, select: /agents/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.agent-rule@1.0.0, select: /agents/*/rules/*, id: "agents.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.agent-escalation-criterion@1.0.0, select: /agents/*/escalation_criteria/*, id: "agents.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.prerequisite@1.0.0, select: /agents/*/prerequisites/*, id: "{1}.{2}", members: { x-ssot-agent: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.task@1.0.0, select: /tasks/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.execution-step@1.0.0, select: /tasks/*/execution_steps/*, id: "{1}.{2}", members: { x-ssot-task: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.rule@1.0.0, select: /tasks/*/rules/*, id: "tasks.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.escalation-criterion@1.0.0, select: /tasks/*/escalation_criteria/*, id: "tasks.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.artifact@1.0.0, select: /artifacts/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.tool@1.0.0, select: /tools/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.tool-command@1.0.0, select: /tools/*/commands/*, id: "{1}.{2}", members: { x-ssot-tool: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.validation@1.0.0, select: /validations/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.handoff-type@1.0.0, select: /handoff_types/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.workflow@1.0.0, select: /workflow/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.workflow-step@1.0.0, select: /workflow/*/steps/*, id: "{1}.{2}", members: { x-ssot-workflow: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.policy@1.0.0, select: /policies/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.guardrail@1.0.0, select: /guardrails/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.guardrail-policy@1.0.0, select: /guardrail_policies/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.team-import@1.0.0, select: /imports/*, id: "{1}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.team-workflow@1.0.0, select: /team_interface/accepts/workflows/*, id: "{1}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension@1.0.0, select: /extensions/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-name@1.0.0, select: /extensions/x-*, id: "{1}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-root@1.0.0, select: /x-*, id: "root.{1}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-system@1.0.0, select: /system/x-*, id: "system.{1}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-agent@1.0.0, select: /agents/*/x-*, id: "agent.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-rule@1.0.0, select: /agents/*/rules/*/x-*, id: "rule.{1}.{2}.{3}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-escalation-criterion@1.0.0, select: /agents/*/escalation_criteria/*/x-*, id: "escalation_criterion.{1}.{2}.{3}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-prerequisite@1.0.0, select: /agents/*/prerequisites/*/x-*, id: "prerequisite.{1}.{2}.{3}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-task@1.0.0, select: /tasks/*/x-*, id: "task.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-execution-step@1.0.0, select: /tasks/*/execution_steps/*/x-*, id: "execution_step.{1}.{2}.{3}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-artifact@1.0.0, select: /artifacts/*/x-*, id: "artifact.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-tool@1.0.0, select: /tools/*/x-*, id: "tool.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-tool-command@1.0.0, select: /tools/*/commands/*/x-*, id: "tool_command.{1}.{2}.{3}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-validation@1.0.0, select: /validations/*/x-*, id: "validation.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-handoff-type@1.0.0, select: /handoff_types/*/x-*, id: "handoff_type.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-workflow@1.0.0, select: /workflow/*/x-*, id: "workflow.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-workflow-step@1.0.0, select: /workflow/*/steps/*/x-*, id: "workflow_step.{1}.{2}.{3}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-policy@1.0.0, select: /policies/*/x-*, id: "policy.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-guardrail@1.0.0, select: /guardrails/*/x-*, id: "guardrail.{1}.{2}", scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-guardrail-policy@1.0.0, select: /guardrail_policies/*/x-*, id: "guardrail_policy.{1}.{2}", scope: document, compose: *dsl }
+  - files: [agent-contracts.config.yaml]
+    contract: agent.config@1.0.0
+    id: config
+    scope: document
+    compose: &config
+      # Every team takes the members of the team _defaults, which stays and is checked as it is written: the bindings
+      # of _defaults before its own, the vars and the paths of _defaults under its own, and the active guardrail
+      # policy and the artifact binding of _defaults when it has none. The paths of the configuration are resolved
+      # after the composition (src/ssot/config.ts).
+      inherit:
+        - select: /teams/*
+          parent: _defaults
+          merge:
+            bindings: concat
+            vars: shallowIfAny
+            paths: shallowIfAny
+            active_guardrail_policy: absent
+            artifact_binding: absent
+          default: replace
+  # The bindings of the run of the render of the context of the system only (src/ssot/source.ts configurationSource):
+  # the configuration as a whole and each of its teams (with the members it takes from _defaults, the same
+  # composition) as what names the DSL, the binding files and the active guardrail policy, and each binding file as
+  # the implementations of its guardrails. The check of a configuration and of a binding file does not bind them.
+  - { files: [agent-contracts.config.yaml], contract: agent.team@1.0.0, id: "{file}", scope: global, compose: *config }
+  - { files: [agent-contracts.config.yaml], contract: agent.team@1.0.0, select: /teams/*, id: "{1}", scope: global, compose: *config }
+  - files: [binding.yaml]
+    contract: agent.binding@1.0.0
+    id: binding
+    scope: document
+    compose: &binding
+      # The binding it extends: a path (./, ../, /) or a package (node_modules), a directory by its entry file.
+      extends: /extends
+      entry: [binding.yaml, binding.yml]
+      packages: true
+      # The renders of the binding follow those of the binding it extends.
+      merge: { /renders: concat }
+  - { files: [binding.yaml], contract: agent.binding-guardrails@1.0.0, id: "{file}", scope: global, compose: *binding }
+  # The binding of the run of a render of the context navigation_index only (src/ssot/source.ts renderSource): the
+  # navigation index of the DSL, which src/navigation-index/ builds, as the input of its templates.
+  - { files: [navigation-index.json], contract: agent.navigation-index@1.0.0, id: navigation_index, scope: global }

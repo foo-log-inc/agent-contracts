@@ -1,5 +1,6 @@
-import { stringify } from "yaml";
-import type { Dsl } from "../schema/index.js";
+import { parse as parseYaml, stringify } from "yaml";
+import { renderText, RENDERERS } from "../render-runtime/index.js";
+import type { Dsl } from "../types.js";
 
 export interface GenerateInterfaceOptions {
   dsl: Dsl;
@@ -94,12 +95,28 @@ export function generateInterface(options: GenerateInterfaceOptions): GenerateIn
   }
 
   const doc = buildInterfaceDocument(options.dsl, new Date().toISOString());
-  const content =
-    options.format === "json"
-      ? `${JSON.stringify(doc, null, 2)}\n`
-      : stringify(doc, { sortMapEntries: true });
+  const content = renderText(options.format === "json" ? RENDERERS.jsonDocument : RENDERERS.teamInterfaceYaml, doc);
 
   const outputPath = options.output ?? defaultInterfaceOutput(options.format);
 
   return { outputPath, content };
+}
+
+/**
+ * Whether the content of a team interface file (`existing`) differs from the YAML the DSL generates now. The time
+ * of the generation (`generated_at`) is not compared, nor the order of the members of a YAML mapping; a content that
+ * is not a YAML mapping is compared as its text without the surrounding white space.
+ */
+export function interfaceDiffers(dsl: Dsl, existing: string): boolean {
+  const normalize = (raw: string): string => {
+    try {
+      const parsed = parseYaml(raw) as Record<string, unknown>;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const { generated_at: _t, ...rest } = parsed;
+        return `${stringify(rest, { sortMapEntries: true })}\n`;
+      }
+    } catch { /* fall through */ }
+    return raw.trim();
+  };
+  return normalize(existing) !== normalize(generateInterface({ dsl, dryRun: true, format: "yaml" }).content);
 }

@@ -1,0 +1,116 @@
+id: agent.handoff-type
+version: 1.0.0
+typeName: HandoffType
+authority: An entity of the handoff_types section of an agent-contracts DSL document. `schema` is the JSON Schema of the message; `example` is a sample message.
+schema:
+  type: object
+  required: [version, schema]
+  properties:
+    version: { type: number }
+    description: { type: string }
+    schema: { type: object }
+    example: { type: object }
+    target_agent: { type: string }
+    workflow_phase: { type: string }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The tasks of the document, of which the context of the handoff type names those that invoke it or return it (promptContext).
+  allTasks: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none }
+behaviors:
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the handoff type - the handoff type and the tasks (in the order of the document) whose invocation or result it is (each with its ID), and the document.
+    output:
+      /handoff_type: { instance: agent.handoff-type, add: { id: "{id}" } }
+      /relatedTasks/*: { instance: agent.task, add: { id: "{id}" } }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, allTasks: Task[]): { handoff_type: string; relatedTasks: string[]; dsl: string } {
+        const id: string = self["x-ssot-id"] ?? "";
+        return {
+          handoff_type: id,
+          relatedTasks: allTasks.filter((t) => t.invocation_handoff === id || t.result_handoff === id).map((t) => t["x-ssot-id"] ?? ""),
+          dsl: "",
+        };
+      }
+  promptView:
+    kind: operation
+    description: The handoff type as the context of an agent reads it - its description, its schema with the allOf combined (Std.flattenAllOf), the fields of that schema (payloadFields) and the names of its payload (the properties, or the members of the schema when it has no properties).
+    source: |
+      @behavior static promptView(self: Self): { description?: string | null; resolvedSchema: WireValue; fields: { name: string; type: string; required: boolean; enum?: string | null }[]; payloadKeys: string[] } {
+        const flat: WireValue = Std.flattenAllOf(self.schema);
+        const members: string[] = Std.memberNames(flat);
+        const own: string[] = Std.memberNames(self.schema);
+        const fields: { name: string; type: string; required: boolean; enum?: string | null }[] = this.payloadFields(self);
+        const names: string[] = fields.map((f) => f.name);
+        return {
+          description: self.description,
+          resolvedSchema: flat,
+          fields: fields,
+          payloadKeys: members.includes("properties") ? names : own,
+        };
+      }
+  payloadFields:
+    kind: operation
+    description: The fields of the schema of the handoff type with the allOf combined (the helper lookupPayloadFields gives those of a Schema, agent.payload-schema).
+    sourceRef: ./payload-fields.ts#PayloadFields.payloadFields
+  schemaIsValid:
+    kind: invariant
+    code: invalid-handoff-schema
+    description: The schema of the handoff is a valid JSON Schema (draft-07 unless it names another dialect). A fault is reported once, where it is; the schemas that contain it (the problems at their ancestors) are not reported again.
+    source: |
+      @behavior static schemaIsValid(self: Self): VerdictWithItems {
+        const problems: SchemaProblem[] = Std.metaSchemaProblems(self.schema, "draft-07");
+        const items: VerdictItem[] = problems
+          .filter((p) => !problems.some((q) => q.path.startsWith(p.path + "/")))
+          .map((p) => ({ path: "/schema" + p.path, reason: "Invalid JSON Schema: " + p.reason }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  requiredNamesAreProperties:
+    kind: invariant
+    code: schema-required-not-in-properties
+    description: Every name in `required` of the schema of the handoff, and of its nested object schemas, is a key of the `properties` beside it.
+    source: |
+      @behavior static requiredNamesAreProperties(self: Self): VerdictWithItems {
+        const items: VerdictItem[] = Std.schemaLint(self.schema)
+          .filter((f) => f.code === "required-not-in-properties")
+          .map((f) => ({ path: "/schema" + f.path, reason: "Handoff schema required field is not a key in schema.properties" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  noEmptyEnum:
+    kind: invariant
+    code: schema-empty-enum
+    description: No schema of the handoff has an empty `enum`.
+    source: |
+      @behavior static noEmptyEnum(self: Self): VerdictWithItems {
+        const items: VerdictItem[] = Std.schemaLint(self.schema)
+          .filter((f) => f.code === "empty-enum")
+          .map((f) => ({ path: "/schema" + f.path, reason: "Handoff schema property has an empty enum" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "handoff_type"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    schemaIsValid: [{ commands: [validate], stage: reference, path: as-is }]
+    requiredNamesAreProperties: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    noEmptyEnum: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
