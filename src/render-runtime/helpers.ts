@@ -64,31 +64,6 @@ registerHelper(
 );
 
 registerHelper(
-  "groupBy",
-  (arr: unknown, key: string): Record<string, unknown[]> => {
-    if (!Array.isArray(arr)) return {};
-    const result: Record<string, unknown[]> = {};
-    for (const item of arr) {
-      const k = String(
-        (item as Record<string, unknown>)?.[key] ?? "undefined",
-      );
-      (result[k] ??= []).push(item);
-    }
-    return result;
-  },
-);
-
-registerHelper(
-  "filterByField",
-  (arr: unknown, field: string, value: unknown): unknown[] => {
-    if (!Array.isArray(arr)) return [];
-    return arr.filter(
-      (item) => (item as Record<string, unknown>)?.[field] === value,
-    );
-  },
-);
-
-registerHelper(
   "sequenceDiagram",
   function (this: Record<string, unknown>, ...args: unknown[]): string {
     const opts = args[args.length - 1] as { hash?: Record<string, unknown> };
