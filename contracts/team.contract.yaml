@@ -39,10 +39,11 @@ behaviors:
           escalation: e.escalation,
         }));
         const enforced: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] = bound && activePolicy !== null ? entries : [];
-        // The action as a cell of a table: a conditional action (an object) is the text that the templates have always shown for it.
-        const cells: { guardrail: string; action: string; tasks: string[] }[] = enforced.map((e) => ({ guardrail: e.guardrail_id, action: Wire.typeOf(e.action) === "string" ? (Wire.asString(e.action) ?? "") : "[object Object]", tasks: e.scoped_tasks }));
-        const coverageRows: string[] = enforced.map((e) => {
-          const action: string = Wire.typeOf(e.action) === "string" ? (Wire.asString(e.action) ?? "") : "[object Object]";
+        // The action as a cell of a table: an action (a string) is itself, a conditional action (an object) its JSON text (a Leaf is called by a top-level map only).
+        const texted = enforced.map((e) => Std.jsonText(e.action), { into: "actionJson" }) as unknown as { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null; actionJson: string | null }[];
+        const cells: { guardrail: string; action: string; tasks: string[] }[] = texted.map((e) => ({ guardrail: e.guardrail_id, action: Wire.typeOf(e.action) === "string" ? (Wire.asString(e.action) ?? "") : (e.actionJson ?? ""), tasks: e.scoped_tasks }));
+        const coverageRows: string[] = texted.map((e) => {
+          const action: string = Wire.typeOf(e.action) === "string" ? (Wire.asString(e.action) ?? "") : (e.actionJson ?? "");
           const agents: string = e.scoped_agents.join(", ") === "" ? "—" : e.scoped_agents.join(", ");
           const tasks: string = e.scoped_tasks.join(", ") === "" ? "—" : e.scoped_tasks.join(", ");
           const workflows: string = e.scoped_workflows.join(", ") === "" ? "—" : e.scoped_workflows.join(", ");

@@ -1115,6 +1115,41 @@ describe("guardrailCoverageMatrix helper", () => {
     expect(content).toContain("editor");
   });
 
+  it("shows a conditional action (an object) as its JSON text in both tables", async () => {
+    const templatePath = join(outputDir, "conditional-matrix.md.hbs");
+    const outputPath = join(outputDir, "conditional-matrix.md");
+    mkdirSync(outputDir, { recursive: true });
+    writeFileSync(templatePath, "{{{guardrailCoverageMatrix}}}\n{{{taskGuardrailMatrix}}}", "utf8");
+
+    const dsl = dslOf({
+      version: 1,
+      system: { id: "s", name: "S", default_workflow_order: ["implement"], states: ["release"] },
+      agents: { dev: { role_name: "Developer", purpose: "Implements" } },
+      tasks: { build: { description: "Build", target_agent: "dev", allowed_from_agents: ["dev"], workflow: "implement", input_artifacts: [], invocation_handoff: "h", result_handoff: "h" } },
+      handoff_types: { h: { version: 1, schema: { type: "object" } } },
+      workflow: { implement: { steps: [{ type: "delegate", task: "build", from_agent: "dev" }] } },
+      guardrails: {
+        "no-force-push": { description: "No force push", scope: { tasks: ["build"] }, tags: [] },
+      },
+      guardrail_policies: {
+        main: { rules: [{ guardrail: "no-force-push", severity: "critical", action: { default: "warn", when: { release: "block" } } }] },
+      },
+    });
+
+    const targets: ResolvedRenderTarget[] = [
+      { template: templatePath, context: "system", output: outputPath },
+    ];
+    await renderFromConfig(dsl, targets, {
+      configuration: configurationOf("conditional-matrix", { "b.yaml": { software: "cursor", version: 1 as const } }, "main"),
+    });
+
+    const content = readFileSync(outputPath, "utf8");
+    const action = '{"default":"warn","when":{"release":"block"}}';
+    expect(content).toContain(`| no-force-push | critical | ${action} |`);
+    expect(content).toContain(`| build | ${action} |`);
+    expect(content).not.toContain("[object Object]");
+  });
+
   it("returns empty string when no enforcement data", async () => {
     const templatePath = join(outputDir, "empty-matrix.md.hbs");
     const outputPath = join(outputDir, "empty-matrix.md");
