@@ -91,5 +91,8 @@
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "tag": "release-0.35"
   }
 }

@@ -1533,6 +1533,8 @@ Each `context` type provides a different rendering scope:
 * `guardrailEnforcement` — array of enforcement entries, each with `guardrail_id`, `description`, `severity`, `action`, scoped entities (`scoped_agents`, `scoped_tasks`, `scoped_workflows`, `scoped_tools`, `scoped_artifacts`), `allow_override`, `override_requires`, `trigger` (from binding matcher type), and `escalation`
 * `bindings` — array of loaded `SoftwareBinding` objects
 
+Binding matcher types are `command_regex`, `content_regex`, `file_glob`, and `assignment_scope` (`op`: `push` | `reset_hard` | `branch_delete` | `merge`, plus `assignments_file` and `repositories_file`, both required non-empty paths to the `assignments.json` and `repositories.json` that the ssot-contracts progress Renderer generates; the matcher judges an operation against the working session's assignment scope).
+
 These fields are only populated when the config specifies `bindings` and `active_guardrail_policy`. Existing templates that do not reference these fields are unaffected.
 
 **Matrix helpers** are available in `context: system` templates:

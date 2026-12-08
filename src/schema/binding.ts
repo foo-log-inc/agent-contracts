@@ -25,10 +25,20 @@ const FileGlobMatcherSchema = z
   })
   .passthrough();
 
+const AssignmentScopeMatcherSchema = z
+  .object({
+    type: z.literal("assignment_scope"),
+    op: z.enum(["push", "reset_hard", "branch_delete", "merge"]),
+    assignments_file: z.string().min(1),
+    repositories_file: z.string().min(1),
+  })
+  .passthrough();
+
 export const MatcherSchema = z.discriminatedUnion("type", [
   CommandRegexMatcherSchema,
   ContentRegexMatcherSchema,
   FileGlobMatcherSchema,
+  AssignmentScopeMatcherSchema,
 ]);
 export type Matcher = z.infer<typeof MatcherSchema>;
 
