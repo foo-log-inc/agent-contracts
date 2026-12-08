@@ -1,6 +1,6 @@
 export type * from "./types.js";
 export { SCOPE_NODE_TYPES, ITERABLE_CONTEXT_TYPES } from "./context-types.js";
-export { resolveAllOf } from "./json-schema/resolve-all-of.js";
+export { flattenAllOf as resolveAllOf } from "ssot-contracts";
 export {
   deriveDsl,
   expandDefaults,

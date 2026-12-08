@@ -2,7 +2,6 @@ import { describe, it, expect, afterAll } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { resolveAllOf } from "../../src/json-schema/resolve-all-of.js";
 import { resolveDsl } from "../../src/ssot/index.js";
 import { contextOf, dslOf } from "../support/dsl.js";
 import { lookupPayloadFields } from "../support/handoff-helpers.js";
@@ -13,11 +12,11 @@ import { lookupPayloadFields } from "../support/handoff-helpers.js";
  * promptView of agent.handoff-type: Std.flattenAllOf, Std.schemaProperties, Std.memberNames and Std.jsonText) and the fields
  * that the helper lookupPayloadFields of the templates renders (the operation payloadFields of agent.payload-schema) - against
  * the views of the functions they replaced (extractSchemaFields and the helper lookupPayloadFields, extractSchemaFieldNames and
- * resolveSchemaRefs, which read the schema with resolveAllOf; written below as they were), for every handoff schema of the composed DSLs of
+ * resolveSchemaRefs, which read the schema with resolveAllOfBefore; written below as they were), for every handoff schema of the composed DSLs of
  * sample/ and test/fixtures/ (the documents of the diagnostics, which have faults, are not read) and for one input of
  * each declared difference. A view differs only where the schema has one of the declared differences:
- *   - allOf: a member that the parts of an allOf give differently (resolveAllOf took the last one; Std.flattenAllOf keeps the allOf)
- *   - enum: a value of an enum that is neither a string nor null (resolveAllOf joined it as JavaScript prints it; now its JSON text)
+ *   - allOf: a member that the parts of an allOf give differently (resolveAllOfBefore took the last one; Std.flattenAllOf keeps the allOf)
+ *   - enum: a value of an enum that is neither a string nor null (resolveAllOfBefore joined it as JavaScript prints it; now its JSON text)
  *   - type: a `type` that is not a string (a list of types: the field showed the list; now `any`)
  */
 
@@ -47,9 +46,71 @@ const DECLARED: Record<string, Record<string, unknown>> = {
 
 type Schema = Record<string, unknown>;
 
+/**
+ * A schema with its allOf merged as resolveAllOf of agent-contracts 0.35.19 merged it (the parts in order, a later part overwriting a member
+ * and a keyword of an earlier one; the package now gives flattenAllOf of ssot-contracts under the name resolveAllOf).
+ */
+function resolveAllOfBefore(schema: Schema): Schema {
+  const allOf = schema["allOf"];
+  if (!Array.isArray(allOf)) return resolveNestedProperties(schema);
+
+  let mergedProperties: Schema = {};
+  let mergedRequired: string[] = [];
+  const mergedTop: Schema = {};
+
+  for (const sub of allOf) {
+    if (typeof sub !== "object" || sub === null || Array.isArray(sub)) continue;
+    const subSchema = resolveAllOfBefore(sub as Schema);
+    if (subSchema["properties"] && typeof subSchema["properties"] === "object") {
+      mergedProperties = { ...mergedProperties, ...(subSchema["properties"] as Schema) };
+    }
+    if (Array.isArray(subSchema["required"])) {
+      mergedRequired = [...mergedRequired, ...(subSchema["required"] as string[])];
+    }
+    for (const [key, value] of Object.entries(subSchema)) {
+      if (key !== "properties" && key !== "required" && key !== "allOf") mergedTop[key] = value;
+    }
+  }
+
+  for (const [key, value] of Object.entries(schema)) {
+    if (key === "allOf") continue;
+    if (key === "properties" && typeof value === "object") {
+      mergedProperties = { ...mergedProperties, ...(value as Schema) };
+    } else if (key === "required" && Array.isArray(value)) {
+      mergedRequired = [...mergedRequired, ...(value as string[])];
+    } else {
+      mergedTop[key] = value;
+    }
+  }
+
+  const result: Schema = { ...mergedTop };
+  if (Object.keys(mergedProperties).length > 0) result["properties"] = resolvePropertySchemas(mergedProperties);
+  if (mergedRequired.length > 0) result["required"] = [...new Set(mergedRequired)];
+  return result;
+}
+
+function resolveNestedProperties(schema: Schema): Schema {
+  const props = schema["properties"];
+  if (!props || typeof props !== "object") return schema;
+  return { ...schema, properties: resolvePropertySchemas(props as Schema) };
+}
+
+function resolvePropertySchemas(properties: Schema): Schema {
+  const result: Schema = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      const propSchema = value as Schema;
+      result[key] = propSchema["allOf"] ? resolveAllOfBefore(propSchema) : propSchema;
+    } else {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
 /** The fields of a schema as extractSchemaFields and the helper lookupPayloadFields gave them. */
 function fieldsBefore(schema: Schema): unknown[] {
-  const effective = resolveAllOf(schema);
+  const effective = resolveAllOfBefore(schema);
   const props = effective["properties"] as Record<string, Record<string, unknown>> | undefined;
   if (!props) return [];
   const requiredSet = new Set((effective["required"] as string[] | undefined) ?? []);
@@ -61,7 +122,7 @@ function fieldsBefore(schema: Schema): unknown[] {
 
 /** The payload keys of a schema as extractSchemaFieldNames gave them. */
 function keysBefore(schema: Schema): string[] {
-  const props = resolveAllOf(schema)["properties"];
+  const props = resolveAllOfBefore(schema)["properties"];
   return props && typeof props === "object" ? Object.keys(props as Schema) : Object.keys(schema);
 }
 
@@ -76,7 +137,7 @@ function has(value: unknown, key: string): boolean {
 function differencesOf(schema: Schema): Set<string> {
   const found = new Set<string>();
   if (has(schema, "allOf")) found.add("allOf");
-  const props = Object.values((resolveAllOf(schema)["properties"] ?? {}) as Record<string, Schema>);
+  const props = Object.values((resolveAllOfBefore(schema)["properties"] ?? {}) as Record<string, Schema>);
   if (props.some((p) => Array.isArray(p["enum"]) && (p["enum"] as unknown[]).some((v) => typeof v !== "string" && v !== null))) found.add("enum");
   if (props.some((p) => p["type"] !== undefined && typeof p["type"] !== "string")) found.add("type");
   return found;
@@ -132,8 +193,8 @@ describe("the views of the handoff schemas against the functions they replaced",
       const same =
         JSON.stringify(view?.fields) === JSON.stringify(fieldsBefore(schema)) &&
         JSON.stringify(lookupPayloadFields(schema)) === JSON.stringify(fieldsBefore(schema)) &&
-        JSON.stringify(view?.resolvedSchema) === JSON.stringify(resolveAllOf(schema)) &&
-        JSON.stringify(resolved[h]) === JSON.stringify(resolveAllOf(schema)) &&
+        JSON.stringify(view?.resolvedSchema) === JSON.stringify(resolveAllOfBefore(schema)) &&
+        JSON.stringify(resolved[h]) === JSON.stringify(resolveAllOfBefore(schema)) &&
         JSON.stringify(keys) === JSON.stringify(keysBefore(schema));
       if (same) return;
       const differences = [...differencesOf(schema)];

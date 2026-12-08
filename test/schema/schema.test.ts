@@ -22,7 +22,8 @@ import {
   WorkflowSchema,
   WorkflowStepSchema,
 } from "../support/contract-schemas.js";
-import { resolveAllOf } from "../../src/json-schema/resolve-all-of.js";
+import { flattenAllOf } from "ssot-contracts";
+import { resolveAllOf } from "../../src/index.js";
 import { ITERABLE_CONTEXT_TYPES } from "../../src/context-types.js";
 import { dslOf } from "../support/dsl.js";
 import { schemaErrorsOf } from "../support/contracts.js";
@@ -1226,6 +1227,20 @@ describe("resolveAllOf", () => {
     const props = result["properties"] as Record<string, unknown>;
     expect(props["a"]).toEqual({ type: "string" });
     expect(props["b"]).toEqual({ type: "number" });
+  });
+
+  it("is flattenAllOf of ssot-contracts (the function of the Leaf Std.flattenAllOf)", () => {
+    expect(resolveAllOf).toBe(flattenAllOf);
+  });
+
+  it("keeps the allOf of a member that the parts give differently", () => {
+    const schema = {
+      allOf: [
+        { properties: { a: { type: "string" } } },
+        { properties: { a: { type: "integer" } } },
+      ],
+    };
+    expect(resolveAllOf(schema)).toEqual({ properties: { a: { allOf: [{ type: "string" }, { type: "integer" }] } } });
   });
 });
 
