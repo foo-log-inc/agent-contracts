@@ -257,7 +257,7 @@ describe("agent-contracts audit", () => {
   });
 });
 
-describe("check and navigation-index check a single DSL and the teams of a multi-team configuration alike", () => {
+describe("check, navigation-index and artifact-coverage check a single DSL and the teams of a multi-team configuration alike", () => {
   const dir = join(tmpdir(), "agc-cli-teams");
   /** A configuration of `shape` whose one DSL (the team `team` of a multi-team configuration) is `dsl`. */
   const configOf = (shape: "single" | "multi", team: string, dsl: string, interfaceOutput?: string): string =>
@@ -298,6 +298,13 @@ describe("check and navigation-index check a single DSL and the teams of a multi
 
     it(`navigation-index writes the issues of a DSL that fails the checks, and no other error (${shape})`, async () => {
       const { exitCode, stderr } = await run(["navigation-index", "--config", join(dir, `invalid-${shape}.config.yaml`)]);
+      expect(stderr).toContain("Schema validation failed:\n  version:");
+      expect(stderr).not.toContain("Error:");
+      expect(exitCode).toBe(1);
+    });
+
+    it(`artifact-coverage writes the issues of a DSL that fails the checks, and no other error (${shape})`, async () => {
+      const { exitCode, stderr } = await run(["artifact-coverage", "--config", join(dir, `invalid-${shape}.config.yaml`)]);
       expect(stderr).toContain("Schema validation failed:\n  version:");
       expect(stderr).not.toContain("Error:");
       expect(exitCode).toBe(1);

@@ -20,11 +20,18 @@ import { artifactFilesOf, buildCoverageReport, enumerateProjectFiles, formatCove
 
 // ─── shared wiring ──────────────────────────────────────────────
 
-/** Ends a command that threw: its message on stderr and exit 1. `Config error:` heads the message of a configuration that cannot be loaded when `configError`. */
+/** Thrown after the issues of a DSL that fails the checks were written (navigationIndexOf): nothing more is written for it. */
+class ChecksFailed extends Error {}
+
+/**
+ * Ends a command that threw: its message on stderr and exit 1 (only exit 1 for ChecksFailed, whose issues were written).
+ * `Config error:` heads the message of a configuration that cannot be loaded when `configError`.
+ */
 function fail(err: unknown, configError = false): void {
+  process.exitCode = 1;
+  if (err instanceof ChecksFailed) return;
   const msg = err instanceof Error ? err.message : String(err);
   process.stderr.write(configError && err instanceof ConfigLoadError ? `Config error: ${msg}\n` : `Error: ${msg}\n`);
-  process.exitCode = 1;
 }
 
 /** The configuration a command that needs one reads; null (with the error written and exit 1) when there is none. */
@@ -436,12 +443,9 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
 
 // ─── navigation-index ───────────────────────────────────────────
 
-/** Written by navigationIndexOf after the issues of a DSL that fails the checks. */
-const SCHEMA_FAILED = "schema validation failed";
-
 /**
  * The navigation index of the DSL of a team (with its artifact registry laid over the artifacts of the DSL; its paths
- * fill the {NAME} of their path_patterns). A DSL that fails the checks: its issues on stderr and an error.
+ * fill the {NAME} of their path_patterns). A DSL that fails the checks: its issues on stderr and ChecksFailed.
  */
 async function navigationIndexOf(team: ResolvedTeamConfig): Promise<ProjectNavigationIndex> {
   const registry = team.artifactBinding === undefined ? undefined : { ...team.artifactBinding, paths: team.paths };
@@ -449,7 +453,7 @@ async function navigationIndexOf(team: ResolvedTeamConfig): Promise<ProjectNavig
   if (!result.success) {
     const issues = result.diagnostics.map((d) => `  ${d.path}: ${d.message}`).join("\n");
     process.stderr.write(`Schema validation failed:\n${issues}\n`);
-    throw new Error(SCHEMA_FAILED);
+    throw new ChecksFailed("schema validation failed");
   }
   return buildNavigationIndex(result.data!, await deriveDsl(result.data!));
 }
@@ -467,7 +471,7 @@ const handleNavigationIndex: CommandHandlers["navigationIndex"] = async (dir, op
         if (opts.format === "yaml") process.stdout.write(stringify(indexes[indexes.length - 1]));
       } catch (err) {
         // A DSL that fails the checks (navigationIndexOf wrote its issues): the other teams still run.
-        if (!(err instanceof Error && err.message === SCHEMA_FAILED)) throw err;
+        if (!(err instanceof ChecksFailed)) throw err;
         failed = true;
       }
     }
