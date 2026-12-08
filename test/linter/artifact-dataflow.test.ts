@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
-import { artifactDataflowRule } from "../../src/linter/rules/artifact-dataflow.js";
+import { type Dsl } from "../../src/types.js";
+import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["implement"] },
     ...partial,
@@ -11,7 +11,7 @@ function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
 }
 
 describe("artifactDataflowRule", () => {
-  it("warns when artifact has no producer", () => {
+  it("warns when artifact has no producer", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -19,11 +19,11 @@ describe("artifactDataflowRule", () => {
       },
     });
 
-    const diags = artifactDataflowRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "artifact-dataflow");
     expect(diags.some((d) => d.message.includes("no agent or tool that produces"))).toBe(true);
   });
 
-  it("errors when derived_from references missing artifact", () => {
+  it("errors when derived_from references missing artifact", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_write_artifacts: ["derived"] } },
       artifacts: {
@@ -39,11 +39,11 @@ describe("artifactDataflowRule", () => {
       },
     });
 
-    const diags = artifactDataflowRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "artifact-dataflow");
     expect(diags.some((d) => d.message.includes("non-existent artifact"))).toBe(true);
   });
 
-  it("errors when consumer lacks read permission", () => {
+  it("errors when consumer lacks read permission", async () => {
     const dsl = makeDsl({
       agents: {
         a1: { role_name: "R", purpose: "P" },
@@ -61,7 +61,7 @@ describe("artifactDataflowRule", () => {
       },
     });
 
-    const diags = artifactDataflowRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "artifact-dataflow");
     expect(diags.some((d) => d.message.includes("lacks read access"))).toBe(true);
   });
 });

@@ -1,6 +1,5 @@
-import { DslSchema, type Dsl, type Tool } from "../schema/index.js";
-import { resolveToolExtends } from "../resolver/tool-extends.js";
-import { loadCliContractSlots, resolveSlotDirection } from "./cli-contract-loader.js";
+import type { Dsl, Tool } from "../types.js";
+import { applyDefaults, type DslDerivation } from "../ssot/index.js";
 import type {
   ArtifactOperation,
   ArtifactRoute,
@@ -47,25 +46,16 @@ function isValidatorTool(tool: Tool): boolean {
 function extractToolArtifactLinks(
   toolId: string,
   tool: Tool,
+  derivation: DslDerivation,
 ): ToolArtifactLink[] {
   const links: ToolArtifactLink[] = [];
 
   if (tool.cli_contract) {
+    // The direction of each artifact_bindings entry is that of the slots of the CLI contract (the operation cliSlots of agent.tool).
     const command = tool.command ?? "";
-    const slotInfo = loadCliContractSlots(tool.cli_contract);
-
-    for (const [slot, artifactId] of Object.entries(tool.artifact_bindings ?? {})) {
-      const direction = slotInfo ? resolveSlotDirection(slot, command, slotInfo) : "read";
-
-      links.push({
-        toolId,
-        artifactId,
-        direction,
-        slot,
-        command,
-      });
-    }
-    return links;
+    const slotLinks = derivation.toolSlots[toolId];
+    if (slotLinks === undefined) throw new Error(`The derivation of the DSL has no tool "${toolId}"`);
+    return slotLinks.map((l) => ({ toolId, artifactId: l.artifact, direction: l.direction, slot: l.slot, command }));
   }
 
   for (const cmd of tool.commands ?? []) {
@@ -272,18 +262,19 @@ function defaultProperties(
 }
 
 /**
- * Build the navigation index of a DSL, as `loadDsl` / `resolve` return it or
- * as already parsed. The DSL is parsed by `DslSchema` here, so the sections
- * it omits take their schema defaults; a DSL the schema rejects throws the
- * `ZodError` that names the failing paths.
+ * Build the navigation index of a DSL, as `resolveDsl` returns it or as already
+ * checked. The sections the DSL omits take the defaults of the Schemas of the
+ * Contracts (contracts/), and a tool takes the values of the tool it extends (the
+ * `inherit` of contracts/ssot.config.yaml); the DSL itself is not checked here
+ * (`validate` is the check).
  */
-export function buildNavigationIndex(input: Record<string, unknown>): ProjectNavigationIndex {
-  const dsl = DslSchema.parse(input);
-  const resolvedTools = resolveToolExtends(dsl.tools);
+/** The navigation index of `input`; `derivation` is that of the same DSL (deriveDsl). */
+export function buildNavigationIndex(input: Partial<Dsl>, derivation: DslDerivation): ProjectNavigationIndex {
+  const dsl = applyDefaults("dsl", input) as Dsl;
   const allLinks: ToolArtifactLink[] = [];
 
-  for (const [toolId, tool] of Object.entries(resolvedTools)) {
-    allLinks.push(...extractToolArtifactLinks(toolId, tool));
+  for (const [toolId, tool] of Object.entries(dsl.tools)) {
+    allLinks.push(...extractToolArtifactLinks(toolId, tool, derivation));
   }
 
   const linksByArtifact = new Map<string, ToolArtifactLink[]>();
@@ -306,7 +297,7 @@ export function buildNavigationIndex(input: Record<string, unknown>): ProjectNav
 
   for (const [artifactId, artifactDef] of Object.entries(dsl.artifacts)) {
     // Artifacts are read from the caller-supplied DSL. When artifact_binding is
-    // configured, pass Bound DSL from resolveBound() so merged path_patterns apply.
+    // configured, pass the DSL that resolveDsl() composed with the artifact registry, so its path_patterns apply.
     const properties = defaultProperties(artifactDef);
     const agents = buildAgentMapping(dsl, artifactId);
     agentsByArtifact.set(artifactId, agents);
@@ -319,7 +310,7 @@ export function buildNavigationIndex(input: Record<string, unknown>): ProjectNav
     const processedPairs = new Set<string>();
 
     for (const link of artifactLinks) {
-      const tool = resolvedTools[link.toolId];
+      const tool = dsl.tools[link.toolId];
       if (!tool) continue;
 
       const pairKey = `${link.toolId}:${link.direction}:${link.slot}:${link.command}`;
@@ -395,5 +386,17 @@ export function buildNavigationIndex(input: Record<string, unknown>): ProjectNav
       name: dsl.system.name,
     },
     artifacts,
+  };
+}
+
+/** The navigation index with the one artifact `artifactId` of `index`; an error when `index` has no such artifact. */
+export function selectArtifact(index: ProjectNavigationIndex, artifactId: string): ProjectNavigationIndex {
+  const node = index.artifacts[artifactId];
+  if (!node) {
+    throw new Error(`Artifact not found: ${artifactId}`);
+  }
+  return {
+    ...index,
+    artifacts: { [artifactId]: node },
   };
 }

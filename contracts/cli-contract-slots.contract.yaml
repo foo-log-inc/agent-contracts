@@ -1,0 +1,39 @@
+id: agent.cli-contract-slots
+version: 1.0.0
+typeName: CliContractSlots
+authority: The artifact slots and the effects of the commands of the CLI contract (cli-contracts) that a tool names (cli_contract). The other members of the file are not read. A file whose slots or commands are not of this shape is not read (as a file that does not exist).
+schema:
+  type: object
+  properties:
+    artifact_slots:
+      type: object
+      additionalProperties: { $ref: "#/$defs/CliArtifactSlot" }
+    command_sets:
+      type: object
+      additionalProperties: { $ref: "#/$defs/CliCommandSet" }
+  $defs:
+    CliArtifactSlot:
+      type: object
+      properties:
+        # A slot whose direction is not read, write or readwrite is not a slot of the file (the Behaviors skip it).
+        direction: { type: string }
+    CliCommandSet:
+      type: object
+      properties:
+        commands:
+          type: object
+          additionalProperties: { $ref: "#/$defs/CliCommand" }
+    CliCommand:
+      type: object
+      properties:
+        effects: { $ref: "#/$defs/CliCommandEffects" }
+    CliCommandEffects:
+      type: object
+      properties:
+        reads: { $ref: "#/$defs/CliEffectTargets" }
+        writes: { $ref: "#/$defs/CliEffectTargets" }
+    # The names of slots, or objects that describe what the command reads or writes (only the names are slots).
+    CliEffectTargets:
+      anyOf:
+        - { type: array, items: { type: string } }
+        - { type: array, items: { type: object } }

@@ -1,0 +1,5 @@
+dsl: ./a.yaml
+renders:
+  - template: ./t.hbs
+    context: workflow
+    output: ./out/{workflow.id}.md

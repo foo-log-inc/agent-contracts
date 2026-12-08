@@ -1,4 +1,4 @@
-import type { Dsl } from "../schema/index.js";
+import type { Dsl } from "../types.js";
 import type { DimensionResult, ScoreResult } from "./types.js";
 
 function pct(n: number, d: number): number {
@@ -161,7 +161,7 @@ function schemaCompleteness(dsl: Dsl): DimensionResult {
   const lowSections: string[] = [];
 
   for (const [sectionKey, meta] of Object.entries(OPTIONAL_ENTITY_FIELDS)) {
-    const entities = (dsl as Record<string, Record<string, Record<string, unknown>>>)[
+    const entities = (dsl as unknown as Record<string, Record<string, Record<string, unknown>>>)[
       meta.section
     ];
     if (!entities) continue;

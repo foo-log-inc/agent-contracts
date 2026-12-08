@@ -1,0 +1,3 @@
+extends: ./base.yaml
+software: observ
+version: 1

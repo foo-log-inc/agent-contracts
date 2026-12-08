@@ -1,0 +1,57 @@
+version: 1
+system:
+  id: s
+  name: S
+  default_workflow_order:
+    - implement
+  states: []
+agents:
+  a1:
+    role_name: R
+    purpose: P
+    own_artifacts: []
+    can_read_artifacts: []
+    can_write_artifacts: []
+    can_execute_tools: []
+    can_perform_validations: []
+    can_invoke_agents: []
+    can_return_handoffs: []
+tasks: {}
+artifacts:
+  art1:
+    type: code
+    owner: a1
+    producers:
+      - a1
+    editors:
+      - a1
+    consumers:
+      - a1
+    states:
+      - draft
+    required_validations: []
+tools:
+  lint-tool:
+    kind: cli
+    input_artifacts: []
+    output_artifacts: []
+    invokable_by: []
+    artifact_bindings: {}
+    side_effects: []
+    commands: []
+validations:
+  v1:
+    target_artifact: art1
+    kind: mechanical
+    executor_type: tool
+    executor: lint-tool
+    blocking: true
+handoff_types: {}
+workflow: {}
+policies: {}
+guardrails: {}
+guardrail_policies: {}
+components:
+  schemas: {}
+extensions: {}
+extensions_strict: false

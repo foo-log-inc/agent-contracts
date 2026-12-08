@@ -1,0 +1,27 @@
+version: 1
+system:
+  id: s
+  name: S
+  default_workflow_order:
+    - implement
+extensions:
+  x-owner-team:
+    type: string
+    required: false
+agents:
+  a1:
+    role_name: R
+    purpose: P
+artifacts:
+  art1:
+    type: doc
+    owner: a1
+    producers:
+      - a1
+    editors:
+      - a1
+    consumers:
+      - a1
+    states:
+      - draft
+    x-owner-team: platform

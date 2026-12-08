@@ -1,0 +1,14 @@
+# The json form of audit results (audit --format json; formatAuditResult, formatAuditResults).
+apiVersion: render-contracts/v1
+kind: Renderer
+id: agent-contracts.audit-report-json
+description: Formats the report record of one audit result, or the array of the records of several results, as JSON with no line break at the end.
+input:
+  type: object
+  required: [value]
+renderer:
+  engine: handlebars
+  template:
+    $ref: templates/audit-report.json.hbs
+output:
+  mediaType: application/json

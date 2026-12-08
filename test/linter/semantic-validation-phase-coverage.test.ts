@@ -1,17 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
-import { semanticValidationPhaseCoverageRule } from "../../src/linter/rules/semantic-validation-phase-coverage.js";
+import { type Dsl } from "../../src/types.js";
+import { dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 
 function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["specify", "plan", "implement", "audit"] },
     ...partial,
   });
 }
 
-describe("semanticValidationPhaseCoverageRule", () => {
-  it("warns when semantic validations only appear in late phases", () => {
+describe("semantic-validation-phase-coverage (agent.dsl semanticValidationsInEarlyPhases)", () => {
+  it("warns when semantic validations only appear in late phases", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       artifacts: {
@@ -24,7 +24,7 @@ describe("semanticValidationPhaseCoverageRule", () => {
         audit: { steps: [{ type: "validation", validation: "sem-review" }] },
       },
     });
-    const diags = semanticValidationPhaseCoverageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "semantic-validation-phase-coverage");
     expect(diags.length).toBe(1);
     expect(diags[0].severity).toBe("warning");
     expect(diags[0].ruleId).toBe("semantic-validation-phase-coverage");
@@ -32,7 +32,7 @@ describe("semanticValidationPhaseCoverageRule", () => {
     expect(diags[0].message).toContain("specify");
   });
 
-  it("warns when fidelity validations only appear in late phases", () => {
+  it("warns when fidelity validations only appear in late phases", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       artifacts: {
@@ -45,13 +45,13 @@ describe("semanticValidationPhaseCoverageRule", () => {
         audit: { steps: [{ type: "validation", validation: "fidelity-check" }] },
       },
     });
-    const diags = semanticValidationPhaseCoverageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "semantic-validation-phase-coverage");
     expect(diags.length).toBe(1);
     expect(diags[0].message).toContain("audit");
     expect(diags[0].message).toContain("specify");
   });
 
-  it("passes when semantic validations appear in early phases", () => {
+  it("passes when semantic validations appear in early phases", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       artifacts: {
@@ -64,11 +64,11 @@ describe("semanticValidationPhaseCoverageRule", () => {
         specify: { steps: [{ type: "validation", validation: "sem-review" }] },
       },
     });
-    const diags = semanticValidationPhaseCoverageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "semantic-validation-phase-coverage");
     expect(diags).toHaveLength(0);
   });
 
-  it("passes when semantic validations appear in both early and late phases", () => {
+  it("passes when semantic validations appear in both early and late phases", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       artifacts: {
@@ -82,11 +82,11 @@ describe("semanticValidationPhaseCoverageRule", () => {
         audit: { steps: [{ type: "validation", validation: "sem-review" }] },
       },
     });
-    const diags = semanticValidationPhaseCoverageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "semantic-validation-phase-coverage");
     expect(diags).toHaveLength(0);
   });
 
-  it("passes when no semantic or fidelity validations exist", () => {
+  it("passes when no semantic or fidelity validations exist", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -96,23 +96,23 @@ describe("semanticValidationPhaseCoverageRule", () => {
         "lint-check": { target_artifact: "art1", kind: "mechanical", executor_type: "tool", executor: "t1", blocking: true },
       },
     });
-    const diags = semanticValidationPhaseCoverageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "semantic-validation-phase-coverage");
     expect(diags).toHaveLength(0);
   });
 
-  it("passes when workflow order has fewer than 2 phases", () => {
-    const dsl = DslSchema.parse({
+  it("passes when workflow order has fewer than 2 phases", async () => {
+    const dsl = dslOf({
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["implement"] },
       validations: {
         "sem-review": { target_artifact: "art1", kind: "semantic", executor_type: "agent", executor: "a1", blocking: true },
       },
     });
-    const diags = semanticValidationPhaseCoverageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "semantic-validation-phase-coverage");
     expect(diags).toHaveLength(0);
   });
 
-  it("detects semantic validations referenced via task.validations in late phase", () => {
+  it("detects semantic validations referenced via task.validations in late phase", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       artifacts: {
@@ -130,12 +130,12 @@ describe("semanticValidationPhaseCoverageRule", () => {
       },
       handoff_types: { h: { version: 1, schema: {} }, r: { version: 1, schema: {} } },
     });
-    const diags = semanticValidationPhaseCoverageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "semantic-validation-phase-coverage");
     expect(diags.length).toBe(1);
     expect(diags[0].message).toContain("audit");
   });
 
-  it("passes when semantic validation is in task assigned to early phase", () => {
+  it("passes when semantic validation is in task assigned to early phase", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },
       artifacts: {
@@ -153,11 +153,11 @@ describe("semanticValidationPhaseCoverageRule", () => {
       },
       handoff_types: { h: { version: 1, schema: {} }, r: { version: 1, schema: {} } },
     });
-    const diags = semanticValidationPhaseCoverageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "semantic-validation-phase-coverage");
     expect(diags).toHaveLength(0);
   });
 
-  it("handles provenance and traceability kinds without triggering this rule", () => {
+  it("handles provenance and traceability kinds without triggering this rule", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },
       artifacts: {
@@ -174,7 +174,7 @@ describe("semanticValidationPhaseCoverageRule", () => {
         ] },
       },
     });
-    const diags = semanticValidationPhaseCoverageRule.run(dsl);
+    const diags = await lintDiagnosticsOf(dsl, "semantic-validation-phase-coverage");
     expect(diags).toHaveLength(0);
   });
 });

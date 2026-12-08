@@ -1,0 +1,45 @@
+id: agent.system
+version: 1.0.0
+typeName: System
+authority: The system section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [id, name, default_workflow_order]
+  properties:
+    id: { type: string }
+    name: { type: string }
+    default_workflow_order: { type: array, items: { type: string } }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
+    context_loading: { type: object, additionalProperties: { type: array, items: { type: string } } }
+    states: { type: array, items: { type: string }, default: [] }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the system of a DSL - the system section and the document. A render of a configuration with bindings adds the bindings and the enforcement of the active guardrail policy (the operation systemContext of agent.team).
+    output:
+      /system: { instance: agent.system }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self): { system: string; dsl: string } {
+        // The ID of the system section is the constant of its binding (contracts/ssot.config.yaml).
+        return { system: "system", dsl: "" };
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "system"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]

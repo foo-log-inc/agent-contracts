@@ -1,0 +1,313 @@
+id: agent.dsl
+version: 1.0.0
+typeName: Dsl
+authority: The top level of an agent-contracts DSL document. The entities of each section are the Instances of their own Contracts; this Schema checks the members of the document and that each section is an object.
+identity: /system/id
+schema:
+  type: object
+  required: [version, system]
+  properties:
+    version: { const: 1 }
+    extends: { type: string }
+    system: { type: object, x-ssot-type: agent.system }
+    agents: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.agent } }
+    tasks: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.task } }
+    artifacts: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.artifact } }
+    tools: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.tool } }
+    validations: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.validation } }
+    handoff_types: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.handoff-type } }
+    team_interface:
+      type: object
+      required: [version]
+      properties:
+        version: { type: number }
+        description: { type: string }
+        accepts:
+          type: object
+          required: [workflows]
+          properties:
+            workflows: { type: object, additionalProperties: { x-ssot-type: agent.team-workflow } }
+          patternProperties: { "^x-": {} }
+          additionalProperties: false
+          x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+        exposes:
+          type: object
+          required: [artifacts]
+          properties:
+            artifacts: { type: array, items: { type: string } }
+          patternProperties: { "^x-": {} }
+          additionalProperties: false
+          x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+        constraints: { type: array, items: { type: string } }
+      patternProperties: { "^x-": {} }
+      additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+    imports: { type: object, additionalProperties: { x-ssot-type: agent.team-import } }
+    workflow: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.workflow } }
+    policies: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.policy } }
+    guardrails: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.guardrail } }
+    guardrail_policies: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.guardrail-policy } }
+    components:
+      type: object
+      default: { schemas: {} }
+      properties:
+        schemas:
+          type: object
+          default: {}
+          additionalProperties: { type: object }
+      patternProperties: { "^x-": {} }
+      additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+    extensions:
+      type: object
+      default: {}
+      # That every declaration is an object is checked by agent.extension, the Contract of a declaration (`type: object`), once.
+      patternProperties: { "^x-": { x-ssot-type: agent.extension } }
+      additionalProperties:
+        type: object
+        not: {}
+        x-ssot-type: agent.extension
+        x-ssot-violation: { keyword: not, code: x-extension-key-prefix, message: 'Extension key "{key}" must start with "x-" prefix.' }
+    extensions_strict: { type: boolean, default: false }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  exposedArtifacts: { target: agent.artifact, via: /team_interface/exposes/artifacts, cardinality: many, code: team-interface-artifact-not-found, message: 'Reference "{value}" not found in artifacts' }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The entities of the sections, which the lint rules of the document as a whole read (the Schema of this Contract leaves them to their own Contracts).
+  system: { target: agent.system, via: /system, key: true, cardinality: one, optional: true, severity: none }
+  allAgents: { target: agent.agent, via: /agents/*, key: true, cardinality: many, severity: none }
+  allTasks: { target: agent.task, via: /tasks/*, key: true, cardinality: many, severity: none }
+  allTools: { target: agent.tool, via: /tools/*, key: true, cardinality: many, severity: none }
+  allArtifacts: { target: agent.artifact, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allGuardrails: { target: agent.guardrail, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allValidations: { target: agent.validation, via: /validations/*, key: true, cardinality: many, severity: none, with: [referencingWorkflows] }
+  allWorkflows: { target: agent.workflow, via: /workflow/*, key: true, cardinality: many, severity: none, with: [phaseOperations] }
+behaviors:
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "root"; }
+  taskIds:
+    kind: operation
+    description: The IDs of the tasks in the order of the document (the rows of the task × guardrail matrix of the context of the system).
+    source: |
+      @behavior static taskIds(self: Self, allTasks: Task[]): string[] {
+        const ids: string[] = allTasks.map((t) => t["x-ssot-id"] ?? "");
+        return ids;
+      }
+  overviewFlowchart:
+    kind: operation
+    description: >-
+      The tables of the phases of the document (the helper overviewFlowchart) - for the workflows of system.default_workflow_order that are defined (the
+      phases), what each agent, artifact and tool does in each phase (the operation phaseOperations of agent.workflow): a table of the agents (by their role names),
+      of the artifacts and of the tools, each with the IDs in the order they first appear and the operations of an ID in a phase each once (— for none), and left
+      out when it has no ID.
+    source: |
+      @behavior static overviewFlowchart(self: Self, system: System | null, allWorkflows: Workflow$phaseOperations[], allAgents: Agent[]): string {
+        const order: string[] = system === null ? [] : system.default_workflow_order;
+        const phases: string[] = order.filter((p) => allWorkflows.some((w) => (w["x-ssot-id"] ?? "") === p));
+        const events: { phase: string; kind: string; id: string; op: string }[] = phases
+          .map((p) => allWorkflows.filter((w) => (w["x-ssot-id"] ?? "") === p).map((w) => w.phaseOperations.map((e) => ({ phase: p, kind: e.kind, id: e.id, op: e.op }))).flat())
+          .flat();
+        const tables: { kind: string; title: string; label: string }[] = [
+          { kind: "agent", title: "Agent", label: "role" },
+          { kind: "artifact", title: "Artifact", label: "id" },
+          { kind: "tool", title: "Tool", label: "id" },
+        ];
+        const divider: string = "|---|" + phases.map((p) => "---").join("|") + (phases.length === 0 ? "" : "|");
+        const sections: string[] = tables
+          .map((table) => ({ table: table, ids: events.filter((e) => e.kind === table.kind).map((e) => e.id).reduce<string[]>((acc, x) => (acc.includes(x) ? acc : [...acc, x]), [] as string[]) }))
+          .filter((t) => t.ids.length > 0)
+          .map((t) =>
+            "#### " + t.table.title + " × Phase\n\n" + [
+              "| " + [t.table.title, ...phases].join(" | ") + " |",
+              divider,
+              ...t.ids.map((id) => "| " + [
+                t.table.label === "role" ? (allAgents.filter((a) => (a["x-ssot-id"] ?? "") === id).map((a) => a.role_name)[0] ?? id) : id,
+                ...phases.map((p) => (events.filter((e) => e.kind === t.table.kind && e.id === id && e.phase === p).length === 0
+                  ? "—"
+                  : events.filter((e) => e.kind === t.table.kind && e.id === id && e.phase === p).map((e) => e.op).reduce<string[]>((acc, x) => (acc.includes(x) ? acc : [...acc, x]), [] as string[]).join(", "))),
+              ].join(" | ") + " |"),
+            ].join("\n"),
+          );
+        return sections.join("\n\n");
+      }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+  requiredValidationsAreReferenced:
+    kind: invariant
+    severity: warning
+    code: artifact-required-validation-wiring
+    description: Every defined validation that an artifact lists in required_validations is referenced by a validation step of a workflow or by a task.
+    source: |
+      @behavior static requiredValidationsAreReferenced(self: Self, allArtifacts: Artifact[], allValidations: Validation$referencingWorkflows[]): VerdictWithItems {
+        const defined: string[] = allValidations.map((v) => v["x-ssot-id"] ?? "");
+        const referenced: string[] = allValidations.filter((v) => v.referencingWorkflows.length > 0).map((v) => v["x-ssot-id"] ?? "");
+        const items: VerdictItem[] = allArtifacts.reduce(
+          (acc: VerdictItem[], a) => [
+            ...acc,
+            ...(a.required_validations ?? [])
+              .filter((v) => defined.includes(v) && !referenced.includes(v))
+              .map((v) => ({
+                path: "/artifacts/" + [...(a["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+                reason: "required_validation \"" + v + "\" is defined but not referenced in any workflow step or task",
+              })),
+          ],
+          [] as VerdictItem[],
+        );
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  entitiesHaveGuardrails:
+    kind: invariant
+    severity: info
+    code: entity-no-guardrails
+    description: Every agent, task, tool and artifact has a guardrail, on the entity (guardrails) or in the scope of a guardrail.
+    source: |
+      @behavior static entitiesHaveGuardrails(self: Self, allAgents: Agent[], allTasks: Task[], allTools: Tool[], allArtifacts: Artifact[], allGuardrails: Guardrail[]): VerdictWithItems {
+        const scoped: { agents: string[]; tasks: string[]; tools: string[]; artifacts: string[] } = allGuardrails.reduce(
+          (acc: { agents: string[]; tasks: string[]; tools: string[]; artifacts: string[] }, g) => ({
+            agents: [...acc.agents, ...(g.scope.agents ?? [])],
+            tasks: [...acc.tasks, ...(g.scope.tasks ?? [])],
+            tools: [...acc.tools, ...(g.scope.tools ?? [])],
+            artifacts: [...acc.artifacts, ...(g.scope.artifacts ?? [])],
+          }),
+          { agents: [] as string[], tasks: [] as string[], tools: [] as string[], artifacts: [] as string[] },
+        );
+        const groups: { section: string; label: string; ids: string[] }[] = [
+          { section: "agents", label: "agent", ids: allAgents.map((e) => ({ id: e["x-ssot-id"] ?? "", bare: (e.guardrails ?? []).length === 0 })).filter((e) => e.bare && !scoped.agents.includes(e.id)).map((e) => e.id) },
+          { section: "tasks", label: "task", ids: allTasks.map((e) => ({ id: e["x-ssot-id"] ?? "", bare: (e.guardrails ?? []).length === 0 })).filter((e) => e.bare && !scoped.tasks.includes(e.id)).map((e) => e.id) },
+          { section: "tools", label: "tool", ids: allTools.map((e) => ({ id: e["x-ssot-id"] ?? "", bare: (e.guardrails ?? []).length === 0 })).filter((e) => e.bare && !scoped.tools.includes(e.id)).map((e) => e.id) },
+          { section: "artifacts", label: "artifact", ids: allArtifacts.map((e) => ({ id: e["x-ssot-id"] ?? "", bare: (e.guardrails ?? []).length === 0 })).filter((e) => e.bare && !scoped.artifacts.includes(e.id)).map((e) => e.id) },
+        ];
+        const items: VerdictItem[] = groups.reduce(
+          (acc: VerdictItem[], group) => [
+            ...acc,
+            ...group.ids.map((id) => ({
+              path: "/" + group.section + "/" + [...id].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+              reason: group.label + " \"" + id + "\" has no effective guardrails",
+            })),
+          ],
+          [] as VerdictItem[],
+        );
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  keysAreKebabCase:
+    kind: invariant
+    severity: warning
+    code: key-casing
+    description: The keys of the agents, tasks, artifacts, tools, validations, handoff_types and policies are kebab-case (agent-1, spec-md).
+    source: |
+      @behavior static keysAreKebabCase(self: Self): VerdictWithItems {
+        const groups: { section: string; label: string; keys: string[] }[] = [
+          { section: "agents", label: "Agent", keys: Object.keys(self.agents ?? {}) },
+          { section: "tasks", label: "Task", keys: Object.keys(self.tasks ?? {}) },
+          { section: "artifacts", label: "Artifact", keys: Object.keys(self.artifacts ?? {}) },
+          { section: "tools", label: "Tool", keys: Object.keys(self.tools ?? {}) },
+          { section: "validations", label: "Validation", keys: Object.keys(self.validations ?? {}) },
+          { section: "handoff_types", label: "Handoff type", keys: Object.keys(self.handoff_types ?? {}) },
+          { section: "policies", label: "Policy", keys: Object.keys(self.policies ?? {}) },
+        ];
+        const items: VerdictItem[] = groups.reduce(
+          (acc: VerdictItem[], group) => [
+            ...acc,
+            ...group.keys
+              .filter((key) => key.length > 0 && !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(key))
+              .map((key) => ({
+                path: "/" + group.section + "/" + [...key].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+                reason: group.label + " keys must use kebab-case",
+              })),
+          ],
+          [] as VerdictItem[],
+        );
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  workflowOrderHasNoDuplicates:
+    kind: invariant
+    severity: error
+    code: merge-integrity
+    description: The resolved default_workflow_order lists each workflow once.
+    source: |
+      @behavior static workflowOrderHasNoDuplicates(self: Self, system: System | null): VerdictWithItems {
+        const order: string[] = system?.default_workflow_order ?? [];
+        const walked: { next: Int; seen: string[]; items: VerdictItem[] } = order.reduce(
+          (acc: { next: Int; seen: string[]; items: VerdictItem[] }, w) => ({
+            next: acc.next + 1,
+            seen: [...acc.seen, w],
+            items: acc.seen.includes(w)
+              ? [...acc.items, { path: `/system/default_workflow_order/${acc.next as Int}`, reason: "Duplicate workflow \"" + w + "\" in default_workflow_order" }]
+              : acc.items,
+          }),
+          { next: 0, seen: [] as string[], items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  semanticValidationsInEarlyPhases:
+    kind: invariant
+    severity: warning
+    code: semantic-validation-phase-coverage
+    description: When semantic or fidelity validations are referenced in the workflow phases, an early phase (the first half of default_workflow_order) references one.
+    source: |
+      @behavior static semanticValidationsInEarlyPhases(self: Self, system: System | null, allValidations: Validation$referencingWorkflows[]): VerdictWithItems {
+        const order: string[] = system?.default_workflow_order ?? [];
+        const semantic: Validation$referencingWorkflows[] = allValidations.filter((v) => v.kind === "semantic" || v.kind === "fidelity");
+        const covered: string[] = order.filter((p) => semantic.some((v) => v.referencingWorkflows.includes(p)));
+        const n: Int = order.length;
+        const phases: { next: Int; early: string[]; late: string[] } = order.reduce(
+          (acc: { next: Int; early: string[]; late: string[] }, p) => ({
+            next: acc.next + 1,
+            early: 2 * acc.next < n + (n % 2) ? [...acc.early, p] : acc.early,
+            late: 2 * acc.next < n + (n % 2) ? acc.late : [...acc.late, p],
+          }),
+          { next: 0, early: [] as string[], late: [] as string[] },
+        );
+        const lateWithSemantic: string[] = phases.late.filter((p) => covered.includes(p));
+        return semantic.length === 0 || n < 2 || phases.early.some((p) => covered.includes(p)) || lateWithSemantic.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : {
+              valid: false,
+              reason: "",
+              items: [
+                {
+                  path: "/validations",
+                  reason:
+                    "Semantic validations are only referenced in workflow phases [" + lateWithSemantic.join(", ") + "]. " +
+                    "Consider adding semantic review to earlier phases [" + phases.early.join(", ") + "] to catch issues before implementation.",
+                },
+              ],
+            };
+      }
+x-diagnostics:
+  # The ID of the document is that of its system (identity /system/id): a system without an ID is the violation of the
+  # Schemas (system, and its id), not another fault of the document.
+  identity: ignore
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    requiredValidationsAreReferenced: [{ stage: lint, path: as-is }]
+    entitiesHaveGuardrails: [{ stage: lint, path: as-is }]
+    keysAreKebabCase:
+      - { stage: lint, path: as-is, pathPrefix: /agents/, code: agent-key-casing }
+      - { stage: lint, path: as-is, pathPrefix: /tasks/, code: task-key-casing }
+      - { stage: lint, path: as-is, pathPrefix: /artifacts/, code: artifact-key-casing }
+      - { stage: lint, path: as-is, pathPrefix: /tools/, code: tool-key-casing }
+      - { stage: lint, path: as-is, pathPrefix: /validations/, code: validation-key-casing }
+      - { stage: lint, path: as-is, pathPrefix: /handoff_types/, code: handoff-type-key-casing }
+      - { stage: lint, path: as-is, pathPrefix: /policies/, code: policy-key-casing }
+    workflowOrderHasNoDuplicates: [{ stage: lint, path: as-is }]
+    semanticValidationsInEarlyPhases: [{ stage: lint, path: as-is }]
+  relations:
+    exposedArtifacts: [{ commands: [validate, lint], path: as-is }]

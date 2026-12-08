@@ -1,4 +1,4 @@
-import type { Dsl, SoftwareBinding, GuardrailPolicy } from "../schema/index.js";
+import type { Dsl, SoftwareBinding, GuardrailPolicy } from "../types.js";
 import type { ResolvedCheck, GenerateDiagnostic } from "./types.js";
 
 export interface ResolveChecksResult {

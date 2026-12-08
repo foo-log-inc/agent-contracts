@@ -2,7 +2,7 @@
 
 Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows. Provides static validation, semantic linting, prompt rendering, guardrail generation, and completeness scoring for agent contract definitions.
 
-**Version:** 0.35.19
+**Version:** 0.36.0
 
 ## Table of Contents
 
@@ -68,7 +68,7 @@ agent-contracts resolve -c agent-contracts.config.yaml
 | `--config` | -c | No |  | Path to agent-contracts.config.yaml. |
 | `--team` |  | No |  | Limit to one team (multi-team config only). |
 | `--format` |  | No | `"text"` | Output format. |
-| `--expand-defaults` |  | No | `false` | Expand all Zod default values in output. Fields like required_validations, tags, and can_read_artifacts are written explicitly instead of relying on schema defaults. |
+| `--expand-defaults` |  | No | `false` | Expand all default values of the Contracts in output. Fields like required_validations, tags, and can_read_artifacts are written explicitly instead of relying on schema defaults. |
 
 #### Exit Codes
 
@@ -86,7 +86,7 @@ agent-contracts resolve -c agent-contracts.config.yaml
 
 Validate DSL against schema and check references.
 
-Validates the resolved DSL against the Zod schema, checks inter-entity references (agent→task, task→artifact, etc.), and validates handoff schemas. Reports diagnostics with severity levels.
+Validates the resolved DSL against the Contracts (contracts/), checks inter-entity references (agent→task, task→artifact, etc.), and validates handoff schemas. Reports diagnostics with severity levels.
 
 **Usage:**
 
@@ -383,7 +383,7 @@ agent-contracts audit dsl --scope agents:architect,implementer -c config.yaml
 | `--log-file` | -l | No |  | Write agent progress log to this file path. |
 | `--fail-on` |  | No | `"critical"` | Minimum finding severity that causes exit 10 (info|warning|error|critical). |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |
-| `--report-format` |  | No | `"text"` | Alias for --format. When both are specified, --report-format takes precedence. |
+| `--report-format` |  | No |  | Alias for --format. When both are specified, --report-format takes precedence. |
 
 #### Exit Codes
 
@@ -847,10 +847,8 @@ agent-contracts audit dsl --scope agents:architect,implementer -c config.yaml
 x-agent:
   riskLevel: medium
   requiresConfirmation: false
-  idempotent: false
   sideEffects:
     - network
-  sideEffectNote: Network calls to LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:

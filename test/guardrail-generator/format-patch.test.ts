@@ -13,10 +13,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { LoadedBinding } from "../../src/config/binding-loader.js";
-import type { ResolvedConfig } from "../../src/config/types.js";
+import type { LoadedBinding, ResolvedConfig } from "../../src/ssot/config.js";
 import { generateGuardrails } from "../../src/guardrail-generator/generator.js";
-import { DslSchema, type Dsl, type SoftwareBinding } from "../../src/schema/index.js";
+import { type Dsl, type SoftwareBinding } from "../../src/types.js";
+import { dslOf } from "../support/dsl.js";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -35,7 +35,7 @@ async function newTmpDir(): Promise<string> {
 }
 
 function minimalDsl(): Dsl {
-  return DslSchema.parse({
+  return dslOf({
     version: 1,
     system: { id: "sys", name: "System", default_workflow_order: [] },
     guardrails: { gr1: { description: "g1", scope: {} } },

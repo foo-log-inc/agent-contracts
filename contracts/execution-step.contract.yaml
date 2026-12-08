@@ -1,0 +1,42 @@
+id: agent.execution-step
+version: 1.0.0
+typeName: ExecutionStep
+authority: An execution step of a task.
+schema:
+  type: object
+  required: [id, action]
+  properties:
+    id: { type: string }
+    action: { type: string }
+    description: { type: string }
+    required: { type: boolean }
+    abort_on_failure: { type: boolean }
+    uses_tool: { type: string }
+    produces_artifact: { type: string }
+    reads_artifact: { type: string }
+    validates_artifact: { type: string }
+    validation_kind: { $ref: "common.yaml#/$defs/ValidationKind" }
+    depends_on: { type: array, items: { type: string } }
+    skip_condition: { type: string }
+    wait_for_approval: { type: boolean }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  task: { target: agent.task, via: /x-ssot-task, cardinality: one, severity: none }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "execution_step"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]

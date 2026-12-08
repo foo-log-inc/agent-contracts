@@ -1,0 +1,102 @@
+id: agent.binding
+version: 1.0.0
+typeName: SoftwareBinding
+authority: A software binding file (the bindings of agent-contracts.config.yaml). Members that the Schema does not name are accepted and ignored, as the loader has always done.
+identity: /software
+schema:
+  $defs:
+    EventMappingSpan:
+      type: object
+      required: [axis, name, lifecycle]
+      properties:
+        axis: { type: string }
+        name: { type: string }
+        lifecycle: { type: string }
+        condition: { type: string }
+        each: { type: string }
+        attributes: { type: object, additionalProperties: { type: string } }
+    EventMappingLink:
+      type: object
+      required: [type, from, to]
+      properties:
+        type: { type: string }
+        from: { type: string }
+        to: { type: string }
+        condition: { type: string }
+        attributes: { type: object, additionalProperties: { type: string } }
+  type: object
+  required: [software, version]
+  properties:
+    software: { type: string }
+    version: { const: 1 }
+    extends: { type: string }
+    guardrail_impl: { $ref: "common.yaml#/$defs/GuardrailImplementations" }
+    outputs:
+      type: object
+      additionalProperties:
+        type: object
+        required: [target]
+        properties:
+          target: { type: string }
+          template: { type: string }
+          inline_template: { type: string }
+          source: { type: string }
+          mode: { enum: [write, patch], default: write }
+          format: { enum: [json, yaml, bash, text] }
+          patch_strategy: { enum: [deep_merge, array_append, section_append] }
+          array_merge_key: { type: string }
+          group_by: { type: string }
+          executable: { type: boolean }
+          skip_empty: { type: boolean }
+        description: At most one of template, inline_template and source is non-empty.
+        not:
+          anyOf:
+            - { required: [template, inline_template], properties: { template: { minLength: 1 }, inline_template: { minLength: 1 } } }
+            - { required: [template, source], properties: { template: { minLength: 1 }, source: { minLength: 1 } } }
+            - { required: [inline_template, source], properties: { inline_template: { minLength: 1 }, source: { minLength: 1 } } }
+    renders:
+      type: array
+      items:
+        type: object
+        required: [context, output]
+        properties:
+          template: { type: string }
+          inline_template: { type: string }
+          context: { $ref: "common.yaml#/$defs/ContextType" }
+          output: { type: string }
+          include: { type: array, items: { type: string } }
+          exclude: { type: array, items: { type: string } }
+          skip_empty: { type: boolean }
+          executable: { type: boolean }
+        description: Exactly one of template and inline_template is non-empty; include and exclude are exclusive; context system takes neither.
+        anyOf:
+          - required: [template]
+            properties: { template: { minLength: 1 } }
+            not: { required: [inline_template], properties: { inline_template: { minLength: 1 } } }
+          - required: [inline_template]
+            properties: { inline_template: { minLength: 1 } }
+            not: { required: [template], properties: { template: { minLength: 1 } } }
+        not:
+          required: [include, exclude]
+        if:
+          required: [context]
+          properties: { context: { const: system } }
+        then:
+          not:
+            anyOf:
+              - { required: [include] }
+              - { required: [exclude] }
+    reporting:
+      type: object
+      required: [commands]
+      properties:
+        commands: { type: object, additionalProperties: { type: string } }
+        fail_open: { type: boolean, default: true }
+        timeout_ms: { type: number, default: 5000 }
+    event_mapping:
+      type: object
+      additionalProperties:
+        type: object
+        properties:
+          spans: { type: array, items: { $ref: "#/$defs/EventMappingSpan" } }
+          links: { type: array, items: { $ref: "#/$defs/EventMappingLink" } }

@@ -1,0 +1,3 @@
+extends: ./nonexistent.yaml
+software: x
+version: 1

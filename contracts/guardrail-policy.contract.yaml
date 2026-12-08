@@ -1,0 +1,104 @@
+id: agent.guardrail-policy
+version: 1.0.0
+typeName: GuardrailPolicy
+authority: An entity of the guardrail_policies section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [rules]
+  properties:
+    description: { type: string }
+    rules:
+      type: array
+      items:
+        type: object
+        required: [guardrail, severity, action]
+        properties:
+          guardrail: { type: string }
+          severity: { enum: [critical, mandatory, warning, info] }
+          action:
+            oneOf:
+              - { enum: [block, warn, shadow, info] }
+              - type: object
+                required: [default, when]
+                properties:
+                  default: { enum: [block, warn, shadow, info] }
+                  when: { type: object, additionalProperties: { enum: [block, warn, shadow, info] } }
+                patternProperties: { "^x-": {} }
+                additionalProperties: false
+                x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+          allow_override: { type: boolean, default: false }
+          override_requires: { type: array, items: { type: string } }
+          escalation:
+            type: object
+            required: [target]
+            properties:
+              target: { type: string }
+              condition: { type: string }
+            patternProperties: { "^x-": {} }
+            additionalProperties: false
+            x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+        patternProperties: { "^x-": {} }
+        additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  ruleGuardrails: { target: agent.guardrail, via: /rules/*/guardrail, cardinality: many, code: guardrail-policy-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  actionStates: { target: agent.state, via: /rules/*/action/when/*, key: true, cardinality: many, code: guardrail-policy-action-state-undefined, message: 'Policy rule references state "{value}" in action.when, but it is not declared in system.states' }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The guardrails that the rules name, when they are defined, which the enforcement of the policy reads (an unresolved reference is reported by ruleGuardrails).
+  ruleGuardrailsIfAny: { target: agent.guardrail, via: /rules/*/guardrail, cardinality: many, severity: none }
+behaviors:
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the guardrail policy - the policy (with its ID) and the document.
+    output:
+      /guardrail_policy: { instance: agent.guardrail-policy, add: { id: "{id}" } }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self): { guardrail_policy: string; dsl: string } {
+        return { guardrail_policy: self["x-ssot-id"] ?? "", dsl: "" };
+      }
+  enforcement:
+    kind: operation
+    description: The enforcement of the policy - for each rule (in its order) whose guardrail is defined, the guardrail, its description and its scope, and the severity, the action, the override and the escalation of the rule. The context of the system of a render with bindings adds the trigger of each from the bindings (the operation systemContext of agent.config).
+    source: |
+      @behavior static enforcement(self: Self, ruleGuardrailsIfAny: Guardrail[]): { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; escalation: { target: string; condition?: string | null } | null }[] {
+        // The Relation gives a guardrail once for each rule that names it.
+        const guardrails: Guardrail[] = ruleGuardrailsIfAny.reduce<Guardrail[]>((acc, g) => (acc.some((x) => (x["x-ssot-id"] ?? "") === (g["x-ssot-id"] ?? "")) ? acc : [...acc, g]), [] as Guardrail[]);
+        const entries: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; escalation: { target: string; condition?: string | null } | null }[] = self.rules
+          .map((r) => guardrails.filter((g) => (g["x-ssot-id"] ?? "") === r.guardrail).map((g) => ({
+            guardrail_id: r.guardrail,
+            description: g.description,
+            severity: r.severity,
+            action: r.action,
+            scoped_agents: g.scope.agents ?? [],
+            scoped_tasks: g.scope.tasks ?? [],
+            scoped_workflows: g.scope.workflows ?? [],
+            scoped_tools: g.scope.tools ?? [],
+            scoped_artifacts: g.scope.artifacts ?? [],
+            allow_override: r.allow_override ?? false,
+            override_requires: r.override_requires ?? [],
+            escalation: r.escalation === null ? null : { target: r.escalation?.target ?? "", condition: r.escalation?.condition },
+          })))
+          .flat();
+        return entries;
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "guardrail_policy"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+  relations:
+    ruleGuardrails: [{ commands: [validate, lint], path: as-is }]
+    actionStates: [{ stage: lint, path: as-is }]

@@ -1,0 +1,5 @@
+dsl: ./a.yaml
+renders:
+  - template: ./t.hbs
+    context: handoff_type
+    output: ./out/{handoff_type.id}.md

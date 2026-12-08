@@ -1,0 +1,44 @@
+id: agent.prerequisite
+version: 1.0.0
+typeName: Prerequisite
+authority: A prerequisite of an agent.
+schema:
+  type: object
+  required: [action, target, required]
+  properties:
+    action: { enum: [read, execute] }
+    target: { type: string }
+    required: { type: boolean }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  agent: { target: agent.agent, via: /x-ssot-agent, cardinality: one, optional: true, severity: none }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+behaviors:
+  targetIsReadable:
+    kind: invariant
+    code: prerequisite-not-readable
+    description: When the agent lists any artifact in can_read_artifacts, the target of its prerequisite is one of them.
+    source: |
+      @behavior static targetIsReadable(self: Self, agent: Agent | null): VerdictWithItems {
+        const readable: string[] = agent === null ? [] : (agent.can_read_artifacts ?? []);
+        return readable.length === 0 || readable.includes(self.target)
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: [{ path: "/target", reason: "Prerequisite target \"" + self.target + "\" is not in agent \"" + (self["x-ssot-agent"] ?? "") + "\" can_read_artifacts" }] };
+      }
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "prerequisite"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    targetIsReadable: [{ commands: [validate, lint], stage: reference, path: as-is }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]

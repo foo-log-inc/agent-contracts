@@ -1,0 +1,336 @@
+id: agent.task
+version: 1.0.0
+typeName: Task
+authority: An entity of the tasks section of an agent-contracts DSL document.
+schema:
+  type: object
+  required: [description, target_agent, workflow, input_artifacts, invocation_handoff, result_handoff]
+  properties:
+    description: { type: string }
+    target_agent: { type: string }
+    allowed_from_agents: { type: array, items: { type: string }, default: [] }
+    workflow: { type: string }
+    input_artifacts: { type: array, items: { type: string } }
+    invocation_handoff: { type: string }
+    result_handoff: { type: string }
+    default_priority: { type: string }
+    responsibilities: { type: array, items: { type: string } }
+    constraints: { type: array, items: { type: string } }
+    execution_steps: { type: array, items: { x-ssot-type: agent.execution-step } }
+    completion_criteria: { type: array, items: { type: string } }
+    rules: { type: array, items: { x-ssot-type: agent.rule } }
+    anti_patterns: { type: array, items: { type: string } }
+    escalation_criteria: { type: array, items: { x-ssot-type: agent.escalation-criterion } }
+    sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
+    validations: { type: array, items: { type: string }, default: [] }
+    guardrails: { type: array, items: { type: string } }
+    model_class: { $ref: "common.yaml#/$defs/ModelClass" }
+    effects: { type: array, items: { type: string } }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  targetAgent: { target: agent.agent, via: /target_agent, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  allowedFromAgents: { target: agent.agent, via: /allowed_from_agents, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  workflow: { target: agent.workflow-ref, via: /workflow, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
+  invocationHandoff: { target: agent.handoff-type, via: /invocation_handoff, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
+  resultHandoff: { target: agent.handoff-type, via: /result_handoff, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
+  inputArtifacts: { target: agent.artifact, via: /input_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  validations: { target: agent.validation, via: /validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
+  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  # The target agent where a check reads it only when it exists (the unresolved reference is reported by targetAgent).
+  targetAgentIfAny: { target: agent.agent, via: /target_agent, cardinality: one, optional: true, severity: none }
+  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+  # The agents and the tools of the document with their effects, from which the effects of the task are derived.
+  agentsWithEffects: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none, with: [effectiveEffects] }
+  toolsWithEffects: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [toolEffects] }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The guardrails and the guardrail policies of the document, and the validations of the task as the entries of its context (promptContext).
+  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
+  validationEntries: { target: agent.validation, via: /validations, cardinality: many, severity: none, with: [promptEntry] }
+inverseRelations:
+  # The steps of the task (the member `execution_steps` holds them as values; each is also an Instance of agent.execution-step, which names its task).
+  steps: { source: agent.execution-step, relation: task }
+behaviors:
+  stepArtifacts:
+    kind: operation
+    description: The artifacts that the execution steps of the task produce and read.
+    source: |
+      @behavior static stepArtifacts(self: Self, steps: ExecutionStep[]): { produces: string[]; reads: string[] } {
+        return {
+          produces: steps.map((s) => s.produces_artifact ?? "").filter((a) => a !== ""),
+          reads: steps.map((s) => s.reads_artifact ?? "").filter((a) => a !== ""),
+        };
+      }
+  behaviorReferences:
+    kind: operation
+    description: The IDs of the Instances of the rules (each with the ID that the rule states), the escalation criteria and the execution steps of the task, in their order; the merged behavior of the context of its target agent names them.
+    source: |
+      @behavior static behaviorReferences(self: Self): { rules: { ref: string; id: string }[]; escalationCriteria: string[]; executionSteps: string[] } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const rules: { ref: string; id: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "tasks." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
+        const escalationCriteria: string[] = (self.escalation_criteria ?? []).reduce<string[]>((acc, e) => [...acc, "tasks." + id + "." + String(acc.length as Int)], [] as string[]);
+        const executionSteps: string[] = (self.execution_steps ?? []).reduce<string[]>((acc, s) => [...acc, id + "." + String(acc.length as Int)], [] as string[]);
+        return { rules: rules, escalationCriteria: escalationCriteria, executionSteps: executionSteps };
+      }
+  stepReferences:
+    kind: operation
+    description: The tools that the execution steps of the task use, and the artifacts that they produce and read (the produced artifact of a step before its read one), in the order of the steps.
+    source: |
+      @behavior static stepReferences(self: Self, steps: ExecutionStep[]): { tools: string[]; artifacts: string[] } {
+        return {
+          tools: steps.map((s) => s.uses_tool ?? "").filter((t) => t !== ""),
+          artifacts: steps.map((s) => [s.produces_artifact ?? "", s.reads_artifact ?? ""]).flat().filter((a) => a !== ""),
+        };
+      }
+  diagramSteps:
+    kind: operation
+    description: The execution steps of the task as the diagrams of a workflow read them - the action of each step and the artifact it reads, the artifact it produces and the tool it uses (empty when none), in the order of the steps.
+    source: |
+      @behavior static diagramSteps(self: Self, steps: ExecutionStep[]): { action: string; reads: string; produces: string; tool: string }[] {
+        const out: { action: string; reads: string; produces: string; tool: string }[] = steps.map((s) => ({ action: s.action, reads: s.reads_artifact ?? "", produces: s.produces_artifact ?? "", tool: s.uses_tool ?? "" }));
+        return out;
+      }
+  effectsNarrowDerived:
+    kind: invariant
+    severity: error
+    code: artifact-dataflow
+    description: The effects that the task lists (an override) are effects derived from its target agent and from the tools that its execution steps use.
+    source: |
+      @behavior static effectsNarrowDerived(self: Self, agentsWithEffects: Agent$effectiveEffects[], toolsWithEffects: Tool$toolEffects[], steps: ExecutionStep[]): VerdictWithItems {
+        const target: string = self.target_agent;
+        const stepTools: string[] = steps.map((s) => s.uses_tool ?? "").filter((t) => t !== "");
+        const derived: string[] = [
+          ...agentsWithEffects.map((a) => ({ id: a["x-ssot-id"] ?? "", derived: a.effectiveEffects.derived })).reduce((acc: string[], a) => (a.id === target ? [...acc, ...a.derived] : acc), [] as string[]),
+          ...toolsWithEffects.map((t) => ({ id: t["x-ssot-id"] ?? "", effects: t.toolEffects })).reduce((acc: string[], t) => (stepTools.includes(t.id) ? [...acc, ...t.effects] : acc), [] as string[]),
+        ];
+        const extra: string[] = (self.effects ?? []).filter((e) => !derived.includes(e));
+        return extra.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: [{ path: "/effects", reason: "Task effects override contains values not present in derived tool effects" }] };
+      }
+  stepsProducingAreWritableByTarget:
+    kind: invariant
+    severity: warning
+    code: artifact-ownership
+    description: An artifact that lists producers or editors and that a step produces lists the target agent among them.
+    source: |
+      @behavior static stepsProducingAreWritableByTarget(self: Self, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.produces_artifact ?? "") !== "" && allArtifacts.some((a) =>
+            (a["x-ssot-id"] ?? "") === (step.produces_artifact ?? "")
+            && ((a.producers ?? []).length > 0 || (a.editors ?? []).length > 0)
+            && !(a.producers ?? []).includes(self.target_agent) && !(a.editors ?? []).includes(self.target_agent)))
+          .map((step) => ({ path: "/execution_steps", reason: "Agent \"" + self.target_agent + "\" produces artifact \"" + (step.produces_artifact ?? "") + "\" but is not listed in its producers or editors" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  stepsReadingAreReadableByTarget:
+    kind: invariant
+    severity: warning
+    code: artifact-ownership
+    description: An artifact that states ownership (owner, producers, editors or consumers) and that a step reads lists the target agent among its producers, editors or consumers.
+    source: |
+      @behavior static stepsReadingAreReadableByTarget(self: Self, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.reads_artifact ?? "") !== "" && allArtifacts.some((a) =>
+            (a["x-ssot-id"] ?? "") === (step.reads_artifact ?? "")
+            && ((a.owner ?? "") !== "" || (a.producers ?? []).length > 0 || (a.editors ?? []).length > 0 || (a.consumers ?? []).length > 0)
+            && !(a.consumers ?? []).includes(self.target_agent) && !(a.producers ?? []).includes(self.target_agent) && !(a.editors ?? []).includes(self.target_agent)))
+          .map((step) => ({ path: "/execution_steps", reason: "Agent \"" + self.target_agent + "\" reads artifact \"" + (step.reads_artifact ?? "") + "\" but is not listed in its producers, editors, or consumers" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  allowedFromAgentsCanInvokeTarget:
+    kind: invariant
+    severity: error
+    code: task-agent-binding
+    description: Every agent the task is allowed from (other than the target agent) lists the target agent in can_invoke_agents.
+    source: |
+      @behavior static allowedFromAgentsCanInvokeTarget(self: Self, allowedFromAgents: Agent[]): VerdictWithItems {
+        const walked: { next: Int; items: VerdictItem[] } = allowedFromAgents.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, from) => ({
+            next: acc.next + 1,
+            items: (from["x-ssot-id"] ?? "") !== self.target_agent && !(from.can_invoke_agents ?? []).includes(self.target_agent)
+              ? [...acc.items, { path: `/allowed_from_agents/${acc.next as Int}`, reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" allows \"" + (from["x-ssot-id"] ?? "") + "\" but agent's can_invoke_agents does not include target \"" + self.target_agent + "\"" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  stepsToolsAreExecutableByTarget:
+    kind: invariant
+    severity: error
+    code: task-agent-binding
+    description: Every tool a step uses is in can_execute_tools of the target agent.
+    source: |
+      @behavior static stepsToolsAreExecutableByTarget(self: Self, targetAgent: Agent, steps: ExecutionStep[]): VerdictWithItems {
+        const executable: string[] = targetAgent.can_execute_tools ?? [];
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.uses_tool ?? "") !== "" && !executable.includes(step.uses_tool ?? ""))
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step uses_tool \"" + (step.uses_tool ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_execute_tools" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  stepsToolsAllowTarget:
+    kind: invariant
+    severity: warning
+    code: task-agent-binding
+    description: Every tool a step uses that lists invokable_by lists the target agent.
+    source: |
+      @behavior static stepsToolsAllowTarget(self: Self, targetAgent: Agent, steps: ExecutionStep[], allTools: Tool[]): VerdictWithItems {
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.uses_tool ?? "") !== "" && allTools.some((t) =>
+            (t["x-ssot-id"] ?? "") === (step.uses_tool ?? "") && (t.invokable_by ?? []).length > 0 && !(t.invokable_by ?? []).includes(self.target_agent)))
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step uses_tool \"" + (step.uses_tool ?? "") + "\" but tool's invokable_by does not include \"" + self.target_agent + "\"" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  stepsProduceWritableByTarget:
+    kind: invariant
+    severity: error
+    code: task-agent-binding
+    description: When the target agent lists can_write_artifacts, every artifact a step produces is one of them.
+    source: |
+      @behavior static stepsProduceWritableByTarget(self: Self, targetAgent: Agent, steps: ExecutionStep[]): VerdictWithItems {
+        const writable: string[] = targetAgent.can_write_artifacts ?? [];
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.produces_artifact ?? "") !== "" && writable.length > 0 && !writable.includes(step.produces_artifact ?? ""))
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step produces_artifact \"" + (step.produces_artifact ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_write_artifacts" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  stepsReadReadableByTarget:
+    kind: invariant
+    severity: error
+    code: task-agent-binding
+    description: When the target agent lists can_read_artifacts, every artifact a step reads is one of them.
+    source: |
+      @behavior static stepsReadReadableByTarget(self: Self, targetAgent: Agent, steps: ExecutionStep[]): VerdictWithItems {
+        const readable: string[] = targetAgent.can_read_artifacts ?? [];
+        const items: VerdictItem[] = steps
+          .filter((step) => (step.reads_artifact ?? "") !== "" && readable.length > 0 && !readable.includes(step.reads_artifact ?? ""))
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step reads_artifact \"" + (step.reads_artifact ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_read_artifacts" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  producedArtifactsAreValidated:
+    kind: invariant
+    severity: warning
+    code: task-output-validation-completeness
+    description: Every artifact the task produces (a step produces it, or the target agent can write it) that lists required_validations has them in the validations of the task.
+    source: |
+      @behavior static producedArtifactsAreValidated(self: Self, targetAgentIfAny: Agent | null, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
+        const produced: string[] = [
+          ...steps.map((step) => step.produces_artifact ?? ""),
+          ...(targetAgentIfAny === null ? [] as string[] : (targetAgentIfAny.can_write_artifacts ?? [])),
+        ];
+        const own: string[] = self.validations ?? [];
+        const items: VerdictItem[] = allArtifacts
+          .filter((a) => produced.includes(a["x-ssot-id"] ?? "") && (a.required_validations ?? []).filter((v) => !own.includes(v)).length > 0)
+          .map((a) => ({
+            path: "/target_agent",
+            reason: "Task produces artifact \"" + (a["x-ssot-id"] ?? "") + "\" which requires validations [" + (a.required_validations ?? []).filter((v) => !own.includes(v)).join(", ") + "] but task.validations does not include them",
+          }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  resultHandoffIsReturnable:
+    kind: invariant
+    code: result-handoff-not-returnable
+    description: The result handoff of the task is in can_return_handoffs of its target agent.
+    source: |
+      @behavior static resultHandoffIsReturnable(self: Self, targetAgent: Agent): VerdictWithItems {
+        const handoff: string = self.result_handoff ?? "";
+        return (targetAgent.can_return_handoffs ?? []).includes(handoff)
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: [{ path: "/result_handoff", reason: "Task result_handoff \"" + handoff + "\" is not in target agent \"" + self.target_agent + "\" can_return_handoffs" }] };
+      }
+  inputArtifactsAreReadable:
+    kind: invariant
+    code: input-artifact-not-readable
+    description: When the target agent lists any artifact in can_read_artifacts, every input artifact of the task is one of them.
+    source: |
+      @behavior static inputArtifactsAreReadable(self: Self, targetAgent: Agent): VerdictWithItems {
+        const readable: string[] = targetAgent.can_read_artifacts ?? [];
+        const inputs: string[] = self.input_artifacts ?? [];
+        const walked: { next: Int; items: VerdictItem[] } = inputs.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, input) => ({
+            next: acc.next + 1,
+            items: readable.length > 0 && !readable.includes(input)
+              ? [...acc.items, { path: `/input_artifacts/${acc.next as Int}`, reason: "Input artifact \"" + input + "\" is not in target agent \"" + self.target_agent + "\" can_read_artifacts" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the task - the task and its target agent (each with its ID; null when the agent is not defined), its guardrails, its validations (in the order it lists them) and the document.
+    output:
+      /task: { instance: agent.task, add: { id: "{id}" } }
+      /targetAgent: { instance: agent.agent, add: { id: "{id}" } }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, targetAgentIfAny: Agent | null, allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[], validationEntries: Validation$promptEntry[]): { task: string; targetAgent: string | null; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[]; dsl: string } {
+        return {
+          task: self["x-ssot-id"] ?? "",
+          targetAgent: targetAgentIfAny === null ? null : (targetAgentIfAny["x-ssot-id"] ?? ""),
+          relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
+          relatedValidations: validationEntries.map((v) => v.promptEntry),
+          dsl: "",
+        };
+      }
+  relatedGuardrails:
+    kind: operation
+    description: The guardrails of the task as the entries of its context.
+    sourceRef: ./prompt-context.ts#PromptContext.relatedGuardrails
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "task"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    resultHandoffIsReturnable: [{ commands: [validate, lint], stage: reference, path: as-is }, { stage: lint, code: task-agent-binding, path: as-is }]
+    inputArtifactsAreReadable: [{ commands: [validate, lint], stage: reference, path: as-is }, { stage: lint, code: task-agent-binding, path: array }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    stepsProducingAreWritableByTarget: [{ stage: lint, path: as-is }]
+    effectsNarrowDerived: [{ stage: lint, path: as-is }]
+    stepsReadingAreReadableByTarget: [{ stage: lint, path: as-is }]
+    allowedFromAgentsCanInvokeTarget: [{ stage: lint, path: array }]
+    stepsToolsAreExecutableByTarget: [{ stage: lint, path: as-is }, { stage: lint, code: tool-execution, path: as-is }]
+    stepsToolsAllowTarget: [{ stage: lint, path: as-is }]
+    stepsProduceWritableByTarget: [{ stage: lint, path: as-is }]
+    stepsReadReadableByTarget: [{ stage: lint, path: as-is }]
+    producedArtifactsAreValidated: [{ stage: lint, path: "parent:1" }]
+  relations:
+    targetAgent: [{ commands: [validate, lint], path: as-is }]
+    allowedFromAgents: [{ commands: [validate, lint], path: array }]
+    workflow: [{ commands: [validate, lint], path: as-is }]
+    invocationHandoff: [{ commands: [validate, lint], path: as-is }]
+    resultHandoff: [{ commands: [validate, lint], path: as-is }]
+    inputArtifacts: [{ commands: [validate, lint], path: array }]
+    validations: [{ commands: [validate, lint], path: array }]
+    guardrails: [{ commands: [validate, lint], path: array }, { stage: lint, code: entity-guardrail-undefined, path: array }]

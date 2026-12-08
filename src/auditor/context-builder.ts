@@ -9,18 +9,10 @@
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import * as yaml from "yaml";
-import type { Dsl, ScopeNodeType } from "../schema/index.js";
-import type { ResolvedConfig, ResolvedRenderTarget } from "../config/types.js";
-import {
-  buildPerAgentContext,
-  type PerAgentContext,
-} from "../renderer/context.js";
-import {
-  getDslSection,
-  filterIds,
-  expandOutputPath,
-} from "../renderer/renderer.js";
+import type { Agent, Dsl, ScopeNodeType } from "../types.js";
+import { renderTargets, type ResolvedConfig, type ResolvedRenderTarget } from "../ssot/config.js";
 import type { AuditType } from "./types.js";
+import { deriveDsl, type DslDerivation } from "../ssot/index.js";
 
 interface RenderedFileEntry {
   agent_id: string;
@@ -28,36 +20,50 @@ interface RenderedFileEntry {
   content: string;
 }
 
-function buildAllAgentContexts(dsl: Dsl): Map<string, PerAgentContext> {
-  const contexts = new Map<string, PerAgentContext>();
-  for (const [agentId, agentDef] of Object.entries(dsl.agents)) {
-    contexts.set(agentId, buildPerAgentContext(dsl, { ...agentDef, id: agentId }));
+/** The members of the context of an agent (the operation promptContext of agent.agent) that the summary of the agent reads. */
+interface AgentContext {
+  agent: Agent & { id: string };
+  mergedBehavior: { responsibilities: string[]; constraints: string[] };
+  relatedGuardrails: { guardrail_id: string }[];
+  receivableTasks: { id: string }[];
+  delegatableTasks: { id: string }[];
+}
+
+/** The context of each agent of `dsl`, in the order of the document (`derivation` is deriveDsl with the agent contexts). */
+function buildAllAgentContexts(dsl: Dsl, derivation: DslDerivation): Map<string, AgentContext> {
+  const contexts = new Map<string, AgentContext>();
+  for (const agentId of Object.keys(dsl.agents)) {
+    const context = derivation.contexts.agent?.[agentId];
+    if (context === undefined) throw new Error(`The derivation of the DSL has no context of agent "${agentId}"`);
+    contexts.set(agentId, context as unknown as AgentContext);
   }
   return contexts;
 }
 
+/**
+ * The files that the render targets of the agents of `targets` have written: the output path of each agent that a target
+ * renders, as the render makes it (renderTargets with `dryRun`; the template of the target is replaced by the ID of the
+ * agent, which the content of the file of the dry run gives), and the content of the file on the disk.
+ */
 async function loadRenderedFiles(
   dsl: Dsl,
-  renderTargets: ResolvedRenderTarget[],
+  targets: ResolvedRenderTarget[],
 ): Promise<RenderedFileEntry[]> {
+  const agentTargets = targets
+    .filter((target) => target.context === "agent")
+    .map(({ template: _template, skip_empty: _skipEmpty, ...target }) => ({ ...target, inline_template: "{{{agent.id}}}" }));
+  if (agentTargets.length === 0) return [];
   const entries: RenderedFileEntry[] = [];
-  for (const target of renderTargets) {
-    if (target.context !== "agent") continue;
-    const section = getDslSection(dsl, target.context);
-    const ids = filterIds(Object.keys(section), target.include, target.exclude);
-    for (const entityId of ids) {
-      const entity = section[entityId] as Record<string, unknown> | undefined;
-      const outputPath = expandOutputPath(target.output, target.context, entityId, entity);
-      try {
-        const content = await readFile(outputPath, "utf8");
-        entries.push({ agent_id: entityId, path: outputPath, content });
-      } catch { /* file may not exist if skip_empty was used */ }
-    }
+  for (const file of await renderTargets(dsl, agentTargets, { dryRun: true })) {
+    try {
+      const content = await readFile(file.path, "utf8");
+      entries.push({ agent_id: file.content!, path: file.path, content });
+    } catch { /* file may not exist if skip_empty was used */ }
   }
   return entries;
 }
 
-function formatAgentSummary(agentId: string, ctx: PerAgentContext): string {
+function formatAgentSummary(agentId: string, ctx: AgentContext): string {
   const a = ctx.agent;
   const lines = [
     `### Agent: ${agentId}`,
@@ -246,7 +252,7 @@ export async function buildAuditContext(
   sections.push(formatDslOverview(dsl));
 
   if (auditType === "render" || auditType === "prompt") {
-    const agentContexts = buildAllAgentContexts(dsl);
+    const agentContexts = buildAllAgentContexts(dsl, await deriveDsl(dsl, ["agent"]));
     const renderedFiles = await loadRenderedFiles(dsl, config.renders);
 
     sections.push("## Agent DSL Definitions");

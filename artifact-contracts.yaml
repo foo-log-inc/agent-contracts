@@ -31,41 +31,30 @@ artifacts:
     change_control: approval-required
     path_patterns: ["dsl_base/**/*.yaml"]
 
-  schema-module:
-    type: source
-    description: "Zod schema definitions for DSL validation"
+  contract-definitions:
+    type: config
+    description: "ssot-contracts Contracts of the DSL, the config and the bindings (Schema and typeName), and their binding"
     authority: canonical
-    path_patterns: ["src/schema/**/*.ts"]
+    change_control: approval-required
+    path_patterns: ["contracts/**/*.yaml", "contracts/*.ts"]
 
-  loader-module:
-    type: source
-    description: "DSL loader — YAML parsing, $ref resolution, extends merge"
-    authority: canonical
-    path_patterns: ["src/loader/**/*.ts"]
+  generated-contract-types:
+    type: generated-code
+    description: "TypeScript types generated from the Contracts of contracts/ (ssot-contracts types)"
+    authority: generated
+    path_patterns: ["src/generated/contract-types.ts"]
 
-  resolver-module:
-    type: source
-    description: "Resolvers — tool extends, artifact binding, bound DSL"
-    authority: canonical
-    path_patterns: ["src/resolver/**/*.ts"]
+  generated-behaviors:
+    type: generated-code
+    description: "The invariants and operations of the Contracts as JavaScript modules, run by src/ssot/ without typescript (npm run behaviors:compile)"
+    authority: generated
+    path_patterns: ["src/generated/behaviors/**"]
 
-  validator-module:
+  ssot-module:
     type: source
-    description: "Schema validation and reference resolution"
+    description: "The route to ssot-contracts — composes a DSL file ($ref, extends, merge operators, $clone, tool extends, vars, the artifact registry), the configuration (the team _defaults, its paths resolved) and the binding files (extends), checks a document against the Contracts and reads it with the defaults of their Schemas, and renders the render targets of the configuration and of the binding files with generate"
     authority: canonical
-    path_patterns: ["src/validator/**/*.ts"]
-
-  linter-module:
-    type: source
-    description: "Semantic lint rules"
-    authority: canonical
-    path_patterns: ["src/linter/**/*.ts"]
-
-  renderer-module:
-    type: source
-    description: "Handlebars template rendering engine"
-    authority: canonical
-    path_patterns: ["src/renderer/**/*.ts"]
+    path_patterns: ["src/ssot/**/*.ts"]
 
   navigation-index-module:
     type: source
@@ -109,12 +98,6 @@ artifacts:
     authority: canonical
     path_patterns: ["src/cli/**/*.ts"]
 
-  config-module:
-    type: source
-    description: "Config loader and types"
-    authority: canonical
-    path_patterns: ["src/config/**/*.ts"]
-
   core-entry:
     type: source
     description: "Package entry points and type re-exports"
@@ -128,12 +111,6 @@ artifacts:
     description: "Unit and integration tests"
     authority: canonical
     path_patterns: ["test/**/*.ts"]
-
-  dsl-json-schema:
-    type: generated-config
-    description: "JSON Schema for DSL validation (generated from Zod)"
-    authority: generated
-    path_patterns: ["schemas/dsl.schema.json"]
 
   documentation:
     type: doc
@@ -177,13 +154,18 @@ trace:
       to: generated-dsl-base
       resolver: codegen
       description: "agent-runtime generate produces TypeScript registries from DSL"
-    - id: schema-to-json-schema
-      from: schema-module
-      to: dsl-json-schema
+    - id: contracts-to-types
+      from: contract-definitions
+      to: generated-contract-types
       resolver: codegen
-      description: "Zod schemas are compiled to JSON Schema"
+      description: "ssot-contracts types generates the TypeScript types from the Contracts"
+    - id: contracts-to-behaviors
+      from: contract-definitions
+      to: generated-behaviors
+      resolver: codegen
+      description: "ssot-contracts compile-behaviors generates the Behaviors of the Contracts"
     - id: source-to-tests
-      from: schema-module
+      from: contract-definitions
       to: test-suite
       resolver: naming
       description: "Source modules have corresponding test files"

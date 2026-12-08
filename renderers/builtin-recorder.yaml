@@ -1,0 +1,21 @@
+# builtin:recorder (generate guardrails).
+apiVersion: render-contracts/v1
+kind: Renderer
+id: agent-contracts.builtin-recorder
+description: A shell script that records the hook events of event_mapping.
+input:
+  type: object
+  required: [emitCmd, eventNames]
+  properties:
+    emitCmd:
+      type: string
+    eventNames:
+      type: array
+      items:
+        type: string
+renderer:
+  engine: handlebars
+  template:
+    $ref: templates/builtin-recorder.sh.hbs
+output:
+  mediaType: text/x-shellscript

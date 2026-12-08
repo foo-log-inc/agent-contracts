@@ -1,11 +1,12 @@
-import { readFileSync, rmSync, existsSync } from "node:fs";
+import { readFileSync, rmSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, it, expect, afterAll } from "vitest";
-import { DslSchema, type Dsl } from "../../src/schema/index.js";
-import { buildPerAgentContext } from "../../src/renderer/context.js";
-import { renderFromConfig } from "../../src/renderer/renderer.js";
-import type { ResolvedRenderTarget } from "../../src/config/types.js";
+import { type Dsl } from "../../src/types.js";
+import { contextOf, dslOf } from "../support/dsl.js";
+import { renderFiles } from "../support/render.js";
+import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
+import { resolveDsl } from "../../src/ssot/index.js";
 
 const templateDir = join(resolve(import.meta.dirname, "../fixtures"), "templates");
 const outputDir = join(tmpdir(), "agc-handoff-roles-output");
@@ -16,8 +17,16 @@ afterAll(() => {
   }
 });
 
+/** The DSL of the test, composed from its file as the CLI composes it (its `$ref`s are expanded by the composition). */
 function makeDsl(): Dsl {
-  return DslSchema.parse({
+  mkdirSync(outputDir, { recursive: true });
+  const file = join(outputDir, "agent-contracts.yaml");
+  writeFileSync(file, JSON.stringify(rawDsl()));
+  return dslOf(resolveDsl(file).data);
+}
+
+function rawDsl(): Record<string, unknown> {
+  return {
     version: 1,
     system: { id: "s", name: "S", default_workflow_order: ["impl"] },
     components: {
@@ -87,20 +96,15 @@ function makeDsl(): Dsl {
         },
       },
     },
-  });
+  };
 }
 
 describe("handoff role rendering", () => {
-  it("builds producer and consumer handoff views with resolved schemas", () => {
+  it("builds producer and consumer handoff views with resolved schemas", async () => {
     const dsl = makeDsl();
-    const producerCtx = buildPerAgentContext(dsl, {
-      ...dsl.agents.producer,
-      id: "producer",
-    });
-    const consumerCtx = buildPerAgentContext(dsl, {
-      ...dsl.agents.consumer,
-      id: "consumer",
-    });
+    type Views = { handoffId: string; fields: { name: string }[]; resolvedSchema: { properties: Record<string, unknown> } }[];
+    const producerCtx = (await contextOf(dsl, "agent", "producer")) as { producerHandoffs: Views; consumerHandoffs: Views };
+    const consumerCtx = (await contextOf(dsl, "agent", "consumer")) as { producerHandoffs: Views; consumerHandoffs: Views };
 
     expect(producerCtx.producerHandoffs.some((h) => h.handoffId === "delegation")).toBe(true);
     expect(consumerCtx.consumerHandoffs.some((h) => h.handoffId === "delegation")).toBe(true);
@@ -127,7 +131,7 @@ describe("handoff role rendering", () => {
       },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     const producerFile = files.find((f) => f.includes("producer"));
     const consumerFile = files.find((f) => f.includes("consumer"));
     expect(producerFile).toBeDefined();

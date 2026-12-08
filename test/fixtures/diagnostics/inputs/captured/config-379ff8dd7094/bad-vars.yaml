@@ -1,0 +1,7 @@
+dsl: ./a.yaml
+vars:
+  count: 42
+renders:
+  - template: ./t.hbs
+    context: agent
+    output: ./out.md

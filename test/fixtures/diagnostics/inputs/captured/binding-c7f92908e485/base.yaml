@@ -1,0 +1,6 @@
+software: cursor
+version: 1
+guardrail_impl:
+  gr1:
+    checks:
+      - message: base-check-1

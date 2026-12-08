@@ -1,61 +1,38 @@
-export * from "./schema/index.js";
-export { loadDsl, DslLoadError, type LoadResult } from "./loader/index.js";
-export { resolve, mergeDsl, resolveBase, expandDefaults, resolveBound, resolveArtifactBinding, resolveAgentEffects, resolveTaskEffects, resolveToolEffects, isNarrowOnlyOverride, collectAgentArtifactProducers, collectAgentArtifactConsumers, normalizeDerivedFrom, type EffectiveEffects, MergeError, CloneError, BaseResolveError, type ResolveResult, type BoundResolveOptions, type BoundResolveResult, type ArtifactBindingDiagnostic, type ArtifactBindingResult } from "./resolver/index.js";
-export { validateSchema, checkReferences, validateHandoffSchemas, type SchemaValidationResult, type DiagnosticMessage, type ReferenceDiagnostic } from "./validator/index.js";
-export { lint, builtinRules, yamlReservedKeySafetyRule, type LintRule, type LintDiagnostic, type Severity } from "./linter/index.js";
+export type * from "./types.js";
+export { SCOPE_NODE_TYPES, ITERABLE_CONTEXT_TYPES } from "./context-types.js";
+export { flattenAllOf as resolveAllOf } from "ssot-contracts";
 export {
-  renderFromConfig,
-  checkDriftFromConfig,
-  buildGlobalContext,
-  buildSystemContext,
-  buildPerAgentContext,
-  buildTaskContext,
-  buildArtifactContext,
-  buildToolContext,
-  buildValidationContext,
-  buildHandoffTypeContext,
-  buildWorkflowContext,
-  buildPolicyContext,
-  buildGuardrailContext,
-  buildGuardrailPolicyContext,
-  type GlobalContext,
-  type SystemContext,
-  type PerAgentContext,
-  type PerTaskContext,
-  type PerArtifactContext,
-  type PerToolContext,
-  type PerValidationContext,
-  type PerHandoffTypeContext,
-  type PerWorkflowContext,
-  type PerPolicyContext,
-  type PerGuardrailContext,
-  type PerGuardrailPolicyContext,
-  type MergedBehavioralSpec,
-  type DelegatableTaskView,
-  type HandoffRoleView,
-  type HandoffFieldView,
-  type EntityGuardrailEntry,
-  type EntityValidationEntry,
-  resolveEffectiveGuardrails,
-  resolveEntityValidations,
-} from "./renderer/index.js";
+  deriveDsl,
+  expandDefaults,
+  resolveDsl,
+  type ArtifactRegistryBinding,
+  type CompositionFinding,
+  type ConfigurationRun,
+  type DslDerivation,
+  type EffectiveEffects,
+  type GeneratedFile,
+  type PromptContextKind,
+  type ResolveResult,
+  type SlotLink,
+} from "./ssot/index.js";
+export { validateSchema, type SchemaValidationResult, type DiagnosticMessage } from "./ssot/validate.js";
+export type { LintDiagnostic, Severity } from "./ssot/index.js";
 export {
   loadBindings,
   loadConfig,
   resolveDslPath,
+  renderTargets,
+  madeFiles,
+  driftFiles,
   ConfigLoadError,
-  type AgentContractsConfig,
   type LoadedBinding,
+  type RenderTargetRun,
+  type RenderTargetsOptions,
   type ResolvedConfig,
   type ResolvedArtifactBinding,
-  type RenderTarget,
   type ResolvedRenderTarget,
-  type ContextType,
   CONTEXT_TYPES,
-  AgentContractsConfigSchema,
-  RenderTargetSchema,
-  ContextTypeSchema,
-} from "./config/index.js";
+} from "./ssot/config.js";
 export { score, type ScoreResult, type DimensionResult } from "./scorer/index.js";
 export {
   buildNavigationIndex,

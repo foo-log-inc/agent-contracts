@@ -1,0 +1,7 @@
+software: cursor
+version: 1
+outputs:
+  hook-script:
+    target: '{cursor_root}/hooks/eval.sh'
+    mode: write
+    inline_template: inherited

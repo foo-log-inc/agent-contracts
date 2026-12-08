@@ -1,0 +1,5 @@
+version: 2
+system:
+  id: x
+  name: X
+  default_workflow_order: []

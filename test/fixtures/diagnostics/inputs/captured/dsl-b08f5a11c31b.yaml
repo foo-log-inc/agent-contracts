@@ -1,0 +1,14 @@
+version: 1
+system:
+  id: s
+  name: S
+extensions:
+  x-foo:
+    type: string
+    scope:
+      - 7
+agents:
+  a:
+    role_name: R
+    purpose: P
+    x-foo: 1

@@ -1,0 +1,12 @@
+# The serialization of a merged YAML file (mode: patch).
+apiVersion: render-contracts/v1
+kind: Renderer
+id: agent-contracts.yaml-document
+description: Serializes a value as YAML, folding lines at 80 columns, with one line break at the end.
+input: {}
+renderer:
+  engine: yaml
+  indent: 2
+  lineWidth: 80
+output:
+  mediaType: application/yaml

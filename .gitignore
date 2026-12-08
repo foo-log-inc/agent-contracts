@@ -16,6 +16,7 @@ test/__cli_output_bindings__/
 .observ/
 agent-contracts/
 agent-contracts.config.yaml
+!test/fixtures/diagnostics/inputs/captured/**/agent-contracts.config.yaml
 setup-aidev.sh
 
 .agent-logs/

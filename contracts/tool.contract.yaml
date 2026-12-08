@@ -1,0 +1,308 @@
+id: agent.tool
+version: 1.0.0
+typeName: Tool
+authority: An entity of the tools section of an agent-contracts DSL document.
+schema:
+  type: object
+  properties:
+    kind: { type: string }
+    extends: { type: string }
+    command: { type: string }
+    description: { type: string }
+    input_artifacts: { type: array, items: { type: string }, default: [] }
+    output_artifacts: { type: array, items: { type: string }, default: [] }
+    invokable_by: { type: array, items: { type: string }, default: [] }
+    cli_contract: { type: string }
+    component_contract: { type: string }
+    artifact_bindings: { type: object, additionalProperties: { type: string }, default: {} }
+    side_effects: { type: array, items: { type: string }, default: [] }
+    commands: { type: array, default: [], items: { x-ssot-type: agent.tool-command } }
+    guardrails: { type: array, items: { type: string } }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  extends: { target: agent.tool, via: /extends, cardinality: one, optional: true, when: { value: { minLength: 1 } }, code: tool-extends-not-found, message: 'Reference "{value}" not found in tools' }
+  invokableBy: { target: agent.agent, via: /invokable_by, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  artifactBindings: { target: agent.artifact, via: /artifact_bindings/*, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  # The slots of the component contract that the tool names. A file that cannot be read or is not of that shape gives no slots, as the lint rules do not check it.
+  componentSlots: { via: /component_contract, cardinality: one, optional: true, format: pointer, contract: agent.component-contract-slots, severity: none }
+  # The slots and the effects of the commands of the CLI contract that the tool names, read as componentSlots is.
+  cliContract: { via: /cli_contract, cardinality: one, optional: true, format: pointer, contract: agent.cli-contract-slots, severity: none }
+  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  # The tool itself with the slots of its CLI contract (the operation cliSlots), which the effects and the lint rules of the slots read.
+  withSlots: { target: agent.tool, via: "", key: true, cardinality: one, severity: none, with: [cliSlots] }
+  # The validations of the document as the entries of a context, the guardrails and the guardrail policies of the document, which the context of the tool reads (promptContext).
+  allValidationEntries: { target: agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none, with: [promptEntry] }
+  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  commandEntries: { source: agent.tool-command, relation: tool }
+behaviors:
+  cliSlots:
+    kind: operation
+    description: >-
+      The slots of the CLI contract of the tool: whether the file has a slot (resolved), the slots it declares with a
+      direction, whether it has the effects of the command of the tool and the slots they name, and the direction of
+      each artifact_bindings entry (read when the file has no slot). The links are empty for a tool without cli_contract.
+    source: |
+      @behavior static cliSlots(self: Self, cliContract: CliContractSlots | null): { tool: string; resolved: boolean; declared: string[]; commandFound: boolean; referenced: string[]; links: { slot: string; artifact: string; direction: string }[] } {
+        const named: boolean = (self.cli_contract ?? "") !== "";
+        const slots = cliContract?.artifact_slots ?? {};
+        const declared: string[] = Object.keys(slots).filter((s) => ["read", "write", "readwrite"].includes(slots[s].direction ?? ""));
+        const resolved: boolean = named && declared.length > 0;
+        const command: string = self.command ?? "";
+        const sets = cliContract?.command_sets ?? {};
+        const holding: string[] = Object.keys(sets).filter((s) => Object.keys(sets[s].commands ?? {}).includes(command) && (sets[s].commands ?? {})[command].effects !== null);
+        const last: string = holding.reduce((acc: string, s) => s, "");
+        const effects = holding.length > 0 ? (sets[last].commands ?? {})[command].effects : null;
+        const found: { found: boolean; reads: string[]; writes: string[] } = {
+          found: holding.length > 0,
+          reads: (effects?.reads ?? ([] as WireValue[])).map((v) => ({ ok: Wire.typeOf(v) === "string", name: Wire.asString(v) ?? "" })).filter((e) => e.ok).map((e) => e.name),
+          writes: (effects?.writes ?? ([] as WireValue[])).map((v) => ({ ok: Wire.typeOf(v) === "string", name: Wire.asString(v) ?? "" })).filter((e) => e.ok).map((e) => e.name),
+        };
+        const commandFound: boolean = resolved && found.found;
+        const bindings: Record<string, string> = self.artifact_bindings ?? {};
+        const links: { slot: string; artifact: string; direction: string }[] = (named ? Object.keys(bindings) : ([] as string[])).reduce((acc: { slot: string; artifact: string; direction: string }[], slot) => [...acc, {
+          slot: slot,
+          artifact: bindings[slot],
+          direction: !resolved
+            ? "read"
+            : commandFound && found.writes.includes(slot)
+              ? "write"
+              : commandFound && found.reads.includes(slot)
+                ? "read"
+                : declared.includes(slot) && (slots[slot].direction === "write" || slots[slot].direction === "readwrite")
+                  ? "write"
+                  : "read",
+        }], [] as { slot: string; artifact: string; direction: string }[]);
+        return {
+          tool: self["x-ssot-id"] ?? "",
+          resolved: resolved,
+          declared: resolved ? declared : ([] as string[]),
+          commandFound: commandFound,
+          referenced: commandFound ? [...found.reads, ...found.writes] : ([] as string[]),
+          links: links,
+        };
+      }
+  commandCategories:
+    kind: operation
+    description: The categories of the commands of the tool, each once in the order of the commands (the tool of a step of a workflow in the tables of its phases).
+    source: |
+      @behavior static commandCategories(self: Self, commandEntries: Command[]): string[] {
+        const categories: string[] = commandEntries.map((c) => c.category).reduce<string[]>((acc, c) => (acc.includes(c) ? acc : [...acc, c]), [] as string[]);
+        return categories;
+      }
+  toolEffects:
+    kind: operation
+    description: The effects of the tool (sorted, each once) - its side_effects, the direction of each slot of its CLI contract, its input and output artifacts and the reads and writes of its commands.
+    source: |
+      @behavior static toolEffects(self: Self, withSlots: Tool$cliSlots | null, commandEntries: Command[]): string[] {
+        const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
+        const all: string[] = [
+          ...(self.side_effects ?? []).filter((e) => e.length > 0),
+          ...(view.resolved ? view.links : ([] as { slot: string; artifact: string; direction: string }[])).map((l) => l.direction + ":" + l.artifact),
+          ...(self.input_artifacts ?? []).map((a) => "read:" + a),
+          ...(self.output_artifacts ?? []).map((a) => "write:" + a),
+          ...commandEntries.reduce(
+            (acc: string[], c) => [...acc, ...(c.reads ?? []).map((a) => "read:" + a), ...(c.writes ?? []).map((a) => "write:" + a)],
+            [] as string[],
+          ),
+        ];
+        return all.reduce((acc: string[], e) => (acc.includes(e) ? acc : [...acc, e]), [] as string[]).toSorted();
+      }
+  commandSlotsAreBound:
+    kind: invariant
+    severity: warning
+    code: binding-completeness
+    description: Every slot that the effects of the command of the tool name in its CLI contract has an artifact_bindings entry.
+    source: |
+      @behavior static commandSlotsAreBound(self: Self, withSlots: Tool$cliSlots | null): VerdictWithItems {
+        const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
+        const bound: string[] = Object.keys(self.artifact_bindings ?? {});
+        const command: string = self.command ?? "";
+        const items: VerdictItem[] = view.referenced
+          .filter((slot) => !bound.includes(slot))
+          .map((slot) => ({ path: "/artifact_bindings", reason: "Command \"" + command + "\" references slot \"" + slot + "\" but tool has no artifact_bindings entry for it" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  writeSlotsAreWritableByInvokers:
+    kind: invariant
+    severity: warning
+    code: binding-direction-match
+    description: Every agent that invokes the tool can write the artifact that a write slot of its CLI contract binds.
+    source: |
+      @behavior static writeSlotsAreWritableByInvokers(self: Self, withSlots: Tool$cliSlots | null, allAgents: Agent[]): VerdictWithItems {
+        const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
+        const writers: { agent: string; artifacts: string[] }[] = allAgents.map((a) => ({ agent: a["x-ssot-id"] ?? "", artifacts: [...(a.can_write_artifacts ?? []), ...(a.own_artifacts ?? [])] }));
+        const invokers: string[] = self.invokable_by ?? [];
+        const items: VerdictItem[] = (view.resolved ? view.links : ([] as { slot: string; artifact: string; direction: string }[]))
+          .filter((l) => l.direction === "write")
+          .reduce(
+            (acc: VerdictItem[], l) => [
+              ...acc,
+              ...invokers
+                .filter((agent) => !writers.some((w) => w.agent === agent && w.artifacts.includes(l.artifact)))
+                .map((agent) => ({
+                  path: "/artifact_bindings/" + [...l.slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+                  reason: "Agent \"" + agent + "\" invokes tool \"" + view.tool + "\" which writes to artifact \"" + l.artifact + "\" via slot \"" + l.slot + "\", but agent lacks can_write_artifacts or own_artifacts for it",
+                })),
+            ],
+            [] as VerdictItem[],
+          );
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  boundSlotsAreDeclared:
+    kind: invariant
+    severity: warning
+    code: slot-declaration-exists
+    description: Every artifact_bindings key of the tool is a slot that its CLI contract declares.
+    source: |
+      @behavior static boundSlotsAreDeclared(self: Self, withSlots: Tool$cliSlots | null): VerdictWithItems {
+        const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
+        const items: VerdictItem[] = (view.resolved ? Object.keys(self.artifact_bindings ?? {}) : ([] as string[]))
+          .filter((slot) => !view.declared.includes(slot))
+          .map((slot) => ({
+            path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+            reason: "artifact_bindings key \"" + slot + "\" is not declared in cli-contract artifactSlots",
+          }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  componentSlotsAreBound:
+    kind: invariant
+    severity: warning
+    code: component-contract-binding
+    description: Every slot of the component contract (of the operation that the command of the tool names, else of the file) has an artifact_bindings entry.
+    source: |
+      @behavior static componentSlotsAreBound(self: Self, componentSlots: ComponentContractSlots | null): VerdictWithItems {
+        const command: string = self.command ?? "";
+        const ofCommand: string[] = command === "" ? ([] as string[]) : Object.keys((componentSlots?.operations ?? {})[command]?.artifact_slots ?? {});
+        const slots: string[] = ofCommand.length > 0 ? ofCommand : Object.keys(componentSlots?.artifact_slots ?? {});
+        const bound: string[] = Object.keys(self.artifact_bindings ?? {});
+        const items: VerdictItem[] = slots
+          .filter((slot) => !bound.includes(slot))
+          .map((slot) => ({ path: "/artifact_bindings", reason: "Component contract references slot \"" + slot + "\" but tool has no artifact_bindings entry for it" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  controlArtifactsHavePathPatterns:
+    kind: invariant
+    severity: info
+    code: config-path-consistency
+    description: Every artifact of authority control that a slot of the tool binds lists path_patterns.
+    source: |
+      @behavior static controlArtifactsHavePathPatterns(self: Self, allArtifacts: Artifact[]): VerdictWithItems {
+        const bindings: Record<string, string> = self.artifact_bindings ?? {};
+        const items: VerdictItem[] = Object.keys(bindings)
+          .filter((slot) => allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === bindings[slot] && a.authority === "control" && (a.path_patterns ?? []).length === 0))
+          .map((slot) => ({
+            path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+            reason: "Config artifact \"" + bindings[slot] + "\" has no path_patterns; consider adding them for path-based lookup",
+          }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  invokersCanExecute:
+    kind: invariant
+    severity: warning
+    code: tool-execution
+    description: Every agent that the tool lists in invokable_by lists the tool in can_execute_tools.
+    source: |
+      @behavior static invokersCanExecute(self: Self, invokableBy: Agent[]): VerdictWithItems {
+        const id: string = self["x-ssot-id"] ?? "";
+        const walked: { next: Int; items: VerdictItem[] } = invokableBy.reduce(
+          (acc: { next: Int; items: VerdictItem[] }, agent) => ({
+            next: acc.next + 1,
+            items: !(agent.can_execute_tools ?? []).includes(id)
+              ? [...acc.items, { path: `/invokable_by/${acc.next as Int}`, reason: "Tool \"" + id + "\" has invokable_by \"" + (agent["x-ssot-id"] ?? "") + "\" but agent's can_execute_tools does not include \"" + id + "\"" }]
+              : acc.items,
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        );
+        return walked.items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: walked.items };
+      }
+  oneContractReference:
+    kind: invariant
+    code: tool-contract-mutual-exclusion
+    description: A tool names a CLI contract or a component contract, not both.
+    source: |
+      @behavior static oneContractReference(self: Self): Verdict {
+        return (self.cli_contract ?? "").length > 0 && (self.component_contract ?? "").length > 0
+          ? { valid: false, reason: "Tool cannot specify both \"cli_contract\" and \"component_contract\". Use one contract reference." }
+          : { valid: true, reason: "" };
+      }
+  promptContext:
+    kind: operation
+    description: The context of the templates rendered for the tool - the tool (with its ID); the agents that may invoke it and the artifacts it reads and writes (in its order, each once); its guardrails; the validations it executes (in the code point order of their IDs); and the document. A map of IDs holds the values of the document.
+    output:
+      /tool: { instance: agent.tool, add: { id: "{id}" } }
+      /invokableAgents: { entries: true }
+      /invokableAgents/*/value: { instance: agent.agent }
+      /inputArtifactDetails: { entries: true }
+      /inputArtifactDetails/*/value: { instance: agent.artifact }
+      /outputArtifactDetails: { entries: true }
+      /outputArtifactDetails/*/value: { instance: agent.artifact }
+      /dsl: { document: true }
+    source: |
+      @behavior static promptContext(self: Self, allAgents: Agent[], allArtifacts: Artifact[], allValidationEntries: Validation$promptEntry[], allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[]): { tool: string; invokableAgents: { key: string; value: string }[]; inputArtifactDetails: { key: string; value: string }[]; outputArtifactDetails: { key: string; value: string }[]; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[]; dsl: string } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const agents: string[] = allAgents.map((a) => a["x-ssot-id"] ?? "");
+        const artifacts: string[] = allArtifacts.map((a) => a["x-ssot-id"] ?? "");
+        const invokers: string[] = (self.invokable_by ?? []).filter((a) => agents.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const inputs: string[] = (self.input_artifacts ?? []).filter((a) => artifacts.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const outputs: string[] = (self.output_artifacts ?? []).filter((a) => artifacts.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
+        const executed: Validation$promptEntry[] = allValidationEntries.filter((v) => v.executor_type === "tool" && v.executor === id);
+        const order: string[] = executed.map((v) => v.promptEntry.validation_id).toSorted();
+        return {
+          tool: id,
+          invokableAgents: invokers.map((a) => ({ key: a, value: a })),
+          inputArtifactDetails: inputs.map((a) => ({ key: a, value: a })),
+          outputArtifactDetails: outputs.map((a) => ({ key: a, value: a })),
+          relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
+          relatedValidations: order.map((vid) => executed.filter((v) => v.promptEntry.validation_id === vid).map((v) => v.promptEntry)).flat(),
+          dsl: "",
+        };
+      }
+  relatedGuardrails:
+    kind: operation
+    description: The guardrails of the tool as the entries of its context.
+    sourceRef: ./prompt-context.ts#PromptContext.relatedGuardrails
+  nodeType:
+    kind: operation
+    description: The node type that the scope of an extension names.
+    source: |
+      @behavior static nodeType(self: Self): string { return "tool"; }
+  requiredExtensionsPresent:
+    kind: invariant
+    code: extension-required-missing
+    description: Every required extension that applies to the node type is a member of the element.
+    sourceRef: ./extension-host.ts#ExtensionHost.requiredExtensionsPresent
+x-diagnostics:
+  behaviors:
+    oneContractReference: [{ stage: schema, path: as-is }]
+    requiredExtensionsPresent: [{ stage: schema, path: "parent:1" }]
+    controlArtifactsHavePathPatterns: [{ stage: lint, path: as-is }]
+    invokersCanExecute: [{ stage: lint, path: array }]
+    componentSlotsAreBound: [{ stage: lint, path: as-is }]
+    commandSlotsAreBound: [{ stage: lint, path: as-is }]
+    writeSlotsAreWritableByInvokers: [{ stage: lint, path: as-is }]
+    boundSlotsAreDeclared: [{ stage: lint, path: as-is }]
+  relations:
+    extends: [{ commands: [validate, lint], path: as-is }]
+    invokableBy: [{ commands: [validate, lint], path: array }]
+    artifactBindings: [{ commands: [validate, lint], path: "parent:1" }]
+    guardrails: [{ commands: [validate, lint], path: array }, { stage: lint, code: entity-guardrail-undefined, path: array }]

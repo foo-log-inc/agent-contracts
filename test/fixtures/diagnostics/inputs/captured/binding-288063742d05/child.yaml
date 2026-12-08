@@ -1,0 +1,7 @@
+extends: ./base-pkg
+software: cursor
+version: 1
+guardrail_impl:
+  child-gr:
+    checks:
+      - message: from child

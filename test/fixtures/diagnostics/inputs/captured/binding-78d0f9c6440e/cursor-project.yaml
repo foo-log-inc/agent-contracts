@@ -1,0 +1,7 @@
+extends: ./base/cursor.yaml
+software: cursor
+version: 1
+guardrail_impl:
+  project-guard:
+    checks:
+      - message: project check

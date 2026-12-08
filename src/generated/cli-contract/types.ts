@@ -132,7 +132,7 @@ export interface GenerateOptions {
   config?: string;
   team?: string;
   check?: boolean;
-  binding?: string;
+  binding?: string[];
   output?: string;
   format?: "yaml" | "json";
   dryRun?: boolean;

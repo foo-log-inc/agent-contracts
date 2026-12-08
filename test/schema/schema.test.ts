@@ -5,18 +5,13 @@ import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import {
   AgentSchema,
-  AppendOperatorSchema,
   ArtifactSchema,
-  DslSchema,
+  ContextTypeSchema,
   EscalationCriterionSchema,
   ExecutionStepSchema,
   HandoffTypeSchema,
-  InsertAfterOperatorSchema,
   PolicySchema,
   PrerequisiteSchema,
-  PrependOperatorSchema,
-  RemoveOperatorSchema,
-  ReplaceOperatorSchema,
   RuleSchema,
   SystemSchema,
   TaskSchema,
@@ -26,10 +21,12 @@ import {
   ValidationSchema,
   WorkflowSchema,
   WorkflowStepSchema,
-  resolveAllOf,
-  ContextTypeSchema,
-  ITERABLE_CONTEXT_TYPES,
-} from "../../src/schema/index.js";
+} from "../support/contract-schemas.js";
+import { flattenAllOf } from "ssot-contracts";
+import { resolveAllOf } from "../../src/index.js";
+import { ITERABLE_CONTEXT_TYPES } from "../../src/context-types.js";
+import { dslOf } from "../support/dsl.js";
+import { schemaErrorsOf } from "../support/contracts.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -112,90 +109,85 @@ const minimalValidPolicy = {
 };
 
 describe("schema normal cases", () => {
-  it("parses SystemSchema", () => {
-    expect(() => SystemSchema.parse(minimalValidSystem)).not.toThrow();
+  it("parses SystemSchema", async () => {
+    await expect(SystemSchema.parse(minimalValidSystem)).resolves.toBeDefined();
   });
 
-  it("parses system.states array", () => {
-    const s = SystemSchema.parse({
+  it("parses system.states array", async () => {
+    const s = await SystemSchema.parse({
       ...minimalValidSystem,
       states: ["idle", "work", "maintenance"],
     });
     expect(s.states).toEqual(["idle", "work", "maintenance"]);
   });
 
-  it("defaults system.states to [] when omitted", () => {
-    const s = SystemSchema.parse(minimalValidSystem);
+  it("defaults system.states to [] when omitted", async () => {
+    const s = await SystemSchema.parse(minimalValidSystem);
     expect(s.states).toEqual([]);
   });
 
-  it("parses AgentSchema", () => {
-    const a = AgentSchema.parse(minimalValidAgent);
+  it("parses AgentSchema", async () => {
+    const a = await AgentSchema.parse(minimalValidAgent);
     expect(a.can_read_artifacts).toEqual([]);
   });
 
-  it("parses TaskSchema", () => {
-    expect(() => TaskSchema.parse(minimalValidTask)).not.toThrow();
+  it("parses TaskSchema", async () => {
+    await expect(TaskSchema.parse(minimalValidTask)).resolves.toBeDefined();
   });
 
-  it("defaults TaskSchema validations to []", () => {
-    const t = TaskSchema.parse(minimalValidTask);
+  it("defaults TaskSchema validations to []", async () => {
+    const t = await TaskSchema.parse(minimalValidTask);
     expect(t.validations).toEqual([]);
   });
 
-  it("parses TaskSchema with validations", () => {
-    const t = TaskSchema.parse({ ...minimalValidTask, validations: ["v1", "v2"] });
+  it("parses TaskSchema with validations", async () => {
+    const t = await TaskSchema.parse({ ...minimalValidTask, validations: ["v1", "v2"] });
     expect(t.validations).toEqual(["v1", "v2"]);
   });
 
-  it("parses TaskSchema with model_class", () => {
+  it("parses TaskSchema with model_class", async () => {
     for (const mc of ["fast", "standard", "thinking"] as const) {
-      const t = TaskSchema.parse({ ...minimalValidTask, model_class: mc });
+      const t = await TaskSchema.parse({ ...minimalValidTask, model_class: mc });
       expect(t.model_class).toBe(mc);
     }
   });
 
-  it("allows TaskSchema without model_class", () => {
-    const t = TaskSchema.parse(minimalValidTask);
+  it("allows TaskSchema without model_class", async () => {
+    const t = await TaskSchema.parse(minimalValidTask);
     expect(t.model_class).toBeUndefined();
   });
 
-  it("rejects invalid model_class value", () => {
-    expect(() =>
-      TaskSchema.parse({ ...minimalValidTask, model_class: "ultra" }),
-    ).toThrow();
+  it("rejects invalid model_class value", async () => {
+    await expect(TaskSchema.parse({ ...minimalValidTask, model_class: "ultra" })).rejects.toThrow();
   });
 
-  it("parses ArtifactSchema", () => {
-    const a = ArtifactSchema.parse(minimalValidArtifact);
+  it("parses ArtifactSchema", async () => {
+    const a = await ArtifactSchema.parse(minimalValidArtifact);
     expect(a.required_validations).toEqual([]);
   });
 
-  it("parses ToolSchema", () => {
-    const t = ToolSchema.parse(minimalValidTool);
+  it("parses ToolSchema", async () => {
+    const t = await ToolSchema.parse(minimalValidTool);
     expect(t.input_artifacts).toEqual([]);
   });
 
-  it("parses ValidationSchema for each kind enum", () => {
+  it("parses ValidationSchema for each kind enum", async () => {
     const kinds = ["schema", "mechanical", "semantic", "approval", "provenance", "traceability", "fidelity"] as const;
     for (const kind of kinds) {
-      expect(() =>
-        ValidationSchema.parse({ ...minimalValidValidation, kind }),
-      ).not.toThrow();
+      await expect(ValidationSchema.parse({ ...minimalValidValidation, kind })).resolves.toBeDefined();
     }
   });
 
-  it("parses HandoffTypeSchema", () => {
-    expect(() => HandoffTypeSchema.parse(minimalValidHandoffType)).not.toThrow();
+  it("parses HandoffTypeSchema", async () => {
+    await expect(HandoffTypeSchema.parse(minimalValidHandoffType)).resolves.toBeDefined();
   });
 
-  it("parses WorkflowSchema with handoff, validation, and decision steps", () => {
-    expect(() => WorkflowSchema.parse(minimalValidWorkflow)).not.toThrow();
+  it("parses WorkflowSchema with handoff, validation, and decision steps", async () => {
+    await expect(WorkflowSchema.parse(minimalValidWorkflow)).resolves.toBeDefined();
   });
 
-  it("parses WorkflowStepSchema evaluate step (Closed Agent Looping)", () => {
-    expect(() =>
-      WorkflowStepSchema.parse({
+  it("parses WorkflowStepSchema evaluate step (Closed Agent Looping)", async () => {
+    await expect(WorkflowStepSchema.parse({
         type: "evaluate",
         task: "implementation-quality-check",
         from_agent: "architect",
@@ -204,104 +196,87 @@ describe("schema normal cases", () => {
         max_iterations: 3,
         inject_as: "gap_feedback",
         on_exhausted: "fail_partial",
-      }),
-    ).not.toThrow();
+      })).resolves.toBeDefined();
   });
 
-  it("accepts a minimal evaluate step (only required fields)", () => {
-    expect(() =>
-      WorkflowStepSchema.parse({
+  it("accepts a minimal evaluate step (only required fields)", async () => {
+    await expect(WorkflowStepSchema.parse({
         type: "evaluate",
         task: "gap-analysis",
         from_agent: "architect",
         loop_to: "plan",
         max_iterations: 1,
-      }),
-    ).not.toThrow();
+      })).resolves.toBeDefined();
   });
 
-  it("rejects an evaluate step with max_iterations out of range (1-10)", () => {
-    expect(() =>
-      WorkflowStepSchema.parse({
+  it("rejects an evaluate step with max_iterations out of range (1-10)", async () => {
+    await expect(WorkflowStepSchema.parse({
         type: "evaluate",
         task: "gap-analysis",
         from_agent: "architect",
         loop_to: "plan",
         max_iterations: 0,
-      }),
-    ).toThrow();
-    expect(() =>
-      WorkflowStepSchema.parse({
+      })).rejects.toThrow();
+    await expect(WorkflowStepSchema.parse({
         type: "evaluate",
         task: "gap-analysis",
         from_agent: "architect",
         loop_to: "plan",
         max_iterations: 11,
-      }),
-    ).toThrow();
+      })).rejects.toThrow();
   });
 
-  it("rejects an evaluate step with invalid on_exhausted", () => {
-    expect(() =>
-      WorkflowStepSchema.parse({
+  it("rejects an evaluate step with invalid on_exhausted", async () => {
+    await expect(WorkflowStepSchema.parse({
         type: "evaluate",
         task: "gap-analysis",
         from_agent: "architect",
         loop_to: "plan",
         max_iterations: 2,
         on_exhausted: "retry-forever",
-      }),
-    ).toThrow();
+      })).rejects.toThrow();
   });
 
-  it("parses PolicySchema", () => {
-    expect(() => PolicySchema.parse(minimalValidPolicy)).not.toThrow();
+  it("parses PolicySchema", async () => {
+    await expect(PolicySchema.parse(minimalValidPolicy)).resolves.toBeDefined();
   });
 });
 
 describe("boundary values", () => {
-  it("accepts empty strings on required string fields where applicable", () => {
-    expect(() =>
-      SystemSchema.parse({
+  it("accepts empty strings on required string fields where applicable", async () => {
+    await expect(SystemSchema.parse({
         id: "",
         name: "",
         default_workflow_order: [],
-      }),
-    ).not.toThrow();
-    const agent = AgentSchema.parse({
+      })).resolves.toBeDefined();
+    const agent = await AgentSchema.parse({
       role_name: "",
       purpose: "",
     });
     expect(agent.role_name).toBe("");
   });
 
-  it("accepts empty arrays on list fields (task, artifact, tool)", () => {
-    expect(() =>
-      TaskSchema.parse({
+  it("accepts empty arrays on list fields (task, artifact, tool)", async () => {
+    await expect(TaskSchema.parse({
         ...minimalValidTask,
         allowed_from_agents: [],
         input_artifacts: [],
-      }),
-    ).not.toThrow();
-    expect(() =>
-      ArtifactSchema.parse({
+      })).resolves.toBeDefined();
+    await expect(ArtifactSchema.parse({
         ...minimalValidArtifact,
         producers: [],
         editors: [],
         consumers: [],
         states: [],
-      }),
-    ).not.toThrow();
-    expect(() =>
-      ToolSchema.parse({
+      })).resolves.toBeDefined();
+    await expect(ToolSchema.parse({
         ...minimalValidTool,
         invokable_by: [],
-      }),
-    ).not.toThrow();
+      })).resolves.toBeDefined();
   });
 
-  it("accepts explicit empty permission arrays on AgentSchema", () => {
-    const a = AgentSchema.parse({
+  it("accepts explicit empty permission arrays on AgentSchema", async () => {
+    const a = await AgentSchema.parse({
       ...minimalValidAgent,
       can_read_artifacts: [],
       can_write_artifacts: [],
@@ -314,8 +289,8 @@ describe("boundary values", () => {
     expect(a.can_write_artifacts).toEqual([]);
   });
 
-  it("parses AgentSchema with optional dispatch_only, mode, and prerequisites", () => {
-    const a = AgentSchema.parse({
+  it("parses AgentSchema with optional dispatch_only, mode, and prerequisites", async () => {
+    const a = await AgentSchema.parse({
       ...minimalValidAgent,
       dispatch_only: true,
       mode: "read-write",
@@ -329,8 +304,8 @@ describe("boundary values", () => {
     expect(a.prerequisites).toHaveLength(2);
   });
 
-  it("omits optional agent fields when absent", () => {
-    const a = AgentSchema.parse(minimalValidAgent);
+  it("omits optional agent fields when absent", async () => {
+    const a = await AgentSchema.parse(minimalValidAgent);
     expect(a.dispatch_only).toBeUndefined();
     expect(a.mode).toBeUndefined();
     expect(a.prerequisites).toBeUndefined();
@@ -338,8 +313,8 @@ describe("boundary values", () => {
 });
 
 describe("memory capability", () => {
-  it("parses agent with memory block", () => {
-    const result = AgentSchema.safeParse({
+  it("parses agent with memory block", async () => {
+    const result = await AgentSchema.safeParse({
       role_name: "test",
       purpose: "test",
       memory: {
@@ -358,8 +333,8 @@ describe("memory capability", () => {
     }
   });
 
-  it("allows agent without memory block", () => {
-    const result = AgentSchema.safeParse({
+  it("allows agent without memory block", async () => {
+    const result = await AgentSchema.safeParse({
       role_name: "test",
       purpose: "test",
     });
@@ -369,8 +344,8 @@ describe("memory capability", () => {
     }
   });
 
-  it("allows partial memory block", () => {
-    const result = AgentSchema.safeParse({
+  it("allows partial memory block", async () => {
+    const result = await AgentSchema.safeParse({
       role_name: "test",
       purpose: "test",
       memory: { resumable: true },
@@ -380,8 +355,8 @@ describe("memory capability", () => {
 });
 
 describe("schema default values", () => {
-  it("defaults all AgentSchema permission arrays to [] when omitted", () => {
-    const a = AgentSchema.parse(minimalValidAgent);
+  it("defaults all AgentSchema permission arrays to [] when omitted", async () => {
+    const a = await AgentSchema.parse(minimalValidAgent);
     expect(a.can_read_artifacts).toEqual([]);
     expect(a.can_write_artifacts).toEqual([]);
     expect(a.can_execute_tools).toEqual([]);
@@ -390,15 +365,15 @@ describe("schema default values", () => {
     expect(a.can_return_handoffs).toEqual([]);
   });
 
-  it("defaults ToolSchema input_artifacts, output_artifacts, and side_effects to []", () => {
-    const t = ToolSchema.parse(minimalValidTool);
+  it("defaults ToolSchema input_artifacts, output_artifacts, and side_effects to []", async () => {
+    const t = await ToolSchema.parse(minimalValidTool);
     expect(t.input_artifacts).toEqual([]);
     expect(t.output_artifacts).toEqual([]);
     expect(t.side_effects).toEqual([]);
   });
 
-  it("accepts extends and command fields on ToolSchema", () => {
-    const t = ToolSchema.parse({
+  it("accepts extends and command fields on ToolSchema", async () => {
+    const t = await ToolSchema.parse({
       extends: "speckeeper-base",
       command: "lint",
     });
@@ -406,16 +381,16 @@ describe("schema default values", () => {
     expect(t.command).toBe("lint");
   });
 
-  it("accepts ToolSchema without kind", () => {
-    const t = ToolSchema.parse({
+  it("accepts ToolSchema without kind", async () => {
+    const t = await ToolSchema.parse({
       extends: "speckeeper-base",
       command: "lint",
     });
     expect(t.kind).toBeUndefined();
   });
 
-  it("accepts component_contract on ToolSchema", () => {
-    const t = ToolSchema.parse({
+  it("accepts component_contract on ToolSchema", async () => {
+    const t = await ToolSchema.parse({
       ...minimalValidTool,
       component_contract: "components/review.yaml",
       command: "review",
@@ -423,36 +398,36 @@ describe("schema default values", () => {
     expect(t.component_contract).toBe("components/review.yaml");
   });
 
-  it("accepts effects on AgentSchema and TaskSchema", () => {
-    const a = AgentSchema.parse({
+  it("accepts effects on AgentSchema and TaskSchema", async () => {
+    const a = await AgentSchema.parse({
       ...minimalValidAgent,
       effects: ["read:spec"],
     });
     expect(a.effects).toEqual(["read:spec"]);
 
-    const t = TaskSchema.parse({
+    const t = await TaskSchema.parse({
       ...minimalValidTask,
       effects: ["write:output"],
     });
     expect(t.effects).toEqual(["write:output"]);
   });
 
-  it("accepts derived_from on ArtifactSchema", () => {
-    const single = ArtifactSchema.parse({
+  it("accepts derived_from on ArtifactSchema", async () => {
+    const single = await ArtifactSchema.parse({
       ...minimalValidArtifact,
       derived_from: "source-art",
     });
     expect(single.derived_from).toBe("source-art");
 
-    const multi = ArtifactSchema.parse({
+    const multi = await ArtifactSchema.parse({
       ...minimalValidArtifact,
       derived_from: ["source-a", "source-b"],
     });
     expect(multi.derived_from).toEqual(["source-a", "source-b"]);
   });
 
-  it("defaults WorkflowSchema entry_conditions to [] when omitted", () => {
-    const w = WorkflowSchema.parse({
+  it("defaults WorkflowSchema entry_conditions to [] when omitted", async () => {
+    const w = await WorkflowSchema.parse({
       steps: [
         { type: "handoff" as const, handoff_kind: "task-delegation" },
       ],
@@ -460,8 +435,8 @@ describe("schema default values", () => {
     expect(w.entry_conditions).toEqual([]);
   });
 
-  it("defaults DslSchema collection fields when omitted", () => {
-    const d = DslSchema.parse({
+  it("defaults the collection fields of a DSL when omitted", async () => {
+    const d = dslOf({
       version: 1,
       system: minimalValidSystem,
     });
@@ -479,9 +454,9 @@ describe("schema default values", () => {
 });
 
 describe("WorkflowStepSchema discriminated union", () => {
-  it("parses gate step with model_class", () => {
+  it("parses gate step with model_class", async () => {
     for (const mc of ["fast", "standard", "thinking"] as const) {
-      const s = WorkflowStepSchema.parse({ type: "gate", gate_kind: "audit-result", model_class: mc });
+      const s = await WorkflowStepSchema.parse({ type: "gate", gate_kind: "audit-result", model_class: mc });
       expect(s.type).toBe("gate");
       if (s.type === "gate") {
         expect(s.model_class).toBe(mc);
@@ -489,21 +464,19 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("allows gate step without model_class", () => {
-    const s = WorkflowStepSchema.parse({ type: "gate", gate_kind: "audit-result" });
+  it("allows gate step without model_class", async () => {
+    const s = await WorkflowStepSchema.parse({ type: "gate", gate_kind: "audit-result" });
     if (s.type === "gate") {
       expect(s.model_class).toBeUndefined();
     }
   });
 
-  it("rejects invalid gate step model_class value", () => {
-    expect(() =>
-      WorkflowStepSchema.parse({ type: "gate", gate_kind: "audit-result", model_class: "ultra" }),
-    ).toThrow();
+  it("rejects invalid gate step model_class value", async () => {
+    await expect(WorkflowStepSchema.parse({ type: "gate", gate_kind: "audit-result", model_class: "ultra" })).rejects.toThrow();
   });
 
-  it("parses handoff step", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses handoff step", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "handoff",
       handoff_kind: "task-delegation",
     });
@@ -513,8 +486,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("parses validation step", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses validation step", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "validation",
       validation: "val-1",
     });
@@ -524,8 +497,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("parses decision step with on (deprecated)", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses decision step with on (deprecated)", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "decision",
       on: "field.path",
       branches: { A: ["s1"], B: [] },
@@ -537,8 +510,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("parses decision step with routing_key", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses decision step with routing_key", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "decision",
       routing_key: "field.path",
       branches: { A: ["s1"], B: [] },
@@ -550,8 +523,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("parses decision step with both on and routing_key", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses decision step with both on and routing_key", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "decision",
       on: "legacy.path",
       routing_key: "field.path",
@@ -564,8 +537,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("parses delegate step", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses delegate step", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "delegate",
       task: "implement-feature",
       from_agent: "architect",
@@ -577,8 +550,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("parses delegate step with retry and group", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses delegate step with retry and group", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "delegate",
       task: "implement-feature",
       from_agent: "architect",
@@ -592,8 +565,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("parses gate step", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses gate step", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "gate",
       gate_kind: "evidence-gate",
     });
@@ -603,8 +576,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("parses gate step with group", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses gate step with group", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "gate",
       gate_kind: "evidence-gate",
       group: "review-group",
@@ -615,17 +588,23 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("passes through unknown keys on handoff step (validated by schema-validator)", () => {
-    const r = WorkflowStepSchema.safeParse({
+  it("rejects an unknown key on a handoff step (the Schema is closed, `x-` keys are open)", async () => {
+    const r = await WorkflowStepSchema.safeParse({
       type: "handoff",
       handoff_kind: "k",
       extra: 1,
     });
-    expect(r.success).toBe(true);
+    expect(r.success).toBe(false);
+    const open = await WorkflowStepSchema.safeParse({
+      type: "handoff",
+      handoff_kind: "k",
+      "x-extra": 1,
+    });
+    expect(open.success).toBe(true);
   });
 
-  it("parses team_task step", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses team_task step", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "team_task",
       to_team: "backend",
       workflow: "implement",
@@ -639,8 +618,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("parses team_task step with description and group", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses team_task step with description and group", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "team_task",
       to_team: "backend",
       workflow: "implement",
@@ -656,8 +635,8 @@ describe("WorkflowStepSchema discriminated union", () => {
     }
   });
 
-  it("allows x- properties on team_task step", () => {
-    const s = WorkflowStepSchema.parse({
+  it("allows x- properties on team_task step", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "team_task",
       to_team: "backend",
       workflow: "implement",
@@ -670,22 +649,22 @@ describe("WorkflowStepSchema discriminated union", () => {
 });
 
 describe("schema error cases", () => {
-  it("rejects AgentSchema without role_name", () => {
-    const r = AgentSchema.safeParse({
+  it("rejects AgentSchema without role_name", async () => {
+    const r = await AgentSchema.safeParse({
       purpose: "p",
     });
     expect(r.success).toBe(false);
   });
 
-  it("rejects AgentSchema without purpose", () => {
-    const r = AgentSchema.safeParse({
+  it("rejects AgentSchema without purpose", async () => {
+    const r = await AgentSchema.safeParse({
       role_name: "r",
     });
     expect(r.success).toBe(false);
   });
 
-  it("rejects TaskSchema when required fields are missing", () => {
-    const r = TaskSchema.safeParse({
+  it("rejects TaskSchema when required fields are missing", async () => {
+    const r = await TaskSchema.safeParse({
       target_agent: "a",
       allowed_from_agents: [],
       workflow: "p",
@@ -696,57 +675,59 @@ describe("schema error cases", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects ValidationSchema with invalid kind", () => {
-    const r = ValidationSchema.safeParse({
+  it("rejects ValidationSchema with invalid kind", async () => {
+    const r = await ValidationSchema.safeParse({
       ...minimalValidValidation,
       kind: "unknown",
     });
     expect(r.success).toBe(false);
   });
 
-  it("rejects WorkflowSchema when step type is invalid", () => {
-    const r = WorkflowSchema.safeParse({
-      steps: [{ type: "not-a-step" }],
+  it("rejects a workflow whose step type is invalid (the step is an Instance of its own Contract)", async () => {
+    const errors = await schemaErrorsOf("dsl", {
+      version: 1,
+      system: minimalValidSystem,
+      workflow: { w: { steps: [{ type: "not-a-step" }] } },
     });
-    expect(r.success).toBe(false);
+    expect(errors.map((e) => e.path)).toEqual(["/workflow/w/steps/0/type"]);
   });
 });
 
 describe("x- prefix passthrough on passthrough schemas", () => {
-  it("allows x-identity on AgentSchema", () => {
-    const a = AgentSchema.parse({
+  it("allows x-identity on AgentSchema", async () => {
+    const a = await AgentSchema.parse({
       ...minimalValidAgent,
       "x-identity": "extra",
     });
     expect((a as Record<string, unknown>)["x-identity"]).toBe("extra");
   });
 
-  it("allows x-custom on TaskSchema", () => {
-    const t = TaskSchema.parse({
+  it("allows x-custom on TaskSchema", async () => {
+    const t = await TaskSchema.parse({
       ...minimalValidTask,
       "x-custom": { n: 1 },
     });
     expect((t as Record<string, unknown>)["x-custom"]).toEqual({ n: 1 });
   });
 
-  it("allows x- properties on ArtifactSchema", () => {
-    const x = ArtifactSchema.parse({
+  it("allows x- properties on ArtifactSchema", async () => {
+    const x = await ArtifactSchema.parse({
       ...minimalValidArtifact,
       "x-artifact-meta": true,
     });
     expect((x as Record<string, unknown>)["x-artifact-meta"]).toBe(true);
   });
 
-  it("allows x- properties on ToolSchema", () => {
-    const x = ToolSchema.parse({
+  it("allows x- properties on ToolSchema", async () => {
+    const x = await ToolSchema.parse({
       ...minimalValidTool,
       "x-rate-limit": "low",
     });
     expect((x as Record<string, unknown>)["x-rate-limit"]).toBe("low");
   });
 
-  it("allows x- properties on ValidationSchema", () => {
-    const x = ValidationSchema.parse({
+  it("allows x- properties on ValidationSchema", async () => {
+    const x = await ValidationSchema.parse({
       ...minimalValidValidation,
       "x-validation-meta": { depth: "full" },
     });
@@ -755,8 +736,8 @@ describe("x- prefix passthrough on passthrough schemas", () => {
     });
   });
 
-  it("allows x- properties on HandoffTypeSchema", () => {
-    const x = HandoffTypeSchema.parse({
+  it("allows x- properties on HandoffTypeSchema", async () => {
+    const x = await HandoffTypeSchema.parse({
       ...minimalValidHandoffType,
       "x-handoff-meta": { stable: true },
     });
@@ -765,8 +746,8 @@ describe("x- prefix passthrough on passthrough schemas", () => {
     });
   });
 
-  it("allows x- properties on WorkflowSchema", () => {
-    const x = WorkflowSchema.parse({
+  it("allows x- properties on WorkflowSchema", async () => {
+    const x = await WorkflowSchema.parse({
       ...minimalValidWorkflow,
       "x-workflow-meta": { fixture: true },
     });
@@ -775,8 +756,8 @@ describe("x- prefix passthrough on passthrough schemas", () => {
     });
   });
 
-  it("allows x- properties on PolicySchema", () => {
-    const x = PolicySchema.parse({
+  it("allows x- properties on PolicySchema", async () => {
+    const x = await PolicySchema.parse({
       ...minimalValidPolicy,
       "x-policy-meta": { severity: "high" },
     });
@@ -785,8 +766,8 @@ describe("x- prefix passthrough on passthrough schemas", () => {
     });
   });
 
-  it("allows x- properties on SystemSchema", () => {
-    const s = SystemSchema.parse({
+  it("allows x- properties on SystemSchema", async () => {
+    const s = await SystemSchema.parse({
       ...minimalValidSystem,
       "x-system-meta": { tier: "fixture" },
     });
@@ -797,8 +778,8 @@ describe("x- prefix passthrough on passthrough schemas", () => {
 });
 
 describe("nested schemas allow x- properties via passthrough", () => {
-  it("allows x- properties on WorkflowStepSchema (handoff)", () => {
-    const s = WorkflowStepSchema.parse({
+  it("allows x- properties on WorkflowStepSchema (handoff)", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "handoff",
       handoff_kind: "task-delegation",
       "x-description": "Delegate to sub-agent",
@@ -806,8 +787,8 @@ describe("nested schemas allow x- properties via passthrough", () => {
     expect((s as Record<string, unknown>)["x-description"]).toBe("Delegate to sub-agent");
   });
 
-  it("allows x- properties on WorkflowStepSchema (validation)", () => {
-    const s = WorkflowStepSchema.parse({
+  it("allows x- properties on WorkflowStepSchema (validation)", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "validation",
       validation: "val-1",
       "x-timeout": 30,
@@ -815,8 +796,8 @@ describe("nested schemas allow x- properties via passthrough", () => {
     expect((s as Record<string, unknown>)["x-timeout"]).toBe(30);
   });
 
-  it("allows x- properties on WorkflowStepSchema (decision)", () => {
-    const s = WorkflowStepSchema.parse({
+  it("allows x- properties on WorkflowStepSchema (decision)", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "decision",
       on: "field.path",
       branches: { A: ["s1"] },
@@ -825,8 +806,8 @@ describe("nested schemas allow x- properties via passthrough", () => {
     expect((s as Record<string, unknown>)["x-meta"]).toEqual({ info: true });
   });
 
-  it("allows x- properties on RuleSchema", () => {
-    const r = RuleSchema.parse({
+  it("allows x- properties on RuleSchema", async () => {
+    const r = await RuleSchema.parse({
       id: "R",
       description: "d",
       severity: "mandatory",
@@ -835,8 +816,8 @@ describe("nested schemas allow x- properties via passthrough", () => {
     expect((r as Record<string, unknown>)["x-rule-meta"]).toBe("extra");
   });
 
-  it("allows x- properties on ExecutionStepSchema", () => {
-    const s = ExecutionStepSchema.parse({
+  it("allows x- properties on ExecutionStepSchema", async () => {
+    const s = await ExecutionStepSchema.parse({
       id: "s",
       action: "act",
       "x-step-info": 42,
@@ -844,8 +825,8 @@ describe("nested schemas allow x- properties via passthrough", () => {
     expect((s as Record<string, unknown>)["x-step-info"]).toBe(42);
   });
 
-  it("allows x- properties on EscalationCriterionSchema", () => {
-    const e = EscalationCriterionSchema.parse({
+  it("allows x- properties on EscalationCriterionSchema", async () => {
+    const e = await EscalationCriterionSchema.parse({
       condition: "c",
       action: "stop_and_report",
       "x-escalation-meta": true,
@@ -853,8 +834,8 @@ describe("nested schemas allow x- properties via passthrough", () => {
     expect((e as Record<string, unknown>)["x-escalation-meta"]).toBe(true);
   });
 
-  it("allows x- properties on PrerequisiteSchema", () => {
-    const p = PrerequisiteSchema.parse({
+  it("allows x- properties on PrerequisiteSchema", async () => {
+    const p = await PrerequisiteSchema.parse({
       action: "read",
       target: "t",
       required: true,
@@ -864,92 +845,28 @@ describe("nested schemas allow x- properties via passthrough", () => {
   });
 });
 
-describe("merge operator schemas", () => {
-  it("parses AppendOperatorSchema", () => {
-    expect(AppendOperatorSchema.parse({ $append: { a: 1, b: 2 } })).toEqual({
-      $append: { a: 1, b: 2 },
-    });
-  });
-
-  it("parses AppendOperatorSchema with empty entries", () => {
-    expect(AppendOperatorSchema.parse({ $append: {} })).toEqual({
-      $append: {},
-    });
-  });
-
-  it("parses PrependOperatorSchema", () => {
-    expect(PrependOperatorSchema.parse({ $prepend: { a: "x" } })).toEqual({
-      $prepend: { a: "x" },
-    });
-  });
-
-  it("parses PrependOperatorSchema with empty entries", () => {
-    expect(PrependOperatorSchema.parse({ $prepend: {} })).toEqual({
-      $prepend: {},
-    });
-  });
-
-  it("parses InsertAfterOperatorSchema", () => {
-    expect(
-      InsertAfterOperatorSchema.parse({
-        $insert_after: { after: "x", entries: { y: 1 } },
-      }),
-    ).toEqual({ $insert_after: { after: "x", entries: { y: 1 } } });
-  });
-
-  it("parses InsertAfterOperatorSchema with empty entries", () => {
-    expect(
-      InsertAfterOperatorSchema.parse({
-        $insert_after: { after: "x", entries: {} },
-      }),
-    ).toEqual({ $insert_after: { after: "x", entries: {} } });
-  });
-
-  it("parses ReplaceOperatorSchema", () => {
-    expect(ReplaceOperatorSchema.parse({ $replace: null })).toEqual({
-      $replace: null,
-    });
-  });
-
-  it("parses RemoveOperatorSchema", () => {
-    expect(
-      RemoveOperatorSchema.parse({ $remove: ["a"] }),
-    ).toEqual({ $remove: ["a"] });
-  });
-
-  it("parses RemoveOperatorSchema with empty remove list", () => {
-    expect(RemoveOperatorSchema.parse({ $remove: [] })).toEqual({
-      $remove: [],
-    });
-  });
-});
-
-describe("DslSchema with fixture YAMLs", () => {
-  it("parses minimal fixture", () => {
+describe("the Contracts of a DSL with fixture YAMLs", () => {
+  it("accepts the minimal fixture", async () => {
     const data = loadYaml("minimal/agent-contracts.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(true);
-    if (r.success) {
-      expect(r.data.version).toBe(1);
-      expect(r.data.system.id).toBe("minimal-system");
-    }
+    expect(await schemaErrorsOf("dsl", data)).toEqual([]);
+    const d = dslOf(data);
+    expect(d.version).toBe(1);
+    expect(d.system.id).toBe("minimal-system");
   });
 
-  it("parses full fixture including x- properties", () => {
+  it("accepts the full fixture including x- properties", async () => {
     const data = loadYaml("full/agent-contracts.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(true);
-    if (r.success) {
-      const arch = r.data.agents["main-architect"];
-      expect(arch).toBeDefined();
-      expect(
-        (arch as Record<string, unknown> | undefined)?.["x-identity"],
-      ).toBeDefined();
-      expect(r.data.extends).toBe("@agent-contracts/base-team");
-    }
+    expect(await schemaErrorsOf("dsl", data)).toEqual([]);
+    const d = dslOf(data);
+    const arch = d.agents["main-architect"];
+    expect(arch).toBeDefined();
+    expect(
+      (arch as Record<string, unknown> | undefined)?.["x-identity"],
+    ).toBeDefined();
+    expect(d.extends).toBe("@agent-contracts/base-team");
   });
 
-  it("rejects invalid fixtures with parse errors", () => {
+  it("rejects invalid fixtures with violations of a Schema", async () => {
     const invalidDir = join(fixturesDir, "invalid");
     const skipFiles = new Set(["bad-yaml-syntax.yaml"]);
     const files = readdirSync(invalidDir).filter(
@@ -958,66 +875,49 @@ describe("DslSchema with fixture YAMLs", () => {
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
       const data = loadYaml(join("invalid", file));
-      const r = DslSchema.safeParse(data);
-      expect(r.success, `expected ${file} to fail validation`).toBe(false);
+      expect((await schemaErrorsOf("dsl", data)).length, `expected ${file} to fail validation`).toBeGreaterThan(0);
     }
   });
 
-  it("invalid-enum fixture fails on validation kind", () => {
+  it("invalid-enum fixture fails on validation kind", async () => {
     const data = loadYaml("invalid/invalid-enum.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(false);
-    if (!r.success) {
-      const paths = r.error.issues.map((i) => i.path.join("."));
-      expect(paths.some((p) => p.includes("kind"))).toBe(true);
-    }
+    const found = await schemaErrorsOf("dsl", data);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.some((v) => v.path.includes("kind"))).toBe(true);
   });
 
-  it("missing-required fixture fails on agent fields", () => {
+  it("missing-required fixture fails on agent fields", async () => {
     const data = loadYaml("invalid/missing-required.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(false);
-    if (!r.success) {
-      const paths = r.error.issues.map((i) => i.path.join("."));
-      expect(
-        paths.some(
-          (p) =>
-            p.includes("role_name") ||
-            p.includes("purpose") ||
-            p.includes("agents"),
-        ),
-      ).toBe(true);
-    }
+    const found = await schemaErrorsOf("dsl", data);
+    expect(found.length).toBeGreaterThan(0);
+    expect(
+      found.some(
+        (v) =>
+          v.path.includes("role_name") ||
+          v.path.includes("purpose") ||
+          v.path.includes("agents"),
+      ),
+    ).toBe(true);
   });
 
-  it("missing-version fixture fails", () => {
+  it("missing-version fixture fails", async () => {
     const data = loadYaml("invalid/missing-version.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(false);
-    if (!r.success) {
-      const paths = r.error.issues.map((i) => i.path.join("."));
-      expect(paths.some((p) => p === "version" || p.endsWith(".version"))).toBe(
-        true,
-      );
-    }
+    const found = await schemaErrorsOf("dsl", data);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.some((v) => v.path === "" || v.path === "/version")).toBe(true);
   });
 
-  it("bad-type fixture fails (version must be number literal 1)", () => {
+  it("bad-type fixture fails (version must be number literal 1)", async () => {
     const data = loadYaml("invalid/bad-type.yaml");
-    const r = DslSchema.safeParse(data);
-    expect(r.success).toBe(false);
-    if (!r.success) {
-      const paths = r.error.issues.map((i) => i.path.join("."));
-      expect(paths.some((p) => p === "version" || p.endsWith(".version"))).toBe(
-        true,
-      );
-    }
+    const found = await schemaErrorsOf("dsl", data);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.some((v) => v.path === "/version")).toBe(true);
   });
 });
 
 describe("new standard properties", () => {
-  it("parses ExecutionStepSchema with optional description", () => {
-    const s = ExecutionStepSchema.parse({
+  it("parses ExecutionStepSchema with optional description", async () => {
+    const s = await ExecutionStepSchema.parse({
       id: "step-1",
       action: "Do something",
       description: "Detailed explanation of step",
@@ -1025,13 +925,13 @@ describe("new standard properties", () => {
     expect(s.description).toBe("Detailed explanation of step");
   });
 
-  it("omits ExecutionStepSchema description when absent", () => {
-    const s = ExecutionStepSchema.parse({ id: "s", action: "a" });
+  it("omits ExecutionStepSchema description when absent", async () => {
+    const s = await ExecutionStepSchema.parse({ id: "s", action: "a" });
     expect(s.description).toBeUndefined();
   });
 
-  it("parses WorkflowStepSchema (handoff) with description", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses WorkflowStepSchema (handoff) with description", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "handoff",
       handoff_kind: "task-delegation",
       description: "Delegate to sub-agent",
@@ -1042,8 +942,8 @@ describe("new standard properties", () => {
     }
   });
 
-  it("parses WorkflowStepSchema (validation) with description", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses WorkflowStepSchema (validation) with description", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "validation",
       validation: "val-1",
       description: "Run lint checks",
@@ -1054,8 +954,8 @@ describe("new standard properties", () => {
     }
   });
 
-  it("parses WorkflowStepSchema (decision) with description", () => {
-    const s = WorkflowStepSchema.parse({
+  it("parses WorkflowStepSchema (decision) with description", async () => {
+    const s = await WorkflowStepSchema.parse({
       type: "decision",
       on: "status",
       branches: { pass: ["next"] },
@@ -1067,23 +967,23 @@ describe("new standard properties", () => {
     }
   });
 
-  it("parses WorkflowSchema with optional trigger", () => {
-    const w = WorkflowSchema.parse({
+  it("parses WorkflowSchema with optional trigger", async () => {
+    const w = await WorkflowSchema.parse({
       steps: [{ type: "handoff" as const, handoff_kind: "k" }],
       trigger: "on_task_complete",
     });
     expect(w.trigger).toBe("on_task_complete");
   });
 
-  it("omits WorkflowSchema trigger when absent", () => {
-    const w = WorkflowSchema.parse({
+  it("omits WorkflowSchema trigger when absent", async () => {
+    const w = await WorkflowSchema.parse({
       steps: [{ type: "handoff" as const, handoff_kind: "k" }],
     });
     expect(w.trigger).toBeUndefined();
   });
 
-  it("parses HandoffTypeSchema with optional example", () => {
-    const h = HandoffTypeSchema.parse({
+  it("parses HandoffTypeSchema with optional example", async () => {
+    const h = await HandoffTypeSchema.parse({
       version: 1,
       schema: { type: "object" },
       example: { summary: "Fix login bug", status: "complete" },
@@ -1091,15 +991,15 @@ describe("new standard properties", () => {
     expect(h.example).toEqual({ summary: "Fix login bug", status: "complete" });
   });
 
-  it("omits HandoffTypeSchema example when absent", () => {
-    const h = HandoffTypeSchema.parse(minimalValidHandoffType);
+  it("omits HandoffTypeSchema example when absent", async () => {
+    const h = await HandoffTypeSchema.parse(minimalValidHandoffType);
     expect(h.example).toBeUndefined();
   });
 });
 
 describe("TeamInterfaceSchema", () => {
-  it("parses a full team_interface", () => {
-    const ti = TeamInterfaceSchema.parse({
+  it("parses a full team_interface", async () => {
+    const ti = await TeamInterfaceSchema.parse({
       version: 1,
       description: "Backend team interface",
       accepts: {
@@ -1120,22 +1020,22 @@ describe("TeamInterfaceSchema", () => {
     expect(ti.exposes!.artifacts).toEqual(["api-contract"]);
   });
 
-  it("parses minimal team_interface (version only)", () => {
-    const ti = TeamInterfaceSchema.parse({ version: 1 });
+  it("parses minimal team_interface (version only)", async () => {
+    const ti = await TeamInterfaceSchema.parse({ version: 1 });
     expect(ti.version).toBe(1);
     expect(ti.accepts).toBeUndefined();
     expect(ti.exposes).toBeUndefined();
   });
 
-  it("allows x- properties", () => {
-    const ti = TeamInterfaceSchema.parse({ version: 1, "x-meta": true });
+  it("allows x- properties", async () => {
+    const ti = await TeamInterfaceSchema.parse({ version: 1, "x-meta": true });
     expect((ti as Record<string, unknown>)["x-meta"]).toBe(true);
   });
 });
 
 describe("TeamImportSchema", () => {
-  it("parses a full import entry", () => {
-    const imp = TeamImportSchema.parse({
+  it("parses a full import entry", async () => {
+    const imp = await TeamImportSchema.parse({
       interface: "./teams/backend/team-interface.yaml",
       version: ">=1",
     });
@@ -1143,15 +1043,15 @@ describe("TeamImportSchema", () => {
     expect(imp.version).toBe(">=1");
   });
 
-  it("parses import without version", () => {
-    const imp = TeamImportSchema.parse({
+  it("parses import without version", async () => {
+    const imp = await TeamImportSchema.parse({
       interface: "./backend-interface.yaml",
     });
     expect(imp.version).toBeUndefined();
   });
 
-  it("allows x- properties", () => {
-    const imp = TeamImportSchema.parse({
+  it("allows x- properties", async () => {
+    const imp = await TeamImportSchema.parse({
       interface: "./x.yaml",
       "x-source": "generated",
     });
@@ -1159,9 +1059,9 @@ describe("TeamImportSchema", () => {
   });
 });
 
-describe("DslSchema with team_interface and imports", () => {
-  it("parses DSL with team_interface", () => {
-    const d = DslSchema.parse({
+describe("a DSL with team_interface and imports", () => {
+  it("parses DSL with team_interface", async () => {
+    const d = dslOf({
       version: 1,
       system: minimalValidSystem,
       team_interface: {
@@ -1180,8 +1080,8 @@ describe("DslSchema with team_interface and imports", () => {
     expect(d.team_interface!.version).toBe(1);
   });
 
-  it("parses DSL with imports", () => {
-    const d = DslSchema.parse({
+  it("parses DSL with imports", async () => {
+    const d = dslOf({
       version: 1,
       system: minimalValidSystem,
       imports: {
@@ -1195,8 +1095,8 @@ describe("DslSchema with team_interface and imports", () => {
     expect(d.imports!.backend.interface).toBe("./backend-interface.yaml");
   });
 
-  it("omits team_interface and imports when absent", () => {
-    const d = DslSchema.parse({
+  it("omits team_interface and imports when absent", async () => {
+    const d = dslOf({
       version: 1,
       system: minimalValidSystem,
     });
@@ -1206,8 +1106,8 @@ describe("DslSchema with team_interface and imports", () => {
 });
 
 describe("multi-team schema error cases", () => {
-  it("rejects team_task step missing required to_team", () => {
-    const r = WorkflowStepSchema.safeParse({
+  it("rejects team_task step missing required to_team", async () => {
+    const r = await WorkflowStepSchema.safeParse({
       type: "team_task",
       workflow: "implement",
       handoff: "h1",
@@ -1216,8 +1116,8 @@ describe("multi-team schema error cases", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects team_task step missing required workflow", () => {
-    const r = WorkflowStepSchema.safeParse({
+  it("rejects team_task step missing required workflow", async () => {
+    const r = await WorkflowStepSchema.safeParse({
       type: "team_task",
       to_team: "backend",
       handoff: "h1",
@@ -1226,8 +1126,8 @@ describe("multi-team schema error cases", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects team_task step missing required handoff", () => {
-    const r = WorkflowStepSchema.safeParse({
+  it("rejects team_task step missing required handoff", async () => {
+    const r = await WorkflowStepSchema.safeParse({
       type: "team_task",
       to_team: "backend",
       workflow: "implement",
@@ -1236,8 +1136,8 @@ describe("multi-team schema error cases", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects team_task step missing required expects", () => {
-    const r = WorkflowStepSchema.safeParse({
+  it("rejects team_task step missing required expects", async () => {
+    const r = await WorkflowStepSchema.safeParse({
       type: "team_task",
       to_team: "backend",
       workflow: "implement",
@@ -1246,103 +1146,30 @@ describe("multi-team schema error cases", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects TeamInterfaceSchema without version", () => {
-    const r = TeamInterfaceSchema.safeParse({
+  it("rejects TeamInterfaceSchema without version", async () => {
+    const r = await TeamInterfaceSchema.safeParse({
       description: "no version",
     });
     expect(r.success).toBe(false);
   });
 
-  it("rejects TeamImportSchema without interface field", () => {
-    const r = TeamImportSchema.safeParse({
+  it("rejects TeamImportSchema without interface field", async () => {
+    const r = await TeamImportSchema.safeParse({
       version: ">=1",
     });
     expect(r.success).toBe(false);
   });
 
-  it("rejects TeamInterfaceSchema with non-number version", () => {
-    const r = TeamInterfaceSchema.safeParse({
+  it("rejects TeamInterfaceSchema with non-number version", async () => {
+    const r = await TeamInterfaceSchema.safeParse({
       version: "1",
     });
     expect(r.success).toBe(false);
   });
 });
 
-describe("generated JSON Schema (dsl.schema.json)", () => {
-  it("exists and has expected top-level structure", () => {
-    const schemaPath = join(__dirname, "../../schemas/dsl.schema.json");
-    const raw = JSON.parse(readFileSync(schemaPath, "utf8")) as Record<
-      string,
-      unknown
-    >;
-    expect(raw.$schema).toBe(
-      "https://json-schema.org/draft/2020-12/schema",
-    );
-    expect(raw.type).toBe("object");
-    const props = raw.properties as Record<string, unknown>;
-    expect(props).toHaveProperty("version");
-    expect(props).toHaveProperty("system");
-    expect(props).toHaveProperty("agents");
-    expect(props).toHaveProperty("tasks");
-    expect(props).toHaveProperty("artifacts");
-    expect(props).toHaveProperty("tools");
-    expect(props).toHaveProperty("validations");
-    expect(props).toHaveProperty("handoff_types");
-    expect(props).toHaveProperty("workflow");
-    expect(props).toHaveProperty("policies");
-    expect(props).toHaveProperty("guardrails");
-    expect(props).toHaveProperty("guardrail_policies");
-    expect(props).toHaveProperty("extensions");
-    expect(props).toHaveProperty("extensions_strict");
-    expect(props).toHaveProperty("team_interface");
-    expect(props).toHaveProperty("imports");
-    expect(raw.required).toEqual([
-      "version",
-      "system",
-      "agents",
-      "tasks",
-      "artifacts",
-      "tools",
-      "validations",
-      "handoff_types",
-      "workflow",
-      "policies",
-      "guardrails",
-      "guardrail_policies",
-      "components",
-      "extensions",
-      "extensions_strict",
-    ]);
-  });
-
-  it("parses DSL with components.schemas", () => {
-    const dsl = DslSchema.parse({
-      version: 1,
-      system: minimalValidSystem,
-      components: {
-        schemas: {
-          "handoff-common": {
-            type: "object",
-            properties: { from_agent: { type: "string" } },
-          },
-        },
-      },
-    });
-    expect(dsl.components.schemas).toBeDefined();
-    expect(dsl.components.schemas["handoff-common"]).toBeDefined();
-  });
-
-  it("defaults components to empty schemas", () => {
-    const dsl = DslSchema.parse({
-      version: 1,
-      system: minimalValidSystem,
-    });
-    expect(dsl.components).toEqual({ schemas: {} });
-  });
-});
-
 describe("resolveAllOf", () => {
-  it("returns schema as-is when no allOf", () => {
+  it("returns schema as-is when no allOf", async () => {
     const schema = {
       type: "object",
       required: ["a"],
@@ -1351,7 +1178,7 @@ describe("resolveAllOf", () => {
     expect(resolveAllOf(schema)).toEqual(schema);
   });
 
-  it("merges allOf sub-schemas", () => {
+  it("merges allOf sub-schemas", async () => {
     const schema = {
       allOf: [
         {
@@ -1378,7 +1205,7 @@ describe("resolveAllOf", () => {
     expect(props["payload"]).toBeDefined();
   });
 
-  it("deduplicates required fields", () => {
+  it("deduplicates required fields", async () => {
     const schema = {
       allOf: [
         { required: ["a", "b"] },
@@ -1389,7 +1216,7 @@ describe("resolveAllOf", () => {
     expect(result["required"]).toEqual(["a", "b", "c"]);
   });
 
-  it("merges inline properties alongside allOf", () => {
+  it("merges inline properties alongside allOf", async () => {
     const schema = {
       allOf: [
         { properties: { a: { type: "string" } } },
@@ -1401,14 +1228,28 @@ describe("resolveAllOf", () => {
     expect(props["a"]).toEqual({ type: "string" });
     expect(props["b"]).toEqual({ type: "number" });
   });
+
+  it("is flattenAllOf of ssot-contracts (the function of the Leaf Std.flattenAllOf)", () => {
+    expect(resolveAllOf).toBe(flattenAllOf);
+  });
+
+  it("keeps the allOf of a member that the parts give differently", () => {
+    const schema = {
+      allOf: [
+        { properties: { a: { type: "string" } } },
+        { properties: { a: { type: "integer" } } },
+      ],
+    };
+    expect(resolveAllOf(schema)).toEqual({ properties: { a: { allOf: [{ type: "string" }, { type: "integer" }] } } });
+  });
 });
 
 describe("ContextTypeSchema", () => {
-  it("accepts navigation_index as a valid context type", () => {
-    expect(ContextTypeSchema.parse("navigation_index")).toBe("navigation_index");
+  it("accepts navigation_index as a valid context type", async () => {
+    expect(await ContextTypeSchema.parse("navigation_index")).toBe("navigation_index");
   });
 
-  it("excludes navigation_index from iterable context types", () => {
+  it("excludes navigation_index from iterable context types", async () => {
     expect(ITERABLE_CONTEXT_TYPES).not.toContain("navigation_index");
     expect(ITERABLE_CONTEXT_TYPES).not.toContain("system");
   });
