@@ -47,7 +47,7 @@ const DECLARED: Record<string, Record<string, unknown>> = {
 type Schema = Record<string, unknown>;
 
 /**
- * A schema with its allOf merged as resolveAllOf of agent-contracts 0.35.19 merged it (the parts in order, a later part overwriting a member
+ * A schema with its allOf merged as resolveAllOf of agent-contracts before 0.36.0 merged it (the parts in order, a later part overwriting a member
  * and a keyword of an earlier one; the package now gives flattenAllOf of ssot-contracts under the name resolveAllOf).
  */
 function resolveAllOfBefore(schema: Schema): Schema {
