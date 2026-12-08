@@ -102,7 +102,7 @@ behaviors:
   overviewFlowchart:
     kind: operation
     description: >-
-      The tables of the phases of the context of the system (the helper overviewFlowchart) - for the workflows of system.default_workflow_order that are defined (the
+      The tables of the phases of the document (the helper overviewFlowchart) - for the workflows of system.default_workflow_order that are defined (the
       phases), what each agent, artifact and tool does in each phase (the operation phaseOperations of agent.workflow): a table of the agents (by their role names),
       of the artifacts and of the tools, each with the IDs in the order they first appear and the operations of an ID in a phase each once (— for none), and left
       out when it has no ID.

@@ -1,4 +1,4 @@
-# The steps, the tasks and the participants that the diagrams of a workflow read (test/renderer/sequence-diagram-operation.test.ts): groups (par),
+# The steps, the tasks and the participants that the diagrams of a workflow read (test/renderer/document-helpers.test.ts): groups (par),
 # retries with fix and revalidate tasks (one of another workflow, one missing), a handoff step without a task, decision branches out of code point order,
 # validation steps of an agent and of a tool, read-only agents, aliases that collide, external participants with an actor, and IDs to sanitize.
 version: 1

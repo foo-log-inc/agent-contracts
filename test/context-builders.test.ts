@@ -514,7 +514,7 @@ describe("the context of the system of a render with bindings (systemContext of 
     const ctx = await systemContextOf(createMinimalDsl(), "dsl: ./agent-contracts.yaml\nactive_guardrail_policy: default\n", {});
     expect(ctx.guardrailEnforcement).toBeUndefined();
     expect(ctx.bindings).toBeUndefined();
-    expect(Object.keys(ctx)).toEqual(["system", "dsl", "overviewFlowchart"]);
+    expect(Object.keys(ctx)).toEqual(["system", "dsl"]);
   });
 
   it("includes the bindings that the configuration names", async () => {

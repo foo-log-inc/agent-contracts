@@ -882,9 +882,11 @@ describe("the helper sequenceDiagram (the operation sequenceDiagram of agent.wor
   });
 });
 
-describe("the tables of the phases (overviewFlowchart of agent.dsl, in the context of the system)", () => {
+describe("the tables of the phases (the helper overviewFlowchart: the operation overviewFlowchart of agent.dsl)", () => {
+  const overviewOf = async (dsl: Dsl): Promise<string> => (await templateRenderer(dsl))("{{{overviewFlowchart dsl}}}", await contextOf(dsl, "system", "system"));
+
   it("generates Agent/Artifact/Tool × Phase matrix tables", async () => {
-    const output = (await contextOf(fullDsl, "system", "system")).overviewFlowchart as string;
+    const output = await overviewOf(fullDsl);
     expect(output).toContain("#### Agent × Phase");
     expect(output).toContain("#### Artifact × Phase");
     expect(output).toContain("#### Tool × Phase");
@@ -892,17 +894,11 @@ describe("the tables of the phases (overviewFlowchart of agent.dsl, in the conte
   });
 
   it("shows operation types (delegate, execute, R, W, V) in cells", async () => {
-    const output = (await contextOf(fullDsl, "system", "system")).overviewFlowchart as string;
+    const output = await overviewOf(fullDsl);
     expect(output).toContain("delegate");
     expect(output).toContain("execute");
     expect(output).toMatch(/\bR\b/);
     expect(output).toMatch(/\bW\b/);
-  });
-
-  it("is what the helper overviewFlowchart renders in a template of the system, at the top and in a block", async () => {
-    const context = await contextOf(fullDsl, "system", "system");
-    const template = "{{{overviewFlowchart dsl}}}|{{#each system.default_workflow_order}}{{#if @first}}{{{overviewFlowchart ../dsl}}}{{/if}}{{/each}}";
-    expect((await templateRenderer(fullDsl))(template, context)).toBe(`${context.overviewFlowchart}|${context.overviewFlowchart}`);
   });
 });
 
@@ -1064,6 +1060,23 @@ describe("renderFromConfig with bindings", () => {
     expect(files).toHaveLength(1);
     const content = readFileSync(outputPath, "utf8");
     expect(content).toBe("NONE");
+  });
+
+  it("renders the helpers that name an Instance of the document in the context of the system of a configuration as in that of the DSL", async () => {
+    mkdirSync(outputDir, { recursive: true });
+    const templatePath = join(outputDir, "document-helpers.md.hbs");
+    writeFileSync(templatePath, "{{{overviewFlowchart dsl}}}|{{{overviewFlowchart}}}|{{#each dsl.workflow}}{{{sequenceDiagram @key ../dsl}}}{{/each}}", "utf8");
+    const rendered = async (output: string, configuration?: ConfigurationRun): Promise<string> => {
+      await renderFromConfig(fullDsl, [{ template: templatePath, context: "system", output }], configuration === undefined ? {} : { configuration });
+      return readFileSync(output, "utf8");
+    };
+
+    const ofDsl = await rendered(join(outputDir, "document-helpers-dsl.md"));
+    const ofConfiguration = await rendered(join(outputDir, "document-helpers-configuration.md"), configurationOf("document-helpers", {}, "main"));
+
+    expect(ofDsl).toContain("#### Agent × Phase");
+    expect(ofDsl).toContain("sequenceDiagram");
+    expect(ofConfiguration).toBe(ofDsl);
   });
 });
 

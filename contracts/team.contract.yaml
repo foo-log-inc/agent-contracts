@@ -4,19 +4,19 @@ typeName: ConfigTeam
 authority: What names the DSL, the binding files and the active guardrail policy of a render - a configuration with one team (the configuration as a whole), or a team of a configuration with several teams (a member of `teams`, with the members it takes from `_defaults`). The configuration is checked by agent.config; it is an Instance of this Contract only in the run of the render of the context of the system (src/ssot/source.ts).
 schema: { $ref: "common.yaml#/$defs/TeamConfig" }
 relations:
-  dslDocument: { target: agent.dsl, via: /dsl, match: file, cardinality: one, optional: true, severity: none, with: [taskIds, overviewFlowchart] }
+  dslDocument: { target: agent.dsl, via: /dsl, match: file, cardinality: one, optional: true, severity: none, with: [taskIds] }
   bindingFiles: { target: agent.binding-guardrails, via: /bindings, match: file, cardinality: many, severity: none }
   activePolicy: { target: agent.guardrail-policy, via: /active_guardrail_policy, cardinality: one, optional: true, severity: none, with: [enforcement] }
 behaviors:
   systemContext:
     kind: operation
-    description: The context of the templates rendered for the system with the bindings of the configuration or the team - the system section and the document of its DSL, the tables of its phases (the operation overviewFlowchart of agent.dsl), its bindings, the enforcement of its active guardrail policy, and the two tables of that enforcement that the templates show (the guardrail coverage matrix, and the task × guardrail matrix with the tasks in the order of the document).
+    description: The context of the templates rendered for the system with the bindings of the configuration or the team - the system section and the document of its DSL, its bindings, the enforcement of its active guardrail policy, and the two tables of that enforcement that the templates show (the guardrail coverage matrix, and the task × guardrail matrix with the tasks in the order of the document).
     output:
       /system: { relation: dslDocument, at: /system }
       /dsl: { relation: dslDocument }
       /bindings: { relation: bindingFiles }
     source: |
-      @behavior static systemContext(self: Self, dslDocument: Dsl$taskIds$overviewFlowchart | null, bindingFiles: BindingGuardrails[], activePolicy: GuardrailPolicy$enforcement | null): { system?: string | null; dsl?: string | null; overviewFlowchart?: string | null; bindings?: string | null; guardrailEnforcement?: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] | null; guardrailCoverageMatrix?: string | null; taskGuardrailMatrix?: string | null } {
+      @behavior static systemContext(self: Self, dslDocument: Dsl$taskIds | null, bindingFiles: BindingGuardrails[], activePolicy: GuardrailPolicy$enforcement | null): { system?: string | null; dsl?: string | null; bindings?: string | null; guardrailEnforcement?: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] | null; guardrailCoverageMatrix?: string | null; taskGuardrailMatrix?: string | null } {
         const bound: boolean = dslDocument !== null && (self.bindings ?? []).length > 0;
         // The type of the matcher of each check of the bindings that has one, in the order of the bindings and of their checks: the last one of a guardrail is its trigger.
         const triggers: { guardrail: string; type: string }[] = bindingFiles
@@ -68,7 +68,6 @@ behaviors:
         return {
           system: dslDocument === null ? null : "system",
           dsl: dslDocument === null ? null : dslDocument.system.id,
-          overviewFlowchart: dslDocument === null ? null : dslDocument.overviewFlowchart,
           bindings: bound ? "bindings" : null,
           guardrailEnforcement: bound && activePolicy !== null ? entries : null,
           guardrailCoverageMatrix: enforced.length === 0 ? null : coverage,
