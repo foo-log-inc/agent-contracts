@@ -6,11 +6,27 @@ import type {
   ArtifactCoverageConfig,
   AuditConfig,
   ContextType,
+  Dsl,
   RenderTarget,
   SoftwareBinding,
   TeamConfig,
 } from "../types.js";
-import { checkDocument, composeFile, type DocumentKind } from "./index.js";
+import { buildNavigationIndex } from "../navigation-index/builder.js";
+import {
+  checkDocument,
+  composeFile,
+  deriveDsl,
+  generateFiles,
+  inlineTemplateFile,
+  PROMPT_CONTEXT_CONTRACTS,
+  rootPath,
+  teamInstanceOf,
+  TEMPLATE_RENDERER,
+  type ConfigurationRun,
+  type DocumentKind,
+  type GenerateBinding,
+  type GeneratedFile,
+} from "./index.js";
 
 /**
  * The configuration file (agent-contracts.config.yaml) and the binding files it names. Each file is composed by
@@ -39,6 +55,24 @@ export interface ResolvedRenderTarget {
   include?: string[];
   exclude?: string[];
   skip_empty?: boolean;
+}
+
+/**
+ * A render target of a run (the `renders` of a configuration, resolved, and of a binding file): the template, as a
+ * file (absolute, or relative to the working directory) or as text, the kind of its context, the output file
+ * (absolute, or relative to the working directory) with the values of the context in it (`{<context>.<member>}`),
+ * the IDs of the elements it renders (`include`) or does not render (`exclude`), whether an empty output makes no
+ * file (`skip_empty`), and the members added to the context of each template (`values`).
+ */
+export interface RenderTargetRun {
+  template?: string;
+  inline_template?: string;
+  context: ContextType;
+  output: string;
+  include?: string[];
+  exclude?: string[];
+  skip_empty?: boolean;
+  values?: Record<string, unknown>;
 }
 
 export interface ResolvedArtifactBinding {
@@ -216,6 +250,100 @@ export async function loadConfig(
     artifactCoverage: config.artifact_coverage ?? undefined,
     artifactBinding: resolveArtifactBindingConfig(config.artifact_binding, configDir),
   };
+}
+
+/** The Contract (and the operation) whose output is the context of the templates of a kind, without the configuration of the run. */
+function contextInputOf(context: ContextType): { contract: string; operation?: string } {
+  if (context === "navigation_index") return { contract: "agent.navigation-index@1.0.0" };
+  return { contract: `${PROMPT_CONTEXT_CONTRACTS[context]}@1.0.0`, operation: "promptContext" };
+}
+
+/**
+ * The elements of the kind of a render target that it renders: those of `include` (none for an empty list), or all
+ * but those of `exclude`. The context of the system and the navigation index are one, which the lists do not narrow.
+ */
+function narrowingOf(target: RenderTargetRun): Pick<GenerateBinding["input"], "include" | "exclude" | "when"> {
+  if (target.context === "system" || target.context === "navigation_index") return {};
+  if (target.include !== undefined) return target.include.length === 0 ? { when: false } : { include: [...new Set(target.include)] };
+  return target.exclude === undefined || target.exclude.length === 0 ? {} : { exclude: [...new Set(target.exclude)] };
+}
+
+/**
+ * The bindings of `generate` of ssot-contracts of the render targets `targets`, in their order: the one place where a
+ * render target becomes a binding. Each renders its template (renderers/template.yaml) once for each element of its
+ * kind (`forEach: instance`; the system and the navigation index are one), with the output of the operation of the
+ * Contract of the kind as the context (promptContext; with `configuration`, the context of the system is the
+ * operation systemContext of the configuration or of its team), with `values` added. The output path takes the
+ * values of the context: an element without a value that the path names (`{agent.x-path}`) makes no file
+ * (`onMissing: skip`). A template given as text is a file of the run (`texts`).
+ */
+export function generateBindingsOf(
+  targets: readonly RenderTargetRun[],
+  configuration?: ConfigurationRun,
+): { bindings: GenerateBinding[]; texts: Record<string, string> } {
+  const texts: Record<string, string> = {};
+  const bindings = targets.map((target, n): GenerateBinding => {
+    let template: string;
+    if (target.inline_template !== undefined) {
+      template = inlineTemplateFile(n);
+      texts[template] = target.inline_template;
+    } else {
+      template = rootPath(target.template!);
+    }
+    const input =
+      target.context === "system" && configuration !== undefined
+        ? { contract: "agent.team@1.0.0", operation: "systemContext", include: [teamInstanceOf(configuration)] }
+        : { ...contextInputOf(target.context), ...narrowingOf(target) };
+    return {
+      renderer: TEMPLATE_RENDERER,
+      input: {
+        ...input,
+        forEach: "instance",
+        ...(target.values === undefined ? {} : { values: JSON.parse(JSON.stringify(target.values)) as Record<string, unknown> }),
+      },
+      output: rootPath(target.output),
+      onMissing: "skip",
+      ...(target.skip_empty === true ? { skipEmpty: true } : {}),
+      resources: { template },
+    };
+  });
+  return { bindings, texts };
+}
+
+/** What a render of render targets does with the files (renderTargets): writes them, checks them (`check`), or only returns their content (`dryRun`). */
+export interface RenderTargetsOptions {
+  /** The configuration whose DSL is rendered: the context of the system has its bindings and the enforcement of its active guardrail policy */
+  configuration?: ConfigurationRun;
+  /** Writes nothing and reports the files that differ from the output (`drift`) */
+  check?: boolean;
+  /** Writes nothing and returns the content of each file (`content`) */
+  dryRun?: boolean;
+}
+
+/**
+ * Renders the render targets `targets` of `dsl` (a DSL with the defaults applied) by `generate` of ssot-contracts
+ * (generateBindingsOf): writes the files and removes an empty output of a target with `skip_empty`, or with `check`
+ * reports each file as `unchanged` or `drift`, or with `dryRun` returns the content of each file without writing.
+ * Nothing is written when a target fails. The navigation index of the DSL is built when a target renders it.
+ */
+export async function renderTargets(dsl: Dsl, targets: readonly RenderTargetRun[], options: RenderTargetsOptions = {}): Promise<GeneratedFile[]> {
+  const { bindings, texts } = generateBindingsOf(targets, options.configuration);
+  const navigationIndex = targets.some((t) => t.context === "navigation_index") ? buildNavigationIndex(dsl, await deriveDsl(dsl)) : undefined;
+  const mode = options.check === true ? "check" : options.dryRun === true ? "content" : "write";
+  return generateFiles(dsl, bindings, { configuration: options.configuration, navigationIndex, mode, texts });
+}
+
+/**
+ * The files of a render (renderTargets) that its targets make: a file that is written or has the content already,
+ * or with `dryRun` that would be written; not a file of an empty output of a target with `skip_empty`.
+ */
+export function madeFiles(files: readonly GeneratedFile[]): string[] {
+  return files.filter((f) => f.content !== undefined || f.status === "written" || (f.status === "unchanged" && existsSync(f.path))).map((f) => f.path);
+}
+
+/** The files of a render with `check` (renderTargets) that differ from the output, are missing, or exist for an empty output of a target with `skip_empty`. */
+export function driftFiles(files: readonly GeneratedFile[]): string[] {
+  return files.filter((f) => f.status === "drift").map((f) => f.path);
 }
 
 /** The binding files at `bindingPaths`, each composed with the bindings it extends. */

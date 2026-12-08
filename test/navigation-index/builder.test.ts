@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
 import { buildNavigationIndex } from "../../src/navigation-index/builder.js";
-import { buildEntityContext } from "../../src/renderer/renderer.js";
+import { renderTargets } from "../../src/ssot/config.js";
 import { deriveDsl, resolveDsl } from "../../src/ssot/index.js";
 
 const speckeeperCliContract = resolve(
@@ -559,20 +559,23 @@ describe("buildNavigationIndex", () => {
   });
 });
 
-describe("buildEntityContext with navigation-index", () => {
-  it("returns a ProjectNavigationIndex-shaped object", async () => {
+describe("the context of a render target of navigation_index", () => {
+  it("is the navigation index of the DSL", async () => {
     const dsl = makeDsl({
       artifacts: {
         specs: { type: "source", authority: "canonical" },
       },
     });
 
-    const ctx = buildEntityContext(dsl, "navigation_index", "", await deriveDsl(dsl));
+    const [file] = await renderTargets(dsl, [{ inline_template: "{{{json this}}}", context: "navigation_index", output: join(tmpdir(), "agc-navigation-index", "index.json") }], { dryRun: true });
+    const ctx = JSON.parse(file!.content!) as Record<string, unknown>;
 
+    // The index of the same DSL, but the time it was built at.
+    const { generated_at: _built, ...index } = JSON.parse(JSON.stringify(buildNavigationIndex(dsl, await deriveDsl(dsl)))) as Record<string, unknown>;
+    expect({ ...ctx, generated_at: undefined }).toEqual({ ...index, generated_at: undefined });
     expect(ctx.version).toBe("1.0.0");
     expect(ctx.generated_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(ctx.system).toEqual({ id: "test-system", name: "Test System" });
-    expect(ctx.artifacts).toBeDefined();
     expect((ctx.artifacts as Record<string, unknown>).specs).toMatchObject({
       id: "specs",
     });

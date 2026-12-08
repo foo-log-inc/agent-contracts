@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { describe, it, expect, afterAll } from "vitest";
 import { type Dsl } from "../../src/types.js";
 import { contextOf, dslOf } from "../support/dsl.js";
-import { renderFromConfig } from "../../src/renderer/renderer.js";
+import { renderFiles } from "../support/render.js";
 import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
 import { resolveDsl } from "../../src/ssot/index.js";
 
@@ -131,7 +131,7 @@ describe("handoff role rendering", () => {
       },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     const producerFile = files.find((f) => f.includes("producer"));
     const consumerFile = files.find((f) => f.includes("consumer"));
     expect(producerFile).toBeDefined();

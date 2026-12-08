@@ -10,12 +10,7 @@ import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import * as yaml from "yaml";
 import type { Agent, Dsl, ScopeNodeType } from "../types.js";
-import type { ResolvedConfig, ResolvedRenderTarget } from "../ssot/config.js";
-import {
-  getDslSection,
-  filterIds,
-  expandOutputPath,
-} from "../renderer/renderer.js";
+import { renderTargets, type ResolvedConfig, type ResolvedRenderTarget } from "../ssot/config.js";
 import type { AuditType } from "./types.js";
 import { deriveDsl, type DslDerivation } from "../ssot/index.js";
 
@@ -45,23 +40,25 @@ function buildAllAgentContexts(dsl: Dsl, derivation: DslDerivation): Map<string,
   return contexts;
 }
 
+/**
+ * The files that the render targets of the agents of `targets` have written: the output path of each agent that a target
+ * renders, as the render makes it (renderTargets with `dryRun`; the template of the target is replaced by the ID of the
+ * agent, which the content of the file of the dry run gives), and the content of the file on the disk.
+ */
 async function loadRenderedFiles(
   dsl: Dsl,
-  renderTargets: ResolvedRenderTarget[],
+  targets: ResolvedRenderTarget[],
 ): Promise<RenderedFileEntry[]> {
+  const agentTargets = targets
+    .filter((target) => target.context === "agent")
+    .map(({ template: _template, skip_empty: _skipEmpty, ...target }) => ({ ...target, inline_template: "{{{agent.id}}}" }));
+  if (agentTargets.length === 0) return [];
   const entries: RenderedFileEntry[] = [];
-  for (const target of renderTargets) {
-    if (target.context !== "agent") continue;
-    const section = getDslSection(dsl, target.context);
-    const ids = filterIds(Object.keys(section), target.include, target.exclude);
-    for (const entityId of ids) {
-      const entity = section[entityId] as Record<string, unknown> | undefined;
-      const outputPath = expandOutputPath(target.output, target.context, entityId, entity);
-      try {
-        const content = await readFile(outputPath, "utf8");
-        entries.push({ agent_id: entityId, path: outputPath, content });
-      } catch { /* file may not exist if skip_empty was used */ }
-    }
+  for (const file of await renderTargets(dsl, agentTargets, { dryRun: true })) {
+    try {
+      const content = await readFile(file.path, "utf8");
+      entries.push({ agent_id: file.content!, path: file.path, content });
+    } catch { /* file may not exist if skip_empty was used */ }
   }
   return entries;
 }

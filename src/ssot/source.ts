@@ -1,5 +1,5 @@
 import { posix, relative, resolve, sep } from "node:path";
-import { directorySource, parseYaml, type SpecSource } from "ssot-contracts";
+import { directorySource, parseYaml, type Config, type SpecSource } from "ssot-contracts";
 import { parse } from "yaml";
 import { CONTRACTS, RENDERER_CONTRACTS } from "../generated/embedded-assets/index.js";
 
@@ -53,9 +53,23 @@ const DOCUMENT_FILE = ".agent-contracts-document.yaml";
 /** Where the embedded Contracts are mounted (a directory of the root that only the mount is read from). */
 const CONTRACTS_MOUNT = ".agent-contracts-embedded/contracts";
 
-/** Where the Renderer Contract of the outputs of operations is mounted, and its file (the embedded renderers/json-document.yaml). */
+/**
+ * Where the Renderer Contracts of a run of `generate` are mounted: that of the outputs of operations (the embedded
+ * renderers/json-document.yaml) and that of the templates of the render targets (the embedded renderers/template.yaml).
+ */
 const RENDERERS_MOUNT = ".agent-contracts-embedded/renderers";
 const JSON_RENDERER = "json-document.yaml";
+
+/** The Renderer Contract of the templates of the render targets (the `renders` of a configuration and of a binding file), as a binding of `generate` names it. */
+export const TEMPLATE_RENDERER = `${RENDERERS_MOUNT}/template.yaml`;
+
+/** Where the text of the `n`th template of a run that is given as text (an `inline_template` of a binding file) is mounted, relative to the root. */
+export function inlineTemplateFile(n: number): string {
+  return `.agent-contracts-embedded/templates/${n}.hbs`;
+}
+
+/** A binding of `generate` (the `generate` of the configuration of ssot-contracts, docs/render.md of ssot-contracts). */
+export type GenerateBinding = NonNullable<Config["generate"]>[number];
 
 /**
  * The Contract files as documents, parsed once: the Contracts are embedded constants, and a source reads a value
@@ -167,29 +181,42 @@ interface Placed {
   override?: Record<string, unknown>;
 }
 
-/** A source with the embedded Contracts and the files `placed`, with a `generate` binding for each of `generate`. */
-function sourceOf(placed: readonly Placed[], generate: readonly OperationOutput[] = []): SpecSource {
+/** The Renderer Contracts that the bindings of `generate` of a run name (TEMPLATE_RENDERER and that of the outputs of operations), by their file below RENDERERS_MOUNT. */
+const RENDERER_MOUNT_FILES: Readonly<Record<string, string>> = Object.fromEntries(
+  [JSON_RENDERER, TEMPLATE_RENDERER.slice(RENDERERS_MOUNT.length + 1)].map((name) => [name, RENDERER_CONTRACTS[`renderers/${name}`]!]),
+);
+
+/**
+ * A source with the embedded Contracts and the files `placed`, with the bindings `generate` of `generate` and the text
+ * files `texts` (the templates given as text, by their path relative to the root).
+ */
+function sourceOf(placed: readonly Placed[], generate: readonly GenerateBinding[] = [], texts: Readonly<Record<string, string>> = {}): SpecSource {
   const instances = placed.flatMap((p) =>
     CONFIG.instances
       .filter(p.bound)
       .map(({ files: _files, compose, ...b }) => ({ ...b, ...p.override, paths: [p.file], compose: p.composeOf(compose ?? {}) })),
   );
-  const outputs = generate.map((g) => ({
-    renderer: `${RENDERERS_MOUNT}/${JSON_RENDERER}`,
-    input: { contract: g.contract, operation: g.operation, ...(g.include === undefined ? {} : { forEach: "instance", include: g.include }) },
-    output: g.output,
-  }));
   const mounted = placed.flatMap((p) => (p.document === undefined ? [] : [[p.file, { file: JSON.parse(JSON.stringify(p.document.value ?? null)) as unknown }] as const]));
   return directorySource(ROOT, {
-    config: { contracts: [CONTRACTS_MOUNT], ...(CONFIG.leaves === undefined ? {} : { leaves: CONFIG.leaves }), instances, ...(outputs.length === 0 ? {} : { generate: outputs }) } as never,
+    config: { contracts: [CONTRACTS_MOUNT], ...(CONFIG.leaves === undefined ? {} : { leaves: CONFIG.leaves }), instances, ...(generate.length === 0 ? {} : { generate }) } as never,
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_MOUNT_FILES },
       // The Leaf modules at the paths that contracts/ssot.config.yaml names (relative to the root, as when the Behaviors are generated).
       ...Object.fromEntries(Object.values(CONFIG.leaves ?? {}).map((path) => [path, { file: CONTRACTS[path] }])),
-      ...(outputs.length === 0 ? {} : { [RENDERERS_MOUNT]: { files: { [JSON_RENDERER]: RENDERER_CONTRACTS[`renderers/${JSON_RENDERER}`] } } }),
+      ...(generate.length === 0 ? {} : { [RENDERERS_MOUNT]: { files: RENDERER_MOUNT_FILES } }),
+      ...Object.fromEntries(Object.entries(texts).map(([path, text]) => [path, { file: text }])),
       ...Object.fromEntries(mounted),
     },
   });
+}
+
+/** The bindings of `generate` of `outputs`: each renders the output of the operation with the JSON Renderer Contract. */
+function operationBindings(outputs: readonly OperationOutput[]): GenerateBinding[] {
+  return outputs.map((g) => ({
+    renderer: `${RENDERERS_MOUNT}/${JSON_RENDERER}`,
+    input: { contract: g.contract, operation: g.operation, ...(g.include === undefined ? {} : { forEach: "instance" as const, include: g.include }) },
+    output: g.output,
+  }));
 }
 
 /**
@@ -227,12 +254,17 @@ export interface OperationOutput {
   include?: string[];
 }
 
+/** The DSL `document` at the working directory, bound as documentSource binds it. */
+function dslPlaced(document: unknown): Placed {
+  return { bound: (b) => belongsTo("dsl", b), file: documentFile(), composeOf: checkCompose, document: { value: document } };
+}
+
 /**
  * The source of `documentSource` for a DSL, with a `generate` binding for each of `outputs`: `generate` with the
  * `content` option returns each output (rendered by the JSON Renderer Contract) and writes nothing.
  */
 export function operationSource(document: unknown, outputs: readonly OperationOutput[]): SpecSource {
-  return sourceOf([{ bound: (b) => belongsTo("dsl", b), file: documentFile(), composeOf: checkCompose, document: { value: document } }], outputs);
+  return sourceOf([dslPlaced(document)], operationBindings(outputs));
 }
 
 /** A source with the embedded Contracts and their Leaves and no document: the operations that the helpers of the templates run take the values that a template gives them. */
@@ -246,29 +278,67 @@ export interface ReadDocument {
   value: unknown;
 }
 
+/**
+ * The documents of a run with the bindings of a configuration: the configuration file (`config`) and the team of a
+ * configuration with several teams (`team`), and the DSL and the binding files that it names, as they were read.
+ */
+export interface ConfigurationDocuments {
+  config: string;
+  team?: string;
+  dsl: ReadDocument;
+  bindings: readonly ReadDocument[];
+}
+
 /** The Contracts that only the run of the render of the context of the system binds (configurationSource): what names the DSL, the binding files and the active guardrail policy of the render, and a binding file as the implementations of its guardrails. */
 const RUN_CONTRACTS = { names: "agent.team", bindingFile: "agent.binding-guardrails" } as const;
 
+/** The ID of the Instance of agent.team that names the DSL of `run`: the configuration as a whole has the ID of its file (`id: "{file}"`), a team its name. */
+export function teamInstanceOf(run: { config: string; team?: string }): string {
+  return run.team ?? fromRoot(run.config);
+}
+
 /**
- * The source of the render of the context of the system with the bindings of a configuration: the configuration file
- * of the disk (`config`, composed as its bindings declare; the configuration as a whole and each of its teams), and
- * the DSL and the binding files that it names, at their paths, as the values that were read (a document is composed
- * once; the DSL is bound as operationSource binds it), with a `generate` binding of the operation systemContext of
- * the configuration (no `team`) or of the team `team`, at `output`. The bindings of the DSL have the scope global,
- * as those of the configuration and the binding files declare, so that the configuration refers to the DSL and the
- * bindings by their files (`match: file`).
+ * The configuration file of the disk (`config`, composed as its bindings declare; the configuration as a whole and
+ * each of its teams), and the DSL and the binding files that it names, at their paths, as the values that were read
+ * (a document is composed once; the DSL is bound as operationSource binds it). The bindings of the DSL have the scope
+ * global, as those of the configuration and the binding files declare, so that the configuration refers to the DSL
+ * and the bindings by their files (`match: file`).
  */
-export function configurationSource(run: { config: string; team?: string; dsl: ReadDocument; bindings: readonly ReadDocument[] }, output: string): SpecSource {
-  const config = fromRoot(run.config);
-  return sourceOf(
-    [
-      { bound: (b) => contractOf(b) === RUN_CONTRACTS.names, file: config, composeOf: ({ rename: _rename, ...declared }) => declared },
-      { bound: (b) => belongsTo("dsl", b), file: fromRoot(run.dsl.path), composeOf: checkCompose, document: { value: run.dsl.value }, override: { scope: "global" } },
-      ...run.bindings.map((binding): Placed => ({ bound: (b) => contractOf(b) === RUN_CONTRACTS.bindingFile, file: fromRoot(binding.path), composeOf: checkCompose, document: { value: binding.value } })),
-    ],
-    // The configuration as a whole has the ID of its file (`id: "{file}"`), a team its name.
-    [{ contract: `${RUN_CONTRACTS.names}@1.0.0`, operation: "systemContext", output, include: [run.team ?? config] }],
-  );
+function configurationPlaced(run: ConfigurationDocuments): Placed[] {
+  return [
+    { bound: (b) => contractOf(b) === RUN_CONTRACTS.names, file: fromRoot(run.config), composeOf: ({ rename: _rename, ...declared }) => declared },
+    { bound: (b) => belongsTo("dsl", b), file: fromRoot(run.dsl.path), composeOf: checkCompose, document: { value: run.dsl.value }, override: { scope: "global" } },
+    ...run.bindings.map((binding): Placed => ({ bound: (b) => contractOf(b) === RUN_CONTRACTS.bindingFile, file: fromRoot(binding.path), composeOf: checkCompose, document: { value: binding.value } })),
+  ];
+}
+
+/**
+ * The source of the render of the context of the system with the bindings of a configuration (configurationPlaced),
+ * with a `generate` binding of the operation systemContext of the configuration (no `team`) or of the team `team`, at
+ * `output`.
+ */
+export function configurationSource(run: ConfigurationDocuments, output: string): SpecSource {
+  return sourceOf(configurationPlaced(run), operationBindings([{ contract: `${RUN_CONTRACTS.names}@1.0.0`, operation: "systemContext", output, include: [teamInstanceOf(run)] }]));
+}
+
+/** The navigation index of a DSL as the one Instance of the run of a render that renders it (agent.navigation-index; a value that src/navigation-index/ builds). */
+const NAVIGATION_INDEX = { contract: "agent.navigation-index", file: ".agent-contracts-embedded/navigation-index.json" } as const;
+
+/**
+ * The source of a run of `generate` that renders the templates of render targets (src/ssot/config.ts renderTargets):
+ * the DSL `dsl` (bound as operationSource binds it) or, with `configuration`, the configuration with its DSL and
+ * binding files (configurationPlaced); the navigation index of the DSL, when it is given, as the Instance of
+ * agent.navigation-index; the bindings `generate` and the templates given as text, `texts` (by their path relative to the root).
+ */
+export function renderSource(
+  dsl: unknown,
+  generate: readonly GenerateBinding[],
+  texts: Readonly<Record<string, string>>,
+  options: { configuration?: ConfigurationDocuments; navigationIndex?: unknown },
+): SpecSource {
+  const documents = options.configuration === undefined ? [dslPlaced(dsl)] : configurationPlaced(options.configuration);
+  const index: Placed[] = options.navigationIndex === undefined ? [] : [{ bound: (b) => contractOf(b) === NAVIGATION_INDEX.contract, file: NAVIGATION_INDEX.file, composeOf: (declared) => declared, document: { value: options.navigationIndex } }];
+  return sourceOf([...documents, ...index], generate, texts);
 }
 
 /**

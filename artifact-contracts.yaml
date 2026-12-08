@@ -52,15 +52,9 @@ artifacts:
 
   ssot-module:
     type: source
-    description: "The route to ssot-contracts — composes a DSL file ($ref, extends, merge operators, $clone, tool extends, vars, the artifact registry), the configuration (the team _defaults, its paths resolved) and the binding files (extends), checks a document against the Contracts and reads it with the defaults of their Schemas"
+    description: "The route to ssot-contracts — composes a DSL file ($ref, extends, merge operators, $clone, tool extends, vars, the artifact registry), the configuration (the team _defaults, its paths resolved) and the binding files (extends), checks a document against the Contracts and reads it with the defaults of their Schemas, and renders the render targets of the configuration and of the binding files with generate"
     authority: canonical
     path_patterns: ["src/ssot/**/*.ts"]
-
-  renderer-module:
-    type: source
-    description: "Handlebars template rendering engine"
-    authority: canonical
-    path_patterns: ["src/renderer/**/*.ts"]
 
   navigation-index-module:
     type: source

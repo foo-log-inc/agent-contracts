@@ -10,6 +10,7 @@ export {
   type ConfigurationRun,
   type DslDerivation,
   type EffectiveEffects,
+  type GeneratedFile,
   type PromptContextKind,
   type ResolveResult,
   type SlotLink,
@@ -17,15 +18,16 @@ export {
 export { validateSchema, type SchemaValidationResult, type DiagnosticMessage } from "./ssot/validate.js";
 export type { LintDiagnostic, Severity } from "./ssot/index.js";
 export {
-  renderFromConfig,
-  checkDriftFromConfig,
-} from "./renderer/index.js";
-export {
   loadBindings,
   loadConfig,
   resolveDslPath,
+  renderTargets,
+  madeFiles,
+  driftFiles,
   ConfigLoadError,
   type LoadedBinding,
+  type RenderTargetRun,
+  type RenderTargetsOptions,
   type ResolvedConfig,
   type ResolvedArtifactBinding,
   type ResolvedRenderTarget,

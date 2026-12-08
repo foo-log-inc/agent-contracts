@@ -5,7 +5,7 @@ import { parse as parseYaml } from "yaml";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { type Dsl } from "../../src/types.js";
 import { contextOf, dslOf, lintDiagnosticsOf } from "../support/dsl.js";
-import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";
+import { driftOf, renderFiles } from "../support/render.js";
 import { templateRenderer } from "../../src/render-runtime/index.js";
 import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
 import type { ConfigurationRun } from "../../src/ssot/index.js";
@@ -191,7 +191,7 @@ function navigationIndexTarget(tpl: string, out: string): ResolvedRenderTarget {
   return { template: tpl, context: "navigation_index", output: out };
 }
 
-describe("renderFromConfig", () => {
+describe("renderTargets", () => {
   it("generates per-agent md files", async () => {
     const targets: ResolvedRenderTarget[] = [
       agentTarget(
@@ -199,7 +199,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     expect(files.length).toBeGreaterThan(0);
 
     const implFile = files.find((f) => f.includes("implementer"));
@@ -216,7 +216,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "overview.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     const overviewFile = files.find((f) => f.includes("overview"));
     expect(overviewFile).toBeDefined();
     const content = readFileSync(overviewFile!, "utf8");
@@ -232,7 +232,7 @@ describe("renderFromConfig", () => {
         outputPath,
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     expect(files).toEqual([outputPath]);
     const content = readFileSync(outputPath, "utf8");
     expect(content).toContain("System: full-system");
@@ -247,7 +247,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     const archFile = files.find((f) => f.includes("main-architect"));
     expect(archFile).toBeDefined();
     const content = readFileSync(archFile!, "utf8");
@@ -262,7 +262,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     const twFile = files.find((f) => f.includes("test-writer"));
     expect(twFile).toBeDefined();
     const content = readFileSync(twFile!, "utf8");
@@ -277,7 +277,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(fullDsl, targets);
+    const files = await renderFiles(fullDsl, targets);
     const archFile = files.find((f) => f.includes("main-architect"));
     expect(archFile).toBeDefined();
     const content = readFileSync(archFile!, "utf8");
@@ -302,7 +302,7 @@ describe("renderFromConfig", () => {
         join(outputDir, "{agent.id}.md"),
       ),
     ];
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     const content = readFileSync(files[0], "utf8");
     expect(content).not.toContain("## Related Artifacts");
     expect(content).not.toContain("## Available Tools");
@@ -310,7 +310,7 @@ describe("renderFromConfig", () => {
   });
 });
 
-describe("checkDriftFromConfig", () => {
+describe("the drift of the render targets (renderTargets with check)", () => {
   it("returns no drift when files are up to date", async () => {
     const targets: ResolvedRenderTarget[] = [
       agentTarget(
@@ -322,10 +322,9 @@ describe("checkDriftFromConfig", () => {
         join(outputDir, "overview.md"),
       ),
     ];
-    await renderFromConfig(fullDsl, targets);
-    const result = await checkDriftFromConfig(fullDsl, targets);
-    expect(result.hasDrift).toBe(false);
-    expect(result.diffs).toHaveLength(0);
+    await renderFiles(fullDsl, targets);
+    const result = await driftOf(fullDsl, targets);
+    expect(result).toHaveLength(0);
   });
 
   it("returns no drift for navigation-index when file is up to date", async () => {
@@ -336,10 +335,9 @@ describe("checkDriftFromConfig", () => {
         outputPath,
       ),
     ];
-    await renderFromConfig(fullDsl, targets);
-    const result = await checkDriftFromConfig(fullDsl, targets);
-    expect(result.hasDrift).toBe(false);
-    expect(result.diffs).toHaveLength(0);
+    await renderFiles(fullDsl, targets);
+    const result = await driftOf(fullDsl, targets);
+    expect(result).toHaveLength(0);
   });
 
   it("returns drift for navigation-index when file is missing", async () => {
@@ -350,9 +348,8 @@ describe("checkDriftFromConfig", () => {
         join(emptyDir, "navigation-index.txt"),
       ),
     ];
-    const result = await checkDriftFromConfig(fullDsl, targets);
-    expect(result.hasDrift).toBe(true);
-    expect(result.diffs).toContain(join(emptyDir, "navigation-index.txt"));
+    const result = await driftOf(fullDsl, targets);
+    expect(result).toContain(join(emptyDir, "navigation-index.txt"));
   });
 
   it("returns drift when files are missing", async () => {
@@ -367,9 +364,8 @@ describe("checkDriftFromConfig", () => {
         join(emptyDir, "overview.md"),
       ),
     ];
-    const result = await checkDriftFromConfig(fullDsl, targets);
-    expect(result.hasDrift).toBe(true);
-    expect(result.diffs.length).toBeGreaterThan(0);
+    const result = await driftOf(fullDsl, targets);
+    expect(result.length).toBeGreaterThan(0);
   });
 });
 
@@ -413,7 +409,7 @@ describe("skip_empty", () => {
         { skip_empty: true },
       ),
     ];
-    const files = await renderFromConfig(dslWithXScript, targets);
+    const files = await renderFiles(dslWithXScript, targets);
     expect(files).toContain(join(skipEmptyDir, "with-script.sh"));
     expect(files).not.toContain(join(skipEmptyDir, "without-script.sh"));
     expect(existsSync(join(skipEmptyDir, "with-script.sh"))).toBe(true);
@@ -435,7 +431,7 @@ describe("skip_empty", () => {
         { skip_empty: true },
       ),
     ];
-    await renderFromConfig(dslWithXScript, targets);
+    await renderFiles(dslWithXScript, targets);
     expect(existsSync(staleFile)).toBe(false);
   });
 
@@ -447,7 +443,7 @@ describe("skip_empty", () => {
         join(noSkipDir, "{tool.id}.sh"),
       ),
     ];
-    const files = await renderFromConfig(dslWithXScript, targets);
+    const files = await renderFiles(dslWithXScript, targets);
     expect(files).toContain(join(noSkipDir, "without-script.sh"));
     expect(existsSync(join(noSkipDir, "without-script.sh"))).toBe(true);
   });
@@ -461,9 +457,9 @@ describe("skip_empty", () => {
         { skip_empty: true },
       ),
     ];
-    await renderFromConfig(dslWithXScript, targets);
-    const result = await checkDriftFromConfig(dslWithXScript, targets);
-    expect(result.hasDrift).toBe(false);
+    await renderFiles(dslWithXScript, targets);
+    const result = await driftOf(dslWithXScript, targets);
+    expect(result).toEqual([]);
   });
 
   it("checkDrift reports drift when file exists but output is empty with skip_empty", async () => {
@@ -479,8 +475,8 @@ describe("skip_empty", () => {
         { skip_empty: true },
       ),
     ];
-    const result = await checkDriftFromConfig(dslWithXScript, targets);
-    expect(result.diffs).toContain(staleFile);
+    const result = await driftOf(dslWithXScript, targets);
+    expect(result).toContain(staleFile);
   });
 });
 
@@ -1000,7 +996,7 @@ function configurationOf(name: string, bindings: Record<string, unknown>, policy
   return { config, dsl: join(outputDir, `${name}.yaml`), bindings: Object.entries(bindings).map(([file, binding]) => ({ filePath: join(outputDir, file), binding })) };
 }
 
-describe("renderFromConfig with bindings", () => {
+describe("renderTargets with bindings", () => {
   it("passes bindings to system context template", async () => {
     const templatePath = join(outputDir, "binding-test.md.hbs");
     const outputPath = join(outputDir, "binding-test.md");
@@ -1034,7 +1030,7 @@ describe("renderFromConfig with bindings", () => {
       },
     }, "main");
 
-    const files = await renderFromConfig(dsl, targets, { configuration });
+    const files = await renderFiles(dsl, targets, { configuration });
 
     expect(files).toHaveLength(1);
     const content = readFileSync(outputPath, "utf8");
@@ -1056,7 +1052,7 @@ describe("renderFromConfig with bindings", () => {
       { template: templatePath, context: "system", output: outputPath },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     expect(files).toHaveLength(1);
     const content = readFileSync(outputPath, "utf8");
     expect(content).toBe("NONE");
@@ -1067,7 +1063,7 @@ describe("renderFromConfig with bindings", () => {
     const templatePath = join(outputDir, "document-helpers.md.hbs");
     writeFileSync(templatePath, "{{{overviewFlowchart dsl}}}|{{{overviewFlowchart}}}|{{#each dsl.workflow}}{{{sequenceDiagram @key ../dsl}}}{{/each}}", "utf8");
     const rendered = async (output: string, configuration?: ConfigurationRun): Promise<string> => {
-      await renderFromConfig(fullDsl, [{ template: templatePath, context: "system", output }], configuration === undefined ? {} : { configuration });
+      await renderFiles(fullDsl, [{ template: templatePath, context: "system", output }], configuration === undefined ? {} : { configuration });
       return readFileSync(output, "utf8");
     };
 
@@ -1102,7 +1098,7 @@ describe("guardrailCoverageMatrix helper", () => {
       { template: templatePath, context: "system", output: outputPath },
     ];
 
-    const files = await renderFromConfig(dsl, targets, {
+    const files = await renderFiles(dsl, targets, {
       configuration: configurationOf("matrix-test", { "b.yaml": { software: "cursor", version: 1 as const } }, "main"),
     });
 
@@ -1138,7 +1134,7 @@ describe("guardrailCoverageMatrix helper", () => {
     const targets: ResolvedRenderTarget[] = [
       { template: templatePath, context: "system", output: outputPath },
     ];
-    await renderFromConfig(dsl, targets, {
+    await renderFiles(dsl, targets, {
       configuration: configurationOf("conditional-matrix", { "b.yaml": { software: "cursor", version: 1 as const } }, "main"),
     });
 
@@ -1164,94 +1160,87 @@ describe("guardrailCoverageMatrix helper", () => {
       { template: templatePath, context: "system", output: outputPath },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     expect(files).toHaveLength(1);
     const content = readFileSync(outputPath, "utf8");
     expect(content).toBe("STARTEND");
   });
 });
 
-describe("expandOutputPath", () => {
-  it("expands {context.id} without entity", async () => {
-    const result = expandOutputPath("out/{agent.id}/file.md", "agent", "my-agent");
-    expect(result).toBe("out/my-agent/file.md");
+describe("the output path of a render target (the values of the context of the element in it)", () => {
+  const pathDir = join(tmpdir(), "agc-output-path", "out");
+  const template = join(templateDir, "agent-prompt.md.hbs");
+  /** The files that a dry run of an agent target with the output `pattern` (below pathDir) makes for the agent `id` with the members `agent`. */
+  const pathsOf = (pattern: string, agent: Record<string, unknown> = {}, id = "my-agent"): Promise<string[]> =>
+    renderFiles(
+      dslOf({ version: 1, system: { id: "s", name: "S", default_workflow_order: [] }, agents: { [id]: { role_name: "architect", purpose: "P", ...agent } } }),
+      [agentTarget(template, join(pathDir, pattern))],
+      { dryRun: true },
+    );
+
+  it("expands {context.id}", async () => {
+    expect(await pathsOf("out/{agent.id}/file.md")).toEqual([join(pathDir, "out/my-agent/file.md")]);
   });
 
-  it("expands {context.id} with entity", async () => {
-    const entity = { role_name: "architect", "x-claude-path": "backend" };
-    const result = expandOutputPath("out/{agent.id}/file.md", "agent", "my-agent", entity);
-    expect(result).toBe("out/my-agent/file.md");
+  it("expands standard fields of the element", async () => {
+    expect(await pathsOf("{agent.role_name}/file.md", { "x-claude-path": "backend" })).toEqual([join(pathDir, "architect/file.md")]);
   });
 
-  it("expands standard fields from entity", async () => {
-    const entity = { role_name: "architect", "x-claude-path": "backend" };
-    const result = expandOutputPath("{agent.role_name}/file.md", "agent", "my-agent", entity);
-    expect(result).toBe("architect/file.md");
+  it("expands x-* extension fields of the element", async () => {
+    expect(await pathsOf("../{agent.x-claude-path}/CLAUDE.md", { "x-claude-path": "packages/backend" })).toEqual([join(pathDir, "../packages/backend/CLAUDE.md")]);
   });
 
-  it("expands x-* extension fields from entity", async () => {
-    const entity = { role_name: "architect", "x-claude-path": "packages/backend" };
-    const result = expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent", entity);
-    expect(result).toBe("../packages/backend/CLAUDE.md");
+  it("makes no file when the field is undefined", async () => {
+    expect(await pathsOf("../{agent.x-claude-path}/CLAUDE.md")).toEqual([]);
   });
 
-  it("leaves pattern unresolved when field is undefined", async () => {
-    const entity = { role_name: "architect" };
-    const result = expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent", entity);
-    expect(result).toBe("../{agent.x-claude-path}/CLAUDE.md");
+  it("makes no file when the field value is neither a string nor an integer", async () => {
+    expect(await pathsOf("../{agent.x-path}/CLAUDE.md", { "x-path": { dir: "a" } })).toEqual([]);
+    expect(await pathsOf("../{agent.x-path}/CLAUDE.md", { "x-path": 1.5 })).toEqual([]);
   });
 
-  it("leaves pattern unresolved when entity is undefined", async () => {
-    const result = expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent");
-    expect(result).toBe("../{agent.x-claude-path}/CLAUDE.md");
-  });
-
-  it("leaves pattern unresolved when field value is not a string", async () => {
-    const entity = { "x-path": 123 };
-    const result = expandOutputPath("../{agent.x-path}/CLAUDE.md", "agent", "my-agent", entity);
-    expect(result).toBe("../{agent.x-path}/CLAUDE.md");
+  it("writes an integer field value in decimal", async () => {
+    expect(await pathsOf("../{agent.x-path}/CLAUDE.md", { "x-path": 123 })).toEqual([join(pathDir, "../123/CLAUDE.md")]);
   });
 
   it("expands multiple different fields in one pattern", async () => {
-    const entity = { "x-claude-path": "frontend", role_name: "dev" };
-    const result = expandOutputPath("{agent.x-claude-path}/{agent.role_name}/{agent.id}.md", "agent", "ui-agent", entity);
-    expect(result).toBe("frontend/dev/ui-agent.md");
+    expect(await pathsOf("{agent.x-claude-path}/{agent.role_name}/{agent.id}.md", { "x-claude-path": "frontend", role_name: "dev" }, "ui-agent")).toEqual([
+      join(pathDir, "frontend/dev/ui-agent.md"),
+    ]);
   });
 
   it("works with guardrail context", async () => {
-    const entity = { severity: "critical" };
-    const result = expandOutputPath("guardrails/{guardrail.id}/{guardrail.severity}.md", "guardrail", "no-force-push", entity);
-    expect(result).toBe("guardrails/no-force-push/critical.md");
+    const dsl = dslOf({
+      version: 1,
+      system: { id: "s", name: "S", default_workflow_order: [] },
+      guardrails: { "no-force-push": { description: "No force push", scope: { tools: [] }, tags: [], "x-severity": "critical" } },
+    });
+    const files = await renderFiles(dsl, [{ template, context: "guardrail", output: join(pathDir, "guardrails/{guardrail.id}/{guardrail.x-severity}.md") }], { dryRun: true });
+    expect(files).toEqual([join(pathDir, "guardrails/no-force-push/critical.md")]);
   });
 
-  it("rejects an entity id containing a '..' segment", async () => {
-    expect(() => expandOutputPath("out/agents/{agent.id}.md", "agent", "../escaped/dummy")).toThrow(
-      /\{agent\.id\} of agent "\.\.\/escaped\/dummy" must not contain/,
-    );
+  it("rejects an element id containing a '..' segment", async () => {
+    await expect(pathsOf("out/agents/{agent.id}.md", {}, "../escaped/dummy")).rejects.toThrow(/must be relative and have no empty segment, '\.', '\.\.' or '\\'/);
   });
 
   it("rejects a field value containing a '..' segment", async () => {
-    const entity = { "x-claude-path": "packages/../../outside" };
-    expect(() => expandOutputPath("../{agent.x-claude-path}/CLAUDE.md", "agent", "my-agent", entity)).toThrow(
-      /\{agent\.x-claude-path\}/,
-    );
+    await expect(pathsOf("../{agent.x-claude-path}/CLAUDE.md", { "x-claude-path": "packages/../../outside" })).rejects.toThrow(/must be relative/);
   });
 
   it("rejects a backslash-separated '..' segment", async () => {
-    expect(() => expandOutputPath("out/{agent.id}.md", "agent", "..\\escaped")).toThrow(/\{agent\.id\}/);
+    await expect(pathsOf("out/{agent.id}.md", {}, "..\\escaped")).rejects.toThrow(/must be relative/);
   });
 
   it("rejects an absolute value", async () => {
-    const entity = { "x-path": "/etc/cron.d/job" };
-    expect(() => expandOutputPath("{agent.x-path}.md", "agent", "my-agent", entity)).toThrow(/\{agent\.x-path\}/);
+    await expect(pathsOf("{agent.x-path}.md", { "x-path": "/etc/cron.d/job" })).rejects.toThrow(/must be relative/);
   });
 
   it("accepts dots that are not a '..' segment", async () => {
-    expect(expandOutputPath("out/{agent.id}.md", "agent", "implementer.api..v2")).toBe("out/implementer.api..v2.md");
+    expect(await pathsOf("out/{agent.id}.md", {}, "implementer.api..v2")).toEqual([join(pathDir, "out/implementer.api..v2.md")]);
   });
 });
 
-describe("renderFromConfig output path containment", () => {
+describe("renderTargets output path containment", () => {
   const containDir = join(tmpdir(), "agc-contain-output");
 
   afterAll(() => {
@@ -1265,12 +1254,12 @@ describe("renderFromConfig output path containment", () => {
       agents: { "../escaped/dummy": { role_name: "D", purpose: "P" } },
     });
     const targets = [agentTarget(join(templateDir, "agent-prompt.md.hbs"), join(containDir, "agents", "{agent.id}.md"))];
-    await expect(renderFromConfig(dsl, targets)).rejects.toThrow(/must not contain/);
+    await expect(renderFiles(dsl, targets)).rejects.toThrow(/must be relative/);
     expect(existsSync(join(containDir, "escaped", "dummy.md"))).toBe(false);
   });
 });
 
-describe("renderFromConfig dryRun", () => {
+describe("renderTargets dryRun", () => {
   const dryDir = join(tmpdir(), "agc-dry-run-output");
 
   afterAll(() => {
@@ -1282,7 +1271,7 @@ describe("renderFromConfig dryRun", () => {
       agentTarget(join(templateDir, "agent-prompt.md.hbs"), join(dryDir, "{agent.id}.md")),
       systemTarget(join(templateDir, "overview.md.hbs"), join(dryDir, "overview.md")),
     ];
-    const files = await renderFromConfig(fullDsl, targets, { dryRun: true });
+    const files = await renderFiles(fullDsl, targets, { dryRun: true });
     expect(files).toContain(join(dryDir, "main-architect.md"));
     expect(files).toContain(join(dryDir, "overview.md"));
     expect(existsSync(dryDir)).toBe(false);
@@ -1299,30 +1288,12 @@ describe("renderFromConfig dryRun", () => {
     mkdirSync(dryDir, { recursive: true });
     writeFileSync(stale, "stale", "utf8");
     const targets = [toolTarget(join(templateDir, "tool-script.sh.hbs"), join(dryDir, "{tool.id}.sh"), { skip_empty: true })];
-    await renderFromConfig(dsl, targets, { dryRun: true });
+    await renderFiles(dsl, targets, { dryRun: true });
     expect(readFileSync(stale, "utf8")).toBe("stale");
   });
 });
 
-describe("hasUnresolvedPathVars", () => {
-  it("returns false for fully resolved path", async () => {
-    expect(hasUnresolvedPathVars("out/my-agent/file.md")).toBe(false);
-  });
-
-  it("returns true for path with unresolved variable", async () => {
-    expect(hasUnresolvedPathVars("../{agent.x-claude-path}/CLAUDE.md")).toBe(true);
-  });
-
-  it("returns true for path with multiple unresolved variables", async () => {
-    expect(hasUnresolvedPathVars("{agent.x-path}/{agent.name}/file.md")).toBe(true);
-  });
-
-  it("returns false for path with no braces", async () => {
-    expect(hasUnresolvedPathVars("simple/path/file.md")).toBe(false);
-  });
-});
-
-describe("renderFromConfig - unresolved path skipping", () => {
+describe("renderTargets - unresolved path skipping", () => {
   it("skips rendering when output path has unresolved variables", async () => {
     const templatePath = join(outputDir, "skip-unresolved.hbs");
     mkdirSync(outputDir, { recursive: true });
@@ -1345,7 +1316,7 @@ describe("renderFromConfig - unresolved path skipping", () => {
       },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     expect(files).toHaveLength(1);
     expect(files[0]).toContain("packages/app/CLAUDE.md");
   });
@@ -1372,7 +1343,7 @@ describe("renderFromConfig - unresolved path skipping", () => {
       },
     ];
 
-    const files = await renderFromConfig(dsl, targets);
+    const files = await renderFiles(dsl, targets);
     expect(files).toHaveLength(2);
   });
 });

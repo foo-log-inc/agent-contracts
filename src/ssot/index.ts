@@ -3,7 +3,8 @@ import type { RunOperation } from "ssot-contracts/render";
 import { orderByContract } from "./order.js";
 import { compiledBehaviors } from "../generated/behaviors/index.js";
 import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
-import { absolutePath, configurationSource, contractsSource, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, rootPath, type DocumentKind } from "./source.js";
+import { templateHelpers } from "../render-runtime/helpers.js";
+import { absolutePath, configurationSource, contractsSource, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, renderSource, rootPath, type ConfigurationDocuments, type DocumentKind, type GenerateBinding } from "./source.js";
 import type { ContextType } from "../types.js";
 
 /**
@@ -12,7 +13,7 @@ import type { ContextType } from "../types.js";
  * the defaults of their Schemas applied.
  */
 
-export { selectsOf, type DocumentKind } from "./source.js";
+export { inlineTemplateFile, rootPath, selectsOf, teamInstanceOf, TEMPLATE_RENDERER, type DocumentKind, type GenerateBinding } from "./source.js";
 export { diagnosticPath, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
 
 /** What the composition found that is not a fault: an artifact of the DSL that the artifact registry does not hold, a member of the registry that no artifact names, a conflict of their values. */
@@ -281,7 +282,7 @@ export interface DslDerivation {
 export type PromptContextKind = Exclude<ContextType, "navigation_index">;
 
 /** The Contract of each kind of context; the member of the context that holds the element (with its ID) has the name of the kind. */
-const PROMPT_CONTEXT_CONTRACTS: Readonly<Record<PromptContextKind, string>> = {
+export const PROMPT_CONTEXT_CONTRACTS: Readonly<Record<PromptContextKind, string>> = {
   agent: "agent.agent",
   task: "agent.task",
   artifact: "agent.artifact",
@@ -347,9 +348,8 @@ export async function deriveDsl(dsl: unknown, contexts: readonly PromptContextKi
     derived[kind] = Object.fromEntries(outputs.map((context) => [kind === "system" ? "system" : String((context[kind] as { id: unknown }).id), context]));
   }
   if (configuration !== undefined && kinds.includes("system")) {
-    const { config, team, bindings } = configuration;
-    const run = { config, team, dsl: { path: configuration.dsl, value: dsl }, bindings: bindings.map((b) => ({ path: b.filePath, value: b.binding })) };
-    const ofConfiguration = await contentsOf(configurationSource(run, SYSTEM_OUTPUT));
+    const { config, team } = configuration;
+    const ofConfiguration = await contentsOf(configurationSource(configurationDocuments(dsl, configuration), SYSTEM_OUTPUT));
     const system = ofConfiguration(SYSTEM_OUTPUT) as Record<string, unknown>;
     if (system["system"] === undefined) throw new Error(`The configuration ${config}${team === undefined ? "" : ` (team ${team})`} does not name the DSL ${configuration.dsl}`);
     derived.system = { system };
@@ -359,6 +359,46 @@ export async function deriveDsl(dsl: unknown, contexts: readonly PromptContextKi
     toolSlots: Object.fromEntries(tools.map((t) => [t.tool, t.links])),
     contexts: derived,
   };
+}
+
+/** The documents of the run of a configuration (ConfigurationRun) whose DSL is `dsl` (the DSL as it is derived or rendered). */
+function configurationDocuments(dsl: unknown, configuration: ConfigurationRun): ConfigurationDocuments {
+  const { config, team, bindings } = configuration;
+  return { config, team, dsl: { path: configuration.dsl, value: dsl }, bindings: bindings.map((b) => ({ path: b.filePath, value: b.binding })) };
+}
+
+/** An output file of a run of `generate`: its path (absolute), its state, and with `content` the generated content (absent for a file that is not made: an empty output of a `skipEmpty` binding). */
+export interface GeneratedFile {
+  path: string;
+  /** written, unchanged (the same bytes, or no file and nothing to make), drift (a check or `content`: the file differs or is missing, or a file that is not made exists), removed */
+  status: "written" | "unchanged" | "drift" | "removed";
+  content?: string;
+}
+
+/** A run of the bindings of `generate` of a render of a DSL (generateFiles). */
+export interface GenerateRun {
+  /** The configuration whose DSL is rendered, when the bindings render the context of the system with its bindings (the operation systemContext of agent.team) */
+  configuration?: ConfigurationRun;
+  /** The navigation index of the DSL, when the bindings render it (the Instance of agent.navigation-index) */
+  navigationIndex?: unknown;
+  /** write (the default) writes the files and removes those that are not made; check only reports the drift; content reports the drift as check does and returns the content of each file */
+  mode?: "write" | "check" | "content";
+  /** The templates given as text, by their path relative to the root (inlineTemplateFile) */
+  texts?: Readonly<Record<string, string>>;
+}
+
+/**
+ * Runs the bindings `generate` of a render of `dsl` (a DSL with the defaults applied) with `generate` of ssot-contracts:
+ * the Instances of the DSL (or of the configuration, its DSL and its binding files) and the Renderer Contracts of
+ * agent-contracts, the Behaviors compiled at build time and the helpers of the templates (src/render-runtime/helpers.ts).
+ * `generate` is the one place that renders, writes, compares and removes the output files of the render targets.
+ */
+export async function generateFiles(dsl: unknown, bindings: readonly GenerateBinding[], run: GenerateRun = {}): Promise<GeneratedFile[]> {
+  const configuration = run.configuration === undefined ? undefined : configurationDocuments(dsl, run.configuration);
+  const source = renderSource(dsl, bindings, run.texts ?? {}, { configuration, navigationIndex: run.navigationIndex });
+  const mode = run.mode ?? "write";
+  const report = await generate(source, { check: mode === "check", content: mode === "content" }, { behaviors: compiledBehaviors, helpers: templateHelpers });
+  return report.files.map((file) => ({ ...file, path: absolutePath(file.path) }));
 }
 
 /**

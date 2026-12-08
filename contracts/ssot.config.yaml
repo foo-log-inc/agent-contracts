@@ -128,3 +128,6 @@ instances:
       # The renders of the binding follow those of the binding it extends.
       merge: { /renders: concat }
   - { files: [binding.yaml], contract: agent.binding-guardrails@1.0.0, id: "{file}", scope: global, compose: *binding }
+  # The binding of the run of a render of the context navigation_index only (src/ssot/source.ts renderSource): the
+  # navigation index of the DSL, which src/navigation-index/ builds, as the input of its templates.
+  - { files: [navigation-index.json], contract: agent.navigation-index@1.0.0, id: navigation_index, scope: global }

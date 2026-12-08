@@ -364,6 +364,8 @@ export interface HandoffType {
   [key: `x-${string}`]: unknown;
 }
 
+export type NavigationIndex = Record<string, unknown>;
+
 export interface PayloadSchema {
   schema: Record<string, unknown>;
 }

@@ -5,14 +5,9 @@ import { resolve as pathResolve } from "node:path";
 import { access } from "node:fs/promises";
 import { stringify, parse as parseYaml } from "yaml";
 import type { CommandHandlers } from "../generated/cli-contract/program.js";
-import { configFileOf, loadConfig, resolveDslPath, loadBindings, ConfigLoadError } from "../ssot/config.js";
-import { deriveDsl, expandDefaults, resolveDsl } from "../ssot/index.js";
+import { configFileOf, loadConfig, resolveDslPath, loadBindings, ConfigLoadError, renderTargets, madeFiles, driftFiles } from "../ssot/config.js";
+import { deriveDsl, expandDefaults, resolveDsl, type ConfigurationRun } from "../ssot/index.js";
 import { validateSchema } from "../ssot/validate.js";
-import {
-  renderFromConfig,
-  checkDriftFromConfig,
-  type RenderOptions,
-} from "../renderer/index.js";
 import { score } from "../scorer/index.js";
 import type { ScoreResult } from "../scorer/index.js";
 import { generateGuardrails } from "../guardrail-generator/index.js";
@@ -345,15 +340,15 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
           if (opts.strict && lintDiags.some((d) => d.severity === "warning")) hasErrors = true;
         }
 
-        let renderOptions: RenderOptions | undefined;
+        let configuration: ConfigurationRun | undefined;
         if (teamConfig.bindings.length > 0) {
           const loadedBindings = await loadBindings(teamConfig.bindings);
-          renderOptions = { configuration: { config: configFileOf(opts.config), team: teamId, dsl: teamConfig.dsl, bindings: loadedBindings } };
+          configuration = { config: configFileOf(opts.config), team: teamId, dsl: teamConfig.dsl, bindings: loadedBindings };
         }
-        const drift = await checkDriftFromConfig(schemaResult.data!, config.renders, renderOptions);
-        if (drift.hasDrift) {
+        const drift = driftFiles(await renderTargets(schemaResult.data!, config.renders, { configuration, check: true }));
+        if (drift.length > 0) {
           process.stderr.write(`Drift detected for team ${teamId} in:\n`);
-          for (const f of drift.diffs) process.stderr.write(`  ${f}\n`);
+          for (const f of drift) process.stderr.write(`  ${f}\n`);
           hasErrors = true;
         }
       }
@@ -425,15 +420,15 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
       if (opts.strict && lintDiags.some((d) => d.severity === "warning")) hasErrors = true;
     }
 
-    let renderOptions: RenderOptions | undefined;
+    let configuration: ConfigurationRun | undefined;
     if (config.bindings.length > 0) {
       const loadedBindings = await loadBindings(config.bindings);
-      renderOptions = { configuration: { config: configFileOf(opts.config), dsl: config.dsl, bindings: loadedBindings } };
+      configuration = { config: configFileOf(opts.config), dsl: config.dsl, bindings: loadedBindings };
     }
-    const drift = await checkDriftFromConfig(schemaResult.data!, config.renders, renderOptions);
-    if (drift.hasDrift) {
+    const drift = driftFiles(await renderTargets(schemaResult.data!, config.renders, { configuration, check: true }));
+    if (drift.length > 0) {
       process.stderr.write("Drift detected in:\n");
-      for (const f of drift.diffs) process.stderr.write(`  ${f}\n`);
+      for (const f of drift) process.stderr.write(`  ${f}\n`);
       hasErrors = true;
     }
 
@@ -788,25 +783,22 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       }
 
       if (targets.templates) {
-        let renderOptions: RenderOptions | undefined;
+        let configuration: ConfigurationRun | undefined;
         if (teamConfig.bindings.length > 0) {
           const loadedBindings = await loadBindings(teamConfig.bindings);
-          renderOptions = { configuration: { config: configFileOf(opts.config), team: teamLabel, dsl: teamConfig.dsl, bindings: loadedBindings } };
+          configuration = { config: configFileOf(opts.config), team: teamLabel, dsl: teamConfig.dsl, bindings: loadedBindings };
         }
         if (opts.check) {
-          const drift = await checkDriftFromConfig(schemaResult.data!, config.renders, renderOptions);
-          if (drift.hasDrift) {
+          const drift = driftFiles(await renderTargets(schemaResult.data!, config.renders, { configuration, check: true }));
+          if (drift.length > 0) {
             process.stderr.write(`Drift detected${teamLabel ? ` for team ${teamLabel}` : ""} in the following files:\n`);
-            for (const f of drift.diffs) process.stderr.write(`  ${f}\n`);
+            for (const f of drift) process.stderr.write(`  ${f}\n`);
             exitWithError = true;
           } else if (!opts.quiet) {
             process.stdout.write("No drift detected.\n");
           }
         } else {
-          const files = await renderFromConfig(schemaResult.data!, config.renders, {
-            ...renderOptions,
-            dryRun: !!opts.dryRun,
-          });
+          const files = madeFiles(await renderTargets(schemaResult.data!, config.renders, { configuration, dryRun: !!opts.dryRun }));
           if (!opts.quiet) {
             const action = opts.dryRun ? "Would render" : "Rendered";
             process.stdout.write(`${action} ${files.length} file(s):\n`);

@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir, chmod, unlink, copyFile } from "node:fs/pro
 import { resolve, dirname, extname, basename } from "node:path";
 import YAML from "yaml";
 import type { Dsl } from "../types.js";
-import type { LoadedBinding, ResolvedConfig } from "../ssot/config.js";
+import { madeFiles, renderTargets, type LoadedBinding, type ResolvedConfig } from "../ssot/config.js";
 import type { BindingOutput, SoftwareBinding } from "../types.js";
 import type { ContextType } from "../types.js";
 import type {
@@ -12,15 +12,6 @@ import type {
 } from "./types.js";
 import { resolveChecks } from "./resolve-checks.js";
 import { resolveBindingTargetPath } from "./resolve-paths.js";
-import {
-  buildEntityContext,
-  contextKindsOf,
-  getDslSection,
-  filterIds,
-  expandOutputPath,
-  hasUnresolvedPathVars,
-} from "../renderer/index.js";
-import { deriveDsl, type DslDerivation } from "../ssot/index.js";
 import { renderText, templateRenderer, RENDERERS, type TemplateRenderer } from "../render-runtime/index.js";
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
@@ -320,11 +311,7 @@ export async function generateGuardrails(
   options: GenerateGuardrailsOptions,
 ): Promise<GenerateResult> {
   const { dsl, config, loadedBindings, filterBindings, dryRun } = options;
-  // The derivation of the DSL (deriveDsl) that the prompt contexts of the renders of the bindings and the navigation index read, made once when a render needs it.
-  let derivation: DslDerivation | undefined;
-  const derivationOf = async (): Promise<DslDerivation> =>
-    (derivation ??= await deriveDsl(dsl, contextKindsOf(loadedBindings.flatMap((lb) => (lb.binding.renders ?? []).map((r) => ({ context: r.context as ContextType }))))));
-  // The renderer of the templates of the outputs and the renders of the bindings for the DSL (templateRenderer), made once when a template is rendered.
+  // The renderer of the templates of the outputs of the bindings for the DSL (templateRenderer), made once when a template is rendered.
   let renderer: TemplateRenderer | undefined;
   const renderTemplate = async (template: string, context: unknown): Promise<string> => (renderer ??= await templateRenderer(dsl))(template, context);
   const outputFiles: string[] = [];
@@ -595,64 +582,23 @@ export async function generateGuardrails(
         continue;
       }
 
-      const shouldSkipEmpty = renderTarget.skip_empty === true;
-      const context = renderTarget.context as ContextType;
-
-      if (context === "system" || context === "navigation_index") {
-        const baseCtx = buildEntityContext(dsl, context, context, await derivationOf());
-        const mergedCtx = { ...baseCtx, vars, paths, binding, resolved_checks: checkResult.resolved };
-        const rendered = await renderTemplate(templateContent, mergedCtx);
-
-        const resolvedOutput = resolveBindingRenderOutputPath(renderTarget.output, paths);
-        const outputPath = resolve(config.configDir, resolvedOutput);
-
-        if (shouldSkipEmpty && rendered.trim().length === 0) {
-          if (!dryRun) {
-            try { await unlink(outputPath); } catch { /* not found */ }
-          }
-          continue;
-        }
-
-        if (!dryRun) {
-          await mkdir(dirname(outputPath), { recursive: true });
-          await writeFile(outputPath, rendered, "utf8");
-          if (renderTarget.executable) {
-            await chmod(outputPath, 0o755);
-          }
+      // The render target as a run renders it (src/ssot/config.ts renderTargets): the context of its kind (the DSL alone, as a binding file
+      // names no configuration) with the vars, the paths, the binding and its resolved checks added, and the output path with the paths of
+      // the configuration in it, relative to the directory of the configuration.
+      const files = madeFiles(await renderTargets(dsl, [{
+        inline_template: templateContent,
+        context: renderTarget.context as ContextType,
+        output: resolve(config.configDir, resolveBindingRenderOutputPath(renderTarget.output, paths)),
+        ...(renderTarget.include === undefined ? {} : { include: renderTarget.include }),
+        ...(renderTarget.exclude === undefined ? {} : { exclude: renderTarget.exclude }),
+        ...(renderTarget.skip_empty === true ? { skip_empty: true } : {}),
+        values: { vars, paths, binding, resolved_checks: checkResult.resolved },
+      }], { dryRun: !!dryRun }));
+      for (const outputPath of files) {
+        if (!dryRun && renderTarget.executable) {
+          await chmod(outputPath, 0o755);
         }
         outputFiles.push(outputPath);
-      } else {
-        const section = getDslSection(dsl, context);
-        const allIds = Object.keys(section);
-        const ids = filterIds(allIds, renderTarget.include, renderTarget.exclude);
-
-        for (const entityId of ids) {
-          const entityCtx = buildEntityContext(dsl, context, entityId, await derivationOf());
-          const mergedCtx = { ...entityCtx, vars, paths, binding, resolved_checks: checkResult.resolved };
-          const rendered = await renderTemplate(templateContent, mergedCtx);
-
-          const entity = section[entityId] as Record<string, unknown> | undefined;
-          const expandedOutput = expandOutputPath(renderTarget.output, context, entityId, entity);
-          if (hasUnresolvedPathVars(expandedOutput)) continue;
-          const resolvedOutput = resolveBindingRenderOutputPath(expandedOutput, paths);
-          const outputPath = resolve(config.configDir, resolvedOutput);
-
-          if (shouldSkipEmpty && rendered.trim().length === 0) {
-            if (!dryRun) {
-              try { await unlink(outputPath); } catch { /* not found */ }
-            }
-            continue;
-          }
-
-          if (!dryRun) {
-            await mkdir(dirname(outputPath), { recursive: true });
-            await writeFile(outputPath, rendered, "utf8");
-            if (renderTarget.executable) {
-              await chmod(outputPath, 0o755);
-            }
-          }
-          outputFiles.push(outputPath);
-        }
       }
     }
   }
