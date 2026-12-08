@@ -7,17 +7,38 @@ import type { ExtractSpec } from "./bc/cli-program.js";
 
 export type { Program, UsageCommand, UsageError };
 
+/** The options the program passes to the resolve handler, keyed as the program keys them. */
+export type ResolveHandlerOptions = { config?: string; team?: string; format: string; expandDefaults: boolean };
+/** The options the program passes to the validate handler, keyed as the program keys them. */
+export type ValidateHandlerOptions = { config?: string; team?: string; format: string; quiet: boolean; strict: boolean };
+/** The options the program passes to the lint handler, keyed as the program keys them. */
+export type LintHandlerOptions = { config?: string; team?: string; format: string; quiet: boolean; strict: boolean };
+/** The options the program passes to the render handler, keyed as the program keys them. */
+export type RenderHandlerOptions = { config?: string; team?: string; check: boolean; quiet: boolean };
+/** The options the program passes to the check handler, keyed as the program keys them. */
+export type CheckHandlerOptions = { config?: string; team?: string; format: string; quiet: boolean; strict: boolean };
+/** The options the program passes to the score handler, keyed as the program keys them. */
+export type ScoreHandlerOptions = { config?: string; team?: string; format: string; threshold?: string };
+/** The options the program passes to the audit handler, keyed as the program keys them. */
+export type AuditHandlerOptions = { config?: string; team?: string; format: string; scope?: string; showPrompt: boolean; adapter?: string; model?: string; logFile?: string; failOn: string; output?: string; reportFormat?: string };
+/** The options the program passes to the generate handler, keyed as the program keys them. */
+export type GenerateHandlerOptions = { config?: string; team?: string; check: boolean; binding?: string[]; output?: string; format: string; dryRun: boolean; quiet: boolean };
+/** The options the program passes to the navigation-index handler, keyed as the program keys them. */
+export type NavigationIndexHandlerOptions = { config?: string; team?: string; format: string; artifact?: string; quiet: boolean };
+/** The options the program passes to the artifact-coverage handler, keyed as the program keys them. */
+export type ArtifactCoverageHandlerOptions = { config?: string; team?: string; format: string; minCoverage?: string };
+
 export interface CommandHandlers {
-  resolve: (dir: string | undefined, options: { config?: string; team?: string; format: string; expandDefaults: boolean }, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; expandDefaults: boolean }) => Promise<void>;
-  validate: (dir: string | undefined, options: { config?: string; team?: string; format: string; quiet: boolean; strict: boolean }, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; quiet: boolean; strict: boolean }) => Promise<void>;
-  lint: (dir: string | undefined, options: { config?: string; team?: string; format: string; quiet: boolean; strict: boolean }, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; quiet: boolean; strict: boolean }) => Promise<void>;
-  render: (options: { config?: string; team?: string; check: boolean; quiet: boolean }, parentOpts: { introspect?: boolean; config?: string; team?: string; check: boolean; quiet: boolean }) => Promise<void>;
-  check: (options: { config?: string; team?: string; format: string; quiet: boolean; strict: boolean }, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; quiet: boolean; strict: boolean }) => Promise<void>;
-  score: (dir: string | undefined, options: { config?: string; team?: string; format: string; threshold?: string }, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; threshold?: string }) => Promise<void>;
-  audit: (type: string | undefined, options: { config?: string; team?: string; format: string; scope?: string; showPrompt: boolean; adapter?: string; model?: string; logFile?: string; failOn: string; output?: string; reportFormat?: string }, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; scope?: string; showPrompt: boolean; adapter?: string; model?: string; logFile?: string; failOn: string; output?: string; reportFormat?: string }) => Promise<void | string>;
-  generate: (type: string | undefined, options: { config?: string; team?: string; check: boolean; binding?: string[]; output?: string; format: string; dryRun: boolean; quiet: boolean }, parentOpts: { introspect?: boolean; config?: string; team?: string; check: boolean; binding?: string[]; output?: string; format: string; dryRun: boolean; quiet: boolean }) => Promise<void>;
-  navigationIndex: (dir: string | undefined, options: { config?: string; team?: string; format: string; artifact?: string; quiet: boolean }, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; artifact?: string; quiet: boolean }) => Promise<void>;
-  artifactCoverage: (dir: string | undefined, options: { config?: string; team?: string; format: string; minCoverage?: string }, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; minCoverage?: string }) => Promise<void>;
+  resolve: (dir: string | undefined, options: ResolveHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; expandDefaults: boolean }) => Promise<void>;
+  validate: (dir: string | undefined, options: ValidateHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; quiet: boolean; strict: boolean }) => Promise<void>;
+  lint: (dir: string | undefined, options: LintHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; quiet: boolean; strict: boolean }) => Promise<void>;
+  render: (options: RenderHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; check: boolean; quiet: boolean }) => Promise<void>;
+  check: (options: CheckHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; quiet: boolean; strict: boolean }) => Promise<void>;
+  score: (dir: string | undefined, options: ScoreHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; threshold?: string }) => Promise<void>;
+  audit: (type: string | undefined, options: AuditHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; scope?: string; showPrompt: boolean; adapter?: string; model?: string; logFile?: string; failOn: string; output?: string; reportFormat?: string }) => Promise<void | string>;
+  generate: (type: string | undefined, options: GenerateHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; check: boolean; binding?: string[]; output?: string; format: string; dryRun: boolean; quiet: boolean }) => Promise<void>;
+  navigationIndex: (dir: string | undefined, options: NavigationIndexHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; artifact?: string; quiet: boolean }) => Promise<void>;
+  artifactCoverage: (dir: string | undefined, options: ArtifactCoverageHandlerOptions, parentOpts: { introspect?: boolean; config?: string; team?: string; format: string; minCoverage?: string }) => Promise<void>;
 }
 
 export interface ProgramOptions {

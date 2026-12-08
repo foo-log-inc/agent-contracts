@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { access } from "node:fs/promises";
 import { basename, dirname, join, resolve as pathResolve } from "node:path";
 import { stringify } from "yaml";
-import type { CommandHandlers } from "../generated/cli-contract/program.js";
+import type { CommandHandlers, LintHandlerOptions, ValidateHandlerOptions } from "../generated/cli-contract/program.js";
 import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderTargets, madeFiles, driftFiles } from "../ssot/config.js";
 import type { ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
 import { deriveDsl, expandDefaults, resolveDsl, type ConfigurationRun } from "../ssot/index.js";
@@ -97,7 +97,7 @@ const handleResolve: CommandHandlers["resolve"] = async (dir, opts) => {
  */
 async function reportDiagnostics(
   dir: string | undefined,
-  opts: { config?: string; team?: string; format: string; quiet: boolean; strict: boolean },
+  opts: ValidateHandlerOptions | LintHandlerOptions,
   select: (result: SchemaValidationResult, warnings: SchemaValidationResult["diagnostics"]) => { diagnostics: CliDiagnostic[]; failed: boolean },
   passed: string,
 ): Promise<void> {
