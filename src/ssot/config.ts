@@ -327,7 +327,7 @@ export interface RenderTargetsOptions {
 /**
  * Renders the render targets `targets` of `dsl` (a DSL with the defaults applied) by `generate` of ssot-contracts
  * (generateBindingsOf): writes the files and removes an empty output of a target with `skip_empty`, or with `check`
- * reports each file as `unchanged` or `drift`, or with `dryRun` returns the content of each file without writing.
+ * reports each file as `unchanged`, `skipped` or `drift`, or with `dryRun` returns the content of each file without writing.
  * Nothing is written when a target fails. The navigation index of the DSL is built when a target renders it.
  */
 export async function renderTargets(dsl: Dsl, targets: readonly RenderTargetRun[], options: RenderTargetsOptions = {}): Promise<GeneratedFile[]> {
@@ -342,7 +342,7 @@ export async function renderTargets(dsl: Dsl, targets: readonly RenderTargetRun[
  * or with `dryRun` that would be written; not a file of an empty output of a target with `skip_empty`.
  */
 export function madeFiles(files: readonly GeneratedFile[]): string[] {
-  return files.filter((f) => f.content !== undefined || f.status === "written" || (f.status === "unchanged" && existsSync(f.path))).map((f) => f.path);
+  return files.filter((f) => f.content !== undefined || f.status === "written" || f.status === "unchanged").map((f) => f.path);
 }
 
 /** The files of a render with `check` (renderTargets) that differ from the output, are missing, or exist for an empty output of a target with `skip_empty`. */

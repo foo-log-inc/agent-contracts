@@ -370,8 +370,8 @@ function configurationDocuments(dsl: unknown, configuration: ConfigurationRun): 
 /** An output file of a run of `generate`: its path (absolute), its state, and with `content` the generated content (absent for a file that is not made: an empty output of a `skipEmpty` binding). */
 export interface GeneratedFile {
   path: string;
-  /** written, unchanged (the same bytes, or no file and nothing to make), drift (a check or `content`: the file differs or is missing, or a file that is not made exists), removed */
-  status: "written" | "unchanged" | "drift" | "removed";
+  /** written, unchanged (the file exists with the same bytes), skipped (no file and nothing to make: an empty output of a `skipEmpty` binding), drift (a check or `content`: the file differs or is missing, or a file that is not made exists), removed */
+  status: "written" | "unchanged" | "skipped" | "drift" | "removed";
   content?: string;
 }
 

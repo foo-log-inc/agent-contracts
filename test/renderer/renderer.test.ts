@@ -7,8 +7,8 @@ import { type Dsl } from "../../src/types.js";
 import { contextOf, dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 import { driftOf, renderFiles } from "../support/render.js";
 import { templateRenderer } from "../../src/render-runtime/index.js";
-import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
-import type { ConfigurationRun } from "../../src/ssot/index.js";
+import { renderTargets, type ResolvedRenderTarget } from "../../src/ssot/config.js";
+import type { ConfigurationRun, GeneratedFile } from "../../src/ssot/index.js";
 
 /** The sequence diagram of the workflow `id` of `dsl`: the helper sequenceDiagram in the context of the workflow (the operation sequenceDiagram of agent.workflow). */
 async function sequenceDiagramOf(dsl: Dsl, id: string): Promise<string> {
@@ -416,6 +416,20 @@ describe("skip_empty", () => {
     expect(existsSync(join(skipEmptyDir, "without-script.sh"))).toBe(false);
     const content = readFileSync(join(skipEmptyDir, "with-script.sh"), "utf8");
     expect(content).toContain("echo hello");
+  });
+
+  it("reports an empty output of skip_empty without a file as skipped, and a file of the same content as unchanged", async () => {
+    const statusDir = join(skipEmptyDir, "status");
+    const targets: ResolvedRenderTarget[] = [
+      toolTarget(join(templateDir, "tool-script.sh.hbs"), join(statusDir, "{tool.id}.sh"), { skip_empty: true }),
+    ];
+    const statusOf = (files: readonly GeneratedFile[]) => Object.fromEntries(files.map((f) => [f.path, f.status]));
+    const withScript = join(statusDir, "with-script.sh");
+    const withoutScript = join(statusDir, "without-script.sh");
+    expect(statusOf(await renderTargets(dslWithXScript, targets, { dryRun: true }))[withoutScript]).toBe("skipped");
+    expect(statusOf(await renderTargets(dslWithXScript, targets))).toEqual({ [withScript]: "written", [withoutScript]: "skipped" });
+    expect(statusOf(await renderTargets(dslWithXScript, targets, { check: true }))).toEqual({ [withScript]: "unchanged", [withoutScript]: "skipped" });
+    expect(existsSync(withoutScript)).toBe(false);
   });
 
   it("deletes pre-existing file when template output becomes empty with skip_empty", async () => {
