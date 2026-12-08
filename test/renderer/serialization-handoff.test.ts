@@ -1,10 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "yaml";
 import { renderTemplate } from "../../src/render-runtime/index.js";
-import {
-  resolveHandoffPayload,
-  buildHandoffEnvelope,
-} from "../../src/renderer/handoff-payload.js";
+import { handoffEnvelope, handoffPayload, lookupPayloadFields } from "../support/handoff-helpers.js";
 
 /** The serialization helpers that the templates call (the standard helpers of ssot-contracts/render), rendered through the Render Runtime of agent-contracts. */
 const toYamlString = (value: unknown): string => renderTemplate("{{{yamlBlock value}}}", { value });
@@ -60,7 +57,8 @@ describe("serialization helpers of the templates", () => {
 
 describe("handoff payload resolution", () => {
   it("prefers example over schema skeleton", () => {
-    const payload = resolveHandoffPayload({
+    const payload = handoffPayload({
+      version: 1,
       schema: {
         type: "object",
         required: ["task_id"],
@@ -72,7 +70,8 @@ describe("handoff payload resolution", () => {
   });
 
   it("generates skeleton from schema required fields", () => {
-    const payload = resolveHandoffPayload({
+    const payload = handoffPayload({
+      version: 1,
       schema: {
         type: "object",
         required: ["task_id", "validation_result"],
@@ -90,7 +89,8 @@ describe("handoff payload resolution", () => {
   });
 
   it("resolves allOf composed schemas", () => {
-    const payload = resolveHandoffPayload({
+    const payload = handoffPayload({
+      version: 1,
       schema: {
         allOf: [
           {
@@ -112,8 +112,8 @@ describe("handoff payload resolution", () => {
     });
   });
 
-  it("buildHandoffEnvelope wraps payload with type and version", () => {
-    const envelope = buildHandoffEnvelope(
+  it("handoffEnvelope wraps payload with type and version", () => {
+    const envelope = handoffEnvelope(
       {
         id: "dsl-task-request",
         version: 1,
@@ -131,10 +131,11 @@ describe("handoff payload resolution", () => {
     });
   });
 
-  it("buildHandoffEnvelope accepts id override for record iteration", () => {
-    const envelope = buildHandoffEnvelope(
+  it("handoffEnvelope accepts id override for record iteration", () => {
+    const envelope = handoffEnvelope(
       {
         version: 2,
+        schema: { type: "object" },
         example: { ok: true },
       },
       "custom-id",
@@ -144,5 +145,26 @@ describe("handoff payload resolution", () => {
       version: 2,
       payload: { ok: true },
     });
+  });
+
+  it("lookupPayloadFields gives each property of the schema with the allOf combined", () => {
+    expect(
+      lookupPayloadFields({
+        allOf: [
+          { type: "object", required: ["mode"], properties: { mode: { type: "string", enum: ["fast", "slow"] } } },
+          { properties: { note: { type: "string" } } },
+        ],
+      }),
+    ).toEqual([
+      { name: "mode", type: "string", required: true, enum: "fast | slow" },
+      { name: "note", type: "string", required: false },
+    ]);
+  });
+
+  it("a value that is not a handoff type fails the render with the violation of the Schema of the helper's Contract", () => {
+    expect(() => renderTemplate("{{{json (handoffPayload h)}}}", { h: { version: 1 } })).toThrow(
+      /the input of the operation 'payload' of the Contract agent\.handoff-message@1\.0\.0 violates its Schema/,
+    );
+    expect(() => renderTemplate("{{{json (lookupPayloadFields schema)}}}", { schema: "text" })).toThrow(/agent\.payload-schema@1\.0\.0 violates its Schema: \/schema/);
   });
 });

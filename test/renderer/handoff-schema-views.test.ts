@@ -5,13 +5,15 @@ import { join, resolve } from "node:path";
 import { resolveAllOf } from "../../src/json-schema/resolve-all-of.js";
 import { resolveDsl } from "../../src/ssot/index.js";
 import { contextOf, dslOf } from "../support/dsl.js";
+import { lookupPayloadFields } from "../support/handoff-helpers.js";
 
 /**
  * The views of the schema of a handoff type in the context of an agent - the fields and the resolved schema of the
  * handoffs it produces, the payload keys of the tasks it may delegate and the resolved handoff types (the operation
- * promptView of agent.handoff-type: Std.flattenAllOf, Std.schemaProperties, Std.memberNames and Std.jsonText) - against
- * the views of the functions they replaced (extractSchemaFields, extractSchemaFieldNames and resolveSchemaRefs, which
- * read the schema with resolveAllOf; written below as they were), for every handoff schema of the composed DSLs of
+ * promptView of agent.handoff-type: Std.flattenAllOf, Std.schemaProperties, Std.memberNames and Std.jsonText) and the fields
+ * that the helper lookupPayloadFields of the templates renders (the operation payloadFields of agent.payload-schema) - against
+ * the views of the functions they replaced (extractSchemaFields and the helper lookupPayloadFields, extractSchemaFieldNames and
+ * resolveSchemaRefs, which read the schema with resolveAllOf; written below as they were), for every handoff schema of the composed DSLs of
  * sample/ and test/fixtures/ (the documents of the diagnostics, which have faults, are not read) and for one input of
  * each declared difference. A view differs only where the schema has one of the declared differences:
  *   - allOf: a member that the parts of an allOf give differently (resolveAllOf took the last one; Std.flattenAllOf keeps the allOf)
@@ -45,7 +47,7 @@ const DECLARED: Record<string, Record<string, unknown>> = {
 
 type Schema = Record<string, unknown>;
 
-/** The fields of a schema as extractSchemaFields gave them. */
+/** The fields of a schema as extractSchemaFields and the helper lookupPayloadFields gave them. */
 function fieldsBefore(schema: Schema): unknown[] {
   const effective = resolveAllOf(schema);
   const props = effective["properties"] as Record<string, Record<string, unknown>> | undefined;
@@ -129,6 +131,7 @@ describe("the views of the handoff schemas against the functions they replaced",
       const keys = delegated.find((t) => t.invocation_handoff === h)?.invocation_payload_keys;
       const same =
         JSON.stringify(view?.fields) === JSON.stringify(fieldsBefore(schema)) &&
+        JSON.stringify(lookupPayloadFields(schema)) === JSON.stringify(fieldsBefore(schema)) &&
         JSON.stringify(view?.resolvedSchema) === JSON.stringify(resolveAllOf(schema)) &&
         JSON.stringify(resolved[h]) === JSON.stringify(resolveAllOf(schema)) &&
         JSON.stringify(keys) === JSON.stringify(keysBefore(schema));

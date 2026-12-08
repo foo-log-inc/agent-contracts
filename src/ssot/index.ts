@@ -1,8 +1,9 @@
-import { generate, loadInstances, resolve, ResolveError, validate, type ErrorEntry, type SpecSource, type ValidateReport } from "ssot-contracts";
+import { generate, helperOperations, loadInstances, resolve, ResolveError, validate, type ErrorEntry, type SpecSource, type ValidateReport } from "ssot-contracts";
+import type { RunOperation } from "ssot-contracts/render";
 import { orderByContract } from "./order.js";
 import { compiledBehaviors } from "../generated/behaviors/index.js";
 import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
-import { absolutePath, configurationSource, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, rootPath, type DocumentKind } from "./source.js";
+import { absolutePath, configurationSource, contractsSource, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, rootPath, type DocumentKind } from "./source.js";
 import type { ContextType } from "../types.js";
 
 /**
@@ -358,4 +359,12 @@ export async function deriveDsl(dsl: unknown, contexts: readonly PromptContextKi
     toolSlots: Object.fromEntries(tools.map((t) => [t.tool, t.links])),
     contexts: derived,
   };
+}
+
+/**
+ * The function that runs the operations that the helpers of the Renderer Contracts `renderers` declare (their `helpers`): the Render
+ * Runtime calls it with the value a template gives a helper. The Contracts are the embedded ones and the Behaviors the compiled ones.
+ */
+export function helperOperationsOf(renderers: readonly unknown[]): Promise<RunOperation> {
+  return helperOperations(contractsSource(), renderers, { behaviors: compiledBehaviors });
 }

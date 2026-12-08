@@ -235,6 +235,11 @@ export function operationSource(document: unknown, outputs: readonly OperationOu
   return sourceOf([{ bound: (b) => belongsTo("dsl", b), file: documentFile(), composeOf: checkCompose, document: { value: document } }], outputs);
 }
 
+/** A source with the embedded Contracts and their Leaves and no document: the operations that the helpers of the templates run take the values that a template gives them. */
+export function contractsSource(): SpecSource {
+  return sourceOf([]);
+}
+
 /** A document of a run as it was read (composed, with the defaults applied): its file (absolute, or relative to the working directory) and its value. */
 export interface ReadDocument {
   path: string;

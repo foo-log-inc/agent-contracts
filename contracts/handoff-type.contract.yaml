@@ -39,35 +39,25 @@ behaviors:
       }
   promptView:
     kind: operation
-    description: The handoff type as the context of an agent reads it - its description, its schema with the allOf combined (Std.flattenAllOf), the fields of that schema (each property in the order of the document with its type, whether it is required and its enum as text) and the names of its payload (the properties, or the members of the schema when it has no properties).
+    description: The handoff type as the context of an agent reads it - its description, its schema with the allOf combined (Std.flattenAllOf), the fields of that schema (payloadFields) and the names of its payload (the properties, or the members of the schema when it has no properties).
     source: |
       @behavior static promptView(self: Self): { description?: string | null; resolvedSchema: WireValue; fields: { name: string; type: string; required: boolean; enum?: string | null }[]; payloadKeys: string[] } {
         const flat: WireValue = Std.flattenAllOf(self.schema);
-        const properties: SchemaProperty[] = Std.schemaProperties(flat);
         const members: string[] = Std.memberNames(flat);
         const own: string[] = Std.memberNames(self.schema);
-        // The values of each enum, each with its JSON text (a Leaf is called by a top-level map only).
-        const values: { prop: string; value: WireValue }[] = properties.map((p) => (p.enum ?? []).map((v) => ({ prop: p.name, value: v }))).flat();
-        const texted = values.map((q) => Std.jsonText(q.value), { into: "text" }) as unknown as { prop: string; value: WireValue; text: string | null }[];
-        // A string is itself, null is empty and any other value is its JSON text; the values of an enum are joined by " | ".
-        const joined: { name: string; type: string; required: boolean; hasEnum: boolean; text: string }[] = properties.map((p) => ({
-          name: p.name,
-          type: Wire.typeOf(p.type) === "string" ? (Wire.asString(p.type) ?? "any") : "any",
-          required: p.required,
-          hasEnum: p.enum !== null,
-          text: texted
-            .filter((t) => t.prop === p.name)
-            .map((t) => (Wire.typeOf(t.value) === "string" ? (Wire.asString(t.value) ?? "") : Wire.typeOf(t.value) === "null" ? "" : (t.text ?? "")))
-            .join(" | "),
-        }));
-        const names: string[] = properties.map((p) => p.name);
+        const fields: { name: string; type: string; required: boolean; enum?: string | null }[] = this.payloadFields(self);
+        const names: string[] = fields.map((f) => f.name);
         return {
           description: self.description,
           resolvedSchema: flat,
-          fields: joined.map((f) => ({ name: f.name, type: f.type, required: f.required, enum: f.hasEnum ? f.text : null })),
+          fields: fields,
           payloadKeys: members.includes("properties") ? names : own,
         };
       }
+  payloadFields:
+    kind: operation
+    description: The fields of the schema of the handoff type with the allOf combined (the helper lookupPayloadFields gives those of a Schema, agent.payload-schema).
+    sourceRef: ./payload-fields.ts#PayloadFields.payloadFields
   schemaIsValid:
     kind: invariant
     code: invalid-handoff-schema

@@ -6,6 +6,12 @@ id: agent-contracts.template
 description: Renders a user-supplied Handlebars template with the context of a render target. Values are not escaped.
 input:
   type: object
+# The helpers that compute a value from the value a template gives them: each runs an operation of a Contract with that value as its input,
+# checked against the Schema of the Contract (src/render-runtime/index.ts runs them).
+helpers:
+  handoffPayload: { contract: agent.handoff-message@1.0.0, operation: payload }                                 # (handoffPayload handoff_type)
+  handoffEnvelope: { contract: agent.handoff-message@1.0.0, operation: envelope }                               # (handoffEnvelope handoff_type id=@key)
+  lookupPayloadFields: { contract: agent.payload-schema@1.0.0, operation: payloadFields, arguments: [schema] }   # (lookupPayloadFields handoff_type.schema)
 renderer:
   engine: handlebars
   template:

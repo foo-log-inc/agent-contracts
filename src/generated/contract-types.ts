@@ -345,6 +345,15 @@ export interface GuardrailPolicy {
   [key: `x-${string}`]: unknown;
 }
 
+export interface HandoffMessage {
+  id?: string;
+  version: number;
+  schema: Record<string, unknown>;
+  example?: Record<string, unknown>;
+  target_agent?: string;
+  workflow_phase?: string;
+}
+
 export interface HandoffType {
   version: number;
   description?: string;
@@ -353,6 +362,10 @@ export interface HandoffType {
   target_agent?: string;
   workflow_phase?: string;
   [key: `x-${string}`]: unknown;
+}
+
+export interface PayloadSchema {
+  schema: Record<string, unknown>;
 }
 
 export interface Policy {

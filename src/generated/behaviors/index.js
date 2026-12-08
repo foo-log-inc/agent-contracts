@@ -26,18 +26,20 @@ import * as module23 from "./agent.extension-usage-workflow@1.0.0.js";
 import * as module24 from "./agent.extension-usage-workflow-step@1.0.0.js";
 import * as module25 from "./agent.guardrail@1.0.0.js";
 import * as module26 from "./agent.guardrail-policy@1.0.0.js";
-import * as module27 from "./agent.handoff-type@1.0.0.js";
-import * as module28 from "./agent.policy@1.0.0.js";
-import * as module29 from "./agent.prerequisite@1.0.0.js";
-import * as module30 from "./agent.state@1.0.0.js";
-import * as module31 from "./agent.system@1.0.0.js";
-import * as module32 from "./agent.task@1.0.0.js";
-import * as module33 from "./agent.team@1.0.0.js";
-import * as module34 from "./agent.tool@1.0.0.js";
-import * as module35 from "./agent.tool-command@1.0.0.js";
-import * as module36 from "./agent.validation@1.0.0.js";
-import * as module37 from "./agent.workflow@1.0.0.js";
-import * as module38 from "./agent.workflow-step@1.0.0.js";
+import * as module27 from "./agent.handoff-message@1.0.0.js";
+import * as module28 from "./agent.handoff-type@1.0.0.js";
+import * as module29 from "./agent.payload-schema@1.0.0.js";
+import * as module30 from "./agent.policy@1.0.0.js";
+import * as module31 from "./agent.prerequisite@1.0.0.js";
+import * as module32 from "./agent.state@1.0.0.js";
+import * as module33 from "./agent.system@1.0.0.js";
+import * as module34 from "./agent.task@1.0.0.js";
+import * as module35 from "./agent.team@1.0.0.js";
+import * as module36 from "./agent.tool@1.0.0.js";
+import * as module37 from "./agent.tool-command@1.0.0.js";
+import * as module38 from "./agent.validation@1.0.0.js";
+import * as module39 from "./agent.workflow@1.0.0.js";
+import * as module40 from "./agent.workflow-step@1.0.0.js";
 
 export const compiledBehaviors = {
   "agent.agent@1.0.0": module0,
@@ -67,16 +69,18 @@ export const compiledBehaviors = {
   "agent.extension-usage-workflow-step@1.0.0": module24,
   "agent.guardrail@1.0.0": module25,
   "agent.guardrail-policy@1.0.0": module26,
-  "agent.handoff-type@1.0.0": module27,
-  "agent.policy@1.0.0": module28,
-  "agent.prerequisite@1.0.0": module29,
-  "agent.state@1.0.0": module30,
-  "agent.system@1.0.0": module31,
-  "agent.task@1.0.0": module32,
-  "agent.team@1.0.0": module33,
-  "agent.tool@1.0.0": module34,
-  "agent.tool-command@1.0.0": module35,
-  "agent.validation@1.0.0": module36,
-  "agent.workflow@1.0.0": module37,
-  "agent.workflow-step@1.0.0": module38,
+  "agent.handoff-message@1.0.0": module27,
+  "agent.handoff-type@1.0.0": module28,
+  "agent.payload-schema@1.0.0": module29,
+  "agent.policy@1.0.0": module30,
+  "agent.prerequisite@1.0.0": module31,
+  "agent.state@1.0.0": module32,
+  "agent.system@1.0.0": module33,
+  "agent.task@1.0.0": module34,
+  "agent.team@1.0.0": module35,
+  "agent.tool@1.0.0": module36,
+  "agent.tool-command@1.0.0": module37,
+  "agent.validation@1.0.0": module38,
+  "agent.workflow@1.0.0": module39,
+  "agent.workflow-step@1.0.0": module40,
 };

@@ -1,11 +1,10 @@
 import type { Helper } from "ssot-contracts/render";
 import type { Dsl } from "../types.js";
-import { resolveAllOf } from "../json-schema/resolve-all-of.js";
 import { generateSequenceDiagram } from "../renderer/sequence-diagram.js";
-import { resolveHandoffPayload, buildHandoffEnvelope } from "../renderer/handoff-payload.js";
 
 /**
- * The helpers a template can call (the Render Runtime registers these and no others).
+ * The helpers a template can call that the Render Runtime registers, besides the standard helpers of ssot-contracts and the helpers
+ * that the Renderer Contract declares (renderers/template.yaml `helpers`: the operations of the Contracts).
  * None of them depends on the time, random numbers or the environment.
  */
 export const templateHelpers: Record<string, Helper> = {};
@@ -13,55 +12,6 @@ export const templateHelpers: Record<string, Helper> = {};
 function registerHelper(name: string, helper: Helper): void {
   templateHelpers[name] = helper;
 }
-
-interface PayloadFieldInfo {
-  name: string;
-  type: string;
-  required: boolean;
-  enum?: string;
-}
-
-registerHelper(
-  "lookupPayloadFields",
-  (schema: Record<string, unknown>): PayloadFieldInfo[] => {
-    const effective = resolveAllOf(schema ?? {});
-    const props = effective["properties"] as
-      | Record<string, Record<string, unknown>>
-      | undefined;
-    if (!props) return [];
-    const requiredSet = new Set(
-      (effective["required"] as string[] | undefined) ?? [],
-    );
-    return Object.entries(props).map(([name, sub]) => {
-      const enumVals = sub["enum"] as string[] | undefined;
-      return {
-        name,
-        type: (sub["type"] as string) ?? "any",
-        required: requiredSet.has(name),
-        enum: enumVals ? enumVals.join(" | ") : undefined,
-      };
-    });
-  },
-);
-
-registerHelper(
-  "handoffPayload",
-  (handoffType: Record<string, unknown> | null | undefined) => {
-    return resolveHandoffPayload(handoffType ?? undefined);
-  },
-);
-
-registerHelper(
-  "handoffEnvelope",
-  (
-    handoffType: Record<string, unknown> | null | undefined,
-    options?: { hash?: { id?: string } },
-  ) => {
-    const idOverride =
-      typeof options?.hash?.id === "string" ? options.hash.id : undefined;
-    return buildHandoffEnvelope(handoffType ?? undefined, idOverride);
-  },
-);
 
 registerHelper(
   "sequenceDiagram",

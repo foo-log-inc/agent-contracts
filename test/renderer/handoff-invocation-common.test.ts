@@ -3,17 +3,14 @@
  *
  * Covers:
  *  - HandoffTypeSchema accepts target_agent and workflow_phase
- *  - buildHandoffEnvelope renders $tags when target_agent is set
- *  - buildHandoffEnvelope renders $tags when workflow_phase is set
- *  - buildHandoffEnvelope renders $tags with both fields
- *  - buildHandoffEnvelope omits $tags when neither field is set (backward compat)
- *  - resolveHandoffPayload is unaffected by the new fields
+ *  - the helper handoffEnvelope renders $tags when target_agent is set
+ *  - the helper handoffEnvelope renders $tags when workflow_phase is set
+ *  - the helper handoffEnvelope renders $tags with both fields
+ *  - the helper handoffEnvelope omits $tags when neither field is set (backward compat)
+ *  - the helper handoffPayload is unaffected by the new fields
  */
 import { describe, it, expect } from "vitest";
-import {
-  buildHandoffEnvelope,
-  resolveHandoffPayload,
-} from "../../src/renderer/handoff-payload.js";
+import { handoffEnvelope, handoffPayload } from "../support/handoff-helpers.js";
 import { HandoffTypeSchema } from "../support/contract-schemas.js";
 
 // ── Schema validation ─────────────────────────────────────────────────────────
@@ -66,11 +63,11 @@ describe("HandoffTypeSchema — new invocation-common fields (Feature #134)", ()
   });
 });
 
-// ── buildHandoffEnvelope — $tags rendering ────────────────────────────────────
+// ── handoffEnvelope — $tags rendering ─────────────────────────────────────────
 
-describe("buildHandoffEnvelope — $tags (Feature #134)", () => {
+describe("handoffEnvelope — $tags (Feature #134)", () => {
   it("does NOT include $tags when neither field is set (backward compat)", async () => {
-    const envelope = buildHandoffEnvelope({
+    const envelope = handoffEnvelope({
       id: "my-handoff",
       version: 1,
       schema: {
@@ -86,7 +83,7 @@ describe("buildHandoffEnvelope — $tags (Feature #134)", () => {
   });
 
   it("includes $tags.target_agent when target_agent is set", async () => {
-    const envelope = buildHandoffEnvelope({
+    const envelope = handoffEnvelope({
       id: "task-request",
       version: 1,
       schema: { type: "object", properties: {} },
@@ -98,7 +95,7 @@ describe("buildHandoffEnvelope — $tags (Feature #134)", () => {
   });
 
   it("includes $tags.workflow_phase when workflow_phase is set", async () => {
-    const envelope = buildHandoffEnvelope({
+    const envelope = handoffEnvelope({
       id: "review-request",
       version: 2,
       schema: { type: "object", properties: {} },
@@ -110,7 +107,7 @@ describe("buildHandoffEnvelope — $tags (Feature #134)", () => {
   });
 
   it("includes both tags when both fields are set", async () => {
-    const envelope = buildHandoffEnvelope({
+    const envelope = handoffEnvelope({
       id: "full-handoff",
       version: 1,
       schema: { type: "object", properties: {} },
@@ -123,9 +120,10 @@ describe("buildHandoffEnvelope — $tags (Feature #134)", () => {
   });
 
   it("preserves existing envelope fields alongside $tags", async () => {
-    const envelope = buildHandoffEnvelope(
+    const envelope = handoffEnvelope(
       {
         version: 3,
+        schema: { type: "object", properties: {} },
         example: { result: "ok" },
         target_agent: "validator",
         workflow_phase: "validation",
@@ -141,7 +139,7 @@ describe("buildHandoffEnvelope — $tags (Feature #134)", () => {
 
   it("does NOT include $tags when both fields are empty strings (falsy)", async () => {
     // Empty strings are falsy in JS, so neither tag should appear
-    const envelope = buildHandoffEnvelope({
+    const envelope = handoffEnvelope({
       id: "no-tags",
       version: 1,
       schema: { type: "object", properties: {} },
@@ -151,11 +149,12 @@ describe("buildHandoffEnvelope — $tags (Feature #134)", () => {
   });
 });
 
-// ── resolveHandoffPayload — unaffected by new fields ─────────────────────────
+// ── handoffPayload — unaffected by new fields ────────────────────────────────
 
-describe("resolveHandoffPayload — unaffected by invocation-common fields", () => {
+describe("handoffPayload — unaffected by invocation-common fields", () => {
   it("still uses example when provided", async () => {
-    const payload = resolveHandoffPayload({
+    const payload = handoffPayload({
+      version: 1,
       schema: { type: "object", properties: { x: { type: "string" } } },
       example: { x: "value" },
       target_agent: "agent-a",
@@ -165,7 +164,8 @@ describe("resolveHandoffPayload — unaffected by invocation-common fields", () 
   });
 
   it("still generates skeleton from schema when no example", async () => {
-    const payload = resolveHandoffPayload({
+    const payload = handoffPayload({
+      version: 1,
       schema: {
         type: "object",
         required: ["task_id"],

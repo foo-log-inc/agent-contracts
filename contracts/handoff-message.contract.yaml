@@ -1,0 +1,38 @@
+id: agent.handoff-message
+version: 1.0.0
+typeName: HandoffMessage
+authority: A handoff type as a template gives it to the helpers handoffPayload and handoffEnvelope (renderers/template.yaml) - the members of a handoff type (agent.handoff-type) that the messages of the handoff type read, and the type of its messages (`id`, the name of the handoff type, which the context of a handoff type adds and a template may give as `id=`). The value may have other members. It is a value of a template, not an element of a document, and has no Instances.
+schema:
+  type: object
+  required: [version, schema]
+  properties:
+    id: { type: string }
+    version: { type: number }
+    schema: { type: object }
+    example: { type: object }
+    target_agent: { type: string }
+    workflow_phase: { type: string }
+behaviors:
+  payload:
+    kind: operation
+    description: The payload of a message of the handoff type (the helper handoffPayload) - its example, or else an example made from its schema with the allOf combined (AgentContracts.exampleFromSchema).
+    source: |
+      @behavior static payload(self: Self): WireValue {
+        const skeleton: WireValue = AgentContracts.exampleFromSchema(Std.flattenAllOf(self.schema));
+        return self.example ?? skeleton;
+      }
+  envelope:
+    kind: operation
+    description: A message of the handoff type (the helper handoffEnvelope) - its type (the ID, when it has one), its version, its payload (payload) and, when the handoff type names a target agent or a workflow phase, those as its tags.
+    source: |
+      @behavior static envelope(self: Self): { type?: string | null; version: Float; payload: WireValue; $tags?: { target_agent?: string | null; workflow_phase?: string | null } | null } {
+        const type: string = self.id ?? "";
+        const agent: string = self.target_agent ?? "";
+        const phase: string = self.workflow_phase ?? "";
+        return {
+          type: type === "" ? null : type,
+          version: self.version,
+          payload: this.payload(self),
+          $tags: agent === "" && phase === "" ? null : { target_agent: agent === "" ? null : agent, workflow_phase: phase === "" ? null : phase },
+        };
+      }

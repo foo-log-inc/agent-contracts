@@ -1,6 +1,7 @@
 import { parse } from "yaml";
 import { createRenderRuntime, type RendererContract } from "ssot-contracts/render";
 import { RENDERER_CONTRACTS, TEMPLATES } from "../generated/embedded-assets/index.js";
+import { helperOperationsOf } from "../ssot/index.js";
 import { templateHelpers } from "./helpers.js";
 import { validateSchema } from "./validate.js";
 
@@ -19,13 +20,14 @@ export const RENDERERS = {
 
 export type RendererId = (typeof RENDERERS)[keyof typeof RENDERERS];
 
-const runtime = await createRenderRuntime({ validate: validateSchema, helpers: templateHelpers });
-
 const contracts = new Map<string, RendererContract>();
 for (const text of Object.values(RENDERER_CONTRACTS)) {
   const contract = parse(text) as RendererContract;
   contracts.set(contract.id, contract);
 }
+
+// The helpers that a Renderer Contract declares (`helpers`) run the operations of the Contracts with the values a template gives them.
+const runtime = await createRenderRuntime({ validate: validateSchema, helpers: templateHelpers, operations: await helperOperationsOf([...contracts.values()]) });
 
 /**
  * Renders `input` with the Renderer Contract `id` and returns the text. The templates of the Renderer Contracts
