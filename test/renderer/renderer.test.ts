@@ -6,10 +6,14 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { type Dsl } from "../../src/types.js";
 import { contextOf, dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";
-import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
 import { templateRenderer } from "../../src/render-runtime/index.js";
 import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
 import type { ConfigurationRun } from "../../src/ssot/index.js";
+
+/** The sequence diagram of the workflow `id` of `dsl`: the helper sequenceDiagram in the context of the workflow (the operation sequenceDiagram of agent.workflow). */
+async function sequenceDiagramOf(dsl: Dsl, id: string): Promise<string> {
+  return (await templateRenderer(dsl))("{{{sequenceDiagram}}}", await contextOf(dsl, "workflow", id));
+}
 
 const fixturesDir = resolve(import.meta.dirname, "../fixtures");
 const templateDir = join(fixturesDir, "templates");
@@ -480,10 +484,9 @@ describe("skip_empty", () => {
   });
 });
 
-describe("generateSequenceDiagram", () => {
+describe("the helper sequenceDiagram (the operation sequenceDiagram of agent.workflow)", () => {
   it("generates valid mermaid structure from fixture DSL", async () => {
-    const ctx = await contextOf(fullDsl, "workflow", "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("sequenceDiagram");
     expect(output).toContain("participant");
@@ -492,40 +495,35 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits [R] for reads_artifact and [W] for produces_artifact", async () => {
-    const ctx = await contextOf(fullDsl, "workflow", "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("[R] Read spec-md");
     expect(output).toContain("[W] Change codebase");
   });
 
   it("emits tool invocation arrows from uses_tool", async () => {
-    const ctx = await contextOf(fullDsl, "workflow", "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("eslint_runner");
     expect(output).toContain("Change codebase");
   });
 
   it("emits delegation and result_handoff arrows", async () => {
-    const ctx = await contextOf(fullDsl, "workflow", "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("delegate implement-feature");
     expect(output).toContain("dependency-evidence");
   });
 
   it("emits validation step with executor and target_artifact", async () => {
-    const ctx = await contextOf(fullDsl, "workflow", "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("code-lint");
     expect(output).toContain("[R] codebase");
   });
 
   it("emits alt/else for decision step", async () => {
-    const ctx = await contextOf(fullDsl, "workflow", "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("alt PASS");
     expect(output).toContain("else BLOCK");
@@ -533,8 +531,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("groups participants into Agents, Toolchain, Artifacts boxes", async () => {
-    const ctx = await contextOf(fullDsl, "workflow", "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+    const output = await sequenceDiagramOf(fullDsl, "implement");
 
     expect(output).toContain("box rgb(200,220,255) Agents");
     expect(output).toContain("box rgb(220,255,220) Toolchain");
@@ -574,8 +571,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = await contextOf(dsl, "workflow", "build");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "build");
     expect(output).toContain("build — Build phase summary");
   });
 
@@ -594,8 +590,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = await contextOf(dsl, "workflow", "flow");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "flow");
     expect(output).toContain("sequenceDiagram");
     expect(output).toContain("notify");
   });
@@ -631,8 +626,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = await contextOf(dsl, "workflow", "flow");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "flow");
     expect(output).toContain("box rgb(255,245,230) External");
     expect(output).toContain("actor user as User");
     expect(output).toContain("participant ta as Tech Advisory");
@@ -640,8 +634,7 @@ describe("generateSequenceDiagram", () => {
   });
 
   it("emits opt block for retry on handoff step", async () => {
-    const ctx = await contextOf(fullDsl, "workflow", "implement");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+    const output = await sequenceDiagramOf(fullDsl, "implement");
     expect(output).toContain("opt Lint failures found");
     expect(output).toContain("fix implement-feature");
   });
@@ -684,8 +677,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = await contextOf(dsl, "workflow", "audit");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "audit");
     expect(output).toContain("par police-audit");
     expect(output).toContain("and");
     expect(output).toContain("box rgb(255,220,220) Audit");
@@ -724,8 +716,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = await contextOf(dsl, "workflow", "build");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "build");
     expect(output).toContain("delegate write-code");
     expect(output).toContain("result");
     expect(output).toContain("[W] Write files");
@@ -765,8 +756,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = await contextOf(dsl, "workflow", "review");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "review");
     expect(output).toContain("delegate do-work");
     expect(output).toContain("evidence-gate");
   });
@@ -803,8 +793,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = await contextOf(dsl, "workflow", "build");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "build");
     expect(output).toContain("opt Lint failures");
     expect(output).toContain("fix write-code");
   });
@@ -847,16 +836,14 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = await contextOf(dsl, "workflow", "audit");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "audit");
     expect(output).toContain("par police-audit");
     expect(output).toContain("and");
     expect(output).toContain("box rgb(255,220,220) Audit");
   });
 
   it("generates sequence diagram with delegate and gate from fixture", async () => {
-    const ctx = await contextOf(fullDsl, "workflow", "specify");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, fullDsl);
+    const output = await sequenceDiagramOf(fullDsl, "specify");
     expect(output).toContain("sequenceDiagram");
     expect(output).toContain("delegate run-spec-lint");
     expect(output).toContain("evidence-gate-verdict");
@@ -889,8 +876,7 @@ describe("generateSequenceDiagram", () => {
         },
       },
     });
-    const ctx = await contextOf(dsl, "workflow", "check");
-    const output = generateSequenceDiagram(ctx.workflow, ctx.relatedTasks, dsl);
+    const output = await sequenceDiagramOf(dsl, "check");
     expect(output).toContain("box rgb(200,220,255) Agents");
     expect(output).toContain("box rgb(255,220,220) Audit");
   });

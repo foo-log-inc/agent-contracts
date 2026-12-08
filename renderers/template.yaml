@@ -12,6 +12,9 @@ helpers:
   handoffPayload: { contract: agent.handoff-message@1.0.0, operation: payload }                                 # (handoffPayload handoff_type)
   handoffEnvelope: { contract: agent.handoff-message@1.0.0, operation: envelope }                               # (handoffEnvelope handoff_type id=@key)
   lookupPayloadFields: { contract: agent.payload-schema@1.0.0, operation: payloadFields, arguments: [schema] }   # (lookupPayloadFields handoff_type.schema)
+  # The helpers that run an operation of an Instance of the DSL that is rendered (src/render-runtime/index.ts templateRenderer): the Instance
+  # whose ID the context holds (a call without an argument), or that the first argument names.
+  sequenceDiagram: { contract: agent.workflow@1.0.0, operation: sequenceDiagram, instance: { context: workflow.id, argument: 0 } }   # {{{sequenceDiagram}}} (a workflow), {{{sequenceDiagram @key ../dsl}}} (in {{#each dsl.workflow}})
 renderer:
   engine: handlebars
   template:

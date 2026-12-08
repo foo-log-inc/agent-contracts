@@ -2,21 +2,20 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
-import { generate } from "ssot-contracts";
 import type { Dsl } from "../../src/types.js";
 import { resolveDsl } from "../../src/ssot/index.js";
-import { operationSource } from "../../src/ssot/source.js";
-import { compiledBehaviors } from "../../src/generated/behaviors/index.js";
-import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
+import { templateRenderer } from "../../src/render-runtime/index.js";
 import { contextOf, dslOf } from "../support/dsl.js";
 
 /**
- * The sequence diagram of each workflow that the operation sequenceDiagram of agent.workflow gives is the one of the helper
- * sequenceDiagram (generateSequenceDiagram with the tasks of the context of the workflow), for the DSLs of sample/multi-team, dsl_base and
- * test/fixtures/full (without its `extends`), and test/fixtures/workflow-diagrams, whose steps take every branch of the diagram.
+ * The helper sequenceDiagram of the templates (renderers/template.yaml: the operation sequenceDiagram of agent.workflow on the Instance
+ * of the workflow) in the two forms of README.md, for the DSLs of sample/multi-team, dsl_base and test/fixtures/full (without its
+ * `extends`), and test/fixtures/workflow-diagrams, whose steps take every branch of the diagram. The diagrams are those that the helper
+ * of TypeScript rendered before the helper ran the operation (test/fixtures/workflow-diagrams/diagrams.json, by the ID of the workflow).
  */
 
 const ROOT = resolve(import.meta.dirname, "../..");
+const DIAGRAMS = JSON.parse(readFileSync(resolve(ROOT, "test/fixtures/workflow-diagrams/diagrams.json"), "utf8")) as Record<string, Record<string, string>>;
 
 /** The DSL of the file, composed (test/fixtures/full without its `extends`, whose package is not installed, as scripts/render-baseline.ts reads it), with the defaults applied. */
 function dslAt(path: string): Dsl {
@@ -24,24 +23,18 @@ function dslAt(path: string): Dsl {
   return dslOf(resolveDsl(resolve(ROOT, path)).data);
 }
 
-/** The diagrams of the workflows of `dsl` that the operation gives, by the ID of the workflow. */
-async function diagramsOf(dsl: Dsl): Promise<Record<string, string>> {
-  const output = ".agent-contracts-embedded/out/sequence-diagrams.json";
-  const report = await generate(operationSource(dsl, [{ contract: "agent.workflow@1.0.0", operation: "sequenceDiagram", output }]), { content: true }, { behaviors: compiledBehaviors });
-  const texts = JSON.parse(report.files.find((f) => f.path === output)!.content!) as string[];
-  return Object.fromEntries(Object.keys(dsl.workflow).map((id, i) => [id, texts[i]]));
-}
-
-describe("the operation sequenceDiagram of agent.workflow", () => {
-  for (const path of ["sample/multi-team/backend-team.yaml", "dsl_base/agent-contracts.yaml", "test/fixtures/full/agent-contracts.yaml", "test/fixtures/workflow-diagrams/agent-contracts.yaml"]) {
-    it(`gives the diagram of the helper for every workflow of ${path}`, async () => {
+describe("the helper sequenceDiagram (the operation sequenceDiagram of agent.workflow)", () => {
+  for (const path of Object.keys(DIAGRAMS)) {
+    it(`renders the diagram of every workflow of ${path}, in the context of the workflow and in the context of the system`, async () => {
       const dsl = dslAt(path);
-      const diagrams = await diagramsOf(dsl);
-      expect(Object.keys(diagrams).length).toBeGreaterThan(0);
+      const expected = DIAGRAMS[path]!;
+      expect(Object.keys(expected)).toEqual(Object.keys(dsl.workflow));
+      const render = await templateRenderer(dsl);
       for (const id of Object.keys(dsl.workflow)) {
-        const context = await contextOf(dsl, "workflow", id);
-        expect(diagrams[id], id).toBe(generateSequenceDiagram(context.workflow, context.relatedTasks, dsl));
+        expect(render("{{{sequenceDiagram}}}", await contextOf(dsl, "workflow", id)), id).toBe(expected[id]);
       }
+      const system = await contextOf(dsl, "system", "system");
+      expect(render("{{#each dsl.workflow}}{{{sequenceDiagram @key ../dsl}}}{{/each}}", system)).toBe(Object.values(expected).join(""));
     });
   }
 });
