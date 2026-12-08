@@ -21,3 +21,5 @@ generators:
       emitTypes: true
       emitClient: false
       emitValidators: true
+      emitProgram: true
+      runtimeImport: behavior-contracts/runtime

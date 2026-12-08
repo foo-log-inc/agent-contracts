@@ -3,6 +3,6 @@ export * from "./types.js";
 export * from "./commands.js";
 export * from "./schemas.js";
 export { createProgram } from "./program.js";
-export type { CommandHandlers } from "./program.js";
+export type { CommandHandlers, ProgramOptions, Program, UsageCommand, UsageError } from "./program.js";
 export { commandDefinitions, deriveCommandPolicy } from "./policy.js";
 export { CONTRACT_YAML, CONTRACT_JSON_STR } from "./contract.js";

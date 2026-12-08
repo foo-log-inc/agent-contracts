@@ -9,7 +9,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8"));
 
 const program = createProgram(handlers, pkg.version);
-await program.parseAsync();
+await program.parse();
 
 // The single place the CLI ends the process. Handlers only set process.exitCode.
 // Writes to a pipe are asynchronous on macOS, so exiting right after a large write

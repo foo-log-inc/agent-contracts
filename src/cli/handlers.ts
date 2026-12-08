@@ -275,14 +275,8 @@ const handleRender: CommandHandlers["render"] = async (opts) => {
   process.stderr.write(
     "Warning: 'render' is deprecated. Use 'agent-contracts generate templates' instead.\n",
   );
-  await handleGenerate("templates", {
-    config: opts.config,
-    team: opts.team,
-    check: opts.check,
-    format: "yaml",
-    dryRun: false,
-    quiet: opts.quiet,
-  }, {});
+  const generateOpts = { config: opts.config, team: opts.team, check: opts.check, format: "yaml", dryRun: false, quiet: opts.quiet };
+  await handleGenerate("templates", generateOpts, generateOpts);
 };
 
 // ─── check ──────────────────────────────────────────────────────

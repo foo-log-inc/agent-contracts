@@ -83,7 +83,7 @@ describe("agent-contracts resolve", () => {
   it("exits 1 on non-existent file", async () => {
     const { exitCode, stderr } = await run(["resolve", "/tmp/nonexistent.yaml"]);
     expect(exitCode).toBe(1);
-    expect(stderr).toContain("Error");
+    expect(stderr).toBe("error: argument 'dir' is invalid. It must name a file that exists.\n");
   });
 
   it("--expand-defaults fills Zod default values", async () => {

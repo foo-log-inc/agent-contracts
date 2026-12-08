@@ -318,7 +318,7 @@ async function runCli(args: string[]): Promise<void> {
   const { handlers } = await import("../src/cli/handlers.js");
   const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as { version: string };
   const program = createProgram(handlers, pkg.version);
-  await program.parseAsync(["node", "agent-contracts", ...args]);
+  await program.parse(["node", "agent-contracts", ...args]);
   const flushed = (stream: NodeJS.WriteStream): Promise<void> =>
     new Promise((done) => stream.write("", () => done()));
   await flushed(process.stdout);
