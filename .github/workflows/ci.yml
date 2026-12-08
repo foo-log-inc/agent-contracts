@@ -40,6 +40,17 @@ jobs:
         run: npx cli-contracts version-sync --check
       - name: Build
         run: npm run build
+      - name: Generated files match the committed files
+        # `npm run build` runs every generator (the CLI program and docs/cli-reference.md of cli-contract.yaml,
+        # the embedded assets, the compiled Behaviors, the types and schemas/dsl.schema.json): a file it changes
+        # or adds is a generated file that differs from the committed one.
+        run: |
+          git diff --exit-code
+          status="$(git status --porcelain)"
+          if [ -n "$status" ]; then
+            echo "$status"
+            exit 1
+          fi
       - name: Verify package contents
         run: npm pack --dry-run
 
