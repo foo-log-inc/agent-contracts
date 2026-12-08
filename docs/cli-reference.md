@@ -847,10 +847,8 @@ agent-contracts audit dsl --scope agents:architect,implementer -c config.yaml
 x-agent:
   riskLevel: medium
   requiresConfirmation: false
-  idempotent: false
   sideEffects:
     - network
-  sideEffectNote: Network calls to LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
