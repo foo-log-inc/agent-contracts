@@ -312,6 +312,58 @@ describe("check, navigation-index and artifact-coverage check a single DSL and t
   }
 });
 
+describe("artifact-coverage takes a percentage for --min-coverage, for a single DSL and the teams of a multi-team configuration alike", () => {
+  const dir = join(tmpdir(), "agc-cli-min-coverage");
+
+  beforeAll(() => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "single.config.yaml"), `dsl: ${minimalYaml}\n`);
+    writeFileSync(join(dir, "multi.config.yaml"), `teams:\n  minimal:\n    dsl: ${minimalYaml}\n`);
+  });
+
+  afterAll(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  for (const shape of ["single", "multi"] as const) {
+    const coverage = ["artifact-coverage", "--config", join(dir, `${shape}.config.yaml`)];
+
+    for (const [value, expected] of [
+      ["abc", "Expected a number."],
+      ["12abc", "Expected a number."],
+      ["-1", "Expected at least 0."],
+      ["150", "Expected at most 100."],
+    ]) {
+      it(`rejects --min-coverage ${value} as an invalid argument before measuring (${shape})`, async () => {
+        const { exitCode, stdout, stderr } = await run([...coverage, "--min-coverage", value]);
+        expect(stderr).toContain(`error: option '--min-coverage <number>' argument is invalid. ${expected}`);
+        expect(stdout).toBe("");
+        expect(exitCode).toBe(1);
+      });
+    }
+
+    for (const value of ["0", "50.5", "100"]) {
+      it(`fails when the coverage is below --min-coverage ${value}, and passes otherwise (${shape})`, async () => {
+        const report = JSON.parse((await run([...coverage, "--format", "json"])).stdout);
+        const percents: number[] = (shape === "single" ? [report] : Object.values(report)).map(
+          (r) => (r as { summary: { coverage_percent: number } }).summary.coverage_percent,
+        );
+        const below = percents.some((p) => p < Number(value));
+        const { exitCode, stdout, stderr } = await run([...coverage, "--min-coverage", value]);
+        expect(stdout).toContain("=== Artifact Coverage ===");
+        if (below) {
+          expect(stderr).toContain(
+            shape === "single" ? `Coverage ${percents[0]}% is below threshold (${value}%)` : `Coverage below threshold (${value}%)`,
+          );
+        } else {
+          expect(stderr).not.toContain("below threshold");
+        }
+        expect(exitCode).toBe(below ? 1 : 0);
+      });
+    }
+  }
+});
+
 describe("error handling", () => {
   it("shows help on unknown command", async () => {
     const { stdout } = await run(["help"]);

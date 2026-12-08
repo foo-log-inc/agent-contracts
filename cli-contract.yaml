@@ -983,6 +983,8 @@ command_sets:
             value_name: number
             schema:
               type: number
+              minimum: 0
+              maximum: 100
 
         exits:
           '0':
