@@ -45,7 +45,9 @@ jobs:
 
   test:
     # The test files are split into shards that run in parallel (vitest --shard): every file runs in exactly
-    # one shard. Each shard builds, as the tests read dist/.
+    # one shard. A shard bundles dist/ (tsup), which the tests read, and runs none of the generators of
+    # `npm run build`: the tests that compare a committed generated file with what its generator writes then
+    # compare the committed file (the checks job runs the generators).
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -59,8 +61,8 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci --legacy-peer-deps --ignore-scripts
-      - name: Build
-        run: npm run build
+      - name: Bundle dist (no generators)
+        run: npx tsup
       - name: Test (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
         run: npm run test:ci -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
