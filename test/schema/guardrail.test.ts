@@ -10,6 +10,7 @@ import {
   MatcherSchema,
   ReportingSchema,
   SoftwareBindingSchema,
+  type SchemaIssue,
 } from "../support/contract-schemas.js";
 
 describe("GuardrailSchema", () => {
@@ -321,6 +322,51 @@ describe("MatcherSchema", () => {
     expect(m.type).toBe("file_glob");
     if (m.type === "file_glob") {
       expect(m.pattern).toBe("*.pem");
+    }
+  });
+
+  it("parses assignment_scope matcher", async () => {
+    const m = await MatcherSchema.parse({
+      type: "assignment_scope",
+      op: "push",
+      assignments_file: "generated/progress/assignments.json",
+      repositories_file: "generated/progress/repositories.json",
+    });
+    expect(m.type).toBe("assignment_scope");
+    if (m.type === "assignment_scope") {
+      expect(m.op).toBe("push");
+      expect(m.assignments_file).toBe("generated/progress/assignments.json");
+      expect(m.repositories_file).toBe("generated/progress/repositories.json");
+    }
+  });
+
+  /** Whether the violations name `field` of the matcher: a value at the field, or a required property that is absent. */
+  const namesField = (issues: SchemaIssue[], field: string): boolean =>
+    issues.some((i) => i.path[i.path.length - 1] === field || i.message.includes(`"${field}"`));
+
+  it("rejects assignment_scope matcher with invalid op", async () => {
+    const r = await MatcherSchema.safeParse({
+      type: "assignment_scope",
+      op: "rebase",
+      assignments_file: "a.json",
+      repositories_file: "r.json",
+    });
+    expect(r.success).toBe(false);
+    if (!r.success) {
+      expect(namesField(r.error.issues, "op")).toBe(true);
+    }
+  });
+
+  it.each([
+    ["assignments_file is absent", { repositories_file: "r.json" }, "assignments_file"],
+    ["repositories_file is absent", { assignments_file: "a.json" }, "repositories_file"],
+    ["assignments_file is empty", { assignments_file: "", repositories_file: "r.json" }, "assignments_file"],
+    ["repositories_file is empty", { assignments_file: "a.json", repositories_file: "" }, "repositories_file"],
+  ])("rejects assignment_scope matcher when %s", async (_name, files, field) => {
+    const r = await MatcherSchema.safeParse({ type: "assignment_scope", op: "merge", ...files });
+    expect(r.success).toBe(false);
+    if (!r.success) {
+      expect(namesField(r.error.issues, field)).toBe(true);
     }
   });
 
