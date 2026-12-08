@@ -91,5 +91,12 @@ $defs:
               type: { const: file_glob }
               pattern: { type: string }
               exclude_glob: { type: string }
+          - type: object
+            required: [type, op, assignments_file, repositories_file]
+            properties:
+              type: { const: assignment_scope }
+              op: { enum: [push, reset_hard, branch_delete, merge] }
+              assignments_file: { type: string, minLength: 1 }
+              repositories_file: { type: string, minLength: 1 }
       script: { type: string }
       message: { type: string }

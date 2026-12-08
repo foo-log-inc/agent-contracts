@@ -559,6 +559,11 @@ export interface Check {
     type: "file_glob";
     pattern: string;
     exclude_glob?: string;
+  } | {
+    type: "assignment_scope";
+    op: "push" | "reset_hard" | "branch_delete" | "merge";
+    assignments_file: string;
+    repositories_file: string;
   };
   script?: string;
   message?: string;
