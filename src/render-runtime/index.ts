@@ -3,7 +3,6 @@ import { createRenderRuntime, type RenderRuntime, type RendererContract } from "
 import { RENDERER_CONTRACTS, TEMPLATES } from "../generated/embedded-assets/index.js";
 import { helperOperationsOf } from "../ssot/index.js";
 import { templateHelpers } from "./helpers.js";
-import { validateSchema } from "./validate.js";
 
 /** The ids of the Renderer Contracts (renderers/*.yaml). */
 export const RENDERERS = {
@@ -28,10 +27,10 @@ for (const text of Object.values(RENDERER_CONTRACTS)) {
 
 /**
  * A Render Runtime whose declared helpers (`helpers` of a Renderer Contract) run the operations of the Contracts: with the values
- * a template gives them, and on the Instances of `dsl` (a helper that declares `instance`).
+ * a template gives them, and on the Instances of `dsl` (a helper that declares `instance`). It validates with the default validation of ssot-contracts (`validateSchema` of ssot-contracts/render).
  */
 async function runtimeOf(dsl?: unknown): Promise<RenderRuntime> {
-  return createRenderRuntime({ validate: validateSchema, helpers: templateHelpers, operations: await helperOperationsOf([...contracts.values()], dsl) });
+  return createRenderRuntime({ helpers: templateHelpers, operations: await helperOperationsOf([...contracts.values()], dsl) });
 }
 
 const runtime = await runtimeOf();

@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import Ajv2020 from "ajv/dist/2020.js";
+import { validateSchema } from "ssot-contracts/render";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 
@@ -25,8 +25,8 @@ function schemaCommand(out: string, extra: string[]): { status: number | null; s
 }
 
 const generated = JSON.parse(readFileSync(SCHEMA_FILE, "utf8")) as Record<string, unknown>;
-const ajv = new Ajv2020({ strict: false, allErrors: true });
-const validate = ajv.compile(generated);
+/** The violations of `value` with the JSON Schema processor of ssot-contracts (Draft 2020-12). */
+const violationsOf = (value: unknown): unknown[] => validateSchema(generated, value);
 
 describe("generated JSON Schema (dsl.schema.json)", () => {
   it("is up to date (`schema:check`) and has the expected top-level structure", () => {
@@ -69,19 +69,19 @@ describe("generated JSON Schema (dsl.schema.json)", () => {
 
   it("accepts the sample document and a document with components.schemas", () => {
     const sample = parseYaml(readFileSync(join(ROOT, "sample", "agent-contracts.yaml"), "utf8")) as unknown;
-    expect(validate(sample), JSON.stringify(validate.errors)).toBe(true);
+    expect(violationsOf(sample)).toEqual([]);
 
     const withComponents = {
       version: 1,
       system: { id: "s", name: "S", default_workflow_order: ["w"] },
       components: { schemas: { "handoff-common": { type: "object", properties: { from_agent: { type: "string" } } } } },
     };
-    expect(validate(withComponents), JSON.stringify(validate.errors)).toBe(true);
+    expect(violationsOf(withComponents)).toEqual([]);
   });
 
   it("rejects a document without system and a document with a wrong version (negative control)", () => {
-    expect(validate({ version: 1 })).toBe(false);
+    expect(violationsOf({ version: 1 })).not.toEqual([]);
     const sample = parseYaml(readFileSync(join(ROOT, "sample", "agent-contracts.yaml"), "utf8")) as Record<string, unknown>;
-    expect(validate({ ...sample, version: 2 })).toBe(false);
+    expect(violationsOf({ ...sample, version: 2 })).not.toEqual([]);
   });
 });

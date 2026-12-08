@@ -1823,7 +1823,7 @@ Checks:
 * required fields
 * types
 * enums
-* handoff schema shape (meta-validated as valid JSON Schema via ajv)
+* handoff schema shape (meta-validated as valid JSON Schema by ssot-contracts)
 * `allOf` composition in handoff schemas
 * invalid custom properties without `x-` prefix (checked at all nesting levels)
 * `extensions` declaration validation — scope, schema, required, and undeclared checks
@@ -1984,7 +1984,7 @@ That separation keeps runtime concerns and architecture concerns from being mixe
 | Category       | Choice                             |
 | -------------- | ---------------------------------- |
 | Language       | TypeScript (ESM, strict mode)      |
-| Schema         | ssot-contracts (Contracts in `contracts/`) + ajv (JSON Schema meta-validation) |
+| Schema         | ssot-contracts (Contracts in `contracts/`) |
 | YAML parsing   | yaml                               |
 | Lint           | TypeScript custom rules            |
 | Templates      | Handlebars                         |
