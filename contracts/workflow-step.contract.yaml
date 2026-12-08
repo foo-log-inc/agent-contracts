@@ -11,6 +11,29 @@ schema:
     on: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/on" }
     routing_key: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/routing_key" }
     branches: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/branches" }
+    # The members of every shape, in an order that keeps the order of each shape (a member that the Schema names comes before the others, src/ssot/order.ts).
+    # The diagrams of the workflow read some of them (the operations sequenceDiagram and phaseOperations of agent.workflow); the shape of the type checks them.
+    description: {}
+    gate_kind: { $ref: "workflow-step-shapes.yaml#/$defs/GateStep/properties/gate_kind" }
+    model_class: {}
+    handoff_kind: { $ref: "workflow-step-shapes.yaml#/$defs/HandoffStep/properties/handoff_kind" }
+    validation: { $ref: "workflow-step-shapes.yaml#/$defs/ValidationStep/properties/validation" }
+    to_team: {}
+    workflow: {}
+    handoff: {}
+    expects: {}
+    task: { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep/properties/task" }
+    from_agent: { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep/properties/from_agent" }
+    evaluator_agent: {}
+    loop_to: {}
+    max_iterations: {}
+    inject_as: {}
+    on_exhausted: {}
+    group: { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep/properties/group" }
+    depends_on: {}
+    max_retries: {}
+    max_follow_ups: {}
+    retry: { type: object, properties: { condition: { type: string }, fix_task: { type: string }, revalidate_task: { type: string } } }
   allOf:
     - if: { required: [type], properties: { type: { const: delegate } } }
       then: { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep" }
@@ -162,6 +185,16 @@ behaviors:
           agents: [from, executor].filter((a) => a !== ""),
           validations: [validation].filter((v) => v !== ""),
         };
+      }
+  branchList:
+    kind: operation
+    description: The branches of the step in the order of the document, each with its values (empty for a step without branches) - the alternatives of a decision step in the sequence diagram of its workflow.
+    source: |
+      @behavior static branchList(self: Self): { key: string; values: string[] }[] {
+        const branches: Record<string, string[]> = self.branches ?? {};
+        const names: string[] = Std.memberNames(self.branches);
+        const list: { key: string; values: string[] }[] = names.map((k) => ({ key: k, values: branches[k] ?? [] }));
+        return list;
       }
   decisionOnHasRoutingKey:
     kind: invariant

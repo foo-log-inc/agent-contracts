@@ -89,6 +89,14 @@ behaviors:
           links: links,
         };
       }
+  commandCategories:
+    kind: operation
+    description: The categories of the commands of the tool, each once in the order of the commands (the tool of a step of a workflow in the tables of its phases).
+    source: |
+      @behavior static commandCategories(self: Self, commandEntries: Command[]): string[] {
+        const categories: string[] = commandEntries.map((c) => c.category).reduce<string[]>((acc, c) => (acc.includes(c) ? acc : [...acc, c]), [] as string[]);
+        return categories;
+      }
   toolEffects:
     kind: operation
     description: The effects of the tool (sorted, each once) - its side_effects, the direction of each slot of its CLI contract, its input and output artifacts and the reads and writes of its commands.

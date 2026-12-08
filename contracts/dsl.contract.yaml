@@ -84,12 +84,58 @@ relations:
   allArtifacts: { target: agent.artifact, via: /artifacts/*, key: true, cardinality: many, severity: none }
   allGuardrails: { target: agent.guardrail, via: /guardrails/*, key: true, cardinality: many, severity: none }
   allValidations: { target: agent.validation, via: /validations/*, key: true, cardinality: many, severity: none, with: [referencingWorkflows] }
+  allWorkflows: { target: agent.workflow, via: /workflow/*, key: true, cardinality: many, severity: none, with: [phaseOperations] }
 behaviors:
   nodeType:
     kind: operation
     description: The node type that the scope of an extension names.
     source: |
       @behavior static nodeType(self: Self): string { return "root"; }
+  taskIds:
+    kind: operation
+    description: The IDs of the tasks in the order of the document (the rows of the task × guardrail matrix of the context of the system).
+    source: |
+      @behavior static taskIds(self: Self, allTasks: Task[]): string[] {
+        const ids: string[] = allTasks.map((t) => t["x-ssot-id"] ?? "");
+        return ids;
+      }
+  overviewFlowchart:
+    kind: operation
+    description: >-
+      The tables of the phases of the context of the system (the helper overviewFlowchart) - for the workflows of system.default_workflow_order that are defined (the
+      phases), what each agent, artifact and tool does in each phase (the operation phaseOperations of agent.workflow): a table of the agents (by their role names),
+      of the artifacts and of the tools, each with the IDs in the order they first appear and the operations of an ID in a phase each once (— for none), and left
+      out when it has no ID.
+    source: |
+      @behavior static overviewFlowchart(self: Self, system: System | null, allWorkflows: Workflow$phaseOperations[], allAgents: Agent[]): string {
+        const order: string[] = system === null ? [] : system.default_workflow_order;
+        const phases: string[] = order.filter((p) => allWorkflows.some((w) => (w["x-ssot-id"] ?? "") === p));
+        const events: { phase: string; kind: string; id: string; op: string }[] = phases
+          .map((p) => allWorkflows.filter((w) => (w["x-ssot-id"] ?? "") === p).map((w) => w.phaseOperations.map((e) => ({ phase: p, kind: e.kind, id: e.id, op: e.op }))).flat())
+          .flat();
+        const tables: { kind: string; title: string; label: string }[] = [
+          { kind: "agent", title: "Agent", label: "role" },
+          { kind: "artifact", title: "Artifact", label: "id" },
+          { kind: "tool", title: "Tool", label: "id" },
+        ];
+        const divider: string = "|---|" + phases.map((p) => "---").join("|") + (phases.length === 0 ? "" : "|");
+        const sections: string[] = tables
+          .map((table) => ({ table: table, ids: events.filter((e) => e.kind === table.kind).map((e) => e.id).reduce<string[]>((acc, x) => (acc.includes(x) ? acc : [...acc, x]), [] as string[]) }))
+          .filter((t) => t.ids.length > 0)
+          .map((t) =>
+            "#### " + t.table.title + " × Phase\n\n" + [
+              "| " + [t.table.title, ...phases].join(" | ") + " |",
+              divider,
+              ...t.ids.map((id) => "| " + [
+                t.table.label === "role" ? (allAgents.filter((a) => (a["x-ssot-id"] ?? "") === id).map((a) => a.role_name)[0] ?? id) : id,
+                ...phases.map((p) => (events.filter((e) => e.kind === t.table.kind && e.id === id && e.phase === p).length === 0
+                  ? "—"
+                  : events.filter((e) => e.kind === t.table.kind && e.id === id && e.phase === p).map((e) => e.op).reduce<string[]>((acc, x) => (acc.includes(x) ? acc : [...acc, x]), [] as string[]).join(", "))),
+              ].join(" | ") + " |"),
+            ].join("\n"),
+          );
+        return sections.join("\n\n");
+      }
   requiredExtensionsPresent:
     kind: invariant
     code: extension-required-missing

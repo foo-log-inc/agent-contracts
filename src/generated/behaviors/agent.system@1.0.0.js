@@ -17,7 +17,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -29,18 +29,83 @@ for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
     if (got !== want)
         throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
 }
+// ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
+// These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
+// statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
+function slTypeName(v) {
+    if (v === null)
+        return "null";
+    if (typeof v === "bigint")
+        return "int";
+    if (typeof v === "number")
+        return "float";
+    if (Array.isArray(v))
+        return "arr";
+    return typeof v;
+}
+void slTypeName;
+// slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
+function slBind(scope, head) {
+    if (!Object.prototype.hasOwnProperty.call(scope, head))
+        throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
+    return scope[head];
+}
+// slField — 静的 path の field walk（NULL_REF / MISSING_PROP / TYPE_MISMATCH / refOpt null 伝播）。
+function slField(op, cur, path) {
+    for (const seg of path) {
+        if (cur === null) {
+            if (op === "refOpt")
+                return null;
+            throw new ExprFailure("NULL_REF", `null intermediate at .${seg}（?. を使う）`);
+        }
+        if (typeof cur !== "object" || Array.isArray(cur))
+            throw new ExprFailure("TYPE_MISMATCH", `cannot access .${seg} on ${slTypeName(cur)}`);
+        if (!Object.prototype.hasOwnProperty.call(cur, seg))
+            throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
+        cur = cur[seg];
+    }
+    return cur;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_promptContext(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "document"))
+        input = { ...input, "document": materializeAbsentOpt(input["document"], { "arr": { "obj": { "agents": { "opt": { "map": "value" } }, "artifacts": { "opt": { "map": "value" } }, "components": { "opt": { "obj": { "schemas": { "opt": { "map": "value" } } } } }, "extends": { "opt": "string" }, "extensions": { "opt": { "map": "value" } }, "extensions_strict": { "opt": "bool" }, "guardrail_policies": { "opt": { "map": "value" } }, "guardrails": { "opt": { "map": "value" } }, "handoff_types": { "opt": { "map": "value" } }, "imports": { "opt": { "map": "value" } }, "overviewFlowchart": "string", "policies": { "opt": { "map": "value" } }, "system": "value", "tasks": { "opt": { "map": "value" } }, "team_interface": { "opt": { "obj": { "accepts": { "opt": { "obj": { "workflows": { "map": "value" } } } }, "constraints": { "opt": { "arr": "string" } }, "description": { "opt": "string" }, "exposes": { "opt": { "obj": { "artifacts": { "arr": "string" } } } }, "version": "float" } } }, "tools": { "opt": { "map": "value" } }, "validations": { "opt": { "map": "value" } }, "version": "int", "workflow": { "opt": { "map": "value" } } } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "System", "obj": { "context_loading": { "opt": { "map": { "arr": "string" } } }, "default_workflow_order": { "arr": "string" }, "id": "string", "name": "string", "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "states": { "opt": { "arr": "string" } } } }) };
-    return cgp.obj([["dsl", () => ""], ["system", () => "system"]]);
+    const scope = input;
+    // ── op 'n0' (map undefined) ──
+    const over_n0 = slBind(input, "document");
+    if (!Array.isArray(over_n0))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n0': 'over' did not evaluate to an array");
+    const collected_n0 = [];
+    for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
+        const el_n0 = over_n0[mi_n0];
+        collected_n0.push(slField("ref", el_n0, ["overviewFlowchart"]));
+    }
+    const r_n0 = conformResultToOutType("n0", collected_n0, "string", true);
+    scope["n0"] = r_n0;
+    return cgp.obj([["dsl", () => ""], ["overviewFlowchart", () => cgp.join(cgp.ref(["n0"], scope), "")], ["system", () => "system"]]);
 }
 async function run_promptContext_async(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "document"))
+        input = { ...input, "document": materializeAbsentOpt(input["document"], { "arr": { "obj": { "agents": { "opt": { "map": "value" } }, "artifacts": { "opt": { "map": "value" } }, "components": { "opt": { "obj": { "schemas": { "opt": { "map": "value" } } } } }, "extends": { "opt": "string" }, "extensions": { "opt": { "map": "value" } }, "extensions_strict": { "opt": "bool" }, "guardrail_policies": { "opt": { "map": "value" } }, "guardrails": { "opt": { "map": "value" } }, "handoff_types": { "opt": { "map": "value" } }, "imports": { "opt": { "map": "value" } }, "overviewFlowchart": "string", "policies": { "opt": { "map": "value" } }, "system": "value", "tasks": { "opt": { "map": "value" } }, "team_interface": { "opt": { "obj": { "accepts": { "opt": { "obj": { "workflows": { "map": "value" } } } }, "constraints": { "opt": { "arr": "string" } }, "description": { "opt": "string" }, "exposes": { "opt": { "obj": { "artifacts": { "arr": "string" } } } }, "version": "float" } } }, "tools": { "opt": { "map": "value" } }, "validations": { "opt": { "map": "value" } }, "version": "int", "workflow": { "opt": { "map": "value" } } } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "System", "obj": { "context_loading": { "opt": { "map": { "arr": "string" } } }, "default_workflow_order": { "arr": "string" }, "id": "string", "name": "string", "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "states": { "opt": { "arr": "string" } } } }) };
-    return cgp.obj([["dsl", () => ""], ["system", () => "system"]]);
+    const scope = input;
+    // ── op 'n0' (map undefined) ──
+    const over_n0 = slBind(input, "document");
+    if (!Array.isArray(over_n0))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n0': 'over' did not evaluate to an array");
+    const collected_n0 = [];
+    for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
+        const el_n0 = over_n0[mi_n0];
+        collected_n0.push(slField("ref", el_n0, ["overviewFlowchart"]));
+    }
+    const r_n0 = conformResultToOutType("n0", collected_n0, "string", true);
+    scope["n0"] = r_n0;
+    return cgp.obj([["dsl", () => ""], ["overviewFlowchart", () => cgp.join(cgp.ref(["n0"], scope), "")], ["system", () => "system"]]);
 }
 function run_nodeType(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
@@ -403,7 +468,7 @@ function typedOracle(..._operands) {
 }
 void typedOracle;
 export function typedView_promptContext(_scope) {
-    const __out = { "dsl": "", "system": "system" };
+    const __out = { "dsl": "", "overviewFlowchart": typedOracle(), "system": "system" };
     return __out;
 }
 export function typedView_nodeType(_scope) {
@@ -415,10 +480,10 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:d1bc93862d414d291f9b3718bdb0ada4eb5bd9d04c6644435fba4f7d15e3ab0f";
+export const digest = "sha256:90af70f9896be3e7ec59226a101930bc58bcbfa3b8d7c3e555fd2fe69be0e7d3";
 export const className = "System";
-export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.system","version":"1.0.0","digest":"sha256:62cb49521f97b7218a5c9821555d059e453d78ae1ce7a7006198efe31e867841"},"relations":[],"path":"contracts/system.contract.yaml#/behaviors/promptContext"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.system","version":"1.0.0","digest":"sha256:62cb49521f97b7218a5c9821555d059e453d78ae1ce7a7006198efe31e867841"},"relations":[],"path":"contracts/system.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.system","version":"1.0.0","digest":"sha256:62cb49521f97b7218a5c9821555d059e453d78ae1ce7a7006198efe31e867841"},"relations":["usedExtensions","allExtensions"],"path":"contracts/system.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["System",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["default_workflow_order",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["context_loading",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"System"}]],"methods":[["System.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["system",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["System.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["System.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
+export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.system","version":"1.0.0","digest":"sha256:33995cc6871f66afa3035f4b2397eab6d4a6deb22cc2092f94aa4cb610b41a92"},"relations":["document"],"path":"contracts/system.contract.yaml#/behaviors/promptContext"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.system","version":"1.0.0","digest":"sha256:33995cc6871f66afa3035f4b2397eab6d4a6deb22cc2092f94aa4cb610b41a92"},"relations":[],"path":"contracts/system.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.system","version":"1.0.0","digest":"sha256:33995cc6871f66afa3035f4b2397eab6d4a6deb22cc2092f94aa4cb610b41a92"},"relations":["usedExtensions","allExtensions"],"path":"contracts/system.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Dsl",{"kind":"object","members":[["version",{"shape":{"kind":"int"},"optional":false}],["extends",{"shape":{"kind":"value"},"optional":true}],["system",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["agents",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["tasks",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["artifacts",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["tools",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["validations",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["handoff_types",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["team_interface",{"shape":{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["accepts",{"shape":{"kind":"object","members":[["workflows",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]},"optional":true}],["exposes",{"shape":{"kind":"object","members":[["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["imports",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["workflow",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["policies",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["guardrails",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["guardrail_policies",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["components",{"shape":{"kind":"object","members":[["schemas",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}]],"extends":[]},"optional":true}],["extensions",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["extensions_strict",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["System",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["default_workflow_order",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["context_loading",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Dsl$overviewFlowchart",{"kind":"object","members":[["overviewFlowchart",{"shape":{"kind":"value"},"optional":false}]],"extends":["Dsl"]}],["Self",{"kind":"ref","name":"System"}]],"methods":[["System.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}],["document",{"kind":"array","element":{"kind":"ref","name":"Dsl$overviewFlowchart"}}]],"result":{"kind":"object","members":[["system",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}],["overviewFlowchart",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["System.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["System.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
   const classes = {};

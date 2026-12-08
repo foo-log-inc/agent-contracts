@@ -86,6 +86,14 @@ behaviors:
           artifacts: steps.map((s) => [s.produces_artifact ?? "", s.reads_artifact ?? ""]).flat().filter((a) => a !== ""),
         };
       }
+  diagramSteps:
+    kind: operation
+    description: The execution steps of the task as the diagrams of a workflow read them - the action of each step and the artifact it reads, the artifact it produces and the tool it uses (empty when none), in the order of the steps.
+    source: |
+      @behavior static diagramSteps(self: Self, steps: ExecutionStep[]): { action: string; reads: string; produces: string; tool: string }[] {
+        const out: { action: string; reads: string; produces: string; tool: string }[] = steps.map((s) => ({ action: s.action, reads: s.reads_artifact ?? "", produces: s.produces_artifact ?? "", tool: s.uses_tool ?? "" }));
+        return out;
+      }
   effectsNarrowDerived:
     kind: invariant
     severity: error

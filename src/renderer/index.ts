@@ -10,11 +10,6 @@ export {
   type RenderOptions,
 } from "./renderer.js";
 export {
-  toYamlString,
-  toJsonString,
-  toYamlFrontmatter,
-} from "./serialization.js";
-export {
   resolveHandoffPayload,
   buildHandoffEnvelope,
   type HandoffTypeLike,

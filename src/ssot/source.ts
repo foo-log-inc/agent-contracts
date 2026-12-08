@@ -33,6 +33,8 @@ interface Binding {
 
 interface SsotConfig {
   contracts: string[];
+  /** The Leaf class name -> the path of its module (contracts/leaves.ts), relative to the root of the repository. */
+  leaves?: Record<string, string>;
   instances: Binding[];
 }
 
@@ -179,9 +181,11 @@ function sourceOf(placed: readonly Placed[], generate: readonly OperationOutput[
   }));
   const mounted = placed.flatMap((p) => (p.document === undefined ? [] : [[p.file, { file: JSON.parse(JSON.stringify(p.document.value ?? null)) as unknown }] as const]));
   return directorySource(ROOT, {
-    config: { contracts: [CONTRACTS_MOUNT], instances, ...(outputs.length === 0 ? {} : { generate: outputs }) } as never,
+    config: { contracts: [CONTRACTS_MOUNT], ...(CONFIG.leaves === undefined ? {} : { leaves: CONFIG.leaves }), instances, ...(outputs.length === 0 ? {} : { generate: outputs }) } as never,
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_MOUNT_FILES },
+      // The Leaf modules at the paths that contracts/ssot.config.yaml names (relative to the root, as when the Behaviors are generated).
+      ...Object.fromEntries(Object.values(CONFIG.leaves ?? {}).map((path) => [path, { file: CONTRACTS[path] }])),
       ...(outputs.length === 0 ? {} : { [RENDERERS_MOUNT]: { files: { [JSON_RENDERER]: RENDERER_CONTRACTS[`renderers/${JSON_RENDERER}`] } } }),
       ...Object.fromEntries(mounted),
     },

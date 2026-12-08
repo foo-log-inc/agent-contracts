@@ -18,17 +18,20 @@ schema:
 relations:
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+inverseRelations:
+  # The document of the system section, with the tables of its phases (the operation overviewFlowchart of agent.dsl).
+  document: { source: agent.dsl, relation: system, with: [overviewFlowchart] }
 behaviors:
   promptContext:
     kind: operation
-    description: The context of the templates rendered for the system of a DSL - the system section and the document. A render of a configuration with bindings adds the bindings and the enforcement of the active guardrail policy (the operation systemContext of agent.config).
+    description: The context of the templates rendered for the system of a DSL - the system section, the document and the tables of its phases (the helper overviewFlowchart). A render of a configuration with bindings adds the bindings and the enforcement of the active guardrail policy (the operation systemContext of agent.team).
     output:
       /system: { instance: agent.system }
       /dsl: { document: true }
     source: |
-      @behavior static promptContext(self: Self): { system: string; dsl: string } {
+      @behavior static promptContext(self: Self, document: Dsl$overviewFlowchart[]): { system: string; dsl: string; overviewFlowchart: string } {
         // The ID of the system section is the constant of its binding (contracts/ssot.config.yaml).
-        return { system: "system", dsl: "" };
+        return { system: "system", dsl: "", overviewFlowchart: document.map((d) => d.overviewFlowchart).join("") };
       }
   nodeType:
     kind: operation

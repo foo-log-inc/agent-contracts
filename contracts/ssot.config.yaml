@@ -8,6 +8,10 @@
 # `compose` and `defaults`. The bindings of one file have one `compose` (the file is composed once), so the bindings of
 # a DSL document name the `compose` of its first binding.
 contracts: [contracts]
+# The Leaves that the Behaviors call (what the BC vocabulary cannot express). A run of src/ssot/source.ts mounts the module at
+# the same path, so that the summary of the inputs of the generated Behaviors (the path and the source of each Leaf) is the same.
+leaves:
+  AgentContracts: contracts/leaves.ts
 instances:
   - files: [agent-contracts.yaml]
     contract: agent.dsl@1.0.0

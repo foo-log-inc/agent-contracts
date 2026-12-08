@@ -1,16 +1,17 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "yaml";
-import {
-  toYamlString,
-  toJsonString,
-  toYamlFrontmatter,
-} from "../../src/renderer/serialization.js";
+import { renderTemplate } from "../../src/render-runtime/index.js";
 import {
   resolveHandoffPayload,
   buildHandoffEnvelope,
 } from "../../src/renderer/handoff-payload.js";
 
-describe("serialization", () => {
+/** The serialization helpers that the templates call (the standard helpers of ssot-contracts/render), rendered through the Render Runtime of agent-contracts. */
+const toYamlString = (value: unknown): string => renderTemplate("{{{yamlBlock value}}}", { value });
+const toJsonString = (value: unknown): string => renderTemplate("{{{jsonBlock value}}}", { value });
+const toYamlFrontmatter = (value: unknown): string => renderTemplate("{{{yamlFrontmatter value}}}", { value });
+
+describe("serialization helpers of the templates", () => {
   it("toYamlString renders nested objects", () => {
     expect(toYamlString({ task_id: "specify", nested: { a: 1 } })).toBe(
       'task_id: "specify"\nnested:\n  a: 1',

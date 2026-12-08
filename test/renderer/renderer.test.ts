@@ -7,7 +7,7 @@ import { type Dsl } from "../../src/types.js";
 import { contextOf, dslOf, lintDiagnosticsOf } from "../support/dsl.js";
 import { renderFromConfig, checkDriftFromConfig, expandOutputPath, hasUnresolvedPathVars } from "../../src/renderer/renderer.js";
 import { generateSequenceDiagram } from "../../src/renderer/sequence-diagram.js";
-import { generateOverviewFlowchart } from "../../src/renderer/overview-flowchart.js";
+import { renderTemplate } from "../../src/render-runtime/index.js";
 import type { ResolvedRenderTarget } from "../../src/ssot/config.js";
 import type { ConfigurationRun } from "../../src/ssot/index.js";
 
@@ -896,9 +896,9 @@ describe("generateSequenceDiagram", () => {
   });
 });
 
-describe("generateOverviewFlowchart", () => {
+describe("the tables of the phases (overviewFlowchart of agent.dsl, in the context of the system)", () => {
   it("generates Agent/Artifact/Tool × Phase matrix tables", async () => {
-    const output = generateOverviewFlowchart(fullDsl);
+    const output = (await contextOf(fullDsl, "system", "system")).overviewFlowchart as string;
     expect(output).toContain("#### Agent × Phase");
     expect(output).toContain("#### Artifact × Phase");
     expect(output).toContain("#### Tool × Phase");
@@ -906,11 +906,17 @@ describe("generateOverviewFlowchart", () => {
   });
 
   it("shows operation types (delegate, execute, R, W, V) in cells", async () => {
-    const output = generateOverviewFlowchart(fullDsl);
+    const output = (await contextOf(fullDsl, "system", "system")).overviewFlowchart as string;
     expect(output).toContain("delegate");
     expect(output).toContain("execute");
     expect(output).toMatch(/\bR\b/);
     expect(output).toMatch(/\bW\b/);
+  });
+
+  it("is what the helper overviewFlowchart renders in a template of the system, at the top and in a block", async () => {
+    const context = await contextOf(fullDsl, "system", "system");
+    const template = "{{{overviewFlowchart dsl}}}|{{#each system.default_workflow_order}}{{#if @first}}{{{overviewFlowchart ../dsl}}}{{/if}}{{/each}}";
+    expect(renderTemplate(template, context)).toBe(`${context.overviewFlowchart}|${context.overviewFlowchart}`);
   });
 });
 

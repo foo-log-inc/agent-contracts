@@ -4,19 +4,19 @@ typeName: ConfigTeam
 authority: What names the DSL, the binding files and the active guardrail policy of a render - a configuration with one team (the configuration as a whole), or a team of a configuration with several teams (a member of `teams`, with the members it takes from `_defaults`). The configuration is checked by agent.config; it is an Instance of this Contract only in the run of the render of the context of the system (src/ssot/source.ts).
 schema: { $ref: "common.yaml#/$defs/TeamConfig" }
 relations:
-  dslDocument: { target: agent.dsl, via: /dsl, match: file, cardinality: one, optional: true, severity: none }
+  dslDocument: { target: agent.dsl, via: /dsl, match: file, cardinality: one, optional: true, severity: none, with: [taskIds, overviewFlowchart] }
   bindingFiles: { target: agent.binding-guardrails, via: /bindings, match: file, cardinality: many, severity: none }
   activePolicy: { target: agent.guardrail-policy, via: /active_guardrail_policy, cardinality: one, optional: true, severity: none, with: [enforcement] }
 behaviors:
   systemContext:
     kind: operation
-    description: The context of the templates rendered for the system with the bindings of the configuration or the team - the system section and the document of its DSL, its bindings and the enforcement of its active guardrail policy.
+    description: The context of the templates rendered for the system with the bindings of the configuration or the team - the system section and the document of its DSL, the tables of its phases (the operation overviewFlowchart of agent.dsl), its bindings, the enforcement of its active guardrail policy, and the two tables of that enforcement that the templates show (the guardrail coverage matrix, and the task × guardrail matrix with the tasks in the order of the document).
     output:
       /system: { relation: dslDocument, at: /system }
       /dsl: { relation: dslDocument }
       /bindings: { relation: bindingFiles }
     source: |
-      @behavior static systemContext(self: Self, dslDocument: Dsl | null, bindingFiles: BindingGuardrails[], activePolicy: GuardrailPolicy$enforcement | null): { system?: string | null; dsl?: string | null; bindings?: string | null; guardrailEnforcement?: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] | null } {
+      @behavior static systemContext(self: Self, dslDocument: Dsl$taskIds$overviewFlowchart | null, bindingFiles: BindingGuardrails[], activePolicy: GuardrailPolicy$enforcement | null): { system?: string | null; dsl?: string | null; overviewFlowchart?: string | null; bindings?: string | null; guardrailEnforcement?: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] | null; guardrailCoverageMatrix?: string | null; taskGuardrailMatrix?: string | null } {
         const bound: boolean = dslDocument !== null && (self.bindings ?? []).length > 0;
         // The type of the matcher of each check of the bindings that has one, in the order of the bindings and of their checks: the last one of a guardrail is its trigger.
         const triggers: { guardrail: string; type: string }[] = bindingFiles
@@ -38,10 +38,39 @@ behaviors:
           trigger: triggers.reduce<string | null>((acc, t) => (t.guardrail === e.guardrail_id ? t.type : acc), null),
           escalation: e.escalation,
         }));
+        const enforced: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] = bound && activePolicy !== null ? entries : [];
+        // The action as a cell of a table: a conditional action (an object) is the text that the templates have always shown for it.
+        const cells: { guardrail: string; action: string; tasks: string[] }[] = enforced.map((e) => ({ guardrail: e.guardrail_id, action: Wire.typeOf(e.action) === "string" ? (Wire.asString(e.action) ?? "") : "[object Object]", tasks: e.scoped_tasks }));
+        const coverageRows: string[] = enforced.map((e) => {
+          const action: string = Wire.typeOf(e.action) === "string" ? (Wire.asString(e.action) ?? "") : "[object Object]";
+          const agents: string = e.scoped_agents.join(", ") === "" ? "—" : e.scoped_agents.join(", ");
+          const tasks: string = e.scoped_tasks.join(", ") === "" ? "—" : e.scoped_tasks.join(", ");
+          const workflows: string = e.scoped_workflows.join(", ") === "" ? "—" : e.scoped_workflows.join(", ");
+          const tools: string = e.scoped_tools.join(", ") === "" ? "—" : e.scoped_tools.join(", ");
+          const artifacts: string = e.scoped_artifacts.join(", ") === "" ? "—" : e.scoped_artifacts.join(", ");
+          const trigger: string = (e.trigger ?? "") === "" ? "—" : (e.trigger ?? "");
+          const escalation: string = e.escalation === null ? "—" : e.escalation.target;
+          return "| " + e.guardrail_id + " | " + e.severity + " | " + action + " | " + agents + " | " + tasks + " | " + workflows + " | " + tools + " | " + artifacts + " | " + trigger + " | " + (e.allow_override ? "yes" : "no") + " | " + escalation + " |";
+        });
+        const coverage: string = [
+          "| Guardrail | Severity | Action | Agents | Tasks | Workflows | Tools | Artifacts | Trigger | Override | Escalation |",
+          "|-----------|----------|--------|--------|-------|-----------|-------|-----------|---------|----------|------------|",
+          ...coverageRows,
+        ].join("\n");
+        const taskIds: string[] = dslDocument === null ? [] : dslDocument.taskIds;
+        const taskRows: string[] = taskIds.map((t) => "| " + t + " | " + cells.map((c) => (c.tasks.length > 0 && !c.tasks.includes(t) ? "n/a" : c.action)).join(" | ") + " |");
+        const taskMatrix: string = [
+          "| Task | " + cells.map((c) => c.guardrail).join(" | ") + " |",
+          "|------|" + cells.map((c) => "------").join("|") + "|",
+          ...taskRows,
+        ].join("\n");
         return {
           system: dslDocument === null ? null : "system",
           dsl: dslDocument === null ? null : "dsl",
+          overviewFlowchart: dslDocument === null ? null : dslDocument.overviewFlowchart,
           bindings: bound ? "bindings" : null,
           guardrailEnforcement: bound && activePolicy !== null ? entries : null,
+          guardrailCoverageMatrix: enforced.length === 0 ? null : coverage,
+          taskGuardrailMatrix: enforced.length === 0 || taskIds.length === 0 ? null : taskMatrix,
         };
       }

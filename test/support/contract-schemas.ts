@@ -26,6 +26,9 @@ interface Binding {
   [member: string]: unknown;
 }
 
+/** contracts/ssot.config.yaml: its bindings and the Leaves that the Behaviors call (`leaves`: their modules are among the files). */
+const CONFIG = parseYaml(CONTRACTS["contracts/ssot.config.yaml"], "contracts/ssot.config.yaml")[0] as { leaves?: Record<string, string>; instances: Binding[] };
+
 /**
  * The file of an empty DSL document that the bindings of the elements of a DSL document (those of
  * contracts/ssot.config.yaml with a `select`) select: the Behaviors of the Contracts read the members that these
@@ -33,9 +36,7 @@ interface Binding {
  * configuration (docs/config.md of ssot-contracts, `members`). The document is empty, so they bind no element.
  */
 const ELEMENTS_FILE = "elements.yaml";
-const ELEMENT_BINDINGS: readonly Binding[] = (
-  parseYaml(CONTRACTS["contracts/ssot.config.yaml"], "contracts/ssot.config.yaml")[0] as { instances: Binding[] }
-).instances
+const ELEMENT_BINDINGS: readonly Binding[] = CONFIG.instances
   .filter((b) => b.select !== undefined)
   .map(({ files: _files, compose: _compose, ...b }) => ({ ...b, files: [ELEMENTS_FILE] }));
 
@@ -80,6 +81,7 @@ async function readAs(contract: string, document: unknown, path: (string | numbe
   const source = memorySource({
     config: {
       contracts: ["contracts"],
+      ...(CONFIG.leaves === undefined ? {} : { leaves: CONFIG.leaves }),
       instances: [{ files: [FILE], contract: `${contract}@1.0.0`, id: "x", scope: "document", compose: { defaults: true } }, ...ELEMENT_BINDINGS],
     } as never,
     files: { ...CONTRACT_DOCUMENTS, [FILE]: clone(document), [ELEMENTS_FILE]: {} },

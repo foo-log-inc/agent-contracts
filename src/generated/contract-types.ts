@@ -491,6 +491,31 @@ export interface WorkflowStepBase {
   branches?: {
     [key: string]: string[];
   };
+  description?: unknown;
+  gate_kind?: string;
+  model_class?: unknown;
+  handoff_kind?: string;
+  validation?: string;
+  to_team?: unknown;
+  workflow?: unknown;
+  handoff?: unknown;
+  expects?: unknown;
+  task?: string;
+  from_agent?: string;
+  evaluator_agent?: unknown;
+  loop_to?: unknown;
+  max_iterations?: unknown;
+  inject_as?: unknown;
+  on_exhausted?: unknown;
+  group?: string;
+  depends_on?: unknown;
+  max_retries?: unknown;
+  max_follow_ups?: unknown;
+  retry?: {
+    condition?: string;
+    fix_task?: string;
+    revalidate_task?: string;
+  };
 }
 
 export type WorkflowStep = DelegateStep | GateStep | HandoffStep | ValidationStep | DecisionStep | TeamTaskStep | EvaluateStep;

@@ -17,17 +17,54 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
+import { SPEC_VERSIONS, BehaviorFailure, PlanFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, runPlanAsync, unproducedValue } from "behavior-contracts/runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
-export const COMPONENT_NAMES = ["contextReferences", "decisionOnHasRoutingKey", "branchKeysAreNotYamlBooleans", "nodeType", "requiredExtensionsPresent"];
+export const COMPONENT_NAMES = ["contextReferences", "branchList", "decisionOnHasRoutingKey", "branchKeysAreNotYamlBooleans", "nodeType", "requiredExtensionsPresent"];
 // ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
 // IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
 for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
     const got = SPEC_VERSIONS[k];
     if (got !== want)
         throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
+}
+// ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
+// These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
+// statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
+function slTypeName(v) {
+    if (v === null)
+        return "null";
+    if (typeof v === "bigint")
+        return "int";
+    if (typeof v === "number")
+        return "float";
+    if (Array.isArray(v))
+        return "arr";
+    return typeof v;
+}
+void slTypeName;
+// slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
+function slBind(scope, head) {
+    if (!Object.prototype.hasOwnProperty.call(scope, head))
+        throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
+    return scope[head];
+}
+// slField — 静的 path の field walk（NULL_REF / MISSING_PROP / TYPE_MISMATCH / refOpt null 伝播）。
+function slField(op, cur, path) {
+    for (const seg of path) {
+        if (cur === null) {
+            if (op === "refOpt")
+                return null;
+            throw new ExprFailure("NULL_REF", `null intermediate at .${seg}（?. を使う）`);
+        }
+        if (typeof cur !== "object" || Array.isArray(cur))
+            throw new ExprFailure("TYPE_MISMATCH", `cannot access .${seg} on ${slTypeName(cur)}`);
+        if (!Object.prototype.hasOwnProperty.call(cur, seg))
+            throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
+        cur = cur[seg];
+    }
+    return cur;
 }
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_contextReferences(input) {
@@ -45,7 +82,7 @@ function run_contextReferences(input) {
     if (Object.prototype.hasOwnProperty.call(input, "contextValidation"))
         input = { ...input, "contextValidation": materializeAbsentOpt(input["contextValidation"], { "opt": { "name": "Validation", "obj": { "blocking": "bool", "description": { "opt": "string" }, "executor": { "opt": "string" }, "executor_type": { "opt": "string" }, "kind": "string", "produces_evidence": { "opt": "string" }, "target_artifact": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     const ops = [
         { id: "n0", parent: null },
         { id: "n1", parent: null },
@@ -153,7 +190,7 @@ async function run_contextReferences_async(input) {
     if (Object.prototype.hasOwnProperty.call(input, "contextValidation"))
         input = { ...input, "contextValidation": materializeAbsentOpt(input["contextValidation"], { "opt": { "name": "Validation", "obj": { "blocking": "bool", "description": { "opt": "string" }, "executor": { "opt": "string" }, "executor_type": { "opt": "string" }, "kind": "string", "produces_evidence": { "opt": "string" }, "target_artifact": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     const ops = [
         { id: "n0", parent: null },
         { id: "n1", parent: null },
@@ -246,24 +283,84 @@ async function run_contextReferences_async(input) {
     });
     return cgp.obj([["agents", () => cgp.ref(["n1"], scope())], ["tasks", () => cgp.ref(["n0"], scope())], ["validations", () => cgp.ref(["n2"], scope())]]);
 }
+function run_branchList(h$memberNames, input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
+    const scope = input;
+    // ── op 'n0' (memberNames) ──
+    if (!h$memberNames)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'memberNames' has no handler (fail-closed)");
+    const ports_n0 = {
+        "value": slField("ref", slBind(input, "self"), ["branches"]),
+    };
+    const o_n0 = h$memberNames(ports_n0, { nodeId: "n0", component: "memberNames" });
+    if ("error" in o_n0)
+        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
+    const r_n0 = conformResultToOutType("n0", o_n0.ok, { "arr": "string" }, false);
+    scope["n0"] = r_n0;
+    // ── op 'n1' (map undefined) ──
+    const over_n1 = r_n0;
+    if (!Array.isArray(over_n1))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n1': 'over' did not evaluate to an array");
+    const collected_n1 = [];
+    for (let mi_n1 = 0; mi_n1 < over_n1.length; mi_n1++) {
+        const el_n1 = over_n1[mi_n1];
+        const mscope_n1 = { ...scope, ["$e0"]: el_n1 };
+        collected_n1.push(cgp.obj([["key", () => cgp.ref(["$e0"], mscope_n1)], ["values", () => cgp.coalesce(() => cgp.at(cgp.coalesce(() => cgp.ref(["self", "branches"], mscope_n1), () => cgp.obj([])), cgp.ref(["$e0"], mscope_n1)), () => cgp.arr([]))]]));
+    }
+    const r_n1 = conformResultToOutType("n1", collected_n1, { "obj": { "key": "string", "values": { "arr": "string" } } }, true);
+    scope["n1"] = r_n1;
+    return r_n1;
+}
+async function run_branchList_async(h$memberNames, input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
+    const scope = input;
+    // ── op 'n0' (memberNames) ──
+    if (!h$memberNames)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'memberNames' has no handler (fail-closed)");
+    const ports_n0 = {
+        "value": slField("ref", slBind(input, "self"), ["branches"]),
+    };
+    const o_n0 = await h$memberNames(ports_n0, { nodeId: "n0", component: "memberNames" });
+    if ("error" in o_n0)
+        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
+    const r_n0 = conformResultToOutType("n0", o_n0.ok, { "arr": "string" }, false);
+    scope["n0"] = r_n0;
+    // ── op 'n1' (map undefined) ──
+    const over_n1 = r_n0;
+    if (!Array.isArray(over_n1))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n1': 'over' did not evaluate to an array");
+    const collected_n1 = [];
+    for (let mi_n1 = 0; mi_n1 < over_n1.length; mi_n1++) {
+        const el_n1 = over_n1[mi_n1];
+        const mscope_n1 = { ...scope, ["$e0"]: el_n1 };
+        collected_n1.push(cgp.obj([["key", () => cgp.ref(["$e0"], mscope_n1)], ["values", () => cgp.coalesce(() => cgp.at(cgp.coalesce(() => cgp.ref(["self", "branches"], mscope_n1), () => cgp.obj([])), cgp.ref(["$e0"], mscope_n1)), () => cgp.arr([]))]]));
+    }
+    const r_n1 = conformResultToOutType("n1", collected_n1, { "obj": { "key": "string", "values": { "arr": "string" } } }, true);
+    scope["n1"] = r_n1;
+    return r_n1;
+}
 function run_decisionOnHasRoutingKey(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     const scope = input;
     return cgp.cond(() => cgp.and(() => cgp.and(() => cgp.eq(cgp.ref(["self", "type"], scope), "decision"), () => cgp.ne(cgp.ref(["self", "on"], scope), null)), () => cgp.eq(cgp.ref(["self", "routing_key"], scope), null)), () => cgp.obj([["items", () => cgp.arr([cgp.obj([["path", () => "/on"], ["reason", () => "Field name \"on\" is a YAML 1.1 reserved word and may be interpreted as boolean true by some parsers. Use \"routing_key\" instead."]])])], ["reason", () => ""], ["valid", () => false]]), () => cgp.obj([["items", () => cgp.arr([])], ["reason", () => ""], ["valid", () => true]]));
 }
 async function run_decisionOnHasRoutingKey_async(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     const scope = input;
     return cgp.cond(() => cgp.and(() => cgp.and(() => cgp.eq(cgp.ref(["self", "type"], scope), "decision"), () => cgp.ne(cgp.ref(["self", "on"], scope), null)), () => cgp.eq(cgp.ref(["self", "routing_key"], scope), null)), () => cgp.obj([["items", () => cgp.arr([cgp.obj([["path", () => "/on"], ["reason", () => "Field name \"on\" is a YAML 1.1 reserved word and may be interpreted as boolean true by some parsers. Use \"routing_key\" instead."]])])], ["reason", () => ""], ["valid", () => false]]), () => cgp.obj([["items", () => cgp.arr([])], ["reason", () => ""], ["valid", () => true]]));
 }
 function run_branchKeysAreNotYamlBooleans(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     const scope = input;
     // ── op 'n0' (map undefined) ──
     const over_n0 = cgp.keys(cgp.coalesce(() => cgp.ref(["self", "branches"], scope), () => cgp.obj([])));
@@ -296,7 +393,7 @@ function run_branchKeysAreNotYamlBooleans(input) {
 async function run_branchKeysAreNotYamlBooleans_async(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     const scope = input;
     // ── op 'n0' (map undefined) ──
     const over_n0 = cgp.keys(cgp.coalesce(() => cgp.ref(["self", "branches"], scope), () => cgp.obj([])));
@@ -329,13 +426,13 @@ async function run_branchKeysAreNotYamlBooleans_async(input) {
 function run_nodeType(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     return "workflow_step";
 }
 async function run_nodeType_async(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     return "workflow_step";
 }
 function run_requiredExtensionsPresent(input) {
@@ -343,7 +440,7 @@ function run_requiredExtensionsPresent(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
@@ -485,7 +582,7 @@ async function run_requiredExtensionsPresent_async(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "on": { "opt": "string" }, "routing_key": { "opt": "string" }, "type": "string", "x-ssot-workflow": "string" } }) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } }) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } }) };
     const ops = [
@@ -629,6 +726,15 @@ function bind_contextReferences(_handlers) {
 function bindAsync_contextReferences(_handlers) {
     return (input = {}) => run_contextReferences_async({ ...input });
 }
+function bind_branchList(handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    const h$memberNames = handlers["memberNames"];
+    return (input = {}) => run_branchList(h$memberNames, { ...input });
+}
+function bindAsync_branchList(handlers) {
+    const h$memberNames = handlers["memberNames"];
+    return (input = {}) => run_branchList_async(h$memberNames, { ...input });
+}
 function bind_decisionOnHasRoutingKey(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_decisionOnHasRoutingKey({ ...input });
@@ -667,6 +773,7 @@ function bindAsync_requiredExtensionsPresent(_handlers) {
 export function bind(handlers) {
     return {
         "contextReferences": bind_contextReferences(handlers),
+        "branchList": bind_branchList(handlers),
         "decisionOnHasRoutingKey": bind_decisionOnHasRoutingKey(handlers),
         "branchKeysAreNotYamlBooleans": bind_branchKeysAreNotYamlBooleans(handlers),
         "nodeType": bind_nodeType(handlers),
@@ -681,6 +788,7 @@ export function bind(handlers) {
 export function bindAsync(handlers) {
     return {
         "contextReferences": bindAsync_contextReferences(handlers),
+        "branchList": bindAsync_branchList(handlers),
         "decisionOnHasRoutingKey": bindAsync_decisionOnHasRoutingKey(handlers),
         "branchKeysAreNotYamlBooleans": bindAsync_branchKeysAreNotYamlBooleans(handlers),
         "nodeType": bindAsync_nodeType(handlers),
@@ -708,6 +816,12 @@ export function typedView_contextReferences(scope) {
     const __out = { "agents": scope["n1"], "tasks": scope["n0"], "validations": scope["n2"] };
     return __out;
 }
+export function typedView_branchList(scope) {
+    const t_n0 = scope["n0"];
+    void t_n0;
+    const __out = scope["n1"];
+    return __out;
+}
 export function typedView_decisionOnHasRoutingKey(_scope) {
     const __out = typedOracle();
     return __out;
@@ -725,12 +839,125 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:95c884b72c3165152e37ef87e0d2d8ac04ca5b3c8eaa1b33990cdeb8d086a3d5";
+export const digest = "sha256:6be7c866b52429c2375f6e4aeb2f5355341e83a4ab8d7b6d4b5e32eddbb9b7f8";
 export const className = "WorkflowStepBase";
-export const methods = [{"method":"contextReferences","behavior":"contextReferences","kind":"operation","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:b1d6b3fec256c051b3210e038a808c643cce4ffd65169cce9f543b73fae92607"},"relations":["contextTask","contextFixTask","contextRevalidateTask","contextFromAgent","contextValidation"],"path":"contracts/workflow-step.contract.yaml#/behaviors/contextReferences"},{"method":"decisionOnHasRoutingKey","behavior":"decisionOnHasRoutingKey","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:b1d6b3fec256c051b3210e038a808c643cce4ffd65169cce9f543b73fae92607"},"relations":[],"path":"contracts/workflow-step.contract.yaml#/behaviors/decisionOnHasRoutingKey"},{"method":"branchKeysAreNotYamlBooleans","behavior":"branchKeysAreNotYamlBooleans","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:b1d6b3fec256c051b3210e038a808c643cce4ffd65169cce9f543b73fae92607"},"relations":[],"path":"contracts/workflow-step.contract.yaml#/behaviors/branchKeysAreNotYamlBooleans"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:b1d6b3fec256c051b3210e038a808c643cce4ffd65169cce9f543b73fae92607"},"relations":[],"path":"contracts/workflow-step.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:b1d6b3fec256c051b3210e038a808c643cce4ffd65169cce9f543b73fae92607"},"relations":["usedExtensions","allExtensions"],"path":"contracts/workflow-step.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Agent",{"kind":"object","members":[["role_name",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["own_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_read_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_write_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_execute_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_perform_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_invoke_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_return_handoffs",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["dispatch_only",{"shape":{"kind":"value"},"optional":true}],["mode",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["prerequisites",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["memory",{"shape":{"kind":"object","members":[["resumable",{"shape":{"kind":"value"},"optional":true}],["ref_required",{"shape":{"kind":"value"},"optional":true}],["emits_memory_ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["HandoffType",{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["TeamImport",{"kind":"object","members":[["interface",{"shape":{"kind":"value"},"optional":false}],["version",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Validation",{"kind":"object","members":[["target_artifact",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["executor",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Workflow",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["entry_conditions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["trigger",{"shape":{"kind":"value"},"optional":true}],["steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["external_participants",{"shape":{"kind":"array","element":{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["label",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["WorkflowStepBase",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["on",{"shape":{"kind":"value"},"optional":true}],["routing_key",{"shape":{"kind":"value"},"optional":true}],["branches",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["x-ssot-workflow",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"WorkflowStepBase"}]],"methods":[["WorkflowStepBase.contextReferences",{"params":[["self",{"kind":"ref","name":"Self"}],["contextTask",{"kind":"ref","name":"Task"}],["contextFixTask",{"kind":"ref","name":"Task"}],["contextRevalidateTask",{"kind":"ref","name":"Task"}],["contextFromAgent",{"kind":"ref","name":"Agent"}],["contextValidation",{"kind":"ref","name":"Validation"}]],"result":{"kind":"object","members":[["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}}],["WorkflowStepBase.decisionOnHasRoutingKey",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["WorkflowStepBase.branchKeysAreNotYamlBooleans",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["WorkflowStepBase.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["WorkflowStepBase.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
-export const leafMethods = [];
+export const methods = [{"method":"contextReferences","behavior":"contextReferences","kind":"operation","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:fbb5662bae40803768a64bea5142cf860e54b7320e596f8595a01f9ec9fe2225"},"relations":["contextTask","contextFixTask","contextRevalidateTask","contextFromAgent","contextValidation"],"path":"contracts/workflow-step.contract.yaml#/behaviors/contextReferences"},{"method":"branchList","behavior":"branchList","kind":"operation","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:fbb5662bae40803768a64bea5142cf860e54b7320e596f8595a01f9ec9fe2225"},"relations":[],"path":"contracts/workflow-step.contract.yaml#/behaviors/branchList"},{"method":"decisionOnHasRoutingKey","behavior":"decisionOnHasRoutingKey","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:fbb5662bae40803768a64bea5142cf860e54b7320e596f8595a01f9ec9fe2225"},"relations":[],"path":"contracts/workflow-step.contract.yaml#/behaviors/decisionOnHasRoutingKey"},{"method":"branchKeysAreNotYamlBooleans","behavior":"branchKeysAreNotYamlBooleans","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:fbb5662bae40803768a64bea5142cf860e54b7320e596f8595a01f9ec9fe2225"},"relations":[],"path":"contracts/workflow-step.contract.yaml#/behaviors/branchKeysAreNotYamlBooleans"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:fbb5662bae40803768a64bea5142cf860e54b7320e596f8595a01f9ec9fe2225"},"relations":[],"path":"contracts/workflow-step.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.workflow-step","version":"1.0.0","digest":"sha256:fbb5662bae40803768a64bea5142cf860e54b7320e596f8595a01f9ec9fe2225"},"relations":["usedExtensions","allExtensions"],"path":"contracts/workflow-step.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Agent",{"kind":"object","members":[["role_name",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["own_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_read_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_write_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_execute_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_perform_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_invoke_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_return_handoffs",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["dispatch_only",{"shape":{"kind":"value"},"optional":true}],["mode",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["prerequisites",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["memory",{"shape":{"kind":"object","members":[["resumable",{"shape":{"kind":"value"},"optional":true}],["ref_required",{"shape":{"kind":"value"},"optional":true}],["emits_memory_ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["HandoffType",{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["TeamImport",{"kind":"object","members":[["interface",{"shape":{"kind":"value"},"optional":false}],["version",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Validation",{"kind":"object","members":[["target_artifact",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["executor",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Workflow",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["entry_conditions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["trigger",{"shape":{"kind":"value"},"optional":true}],["steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["external_participants",{"shape":{"kind":"array","element":{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["label",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["WorkflowStepBase",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["on",{"shape":{"kind":"value"},"optional":true}],["routing_key",{"shape":{"kind":"value"},"optional":true}],["branches",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["description",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["gate_kind",{"shape":{"kind":"value"},"optional":true}],["model_class",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["handoff_kind",{"shape":{"kind":"value"},"optional":true}],["validation",{"shape":{"kind":"value"},"optional":true}],["to_team",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["workflow",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["handoff",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["expects",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["task",{"shape":{"kind":"value"},"optional":true}],["from_agent",{"shape":{"kind":"value"},"optional":true}],["evaluator_agent",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["loop_to",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["max_iterations",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["inject_as",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["on_exhausted",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["group",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["max_retries",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["max_follow_ups",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["retry",{"shape":{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":true}],["fix_task",{"shape":{"kind":"value"},"optional":true}],["revalidate_task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["x-ssot-workflow",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"WorkflowStepBase"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["WorkflowStepBase.contextReferences",{"params":[["self",{"kind":"ref","name":"Self"}],["contextTask",{"kind":"ref","name":"Task"}],["contextFixTask",{"kind":"ref","name":"Task"}],["contextRevalidateTask",{"kind":"ref","name":"Task"}],["contextFromAgent",{"kind":"ref","name":"Agent"}],["contextValidation",{"kind":"ref","name":"Validation"}]],"result":{"kind":"object","members":[["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}}],["WorkflowStepBase.branchList",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["values",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}}}],["WorkflowStepBase.decisionOnHasRoutingKey",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["WorkflowStepBase.branchKeysAreNotYamlBooleans",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["WorkflowStepBase.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["WorkflowStepBase.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
+export const leafMethods = [{"className":"Std","method":"findCycle","params":["edges"]},{"className":"Std","method":"matches","params":["value","pattern"]},{"className":"Std","method":"anyMatches","params":["values","pattern"]},{"className":"Std","method":"schemaProblems","params":["schema","value"]},{"className":"Std","method":"metaSchemaProblems","params":["schema","defaultDialect"]},{"className":"Std","method":"flattenAllOf","params":["schema"]},{"className":"Std","method":"schemaLint","params":["schema"]},{"className":"Std","method":"schemaProperties","params":["schema"]},{"className":"Std","method":"memberNames","params":["value"]},{"className":"Std","method":"jsonText","params":["value"]}];
 export const leafClasses = (() => {
   const classes = {};
+  ((exports, leaf) => {
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.Std = void 0;
+const IMPLEMENTED_BY_THE_PACKAGE = "this Leaf is implemented by ssot-contracts and bound when the compiled Behaviors are loaded";
+class Std {
+    /** The nodes of one cycle in the directed graph of `edges`, in the order of the edges (empty when the graph has no cycle). A self-referencing edge is a cycle of one node. */
+    static findCycle(edges) {
+        const next = new Map();
+        for (const edge of edges)
+            next.set(edge.from, [...(next.get(edge.from) ?? []), edge.to]);
+        const done = new Set();
+        const path = [];
+        const visit = (node) => {
+            const at = path.indexOf(node);
+            if (at >= 0)
+                return path.slice(at);
+            if (done.has(node))
+                return undefined;
+            path.push(node);
+            for (const to of next.get(node) ?? []) {
+                const cycle = visit(to);
+                if (cycle !== undefined)
+                    return cycle;
+            }
+            path.pop();
+            done.add(node);
+            return undefined;
+        };
+        for (const node of next.keys()) {
+            const cycle = visit(node);
+            if (cycle !== undefined)
+                return cycle;
+        }
+        return [];
+    }
+    /** Whether `value` matches the regular expression `pattern` (ECMAScript, unicode mode, anywhere in the value). The pattern is a runtime argument (data of an Instance); a literal pattern is written as `/pattern/.test(value)` in the BC vocabulary. An invalid pattern fails the Behavior: the exception becomes a violation of the invariant (`<Behavior> threw: <message>`) and the other invariants still run. */
+    static matches(value, pattern) {
+        return new RegExp(pattern, "u").test(value);
+    }
+    /** Whether at least one of `values` matches the regular expression `pattern` (as `matches`). False for no value. */
+    static anyMatches(values, pattern) {
+        const expression = new RegExp(pattern, "u");
+        return values.some((value) => expression.test(value));
+    }
+    /** The problems of `value` against the JSON Schema `schema` (Draft 2020-12, the Schema processor of ssot-contracts), each at a JSON Pointer into `value`. A Schema that cannot be evaluated is one problem (empty path) that gives the reason. */
+    static schemaProblems(schema, value) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    /** The problems of the Schema `schema` against its meta-schema. The dialect is `$schema` (draft-07 or 2020-12), else `defaultDialect` (`"draft-07"` or `"2020-12"`); another `$schema` is one problem. */
+    static metaSchemaProblems(schema, defaultDialect) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    /** `schema` with the `allOf` combined where that does not change the meaning: the result of `flattenAllOf` of the library. */
+    static flattenAllOf(schema) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    /** The `required` names that `properties` does not have (`required-not-in-properties`, at the entry of `required`) and the empty `enum`s (`empty-enum`, at the Schema that has it), in `schema` and in the Schemas of `properties`, `items`, `additionalProperties`, `allOf`, `anyOf` and `oneOf` at any depth. */
+    static schemaLint(schema) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    /** The members of `properties` of `schema` in the order of the document, each with whether `required` names it and the `type` and `enum` of its Schema (`null` when absent; an `enum` that is not an array is `null`). Empty when `schema` has no `properties` object. The Schema is read as it is: a caller that wants the `allOf` combined passes the result of `Std.flattenAllOf`. */
+    static schemaProperties(schema) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    /** The names of the members of `value` in the order of the document (empty when `value` is not an object). `Object.keys` of the BC vocabulary needs a Record and gives the order of the code points. */
+    static memberNames(value) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    /** The JSON text of `value` (as `JSON.stringify`: no space, the members in the order of the document). */
+    static jsonText(value) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+}
+exports.Std = Std;
+__decorate([
+    leaf
+], Std, "findCycle", null);
+__decorate([
+    leaf
+], Std, "matches", null);
+__decorate([
+    leaf
+], Std, "anyMatches", null);
+__decorate([
+    leaf
+], Std, "schemaProblems", null);
+__decorate([
+    leaf
+], Std, "metaSchemaProblems", null);
+__decorate([
+    leaf
+], Std, "flattenAllOf", null);
+__decorate([
+    leaf
+], Std, "schemaLint", null);
+__decorate([
+    leaf
+], Std, "schemaProperties", null);
+__decorate([
+    leaf
+], Std, "memberNames", null);
+__decorate([
+    leaf
+], Std, "jsonText", null);
+
+  })(classes, () => undefined);
   return classes;
 })();

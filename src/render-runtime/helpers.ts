@@ -2,7 +2,6 @@ import type { Helper } from "ssot-contracts/render";
 import type { Dsl } from "../types.js";
 import { resolveAllOf } from "../json-schema/resolve-all-of.js";
 import { generateSequenceDiagram } from "../renderer/sequence-diagram.js";
-import { generateOverviewFlowchart } from "../renderer/overview-flowchart.js";
 import { resolveHandoffPayload, buildHandoffEnvelope } from "../renderer/handoff-payload.js";
 
 /**
@@ -115,69 +114,10 @@ registerHelper(
   },
 );
 
-registerHelper(
-  "overviewFlowchart",
-  function (this: Record<string, unknown>, ...args: unknown[]): string {
-    const positionalArgs = args.slice(0, -1);
+// The tables of the phases of the document: the context of the system holds them (the operation overviewFlowchart of agent.dsl).
+registerHelper("overviewFlowchart", (...args: unknown[]) => (args[args.length - 1] as { data: { root: Record<string, unknown> } }).data.root["overviewFlowchart"]);
 
-    if (positionalArgs[0] && typeof positionalArgs[0] === "object") {
-      return generateOverviewFlowchart(positionalArgs[0] as Dsl);
-    }
-
-    const dsl = this["dsl"] as Dsl | undefined;
-    if (!dsl) return "";
-    return generateOverviewFlowchart(dsl);
-  },
-);
-
-registerHelper(
-  "guardrailCoverageMatrix",
-  function (this: Record<string, unknown>): string {
-    const enforcement = this["guardrailEnforcement"] as Array<Record<string, unknown>> | undefined;
-    if (!enforcement || enforcement.length === 0) return "";
-
-    const header = "| Guardrail | Severity | Action | Agents | Tasks | Workflows | Tools | Artifacts | Trigger | Override | Escalation |";
-    const divider = "|-----------|----------|--------|--------|-------|-----------|-------|-----------|---------|----------|------------|";
-    const rows = enforcement.map((e) => {
-      const agents = (e["scoped_agents"] as string[])?.join(", ") || "—";
-      const tasks = (e["scoped_tasks"] as string[])?.join(", ") || "—";
-      const workflows = (e["scoped_workflows"] as string[])?.join(", ") || "—";
-      const tools = (e["scoped_tools"] as string[])?.join(", ") || "—";
-      const artifacts = (e["scoped_artifacts"] as string[])?.join(", ") || "—";
-      const trigger = (e["trigger"] as string) || "—";
-      const override = e["allow_override"] ? "yes" : "no";
-      const esc = e["escalation"] as Record<string, string> | null;
-      const escalation = esc ? esc["target"] : "—";
-      return `| ${e["guardrail_id"]} | ${e["severity"]} | ${e["action"]} | ${agents} | ${tasks} | ${workflows} | ${tools} | ${artifacts} | ${trigger} | ${override} | ${escalation} |`;
-    });
-
-    return [header, divider, ...rows].join("\n");
-  },
-);
-
-registerHelper(
-  "taskGuardrailMatrix",
-  function (this: Record<string, unknown>): string {
-    const dsl = this["dsl"] as Dsl | undefined;
-    const enforcement = this["guardrailEnforcement"] as Array<Record<string, unknown>> | undefined;
-    if (!dsl || !enforcement || enforcement.length === 0) return "";
-
-    const taskIds = Object.keys(dsl.tasks);
-    if (taskIds.length === 0) return "";
-
-    const guardrailIds = enforcement.map((e) => e["guardrail_id"] as string);
-    const header = `| Task | ${guardrailIds.join(" | ")} |`;
-    const divider = `|------|${guardrailIds.map(() => "------").join("|")}|`;
-
-    const rows = taskIds.map((taskId) => {
-      const cells = enforcement.map((e) => {
-        const scopedTasks = e["scoped_tasks"] as string[];
-        if (scopedTasks.length > 0 && !scopedTasks.includes(taskId)) return "n/a";
-        return e["action"] as string;
-      });
-      return `| ${taskId} | ${cells.join(" | ")} |`;
-    });
-
-    return [header, divider, ...rows].join("\n");
-  },
-);
+// The tables of the enforcement of the active guardrail policy: the context of the system of a render with bindings holds them
+// (the operation systemContext of agent.team); another context has none, and the helper gives nothing.
+registerHelper("guardrailCoverageMatrix", function (this: Record<string, unknown>) { return this["guardrailCoverageMatrix"]; });
+registerHelper("taskGuardrailMatrix", function (this: Record<string, unknown>) { return this["taskGuardrailMatrix"]; });
