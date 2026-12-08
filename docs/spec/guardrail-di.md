@@ -332,8 +332,9 @@ Policy rules support state-dependent action via the conditional form:
 
 ### 2.3 Updated DslSchema
 
+The members of the document are those of `contracts/dsl.contract.yaml` (§12), written below in the notation of zod.
+
 ```typescript
-// src/schema/dsl.ts
 export const DslSchema = z
   .object({
     version: z.literal(1),
@@ -384,8 +385,9 @@ system:
 
 ### 3.1 Updated AgentContractsConfigSchema
 
+The configuration is `contracts/config.contract.yaml` (a team: `TeamConfig` of `contracts/common.yaml`), written below in the notation of zod.
+
 ```typescript
-// src/config/types.ts
 export const TeamConfigSchema = z.object({
   dsl: z.string().optional(),
   bindings: z.array(z.string()).default([]),
@@ -470,7 +472,7 @@ Existing configs without guardrail fields continue to work without modification.
 
 ### 4.1 File Location
 
-New module at `src/schema/binding.ts`.
+`contracts/binding.contract.yaml` (the Contract agent.binding, type `SoftwareBinding`; §12). The Schema below is written in the notation of zod.
 
 ### 4.2 SoftwareBindingSchema
 
@@ -817,7 +819,7 @@ If a binding target contains `{name}` but `config.paths` does not define `name`,
 
 ### 6.1 Additions to `checkReferences()`
 
-The existing reference checker in `src/validator/reference-resolver.ts` is extended with guardrail-specific checks.
+The guardrail-specific reference checks are the Relations of `contracts/guardrail.contract.yaml` (`scope`) and `contracts/guardrail-policy.contract.yaml` (`rules[].guardrail`, `action.when`).
 
 #### New ID Sets
 
@@ -942,7 +944,7 @@ agent-contracts generate guardrails -c agent-contracts.config.yaml --binding cur
 
 ### 8.3 Context Types Update
 
-`CONTEXT_TYPES` in `src/config/types.ts` is extended:
+The context types (`ContextType` of `contracts/common.yaml`, listed as `CONTEXT_TYPES` in `src/context-types.ts`) are extended:
 
 ```typescript
 export const CONTEXT_TYPES = [
