@@ -1,7 +1,7 @@
 import { posix, relative, resolve, sep } from "node:path";
-import { directorySource, parseYaml, type Config, type SpecSource } from "ssot-contracts";
-import { parse } from "yaml";
-import { CONTRACTS, RENDERER_CONTRACTS } from "../generated/embedded-assets/index.js";
+import { directorySource, type Config, type SpecSource } from "ssot-contracts";
+import { documents, resolutions } from "../generated/behaviors/documents.js";
+import { CONTRACT_TEXTS } from "../generated/embedded-assets/index.js";
 
 /**
  * The sources of ssot-contracts that hold the embedded Contracts (contracts/) and one document: the bindings of
@@ -38,7 +38,7 @@ interface SsotConfig {
   instances: Binding[];
 }
 
-const CONFIG = parse(CONTRACTS["contracts/ssot.config.yaml"]) as SsotConfig;
+const CONFIG = documents["contracts/ssot.config.yaml"] as SsotConfig;
 
 /** The Contract of the document as a whole, by kind. */
 export const DOCUMENT_CONTRACT: Readonly<Record<DocumentKind, string>> = {
@@ -72,15 +72,15 @@ export function inlineTemplateFile(n: number): string {
 export type GenerateBinding = NonNullable<Config["generate"]>[number];
 
 /**
- * The Contract files as documents, parsed once: the Contracts are embedded constants, and a source reads a value
- * that is not text as one document without parsing it again (the parse of the Contracts dominates the cost of a
- * check). A file that is not YAML (the source that a Behavior takes with `sourceRef`) stays text.
+ * The files of contracts/ but contracts/ssot.config.yaml (the configuration that sourceOf builds from it): the YAML files
+ * as the documents that the build parsed (src/generated/behaviors/documents.js, `npm run behaviors:compile`), which a
+ * source reads without parsing them, and the files that are not YAML (the sources that a Behavior takes with
+ * `sourceRef`, the module of the Leaves) as their texts.
  */
-const CONTRACT_DOCUMENTS: Readonly<Record<string, unknown>> = Object.fromEntries(
-  Object.entries(CONTRACTS)
-    .filter(([path]) => path !== "contracts/ssot.config.yaml")
-    .map(([path, text]) => [path, path.endsWith(".yaml") ? parseYaml(text, path)[0] : text]),
-);
+const CONTRACT_DOCUMENTS: Readonly<Record<string, unknown>> = {
+  ...Object.fromEntries(Object.entries(documents).filter(([path]) => path.startsWith("contracts/") && path !== "contracts/ssot.config.yaml")),
+  ...CONTRACT_TEXTS,
+};
 
 interface DeclaredContract {
   id?: unknown;
@@ -186,8 +186,8 @@ interface Placed {
 }
 
 /** The Renderer Contracts that the bindings of `generate` of a run name (TEMPLATE_RENDERER and that of the outputs of operations), by their file below RENDERERS_MOUNT. */
-const RENDERER_MOUNT_FILES: Readonly<Record<string, string>> = Object.fromEntries(
-  [JSON_RENDERER, TEMPLATE_RENDERER.slice(RENDERERS_MOUNT.length + 1)].map((name) => [name, RENDERER_CONTRACTS[`renderers/${name}`]!]),
+const RENDERER_MOUNT_FILES: Readonly<Record<string, unknown>> = Object.fromEntries(
+  [JSON_RENDERER, TEMPLATE_RENDERER.slice(RENDERERS_MOUNT.length + 1)].map((name) => [name, documents[`renderers/${name}`]]),
 );
 
 /**
@@ -203,10 +203,12 @@ function sourceOf(placed: readonly Placed[], generate: readonly GenerateBinding[
   const mounted = placed.flatMap((p) => (p.document === undefined ? [] : [[p.file, { file: JSON.parse(JSON.stringify(p.document.value ?? null)) as unknown }] as const]));
   return directorySource(ROOT, {
     config: { contracts: [CONTRACTS_MOUNT], ...(CONFIG.leaves === undefined ? {} : { leaves: CONFIG.leaves }), instances, ...(generate.length === 0 ? {} : { generate }) } as never,
+    // The resolutions of the Contracts that the build recorded: the mount holds the Contract files at the same places relative to each other.
+    resolutions,
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_MOUNT_FILES },
       // The Leaf modules at the paths that contracts/ssot.config.yaml names (relative to the root, as when the Behaviors are generated).
-      ...Object.fromEntries(Object.values(CONFIG.leaves ?? {}).map((path) => [path, { file: CONTRACTS[path] }])),
+      ...Object.fromEntries(Object.values(CONFIG.leaves ?? {}).map((path) => [path, { file: CONTRACT_TEXTS[path] }])),
       ...(generate.length === 0 ? {} : { [RENDERERS_MOUNT]: { files: RENDERER_MOUNT_FILES } }),
       ...Object.fromEntries(Object.entries(texts).map(([path, text]) => [path, { file: text }])),
       ...Object.fromEntries(mounted),

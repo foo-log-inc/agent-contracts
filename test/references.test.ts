@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { CONTRACTS } from "../src/generated/embedded-assets/index.js";
+import { CONTRACTS } from "./support/contract-files.js";
 import { checkDocument } from "../src/ssot/index.js";
 import { documentFor, referenceCases, relationKey, validDocument } from "./support/reference-cases.js";
 

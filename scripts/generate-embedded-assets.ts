@@ -1,6 +1,8 @@
 /**
- * Embeds the Contracts (contracts/), the Renderer Contracts (renderers/*.yaml) and the templates
- * (templates/*.hbs) into src/generated/embedded-assets/index.ts, so that the single-file bundle carries them.
+ * Embeds the files of the package that a run reads and that are not documents into src/generated/embedded-assets/index.ts,
+ * so that the bundle carries them: the files of contracts/ that src/generated/behaviors/documents.js does not hold (the
+ * sources that a Behavior takes with `sourceRef`, the module of the Leaves) and the templates (templates/*.hbs). The YAML
+ * files of contracts/ and renderers/ are the documents that `npm run behaviors:compile` parsed (documents.js).
  *
  * Usage: tsx scripts/generate-embedded-assets.ts [--write | --check]
  *   (no option)  print the module
@@ -10,15 +12,18 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { documents } from "../src/generated/behaviors/documents.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const target = join(root, "src", "generated", "embedded-assets", "index.ts");
 
-function readAssets(directory: string, ...extensions: string[]): Array<[string, string]> {
+/** The files of `directory` that `keep` keeps, by path relative to the root, with their texts. */
+function readAssets(directory: string, keep: (path: string) => boolean): Array<[string, string]> {
   return readdirSync(join(root, directory))
-    .filter((name) => extensions.some((extension) => name.endsWith(extension)))
+    .map((name) => `${directory}/${name}`)
+    .filter(keep)
     .sort()
-    .map((name) => [`${directory}/${name}`, readFileSync(join(root, directory, name), "utf8")]);
+    .map((path) => [path, readFileSync(join(root, path), "utf8")]);
 }
 
 function entries(assets: Array<[string, string]>): string {
@@ -33,19 +38,14 @@ export function embeddedAssetsModule(): string {
     " * Regenerate via: npm run generate:embedded-assets",
     " */",
     "",
-    "/** The Contracts and the files they read (contracts/*.yaml: *.contract.yaml, common.yaml, ssot.config.yaml; contracts/*.ts: the sources that a Behavior takes with `sourceRef`), by path. */",
-    "export const CONTRACTS: Readonly<Record<string, string>> = {",
-    entries(readAssets("contracts", ".yaml", ".ts")),
-    "};",
-    "",
-    "/** The Renderer Contracts (renderers/*.yaml), by path. */",
-    "export const RENDERER_CONTRACTS: Readonly<Record<string, string>> = {",
-    entries(readAssets("renderers", ".yaml")),
+    "/** The files of contracts/ that src/generated/behaviors/documents.js does not hold (contracts/*.ts: the sources that a Behavior takes with `sourceRef`, the module of the Leaves), by path. */",
+    "export const CONTRACT_TEXTS: Readonly<Record<string, string>> = {",
+    entries(readAssets("contracts", (path) => !Object.hasOwn(documents, path))),
     "};",
     "",
     "/** The templates (templates/*.hbs), by path. A Renderer Contract names a template by this path. */",
     "export const TEMPLATES: Readonly<Record<string, string>> = {",
-    entries(readAssets("templates", ".hbs")),
+    entries(readAssets("templates", (path) => path.endsWith(".hbs"))),
     "};",
     "",
   ].join("\n");

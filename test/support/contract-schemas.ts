@@ -1,5 +1,5 @@
 import { loadInstances, memorySource, parseYaml, validate } from "ssot-contracts";
-import { CONTRACTS } from "../../src/generated/embedded-assets/index.js";
+import { CONTRACTS } from "./contract-files.js";
 
 /**
  * The Schemas of the Contracts of contracts/, for the tests that state what a Schema accepts and rejects.

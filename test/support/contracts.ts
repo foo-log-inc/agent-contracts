@@ -1,6 +1,6 @@
 import { parse } from "yaml";
 import { validateTolerant } from "../../src/ssot/index.js";
-import { CONTRACTS } from "../../src/generated/embedded-assets/index.js";
+import { CONTRACTS } from "./contract-files.js";
 import { documentSource, selectsOf, type DocumentKind } from "../../src/ssot/source.js";
 
 /**

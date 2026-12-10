@@ -1,6 +1,6 @@
-import { parse } from "yaml";
 import { createRenderRuntime, type RenderRuntime, type RendererContract } from "ssot-contracts/render";
-import { RENDERER_CONTRACTS, TEMPLATES } from "../generated/embedded-assets/index.js";
+import { documents } from "../generated/behaviors/documents.js";
+import { TEMPLATES } from "../generated/embedded-assets/index.js";
 import { helperOperationsOf } from "../ssot/index.js";
 import { templateHelpers } from "./helpers.js";
 
@@ -19,11 +19,12 @@ export const RENDERERS = {
 
 export type RendererId = (typeof RENDERERS)[keyof typeof RENDERERS];
 
-const contracts = new Map<string, RendererContract>();
-for (const text of Object.values(RENDERER_CONTRACTS)) {
-  const contract = parse(text) as RendererContract;
-  contracts.set(contract.id, contract);
-}
+/** The Renderer Contracts (renderers/*.yaml) by id: the documents that the build parsed (src/generated/behaviors/documents.js). */
+const contracts = new Map<string, RendererContract>(
+  Object.entries(documents)
+    .filter(([path]) => path.startsWith("renderers/"))
+    .map(([, document]) => [(document as RendererContract).id, document as RendererContract]),
+);
 
 /**
  * A Render Runtime whose declared helpers (`helpers` of a Renderer Contract) run the operations of the Contracts: with the values

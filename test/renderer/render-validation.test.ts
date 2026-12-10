@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "yaml";
 import { RenderError, validateSchema, type RendererContract } from "ssot-contracts/render";
-import { RENDERER_CONTRACTS } from "../../src/generated/embedded-assets/index.js";
+import { RENDERER_CONTRACTS } from "../support/contract-files.js";
 import { renderText, RENDERERS, type RendererId } from "../../src/render-runtime/index.js";
 
 /**

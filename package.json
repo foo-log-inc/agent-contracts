@@ -28,7 +28,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "npm run generate:cli && npm run generate:docs && npm run generate:embedded-assets && npm run behaviors:compile && npm run types:generate && npm run schema:generate && tsup",
+    "build": "npm run generate:cli && npm run generate:docs && npm run behaviors:compile && npm run generate:embedded-assets && npm run types:generate && npm run schema:generate && tsup",
     "clean": "rm -rf dist",
     "test": "vitest run",
     "test:unit": "vitest run",
