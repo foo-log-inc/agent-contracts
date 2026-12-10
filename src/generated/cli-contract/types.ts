@@ -11,11 +11,12 @@ export interface ResolveOptions {
   expandDefaults?: boolean;
 }
 
-export type ResolveExitCode = 0 | 1;
+export type ResolveExitCode = 0 | 1 | 2;
 
 export type ResolveExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown };
+  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown };
 
 export interface ValidateArgs {
   dir?: string;
@@ -29,11 +30,12 @@ export interface ValidateOptions {
   strict?: boolean;
 }
 
-export type ValidateExitCode = 0 | 1;
+export type ValidateExitCode = 0 | 1 | 2;
 
 export type ValidateExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown };
+  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown };
 
 export interface LintArgs {
   dir?: string;
@@ -47,11 +49,12 @@ export interface LintOptions {
   strict?: boolean;
 }
 
-export type LintExitCode = 0 | 1;
+export type LintExitCode = 0 | 1 | 2;
 
 export type LintExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown };
+  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown };
 
 export interface RenderOptions {
   config?: string;
@@ -60,11 +63,12 @@ export interface RenderOptions {
   quiet?: boolean;
 }
 
-export type RenderExitCode = 0 | 1;
+export type RenderExitCode = 0 | 1 | 2;
 
 export type RenderExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown };
+  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown };
 
 export interface CheckOptions {
   config?: string;
@@ -74,11 +78,12 @@ export interface CheckOptions {
   strict?: boolean;
 }
 
-export type CheckExitCode = 0 | 1;
+export type CheckExitCode = 0 | 1 | 2;
 
 export type CheckExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown };
+  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown };
 
 export interface ScoreArgs {
   dir?: string;
@@ -91,11 +96,12 @@ export interface ScoreOptions {
   threshold?: number;
 }
 
-export type ScoreExitCode = 0 | 1;
+export type ScoreExitCode = 0 | 1 | 2;
 
 export type ScoreExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown };
+  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown };
 
 export interface AuditArgs {
   type?: "render" | "dsl" | "prompt" | "extensions" | "all";
@@ -115,11 +121,12 @@ export interface AuditOptions {
   reportFormat?: "text" | "json" | "markdown";
 }
 
-export type AuditExitCode = 0 | 1 | 10 | 11 | 12;
+export type AuditExitCode = 0 | 1 | 2 | 10 | 11 | 12;
 
 export type AuditExitResult =
   { exitCode: 0; stdout: { summary: string; risk_level: "low" | "medium" | "high" | "critical"; findings: { id?: string; severity: "info" | "warning" | "error" | "critical"; category: string; target?: string; location?: string; message: string; recommendation?: string; confidence?: number; evidence?: { kind: "file" | "command" | "schema" | "diff" | "stdout" | "stderr" | "text"; target?: string; location?: string; excerpt?: string }[]; details?: Record<string, unknown> }[]; recommended_actions?: { kind: "run_command" | "edit_file" | "review" | "confirm" | "block" | "ignore"; title: string; command?: string; target?: string; rationale?: string }[]; metadata?: { tool?: string; command?: string; version?: string; generated_at?: string; adapter?: string; model?: string } } }
   | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown }
   | { exitCode: 10; stdout: { summary: string; risk_level: "low" | "medium" | "high" | "critical"; findings: { id?: string; severity: "info" | "warning" | "error" | "critical"; category: string; target?: string; location?: string; message: string; recommendation?: string; confidence?: number; evidence?: { kind: "file" | "command" | "schema" | "diff" | "stdout" | "stderr" | "text"; target?: string; location?: string; excerpt?: string }[]; details?: Record<string, unknown> }[]; recommended_actions?: { kind: "run_command" | "edit_file" | "review" | "confirm" | "block" | "ignore"; title: string; command?: string; target?: string; rationale?: string }[]; metadata?: { tool?: string; command?: string; version?: string; generated_at?: string; adapter?: string; model?: string } }; stderr: unknown }
   | { exitCode: 11; stderr: unknown }
   | { exitCode: 12; stderr: unknown };
@@ -139,11 +146,12 @@ export interface GenerateOptions {
   quiet?: boolean;
 }
 
-export type GenerateExitCode = 0 | 1;
+export type GenerateExitCode = 0 | 1 | 2;
 
 export type GenerateExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown };
+  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown };
 
 export interface NavigationIndexArgs {
   dir?: string;
@@ -157,11 +165,12 @@ export interface NavigationIndexOptions {
   quiet?: boolean;
 }
 
-export type NavigationIndexExitCode = 0 | 1;
+export type NavigationIndexExitCode = 0 | 1 | 2;
 
 export type NavigationIndexExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown };
+  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown };
 
 export interface ArtifactCoverageArgs {
   dir?: string;
@@ -174,8 +183,9 @@ export interface ArtifactCoverageOptions {
   minCoverage?: number;
 }
 
-export type ArtifactCoverageExitCode = 0 | 1;
+export type ArtifactCoverageExitCode = 0 | 1 | 2;
 
 export type ArtifactCoverageExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown };
+  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 2; stderr: unknown };

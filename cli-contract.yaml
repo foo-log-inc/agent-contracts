@@ -8,7 +8,8 @@ info:
     Declarative YAML DSL toolkit for defining, validating, and rendering
     multi-agent development workflows. Provides static validation,
     semantic linting, prompt rendering, guardrail generation, and
-    completeness scoring for agent contract definitions.
+    completeness scoring for agent contract definitions. Invalid
+    arguments, an unknown command among them, end with exit code 2.
   license:
     name: MIT
   contact:
@@ -132,6 +133,15 @@ command_sets:
             stderr:
               format: text
 
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
+            stderr:
+              format: text
+
       # ── validate ──────────────────────────────────────
       validate:
         summary: Validate DSL against schema and check references.
@@ -212,6 +222,15 @@ command_sets:
 
           '1':
             description: Validation failed or unexpected error.
+            stderr:
+              format: text
+
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
             stderr:
               format: text
 
@@ -296,6 +315,15 @@ command_sets:
             stderr:
               format: text
 
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
+            stderr:
+              format: text
+
       # ── render (deprecated alias) ─────────────────────
       render:
         summary: (deprecated) Alias for 'generate templates'.
@@ -359,6 +387,15 @@ command_sets:
             description: >-
               Generation failed, config not found, schema validation
               failed, or drift detected in --check mode.
+            stderr:
+              format: text
+
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
             stderr:
               format: text
 
@@ -436,6 +473,15 @@ command_sets:
             description: >-
               One or more checks failed — validation errors, lint errors,
               render drift, or missing interface files.
+            stderr:
+              format: text
+
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
             stderr:
               format: text
 
@@ -520,6 +566,15 @@ command_sets:
             description: >-
               Score below threshold, schema validation failed,
               or unexpected error.
+            stderr:
+              format: text
+
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
             stderr:
               format: text
 
@@ -680,6 +735,15 @@ command_sets:
             stderr:
               format: text
 
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
+            stderr:
+              format: text
+
           '10':
             description: Findings at or above --fail-on severity threshold detected.
             stdout:
@@ -834,6 +898,15 @@ command_sets:
             stderr:
               format: text
 
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
+            stderr:
+              format: text
+
         x-agent:
           recommended_before_use:
             - Ensure agent-contracts.config.yaml exists with render targets and/or binding definitions.
@@ -922,6 +995,15 @@ command_sets:
             stderr:
               format: text
 
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
+            stderr:
+              format: text
+
       # ── artifact-coverage ────────────────────────────────
       artifact-coverage:
         summary: Measure file coverage by artifact path_patterns definitions.
@@ -1000,5 +1082,14 @@ command_sets:
             description: >-
               Coverage below threshold, schema validation failed,
               or unexpected error.
+            stderr:
+              format: text
+
+          '2':
+            description: >-
+              Invalid arguments: an unknown command or option, an option
+              without its value, a missing argument, a value outside the
+              choices or the range of an option or argument, or an
+              argument file that does not exist.
             stderr:
               format: text

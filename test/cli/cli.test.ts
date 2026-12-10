@@ -2,7 +2,8 @@ import { resolve, join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
-import { rmSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
+import { rmSync, existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { parse } from "yaml";
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 
 const exec = promisify(execFile);
@@ -80,9 +81,9 @@ describe("agent-contracts resolve", () => {
     expect(data.system.id).toBe("minimal-system");
   });
 
-  it("exits 1 on non-existent file", async () => {
+  it("exits 2 (invalid arguments) on non-existent file", async () => {
     const { exitCode, stderr } = await run(["resolve", "/tmp/nonexistent.yaml"]);
-    expect(exitCode).toBe(1);
+    expect(exitCode).toBe(2);
     expect(stderr).toBe("error: argument 'dir' is invalid. It must name a file that exists.\n");
   });
 
@@ -338,7 +339,7 @@ describe("artifact-coverage takes a percentage for --min-coverage, for a single 
         const { exitCode, stdout, stderr } = await run([...coverage, "--min-coverage", value]);
         expect(stderr).toContain(`error: option '--min-coverage <number>' argument is invalid. ${expected}`);
         expect(stdout).toBe("");
-        expect(exitCode).toBe(1);
+        expect(exitCode).toBe(2);
       });
     }
 
@@ -368,5 +369,42 @@ describe("error handling", () => {
   it("shows help on unknown command", async () => {
     const { stdout } = await run(["help"]);
     expect(stdout).toContain("agent-contracts");
+  });
+});
+
+describe("invalid arguments end with exit code 2, which every command declares (foo-log-inc/agent-contracts#222)", () => {
+  it("every command of cli-contract.yaml declares exit code 2 for invalid arguments", () => {
+    const contract = parse(readFileSync(resolve(import.meta.dirname, "../../cli-contract.yaml"), "utf8")) as {
+      command_sets: Record<string, { commands: Record<string, { exits: Record<string, { description: string }> }> }>;
+    };
+    const commands = Object.values(contract.command_sets).flatMap((set) => Object.entries(set.commands));
+    expect(commands.length).toBeGreaterThanOrEqual(10);
+    for (const [name, command] of commands) {
+      expect(command.exits["2"]?.description, name).toMatch(/^Invalid arguments/);
+    }
+  });
+
+  for (const [what, args, message] of [
+    ["an unknown option", ["validate", "--bogus"], "error: unknown option"],
+    ["an unknown command", ["frobnicate"], "error: unknown command"],
+    ["an argument outside its choices", ["generate", "bogus"], "error: argument 'type' is invalid. Allowed choices are templates, guardrails, interface."],
+    ["an option value outside its choices", ["validate", "--format", "xml"], "error: option '--format <format>' argument is invalid. Allowed choices are text, json."],
+    ["an option without its value", ["validate", "--config"], "error: option '-c, --config <path>' argument missing"],
+    ["an argument file that does not exist", ["resolve", "/nonexistent/agent-contracts.yaml"], "error: argument 'dir' is invalid. It must name a file that exists."],
+    ["an option value outside its range", ["artifact-coverage", "--min-coverage", "150"], "error: option '--min-coverage <number>' argument is invalid. Expected at most 100."],
+  ] as const) {
+    it(`${what}: ${args.join(" ")}`, async () => {
+      const { exitCode, stdout, stderr } = await run([...args]);
+      expect(stderr).toBe(`${message}\n`);
+      expect(stdout).toBe("");
+      expect(exitCode).toBe(2);
+    });
+  }
+
+  it("the program without a command shows its help on stderr with exit code 1, as before", async () => {
+    const { exitCode, stdout, stderr } = await run([]);
+    expect(stdout).toBe("");
+    expect(stderr).toMatch(/^Usage: agent-contracts \[options\] \[command\]\n/);
+    expect(exitCode).toBe(1);
   });
 });

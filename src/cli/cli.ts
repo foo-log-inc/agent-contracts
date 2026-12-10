@@ -27,7 +27,16 @@ const handlers: CommandHandlers = {
   artifactCoverage: async (...args) => (await commands()).artifactCoverage(...args),
 };
 
-const program = createProgram(handlers, pkg.version);
+/** The exit code of invalid arguments, which every command of cli-contract.yaml declares (2, as the other CLIs of the contracts family). */
+const EXIT_INVALID_ARGUMENTS = 2;
+
+const program = createProgram(handlers, pkg.version, {
+  // The program invoked without a command shows its help (`commander.help`) with the exit code of the program.
+  onUsageError(error) {
+    process.stderr.write(error.message.endsWith("\n") ? error.message : `${error.message}\n`);
+    return error.code === "commander.help" ? error.exitCode : EXIT_INVALID_ARGUMENTS;
+  },
+});
 await program.parse();
 
 // The single place the CLI ends the process. Handlers only set process.exitCode.

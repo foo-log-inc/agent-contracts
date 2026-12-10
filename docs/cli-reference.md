@@ -1,6 +1,6 @@
 # agent-contracts CLI
 
-Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows. Provides static validation, semantic linting, prompt rendering, guardrail generation, and completeness scoring for agent contract definitions.
+Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows. Provides static validation, semantic linting, prompt rendering, guardrail generation, and completeness scoring for agent contract definitions. Invalid arguments, an unknown command among them, end with exit code 2.
 
 **Version:** 0.36.1
 
@@ -80,6 +80,10 @@ agent-contracts resolve -c agent-contracts.config.yaml
 
 - **stderr:** format=`text`
 
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
+
+- **stderr:** format=`text`
+
 ---
 
 ### validate
@@ -132,6 +136,10 @@ agent-contracts validate --quiet
 
 - **stderr:** format=`text`
 
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
+
+- **stderr:** format=`text`
+
 ---
 
 ### lint
@@ -181,6 +189,10 @@ agent-contracts lint --format json
 
 - **stderr:** format=`text`
 
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
+
+- **stderr:** format=`text`
+
 ---
 
 ### render
@@ -220,6 +232,10 @@ agent-contracts render --quiet
 - **stdout:** format=`text`
 
 **Exit 1:** Generation failed, config not found, schema validation failed, or drift detected in --check mode.
+
+- **stderr:** format=`text`
+
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
 
 - **stderr:** format=`text`
 
@@ -269,6 +285,10 @@ agent-contracts check --format json --quiet
 - **stdout:** format=`{options.format}`
 
 **Exit 1:** One or more checks failed — validation errors, lint errors, render drift, or missing interface files.
+
+- **stderr:** format=`text`
+
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
 
 - **stderr:** format=`text`
 
@@ -325,6 +345,10 @@ agent-contracts score -c agent-contracts.config.yaml
 - **stdout:** format=`{options.format}`
 
 **Exit 1:** Score below threshold, schema validation failed, or unexpected error.
+
+- **stderr:** format=`text`
+
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
 
 - **stderr:** format=`text`
 
@@ -608,6 +632,10 @@ agent-contracts audit dsl --scope agents:architect,implementer -c config.yaml
   </details>
 
 **Exit 1:** Unexpected error (invalid input, config error, or internal failure).
+
+- **stderr:** format=`text`
+
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
 
 - **stderr:** format=`text`
 
@@ -930,6 +958,10 @@ agent-contracts generate interface -o team-interface.yaml --dry-run
 
 - **stderr:** format=`text`
 
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
+
+- **stderr:** format=`text`
+
 #### Extensions
 
 ```yaml
@@ -988,6 +1020,10 @@ agent-contracts navigation-index -c agent-contracts.config.yaml
 
 - **stderr:** format=`text`
 
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
+
+- **stderr:** format=`text`
+
 ---
 
 ### artifact-coverage
@@ -1033,6 +1069,10 @@ agent-contracts artifact-coverage --min-coverage 80
 - **stdout:** format=`{options.format}`
 
 **Exit 1:** Coverage below threshold, schema validation failed, or unexpected error.
+
+- **stderr:** format=`text`
+
+**Exit 2:** Invalid arguments: an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, or an argument file that does not exist.
 
 - **stderr:** format=`text`
 

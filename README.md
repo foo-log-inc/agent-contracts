@@ -1140,6 +1140,8 @@ Error: variable-undefined: the variable "repo_url" of "Repository: ${vars.repo_u
 
 For the full CLI reference with all commands, options, arguments, exit codes, and AI agent policies, see the [CLI Reference](docs/cli-reference.md).
 
+Invalid arguments (an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, an argument file that does not exist) end with exit code 2 for every command, with the error on stderr.
+
 The CLI contract specification is defined in [`cli-contract.yaml`](cli-contract.yaml) using [CLI Contracts](https://github.com/foo-log-inc/cli-contracts). Commands that have side effects declare structured `effects` metadata, and the `--introspect` global option outputs the derived policy as JSON without executing the command.
 
 ### Installation
