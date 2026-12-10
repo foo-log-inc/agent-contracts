@@ -16,6 +16,6 @@ input:
 renderer:
   engine: handlebars
   template:
-    $ref: templates/builtin-recorder.sh.hbs
+    $ref: ../templates/builtin-recorder.sh.hbs
 output:
   mediaType: text/x-shellscript

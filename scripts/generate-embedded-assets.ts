@@ -43,7 +43,7 @@ export function embeddedAssetsModule(): string {
     entries(readAssets("contracts", (path) => !Object.hasOwn(documents, path))),
     "};",
     "",
-    "/** The templates (templates/*.hbs), by path. A Renderer Contract names a template by this path. */",
+    "/** The templates (templates/*.hbs), by path. A Renderer Contract names a template by its path relative to the file of the Renderer Contract (renderers/). */",
     "export const TEMPLATES: Readonly<Record<string, string>> = {",
     entries(readAssets("templates", (path) => path.endsWith(".hbs"))),
     "};",

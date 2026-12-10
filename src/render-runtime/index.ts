@@ -1,5 +1,6 @@
+import { posix } from "node:path";
 import { createRenderRuntime, type RenderRuntime, type RendererContract } from "ssot-contracts/render";
-import { documents } from "../generated/behaviors/documents.js";
+import { documents, templates } from "../generated/behaviors/documents.js";
 import { TEMPLATES } from "../generated/embedded-assets/index.js";
 import { helperOperationsOf } from "../ssot/index.js";
 import { templateHelpers } from "./helpers.js";
@@ -27,11 +28,20 @@ const contracts = new Map<string, RendererContract>(
 );
 
 /**
+ * The templates (templates/*.hbs) as the resources of a render, by the `$ref` that names them: a Renderer Contract names a
+ * template relative to its own file (renderers/), where the build reads it to precompile it (`templates` of documents.js).
+ */
+const TEMPLATE_RESOURCES: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(TEMPLATES).map(([path, text]) => [posix.relative("renderers", path), text]),
+);
+
+/**
  * A Render Runtime whose declared helpers (`helpers` of a Renderer Contract) run the operations of the Contracts: with the values
- * a template gives them, and on the Instances of `dsl` (a helper that declares `instance`). It validates with the default validation of ssot-contracts (`validateSchema` of ssot-contracts/render).
+ * a template gives them, and on the Instances of `dsl` (a helper that declares `instance`). It validates with the default validation of ssot-contracts (`validateSchema` of ssot-contracts/render),
+ * and takes the templates that the build precompiled (`templates` of documents.js) instead of compiling them.
  */
 async function runtimeOf(dsl?: unknown): Promise<RenderRuntime> {
-  return createRenderRuntime({ helpers: templateHelpers, operations: await helperOperationsOf([...contracts.values()], dsl) });
+  return createRenderRuntime({ helpers: templateHelpers, templates, operations: await helperOperationsOf([...contracts.values()], dsl) });
 }
 
 const runtime = await runtimeOf();
@@ -39,7 +49,7 @@ const runtime = await runtimeOf();
 function render(on: RenderRuntime, id: RendererId, input: unknown, resources: Readonly<Record<string, string>>): string {
   const contract = contracts.get(id);
   if (contract === undefined) throw new Error(`Unknown Renderer Contract: ${id}`);
-  return on.render({ contract, input, resources: { ...TEMPLATES, ...resources } }).content;
+  return on.render({ contract, input, resources: { ...TEMPLATE_RESOURCES, ...resources } }).content;
 }
 
 /**

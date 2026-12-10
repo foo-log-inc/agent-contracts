@@ -4,7 +4,8 @@
  * (src/ssot/index.ts passes them as `RuntimeOptions.behaviors`), and documents.js: the parsed documents of the
  * Contracts, of contracts/ssot.config.yaml and of the Renderer Contracts (renderers/*.yaml), and the resolutions of the
  * Contracts, which a run reads instead of parsing the YAML and resolving the Contracts again (src/ssot/source.ts,
- * src/render-runtime/index.ts).
+ * src/render-runtime/index.ts), and the templates of the Renderer Contracts precompiled (read relative to the file of the
+ * Renderer Contract), which a run takes instead of compiling them (src/render-runtime/index.ts, src/ssot/index.ts).
  *
  * Usage: tsx scripts/compile-behaviors.ts [--check]
  *   (no option)  write src/generated/behaviors/

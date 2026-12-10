@@ -22,6 +22,6 @@ input:
 renderer:
   engine: handlebars
   template:
-    $ref: templates/audit-report.text.hbs
+    $ref: ../templates/audit-report.text.hbs
 output:
   mediaType: text/plain

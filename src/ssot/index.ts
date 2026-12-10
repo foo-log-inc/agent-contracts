@@ -2,6 +2,7 @@ import { generate, helperOperations, loadInstances, resolve, ResolveError, valid
 import type { RunOperation } from "ssot-contracts/render";
 import { orderByContract } from "./order.js";
 import { compiledBehaviors } from "../generated/behaviors/index.js";
+import { templates } from "../generated/behaviors/documents.js";
 import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
 import { templateHelpers } from "../render-runtime/helpers.js";
 import { absolutePath, configurationSource, contractsSource, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, renderSource, rootPath, type ConfigurationDocuments, type DocumentKind, type GenerateBinding } from "./source.js";
@@ -390,14 +391,16 @@ export interface GenerateRun {
 /**
  * Runs the bindings `generate` of a render of `dsl` (a DSL with the defaults applied) with `generate` of ssot-contracts:
  * the Instances of the DSL (or of the configuration, its DSL and its binding files) and the Renderer Contracts of
- * agent-contracts, the Behaviors compiled at build time and the helpers of the templates (src/render-runtime/helpers.ts).
+ * agent-contracts, the Behaviors compiled at build time, the helpers of the templates (src/render-runtime/helpers.ts) and the
+ * templates of the Renderer Contracts that the build precompiled (`templates` of documents.js; a template that a configuration
+ * or a binding names is compiled when it is rendered).
  * `generate` is the one place that renders, writes, compares and removes the output files of the render targets.
  */
 export async function generateFiles(dsl: unknown, bindings: readonly GenerateBinding[], run: GenerateRun = {}): Promise<GeneratedFile[]> {
   const configuration = run.configuration === undefined ? undefined : configurationDocuments(dsl, run.configuration);
   const source = renderSource(dsl, bindings, run.texts ?? {}, { configuration, navigationIndex: run.navigationIndex });
   const mode = run.mode ?? "write";
-  const report = await generate(source, { check: mode === "check", content: mode === "content" }, { behaviors: compiledBehaviors, helpers: templateHelpers });
+  const report = await generate(source, { check: mode === "check", content: mode === "content" }, { behaviors: compiledBehaviors, helpers: templateHelpers, templates });
   return report.files.map((file) => ({ ...file, path: absolutePath(file.path) }));
 }
 

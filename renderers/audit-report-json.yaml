@@ -9,6 +9,6 @@ input:
 renderer:
   engine: handlebars
   template:
-    $ref: templates/audit-report.json.hbs
+    $ref: ../templates/audit-report.json.hbs
 output:
   mediaType: application/json

@@ -20,6 +20,6 @@ input:
 renderer:
   engine: handlebars
   template:
-    $ref: templates/builtin-git-hook.sh.hbs
+    $ref: ../templates/builtin-git-hook.sh.hbs
 output:
   mediaType: text/x-shellscript
