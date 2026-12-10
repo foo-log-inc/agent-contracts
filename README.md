@@ -1998,6 +1998,19 @@ That separation keeps runtime concerns and architecture concerns from being mixe
 
 ---
 
+## Releasing
+
+A version is released by a pull request to `main` that changes the version in `package.json` (and `info.version` of `cli-contract.yaml`): when it is merged, the workflow GitHub Release creates the release `v<version>`, and the workflow Publish Package to npm publishes the package and attaches the CLI (`agent-contracts-bundle.tar.gz`: `dist/agent-contracts.bundle.mjs` and `dist/bundle/`) to the release.
+
+The body of that pull request carries the table that `npm run perf:compare` writes. The script builds the bundle (`npm run bundle:min`), fetches published versions of agent-contracts from the npm registry (by default the latest one and 0.35.19, the last one before the CLI moved to ssot-contracts), and runs `--version`, `validate`, `generate` and `check` of each and of the bundle on the same input (a copy of `sample/`, which the tests read), in turns. The table holds the median CPU time (user + system) of one run of each, with the bundle measured without and with the compile cache of Node.js, and the change of the bundle against each published version. The script does not fail on the times; it fails only when it cannot measure, such as when the registry cannot be reached. The fetched versions and the files of the runs are removed when it ends.
+
+```bash
+npm run perf:compare                          # the latest published version and 0.35.19, 11 runs each
+npm run perf:compare -- --runs 15 0.36.1      # the versions given, 15 runs each
+```
+
+---
+
 ## License
 
 MIT

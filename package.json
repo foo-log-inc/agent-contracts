@@ -49,6 +49,7 @@
     "test:ci": "vitest run",
     "bundle": "node esbuild.bundle.mjs",
     "bundle:min": "node esbuild.bundle.mjs --minify",
+    "perf:compare": "npm run bundle:min && node scripts/perf-compare.mjs",
     "audit:signatures": "npx --yes npm@11.19.1 audit signatures"
   },
   "keywords": [
