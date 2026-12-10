@@ -1138,9 +1138,7 @@ Error: variable-undefined: the variable "repo_url" of "Repository: ${vars.repo_u
 
 ## CLI
 
-For the full CLI reference with all commands, options, arguments, exit codes, and AI agent policies, see the [CLI Reference](docs/cli-reference.md).
-
-Invalid arguments (an unknown command or option, an option without its value, a missing argument, a value outside the choices or the range of an option or argument, an argument file that does not exist) end with exit code 2 for every command, with the error on stderr.
+For the full CLI reference with all commands, options, arguments, exit codes (invalid arguments among them), and AI agent policies, see the [CLI Reference](docs/cli-reference.md), which is generated from `cli-contract.yaml`.
 
 The CLI contract specification is defined in [`cli-contract.yaml`](cli-contract.yaml) using [CLI Contracts](https://github.com/foo-log-inc/cli-contracts). Commands that have side effects declare structured `effects` metadata, and the `--introspect` global option outputs the derived policy as JSON without executing the command.
 
@@ -1955,12 +1953,7 @@ Use `--show-prompt` to inspect the prompt sent to the LLM without making an API 
 
 All LLM commands support `--log-file <path>` (`-l`) to write structured progress logs to a file for debugging and monitoring.
 
-| Exit Code | Meaning |
-|-----------|---------|
-| 0 | No critical findings |
-| 1 | Critical findings detected |
-| 2 | Invalid input or configuration |
-| 3 | LLM adapter error (API failure, runtime not installed) |
+The exit codes of `audit` (findings at or above `--fail-on`, a missing runtime, an error of the LLM provider) are those that `cli-contract.yaml` declares; see [audit](docs/cli-reference.md#audit) in the CLI Reference.
 
 #### A self-hosted example of agent-contracts + runtime
 
