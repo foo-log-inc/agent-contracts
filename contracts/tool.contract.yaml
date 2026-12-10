@@ -204,12 +204,15 @@ behaviors:
     source: |
       @behavior static controlArtifactsHavePathPatterns(self: Self, allArtifacts: Artifact[]): VerdictWithItems {
         const bindings: Record<string, string> = self.artifact_bindings ?? {};
-        const items: VerdictItem[] = Object.keys(bindings)
-          .filter((slot) => allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === bindings[slot] && a.authority === "control" && (a.path_patterns ?? []).length === 0))
-          .map((slot) => ({
-            path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
-            reason: "Config artifact \"" + (bindings[slot] ?? "") + "\" has no path_patterns; consider adding them for path-based lookup",
-          }));
+        const items: VerdictItem[] = Object.keys(bindings).reduce((acc: VerdictItem[], slot) => {
+          const artifact: string | null = bindings[slot] ?? null;
+          return artifact !== null && allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === artifact && a.authority === "control" && (a.path_patterns ?? []).length === 0)
+            ? [...acc, {
+                path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+                reason: "Config artifact \"" + artifact + "\" has no path_patterns; consider adding them for path-based lookup",
+              }]
+            : acc;
+        }, [] as VerdictItem[]);
         return items.length === 0
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
           : { valid: false, reason: "", items: items };
