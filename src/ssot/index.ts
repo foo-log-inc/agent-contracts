@@ -143,7 +143,7 @@ function documentValue(kind: DocumentKind, source: SpecSource): unknown {
   const whole = instances.find((i) => i.contract.id === wanted);
   if (whole === undefined) throw new Error(`The Contracts of agent-contracts bind no Instance of ${wanted}`);
   const schemas = new Map<string, Record<string, unknown>>();
-  // Two Instances may name the same element (agent.extension and agent.extension-name): the Contract that comes first in the binding states its members.
+  // Two Instances may name the same element (foo.log.contracts.agent.extension and foo.log.contracts.agent.extension-name): the Contract that comes first in the binding states its members.
   for (const instance of instances) if (!schemas.has(instance.pointer)) schemas.set(instance.pointer, schemaOf(instance.contract.id, source));
   return orderByContract(whole.value, schemas);
 }
@@ -266,8 +266,8 @@ export interface SlotLink {
 
 /**
  * What the Contracts derive from a DSL for the prompt contexts and the navigation index: the effects of each agent
- * (the operation effectiveEffects of agent.agent) and the links of the slots of each tool that names a CLI contract
- * (the operation cliSlots of agent.tool; an empty list for a tool without one).
+ * (the operation effectiveEffects of foo.log.contracts.agent.agent) and the links of the slots of each tool that names a CLI contract
+ * (the operation cliSlots of foo.log.contracts.agent.tool; an empty list for a tool without one).
  */
 export interface DslDerivation {
   agentEffects: Record<string, EffectiveEffects>;
@@ -284,17 +284,17 @@ export type PromptContextKind = Exclude<ContextType, "navigation_index">;
 
 /** The Contract of each kind of context; the member of the context that holds the element (with its ID) has the name of the kind. */
 export const PROMPT_CONTEXT_CONTRACTS: Readonly<Record<PromptContextKind, string>> = {
-  agent: "agent.agent",
-  task: "agent.task",
-  artifact: "agent.artifact",
-  tool: "agent.tool",
-  validation: "agent.validation",
-  handoff_type: "agent.handoff-type",
-  workflow: "agent.workflow",
-  policy: "agent.policy",
-  guardrail: "agent.guardrail",
-  guardrail_policy: "agent.guardrail-policy",
-  system: "agent.system",
+  agent: "foo.log.contracts.agent.agent",
+  task: "foo.log.contracts.agent.task",
+  artifact: "foo.log.contracts.agent.artifact",
+  tool: "foo.log.contracts.agent.tool",
+  validation: "foo.log.contracts.agent.validation",
+  handoff_type: "foo.log.contracts.agent.handoff-type",
+  workflow: "foo.log.contracts.agent.workflow",
+  policy: "foo.log.contracts.agent.policy",
+  guardrail: "foo.log.contracts.agent.guardrail",
+  guardrail_policy: "foo.log.contracts.agent.guardrail-policy",
+  system: "foo.log.contracts.agent.system",
 };
 
 /**
@@ -330,14 +330,14 @@ async function contentsOf(source: SpecSource): Promise<(path: string) => unknown
  * operations, which `generate` returns without writing them (`content`), with the contexts of the kinds `contexts`.
  * The files that the tools name are read relative to the working directory, as validate reads them. With
  * `configuration`, the context of the system is that of the configuration or of its team (the operation systemContext
- * of agent.team): with its bindings and the enforcement of its active guardrail policy.
+ * of foo.log.contracts.agent.team): with its bindings and the enforcement of its active guardrail policy.
  */
 export async function deriveDsl(dsl: unknown, contexts: readonly PromptContextKind[] = [], configuration?: ConfigurationRun): Promise<DslDerivation> {
   const kinds = [...new Set(contexts)];
   const ofDsl = configuration === undefined ? kinds : kinds.filter((kind) => kind !== "system");
   const contentOf = await contentsOf(operationSource(dsl, [
-    { contract: "agent.agent@1.0.0", operation: "effectiveEffects", output: AGENT_OUTPUT },
-    { contract: "agent.tool@1.0.0", operation: "cliSlots", output: TOOL_OUTPUT },
+    { contract: "foo.log.contracts.agent.agent@1.0.0", operation: "effectiveEffects", output: AGENT_OUTPUT },
+    { contract: "foo.log.contracts.agent.tool@1.0.0", operation: "cliSlots", output: TOOL_OUTPUT },
     ...ofDsl.map((kind) => ({ contract: `${PROMPT_CONTEXT_CONTRACTS[kind]}@1.0.0`, operation: "promptContext", output: contextOutput(kind) })),
   ]));
   const agents = contentOf(AGENT_OUTPUT) as ({ agent: string } & EffectiveEffects)[];
@@ -378,9 +378,9 @@ export interface GeneratedFile {
 
 /** A run of the bindings of `generate` of a render of a DSL (generateFiles). */
 export interface GenerateRun {
-  /** The configuration whose DSL is rendered, when the bindings render the context of the system with its bindings (the operation systemContext of agent.team) */
+  /** The configuration whose DSL is rendered, when the bindings render the context of the system with its bindings (the operation systemContext of foo.log.contracts.agent.team) */
   configuration?: ConfigurationRun;
-  /** The navigation index of the DSL, when the bindings render it (the Instance of agent.navigation-index) */
+  /** The navigation index of the DSL, when the bindings render it (the Instance of foo.log.contracts.agent.navigation-index) */
   navigationIndex?: unknown;
   /** write (the default) writes the files and removes those that are not made; check only reports the drift; content reports the drift as check does and returns the content of each file */
   mode?: "write" | "check" | "content";

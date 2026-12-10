@@ -103,19 +103,19 @@ describe("behaviors: the node types of the extensions are the node types of the 
 
   it("each node type has one Contract that hosts it (the element) and one that carries its members", () => {
     const hosts = [...contracts.values()].filter((c) => c.behaviors?.["requiredExtensionsPresent"] !== undefined);
-    const usages = [...contracts.values()].filter((c) => c.extends?.startsWith("agent.extension-usage@"));
+    const usages = [...contracts.values()].filter((c) => c.extends?.startsWith("foo.log.contracts.agent.extension-usage@"));
     expect(hosts.map(nodeTypeOf).sort()).toEqual([...SCOPE_NODE_TYPES].sort());
     expect(usages.map(nodeTypeOf).sort()).toEqual([...SCOPE_NODE_TYPES].sort());
   });
 
-  it("the scope of a declaration (agent.extension) names these node types, and each node type of the scope is the `nodeType` of the Contracts", () => {
-    const scope = contracts.get("agent.extension")?.schema?.properties?.scope?.items?.enum;
+  it("the scope of a declaration (foo.log.contracts.agent.extension) names these node types, and each node type of the scope is the `nodeType` of the Contracts", () => {
+    const scope = contracts.get("foo.log.contracts.agent.extension")?.schema?.properties?.scope?.items?.enum;
     expect([...(scope ?? [])].sort()).toEqual([...SCOPE_NODE_TYPES].sort());
   });
 
   it("every Contract of a node type that the usage Contracts name is bound in contracts/ssot.config.yaml to the `x-*` members of its elements", () => {
     const config = parse(CONTRACTS["contracts/ssot.config.yaml"]) as { instances: { contract: string; select?: string }[] };
-    const selects = config.instances.filter((b) => b.contract.startsWith("agent.extension-usage-"));
+    const selects = config.instances.filter((b) => b.contract.startsWith("foo.log.contracts.agent.extension-usage-"));
     expect(selects).toHaveLength(SCOPE_NODE_TYPES.length);
     for (const binding of selects) expect(binding.select, binding.contract).toMatch(/\/x-\*$/);
   });

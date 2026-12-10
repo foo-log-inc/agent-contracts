@@ -1,4 +1,4 @@
-id: agent.validation
+id: foo.log.contracts.agent.validation
 version: 1.0.0
 typeName: Validation
 authority: An entity of the validations section of an agent-contracts DSL document.
@@ -17,16 +17,16 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  targetArtifact: { target: agent.artifact, via: /target_artifact, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  targetArtifact: { target: foo.log.contracts.agent.artifact, via: /target_artifact, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
   executorTool:
-    target: agent.tool
+    target: foo.log.contracts.agent.tool
     via: /executor
     cardinality: one
     when: { instance: { required: [executor_type, executor], properties: { executor_type: { const: tool }, executor: { type: string, minLength: 1 } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in tools'
   executorAgent:
-    target: agent.agent
+    target: foo.log.contracts.agent.agent
     via: /executor
     cardinality: one
     when: { instance: { required: [executor_type, executor], properties: { executor_type: { const: agent }, executor: { type: string, minLength: 1 } } } }
@@ -34,19 +34,19 @@ relations:
     message: 'Reference "{value}" not found in agents'
   # The tool that a validation names as its executor, as a warning of lint: a tool that is not defined puts the validation in no prompt context.
   executorToolDefined:
-    target: agent.tool
+    target: foo.log.contracts.agent.tool
     via: /executor
     cardinality: one
     severity: warning
     when: { instance: { required: [executor_type, executor], properties: { executor_type: { const: tool }, executor: { type: string, minLength: 1 } } } }
     code: validation-executor-no-context
     message: 'Validation references tool executor "{value}" which is not defined in tools'
-  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  allAgents: { target: foo.log.contracts.agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 inverseRelations:
-  stepReferences: { source: agent.workflow-step, relation: validation }
-  taskReferences: { source: agent.task, relation: validations }
+  stepReferences: { source: foo.log.contracts.agent.workflow-step, relation: validation }
+  taskReferences: { source: foo.log.contracts.agent.task, relation: validations }
 behaviors:
   executorToolIsExecutable:
     kind: invariant
@@ -82,7 +82,7 @@ behaviors:
     kind: operation
     description: The context of the templates rendered for the validation - the validation (with its ID) and the document.
     output:
-      /validation: { instance: agent.validation, add: { id: "{id}" } }
+      /validation: { instance: foo.log.contracts.agent.validation, add: { id: "{id}" } }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self): { validation: string; dsl: string } {

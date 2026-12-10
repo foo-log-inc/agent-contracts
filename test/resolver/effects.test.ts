@@ -58,7 +58,7 @@ function taskOfSpeckeeper(effects: string[]): Dsl {
   });
 }
 
-describe("the effects of an agent (the operation effectiveEffects of agent.agent)", () => {
+describe("the effects of an agent (the operation effectiveEffects of foo.log.contracts.agent.agent)", () => {
   it("aggregates read/write effects from cli_contract artifact_bindings", async () => {
     const dsl = agentWithSpeckeeper();
     const effects = (await deriveDsl(dsl)).agentEffects["a1"];
@@ -82,7 +82,7 @@ describe("the effects of an agent (the operation effectiveEffects of agent.agent
   });
 });
 
-describe("the effects of a task (the invariant effectsNarrowDerived of agent.task)", () => {
+describe("the effects of a task (the invariant effectsNarrowDerived of foo.log.contracts.agent.task)", () => {
   it("includes execution step tool effects in derived set", async () => {
     expect((await lintDiagnosticsOf(taskOfSpeckeeper(["read:spec"]), "artifact-dataflow")).filter((d) => d.path.endsWith(".effects"))).toEqual([]);
   });
@@ -93,7 +93,7 @@ describe("the effects of a task (the invariant effectsNarrowDerived of agent.tas
   });
 });
 
-describe("artifact producers (the invariant hasProducer of agent.artifact)", () => {
+describe("artifact producers (the invariant hasProducer of foo.log.contracts.agent.artifact)", () => {
   const bare = { type: "doc", owner: "a1", producers: [], editors: [], consumers: ["a1"], states: ["draft"] };
   const task = { description: "D", target_agent: "a1", allowed_from_agents: ["a1"], workflow: "implement", input_artifacts: [], invocation_handoff: "h", result_handoff: "h" };
   const producerWarnings = async (partial: Partial<Record<string, unknown>>): Promise<string[]> =>

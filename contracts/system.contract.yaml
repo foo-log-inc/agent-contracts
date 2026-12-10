@@ -1,4 +1,4 @@
-id: agent.system
+id: foo.log.contracts.agent.system
 version: 1.0.0
 typeName: System
 authority: The system section of an agent-contracts DSL document.
@@ -16,14 +16,14 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
   promptContext:
     kind: operation
-    description: The context of the templates rendered for the system of a DSL - the system section and the document. A render of a configuration with bindings adds the bindings and the enforcement of the active guardrail policy (the operation systemContext of agent.team).
+    description: The context of the templates rendered for the system of a DSL - the system section and the document. A render of a configuration with bindings adds the bindings and the enforcement of the active guardrail policy (the operation systemContext of foo.log.contracts.agent.team).
     output:
-      /system: { instance: agent.system }
+      /system: { instance: foo.log.contracts.agent.system }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self): { system: string; dsl: string } {

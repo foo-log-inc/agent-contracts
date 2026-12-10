@@ -1,4 +1,4 @@
-id: agent.dsl
+id: foo.log.contracts.agent.dsl
 version: 1.0.0
 typeName: Dsl
 authority: The top level of an agent-contracts DSL document. The entities of each section are the Instances of their own Contracts; this Schema checks the members of the document and that each section is an object.
@@ -9,13 +9,13 @@ schema:
   properties:
     version: { const: 1 }
     extends: { type: string }
-    system: { type: object, x-ssot-type: agent.system }
-    agents: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.agent } }
-    tasks: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.task } }
-    artifacts: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.artifact } }
-    tools: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.tool } }
-    validations: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.validation } }
-    handoff_types: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.handoff-type } }
+    system: { type: object, x-ssot-type: foo.log.contracts.agent.system }
+    agents: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.agent } }
+    tasks: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.task } }
+    artifacts: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.artifact } }
+    tools: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.tool } }
+    validations: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.validation } }
+    handoff_types: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.handoff-type } }
     team_interface:
       type: object
       required: [version]
@@ -26,7 +26,7 @@ schema:
           type: object
           required: [workflows]
           properties:
-            workflows: { type: object, additionalProperties: { x-ssot-type: agent.team-workflow } }
+            workflows: { type: object, additionalProperties: { x-ssot-type: foo.log.contracts.agent.team-workflow } }
           patternProperties: { "^x-": {} }
           additionalProperties: false
           x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
@@ -42,11 +42,11 @@ schema:
       patternProperties: { "^x-": {} }
       additionalProperties: false
       x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
-    imports: { type: object, additionalProperties: { x-ssot-type: agent.team-import } }
-    workflow: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.workflow } }
-    policies: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.policy } }
-    guardrails: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.guardrail } }
-    guardrail_policies: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.guardrail-policy } }
+    imports: { type: object, additionalProperties: { x-ssot-type: foo.log.contracts.agent.team-import } }
+    workflow: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.workflow } }
+    policies: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.policy } }
+    guardrails: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.guardrail } }
+    guardrail_policies: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.guardrail-policy } }
     components:
       type: object
       default: { schemas: {} }
@@ -61,30 +61,30 @@ schema:
     extensions:
       type: object
       default: {}
-      # That every declaration is an object is checked by agent.extension, the Contract of a declaration (`type: object`), once.
-      patternProperties: { "^x-": { x-ssot-type: agent.extension } }
+      # That every declaration is an object is checked by foo.log.contracts.agent.extension, the Contract of a declaration (`type: object`), once.
+      patternProperties: { "^x-": { x-ssot-type: foo.log.contracts.agent.extension } }
       additionalProperties:
         type: object
         not: {}
-        x-ssot-type: agent.extension
+        x-ssot-type: foo.log.contracts.agent.extension
         x-ssot-violation: { keyword: not, code: x-extension-key-prefix, message: 'Extension key "{key}" must start with "x-" prefix.' }
     extensions_strict: { type: boolean, default: false }
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  exposedArtifacts: { target: agent.artifact, via: /team_interface/exposes/artifacts, cardinality: many, code: team-interface-artifact-not-found, message: 'Reference "{value}" not found in artifacts' }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  exposedArtifacts: { target: foo.log.contracts.agent.artifact, via: /team_interface/exposes/artifacts, cardinality: many, code: team-interface-artifact-not-found, message: 'Reference "{value}" not found in artifacts' }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The entities of the sections, which the lint rules of the document as a whole read (the Schema of this Contract leaves them to their own Contracts).
-  system: { target: agent.system, via: /system, key: true, cardinality: one, optional: true, severity: none }
-  allAgents: { target: agent.agent, via: /agents/*, key: true, cardinality: many, severity: none }
-  allTasks: { target: agent.task, via: /tasks/*, key: true, cardinality: many, severity: none }
-  allTools: { target: agent.tool, via: /tools/*, key: true, cardinality: many, severity: none }
-  allArtifacts: { target: agent.artifact, via: /artifacts/*, key: true, cardinality: many, severity: none }
-  allGuardrails: { target: agent.guardrail, via: /guardrails/*, key: true, cardinality: many, severity: none }
-  allValidations: { target: agent.validation, via: /validations/*, key: true, cardinality: many, severity: none, with: [referencingWorkflows] }
-  allWorkflows: { target: agent.workflow, via: /workflow/*, key: true, cardinality: many, severity: none, with: [phaseOperations] }
+  system: { target: foo.log.contracts.agent.system, via: /system, key: true, cardinality: one, optional: true, severity: none }
+  allAgents: { target: foo.log.contracts.agent.agent, via: /agents/*, key: true, cardinality: many, severity: none }
+  allTasks: { target: foo.log.contracts.agent.task, via: /tasks/*, key: true, cardinality: many, severity: none }
+  allTools: { target: foo.log.contracts.agent.tool, via: /tools/*, key: true, cardinality: many, severity: none }
+  allArtifacts: { target: foo.log.contracts.agent.artifact, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allGuardrails: { target: foo.log.contracts.agent.guardrail, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allValidations: { target: foo.log.contracts.agent.validation, via: /validations/*, key: true, cardinality: many, severity: none, with: [referencingWorkflows] }
+  allWorkflows: { target: foo.log.contracts.agent.workflow, via: /workflow/*, key: true, cardinality: many, severity: none, with: [phaseOperations] }
 behaviors:
   nodeType:
     kind: operation
@@ -103,7 +103,7 @@ behaviors:
     kind: operation
     description: >-
       The tables of the phases of the document (the helper overviewFlowchart) - for the workflows of system.default_workflow_order that are defined (the
-      phases), what each agent, artifact and tool does in each phase (the operation phaseOperations of agent.workflow): a table of the agents (by their role names),
+      phases), what each agent, artifact and tool does in each phase (the operation phaseOperations of foo.log.contracts.agent.workflow): a table of the agents (by their role names),
       of the artifacts and of the tools, each with the IDs in the order they first appear and the operations of an ID in a phase each once (— for none), and left
       out when it has no ID.
     source: |

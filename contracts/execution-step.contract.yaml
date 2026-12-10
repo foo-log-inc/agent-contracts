@@ -1,4 +1,4 @@
-id: agent.execution-step
+id: foo.log.contracts.agent.execution-step
 version: 1.0.0
 typeName: ExecutionStep
 authority: An execution step of a task.
@@ -23,9 +23,9 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  task: { target: agent.task, via: /x-ssot-task, cardinality: one, severity: none }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  task: { target: foo.log.contracts.agent.task, via: /x-ssot-task, cardinality: one, severity: none }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
   nodeType:
     kind: operation

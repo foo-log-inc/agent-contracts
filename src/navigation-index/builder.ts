@@ -51,7 +51,7 @@ function extractToolArtifactLinks(
   const links: ToolArtifactLink[] = [];
 
   if (tool.cli_contract) {
-    // The direction of each artifact_bindings entry is that of the slots of the CLI contract (the operation cliSlots of agent.tool).
+    // The direction of each artifact_bindings entry is that of the slots of the CLI contract (the operation cliSlots of foo.log.contracts.agent.tool).
     const command = tool.command ?? "";
     const slotLinks = derivation.toolSlots[toolId];
     if (slotLinks === undefined) throw new Error(`The derivation of the DSL has no tool "${toolId}"`);

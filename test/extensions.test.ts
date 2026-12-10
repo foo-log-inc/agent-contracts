@@ -7,7 +7,7 @@ import { validDocument } from "./support/reference-cases.js";
  * The checks of the extensions (the `x-*` members of the elements of a DSL and the declarations in `extensions`):
  * an undeclared extension, an extension outside its scope, a value that breaks the schema of its declaration, and a
  * required extension that an element lacks. The checks are the Relations and the invariants of the Contracts that
- * host the extensions (agent.extension-usage-<node type> for the members, and the entity Contracts for the elements);
+ * host the extensions (foo.log.contracts.agent.extension-usage-<node type> for the members, and the entity Contracts for the elements);
  * each of the node types that the scope of a declaration names has them. The document holds an element of every node
  * type, and each case puts the fault on the element of one type.
  */

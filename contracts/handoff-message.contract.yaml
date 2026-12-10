@@ -1,7 +1,7 @@
-id: agent.handoff-message
+id: foo.log.contracts.agent.handoff-message
 version: 1.0.0
 typeName: HandoffMessage
-authority: A handoff type as a template gives it to the helpers handoffPayload and handoffEnvelope (renderers/template.yaml) - the members of a handoff type (agent.handoff-type) that the messages of the handoff type read, and the type of its messages (`id`, the name of the handoff type, which the context of a handoff type adds and a template may give as `id=`). The value may have other members. It is a value of a template, not an element of a document, and has no Instances.
+authority: A handoff type as a template gives it to the helpers handoffPayload and handoffEnvelope (renderers/template.yaml) - the members of a handoff type (foo.log.contracts.agent.handoff-type) that the messages of the handoff type read, and the type of its messages (`id`, the name of the handoff type, which the context of a handoff type adds and a template may give as `id=`). The value may have other members. It is a value of a template, not an element of a document, and has no Instances.
 schema:
   type: object
   required: [version, schema]

@@ -1,4 +1,4 @@
-id: agent.tool
+id: foo.log.contracts.agent.tool
 version: 1.0.0
 typeName: Tool
 authority: An entity of the tools section of an agent-contracts DSL document.
@@ -16,32 +16,32 @@ schema:
     component_contract: { type: string }
     artifact_bindings: { type: object, additionalProperties: { type: string }, default: {} }
     side_effects: { type: array, items: { type: string }, default: [] }
-    commands: { type: array, default: [], items: { x-ssot-type: agent.tool-command } }
+    commands: { type: array, default: [], items: { x-ssot-type: foo.log.contracts.agent.tool-command } }
     guardrails: { type: array, items: { type: string } }
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  extends: { target: agent.tool, via: /extends, cardinality: one, optional: true, when: { value: { minLength: 1 } }, code: tool-extends-not-found, message: 'Reference "{value}" not found in tools' }
-  invokableBy: { target: agent.agent, via: /invokable_by, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
-  artifactBindings: { target: agent.artifact, via: /artifact_bindings/*, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
-  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
-  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  extends: { target: foo.log.contracts.agent.tool, via: /extends, cardinality: one, optional: true, when: { value: { minLength: 1 } }, code: tool-extends-not-found, message: 'Reference "{value}" not found in tools' }
+  invokableBy: { target: foo.log.contracts.agent.agent, via: /invokable_by, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  artifactBindings: { target: foo.log.contracts.agent.artifact, via: /artifact_bindings/*, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  guardrails: { target: foo.log.contracts.agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  allArtifacts: { target: foo.log.contracts.agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The slots of the component contract that the tool names. A file that cannot be read or is not of that shape gives no slots, as the lint rules do not check it.
-  componentSlots: { via: /component_contract, cardinality: one, optional: true, format: pointer, contract: agent.component-contract-slots, severity: none }
+  componentSlots: { via: /component_contract, cardinality: one, optional: true, format: pointer, contract: foo.log.contracts.agent.component-contract-slots, severity: none }
   # The slots and the effects of the commands of the CLI contract that the tool names, read as componentSlots is.
-  cliContract: { via: /cli_contract, cardinality: one, optional: true, format: pointer, contract: agent.cli-contract-slots, severity: none }
-  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  cliContract: { via: /cli_contract, cardinality: one, optional: true, format: pointer, contract: foo.log.contracts.agent.cli-contract-slots, severity: none }
+  allAgents: { target: foo.log.contracts.agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
   # The tool itself with the slots of its CLI contract (the operation cliSlots), which the effects and the lint rules of the slots read.
-  withSlots: { target: agent.tool, via: "", key: true, cardinality: one, severity: none, with: [cliSlots] }
+  withSlots: { target: foo.log.contracts.agent.tool, via: "", key: true, cardinality: one, severity: none, with: [cliSlots] }
   # The validations of the document as the entries of a context, the guardrails and the guardrail policies of the document, which the context of the tool reads (promptContext).
-  allValidationEntries: { target: agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none, with: [promptEntry] }
-  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
-  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
+  allValidationEntries: { target: foo.log.contracts.agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none, with: [promptEntry] }
+  allGuardrails: { target: foo.log.contracts.agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: foo.log.contracts.agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
 inverseRelations:
-  commandEntries: { source: agent.tool-command, relation: tool }
+  commandEntries: { source: foo.log.contracts.agent.tool-command, relation: tool }
 behaviors:
   cliSlots:
     kind: operation
@@ -249,13 +249,13 @@ behaviors:
     kind: operation
     description: The context of the templates rendered for the tool - the tool (with its ID); the agents that may invoke it and the artifacts it reads and writes (in its order, each once); its guardrails; the validations it executes (in the code point order of their IDs); and the document. A map of IDs holds the values of the document.
     output:
-      /tool: { instance: agent.tool, add: { id: "{id}" } }
+      /tool: { instance: foo.log.contracts.agent.tool, add: { id: "{id}" } }
       /invokableAgents: { entries: true }
-      /invokableAgents/*/value: { instance: agent.agent }
+      /invokableAgents/*/value: { instance: foo.log.contracts.agent.agent }
       /inputArtifactDetails: { entries: true }
-      /inputArtifactDetails/*/value: { instance: agent.artifact }
+      /inputArtifactDetails/*/value: { instance: foo.log.contracts.agent.artifact }
       /outputArtifactDetails: { entries: true }
-      /outputArtifactDetails/*/value: { instance: agent.artifact }
+      /outputArtifactDetails/*/value: { instance: foo.log.contracts.agent.artifact }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self, allAgents: Agent[], allArtifacts: Artifact[], allValidationEntries: Validation$promptEntry[], allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[]): { tool: string; invokableAgents: { key: string; value: string }[]; inputArtifactDetails: { key: string; value: string }[]; outputArtifactDetails: { key: string; value: string }[]; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[]; dsl: string } {

@@ -46,7 +46,7 @@ const DECLARED_DIFFERENCES: DeclaredDifference[] = [
     input: "captured:dsl-f768f8fc0421",
     side: "contract",
     position: "extensions/0",
-    reason: "The element of the list that stands for the map `extensions` is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own.",
+    reason: "The element of the list that stands for the map `extensions` is an Instance of foo.log.contracts.agent.extension that cannot take the member of its name, so it is a fault of its own.",
   },
   ...versionDifferences(),
 ];
@@ -60,12 +60,12 @@ const DECLARED_DIFFERENCES: DeclaredDifference[] = [
 const RENAME_CONFLICTS = ["captured:dsl-2da4980033e3", "captured:dsl-502205710dc7", "captured:dsl-cc632c9e5e29"];
 
 /**
- * The version of the DSL is a member of the Schema of agent.dsl, not a check of the reading of the file (docs/composition.md of
+ * The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl, not a check of the reading of the file (docs/composition.md of
  * ssot-contracts): the loader before stopped at a DSL without the version 1 before zod read it (no row of a Schema in the
  * baseline), and the composition reads it, so that the Schemas report the version and every other fault of the document.
  */
 function versionDifferences(): DeclaredDifference[] {
-  const reason = "The loader before stopped at the version of the DSL before zod read the document; the version is a member of the Schema of agent.dsl.";
+  const reason = "The loader before stopped at the version of the DSL before zod read the document; the version is a member of the Schema of foo.log.contracts.agent.dsl.";
   const faults: [input: string, positions: string[]][] = [
     ["captured:dsl-110cf169e3c0", ["version"]],
     ["captured:dsl-98fad4d0c2d8", ["", "agents"]],
@@ -98,7 +98,7 @@ describe("contracts: every Contract resolves", () => {
     // The Contracts that only declare a type (their Schemas are those the bound Contracts check), the Contract of the
     // files that a pointer Relation names (the CLI contract and the component contract of a tool) and the Contracts of the
     // values that a template gives the helpers of renderers/template.yaml have no Instance.
-    const typeOnly = ["agent.cli-contract-slots", "agent.component-contract-slots", "agent.extension-usage", "agent.handoff-message", "agent.payload-schema", "agent.workflow-step-types"];
+    const typeOnly = ["foo.log.contracts.agent.cli-contract-slots", "foo.log.contracts.agent.component-contract-slots", "foo.log.contracts.agent.extension-usage", "foo.log.contracts.agent.handoff-message", "foo.log.contracts.agent.payload-schema", "foo.log.contracts.agent.workflow-step-types"];
     expect([...ids].filter((id) => !bound.includes(id))).toEqual(typeOnly);
   });
 });
@@ -241,6 +241,6 @@ describe("contracts: the Contract accepts what zod accepts", () => {
 
   it("documentSource binds the Instances of the kind of the document only", () => {
     const bound = (documentSource("config", {}).config?.instances ?? []).map((b) => b.contract.split("@")[0]);
-    expect(bound).toEqual(["agent.config"]);
+    expect(bound).toEqual(["foo.log.contracts.agent.config"]);
   });
 });

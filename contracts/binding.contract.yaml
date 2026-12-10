@@ -1,4 +1,4 @@
-id: agent.binding
+id: foo.log.contracts.agent.binding
 version: 1.0.0
 typeName: SoftwareBinding
 authority: A software binding file (the bindings of agent-contracts.config.yaml). Members that the Schema does not name are accepted and ignored, as the loader has always done.

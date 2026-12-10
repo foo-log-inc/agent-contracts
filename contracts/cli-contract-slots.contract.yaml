@@ -1,4 +1,4 @@
-id: agent.cli-contract-slots
+id: foo.log.contracts.agent.cli-contract-slots
 version: 1.0.0
 typeName: CliContractSlots
 authority: The artifact slots and the effects of the commands of the CLI contract (cli-contracts) that a tool names (cli_contract). The other members of the file are not read. A file whose slots or commands are not of this shape is not read (as a file that does not exist).

@@ -41,7 +41,7 @@ $defs:
     patternProperties: { "^x-": {} }
     additionalProperties: false
     x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
-  # A team of the configuration (agent.config, and agent.team in the run of the render of the context of the system).
+  # A team of the configuration (foo.log.contracts.agent.config, and foo.log.contracts.agent.team in the run of the render of the context of the system).
   ArtifactBindingConfig:
     oneOf:
       - { type: string }
@@ -60,7 +60,7 @@ $defs:
       active_guardrail_policy: { type: string }
       interface_output: { type: string }
       artifact_binding: { $ref: "#/$defs/ArtifactBindingConfig" }
-  # The implementations of the guardrails of a binding file (agent.binding, and agent.binding-guardrails in the run of the render of the context of the system).
+  # The implementations of the guardrails of a binding file (foo.log.contracts.agent.binding, and foo.log.contracts.agent.binding-guardrails in the run of the render of the context of the system).
   GuardrailImplementations:
     type: object
     additionalProperties:

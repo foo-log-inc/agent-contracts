@@ -165,8 +165,8 @@ describe("handoff payload resolution", () => {
 
   it("a value that is not a handoff type fails the render with the violation of the Schema of the helper's Contract", () => {
     expect(() => renderTemplate("{{{json (handoffPayload h)}}}", { h: { version: 1 } })).toThrow(
-      /the input of the operation 'payload' of the Contract agent\.handoff-message@1\.0\.0 violates its Schema/,
+      /the input of the operation 'payload' of the Contract foo\.log\.contracts\.agent\.handoff-message@1\.0\.0 violates its Schema/,
     );
-    expect(() => renderTemplate("{{{json (lookupPayloadFields schema)}}}", { schema: "text" })).toThrow(/agent\.payload-schema@1\.0\.0 violates its Schema: \/schema/);
+    expect(() => renderTemplate("{{{json (lookupPayloadFields schema)}}}", { schema: "text" })).toThrow(/foo\.log\.contracts\.agent\.payload-schema@1\.0\.0 violates its Schema: \/schema/);
   });
 });

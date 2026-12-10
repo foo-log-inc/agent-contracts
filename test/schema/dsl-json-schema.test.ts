@@ -6,7 +6,7 @@ import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 
 /**
- * schemas/dsl.schema.json is what `ssot-contracts schema --contract agent.dsl` generates from the Contracts of
+ * schemas/dsl.schema.json is what `ssot-contracts schema --contract foo.log.contracts.agent.dsl` generates from the Contracts of
  * contracts/ (the script `npm run schema:generate`). `--check` writes nothing and fails with `drift` when the file
  * differs from the generated text, so a Contract changed without regenerating the file fails here. The generated
  * Schema is the one an editor or an external tool uses: it accepts the documents of sample/ and rejects a document
@@ -17,7 +17,7 @@ const BIN = join(ROOT, "node_modules", "ssot-contracts", "dist", "bin.js");
 const SCHEMA_FILE = join(ROOT, "schemas", "dsl.schema.json");
 
 function schemaCommand(out: string, extra: string[]): { status: number | null; stdout: string } {
-  const result = spawnSync(process.execPath, [BIN, "schema", "--contract", "agent.dsl", "--out", out, ...extra], {
+  const result = spawnSync(process.execPath, [BIN, "schema", "--contract", "foo.log.contracts.agent.dsl", "--out", out, ...extra], {
     cwd: ROOT,
     encoding: "utf8",
   });

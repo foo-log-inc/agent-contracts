@@ -1,4 +1,4 @@
-id: agent.workflow
+id: foo.log.contracts.agent.workflow
 version: 1.0.0
 typeName: Workflow
 authority: An entity of the workflow section of an agent-contracts DSL document.
@@ -9,7 +9,7 @@ schema:
     description: { type: string }
     entry_conditions: { type: array, items: { type: string }, default: [] }
     trigger: { type: string }
-    steps: { type: array, items: { x-ssot-type: agent.workflow-step-types } }
+    steps: { type: array, items: { x-ssot-type: foo.log.contracts.agent.workflow-step-types } }
     sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
     external_participants:
       type: array
@@ -29,33 +29,33 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  registered: { target: agent.workflow-ref, via: "", key: true, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  registered: { target: foo.log.contracts.agent.workflow-ref, via: "", key: true, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The elements of the document that the context and the diagrams of the workflow read (promptContext, phaseOperations, sequenceDiagram): the tasks with the tools and the artifacts of their steps and the steps themselves, the tools with the categories of their commands.
-  allTasks: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [stepReferences, diagramSteps] }
-  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
-  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [commandCategories] }
-  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
-  allValidations: { target: agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none }
+  allTasks: { target: foo.log.contracts.agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [stepReferences, diagramSteps] }
+  allAgents: { target: foo.log.contracts.agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  allTools: { target: foo.log.contracts.agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [commandCategories] }
+  allArtifacts: { target: foo.log.contracts.agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allValidations: { target: foo.log.contracts.agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none }
 inverseRelations:
   # The steps of the workflow, in their order, with what its context reads of each.
-  steps: { source: agent.workflow-step, relation: workflow, with: [contextReferences, branchList] }
+  steps: { source: foo.log.contracts.agent.workflow-step, relation: workflow, with: [contextReferences, branchList] }
 behaviors:
   promptContext:
     kind: operation
     description: The context of the templates rendered for the workflow - the workflow and the tasks of the document that it runs or whose steps name them (each with its ID); the agents (those of the tasks, then those of the steps), their tools and those of the steps of the tasks, the artifacts of the tasks and of the agents, and the validations of the steps and of the tasks, each once in that order and only when defined; and the document. A map of IDs holds the values of the document.
     output:
-      /workflow: { instance: agent.workflow, add: { id: "{id}" } }
+      /workflow: { instance: foo.log.contracts.agent.workflow, add: { id: "{id}" } }
       /relatedAgents: { entries: true }
-      /relatedAgents/*/value: { instance: agent.agent }
-      /relatedTasks/*: { instance: agent.task, add: { id: "{id}" } }
+      /relatedAgents/*/value: { instance: foo.log.contracts.agent.agent }
+      /relatedTasks/*: { instance: foo.log.contracts.agent.task, add: { id: "{id}" } }
       /relatedTools: { entries: true }
-      /relatedTools/*/value: { instance: agent.tool }
+      /relatedTools/*/value: { instance: foo.log.contracts.agent.tool }
       /relatedArtifacts: { entries: true }
-      /relatedArtifacts/*/value: { instance: agent.artifact }
+      /relatedArtifacts/*/value: { instance: foo.log.contracts.agent.artifact }
       /relatedValidations: { entries: true }
-      /relatedValidations/*/value: { instance: agent.validation }
+      /relatedValidations/*/value: { instance: foo.log.contracts.agent.validation }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self, steps: WorkflowStepBase$contextReferences$branchList[], allTasks: Task$stepReferences$diagramSteps[], allAgents: Agent[], allTools: Tool$commandCategories[], allArtifacts: Artifact[], allValidations: Validation[]): { workflow: string; relatedAgents: { key: string; value: string }[]; relatedTasks: string[]; relatedTools: { key: string; value: string }[]; relatedArtifacts: { key: string; value: string }[]; relatedValidations: { key: string; value: string }[]; dsl: string } {
@@ -88,7 +88,7 @@ behaviors:
       }
   relatedTaskIds:
     kind: operation
-    description: The IDs of the tasks of the document that the workflow runs (their `workflow`) or whose steps name them (contextReferences of agent.workflow-step), in the order of the document - the tasks of the context of the workflow and of its sequence diagram.
+    description: The IDs of the tasks of the document that the workflow runs (their `workflow`) or whose steps name them (contextReferences of foo.log.contracts.agent.workflow-step), in the order of the document - the tasks of the context of the workflow and of its sequence diagram.
     source: |
       @behavior static relatedTaskIds(self: Self, steps: WorkflowStepBase$contextReferences$branchList[], allTasks: Task$stepReferences$diagramSteps[]): string[] {
         const id: string = self["x-ssot-id"] ?? "";
@@ -311,7 +311,7 @@ behaviors:
     kind: operation
     description: >-
       What the agents, the artifacts and the tools do in the workflow as a phase of the tables of the phases of the document (the operation overviewFlowchart of
-      agent.dsl), in the order of the steps - a delegate step (or a handoff step with an agent) makes its agent delegate; a delegate or handoff step with a task
+      foo.log.contracts.agent.dsl), in the order of the steps - a delegate step (or a handoff step with an agent) makes its agent delegate; a delegate or handoff step with a task
       (of the document) makes the agent of the task execute, and each execution step of the task reads (R) and writes (W) artifacts and uses its tool (the
       categories of the commands of the tool, or ✓); a validation step (of the document) makes its executor validate (an agent) or verify (a tool), and its target
       artifact validated (V).

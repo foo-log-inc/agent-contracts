@@ -1,8 +1,8 @@
-id: agent.extension-usage-rule
+id: foo.log.contracts.agent.extension-usage-rule
 version: 1.0.0
 typeName: RuleExtensionUsage
 authority: An extension member (`x-*`) of a rule of a DSL document.
-extends: agent.extension-usage@1.0.0
+extends: foo.log.contracts.agent.extension-usage@1.0.0
 behaviors:
   nodeType:
     kind: operation

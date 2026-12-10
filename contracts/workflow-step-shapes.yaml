@@ -1,5 +1,5 @@
-# The shape of each type of a workflow step. The Contract agent.workflow-step checks the shape that the `type` of a step
-# selects (`if`/`then`), and the Contract agent.workflow-step-types declares the steps as the union of the shapes.
+# The shape of each type of a workflow step. The Contract foo.log.contracts.agent.workflow-step checks the shape that the `type` of a step
+# selects (`if`/`then`), and the Contract foo.log.contracts.agent.workflow-step-types declares the steps as the union of the shapes.
 # A Contract names a shape with `$ref: workflow-step-shapes.yaml#/$defs/<name>`.
 $defs:
   Retry:

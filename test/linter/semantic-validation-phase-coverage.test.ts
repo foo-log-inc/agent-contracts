@@ -10,7 +10,7 @@ function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
   });
 }
 
-describe("semantic-validation-phase-coverage (agent.dsl semanticValidationsInEarlyPhases)", () => {
+describe("semantic-validation-phase-coverage (foo.log.contracts.agent.dsl semanticValidationsInEarlyPhases)", () => {
   it("warns when semantic validations only appear in late phases", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P", can_return_handoffs: ["h", "r"] } },

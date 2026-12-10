@@ -1,8 +1,8 @@
-id: agent.extension-usage-handoff-type
+id: foo.log.contracts.agent.extension-usage-handoff-type
 version: 1.0.0
 typeName: HandoffTypeExtensionUsage
 authority: An extension member (`x-*`) of a handoff_type of a DSL document.
-extends: agent.extension-usage@1.0.0
+extends: foo.log.contracts.agent.extension-usage@1.0.0
 behaviors:
   nodeType:
     kind: operation

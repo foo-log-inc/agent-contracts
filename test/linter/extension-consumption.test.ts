@@ -204,7 +204,7 @@ describe("extensionDeclaredButUnusedRule", () => {
 });
 
 /**
- * The diagnostics of extension-scope-mismatch. The judgement is the invariant inScope of agent.extension-usage, a fault
+ * The diagnostics of extension-scope-mismatch. The judgement is the invariant inScope of foo.log.contracts.agent.extension-usage, a fault
  * of the structure (an error, which stops lint): the lint rule of the same code reports the same judgement.
  */
 async function scopeMismatchesOf(dsl: Dsl): Promise<DiagnosticMessage[]> {

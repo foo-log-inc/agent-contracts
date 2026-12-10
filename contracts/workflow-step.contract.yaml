@@ -1,4 +1,4 @@
-id: agent.workflow-step
+id: foo.log.contracts.agent.workflow-step
 version: 1.0.0
 typeName: WorkflowStepBase
 authority: A step of a workflow. The `type` member selects the shape of the step; only the shape of that type is checked, so that a fault is reported once, at the member that carries it. The shapes are those of workflow-step-shapes.yaml.
@@ -12,7 +12,7 @@ schema:
     routing_key: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/routing_key" }
     branches: { $ref: "workflow-step-shapes.yaml#/$defs/DecisionStep/properties/branches" }
     # The members of every shape, in an order that keeps the order of each shape (a member that the Schema names comes before the others, src/ssot/order.ts).
-    # The diagrams of the workflow read some of them (the operations sequenceDiagram and phaseOperations of agent.workflow); the shape of the type checks them.
+    # The diagrams of the workflow read some of them (the operations sequenceDiagram and phaseOperations of foo.log.contracts.agent.workflow); the shape of the type checks them.
     description: {}
     gate_kind: { $ref: "workflow-step-shapes.yaml#/$defs/GateStep/properties/gate_kind" }
     model_class: {}
@@ -51,35 +51,35 @@ schema:
       then: { $ref: "workflow-step-shapes.yaml#/$defs/EvaluateStep" }
 relations:
   delegateTask:
-    target: agent.task
+    target: foo.log.contracts.agent.task
     via: /task
     cardinality: one
     when: { instance: { required: [type], properties: { type: { const: delegate } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in tasks'
   delegateFromAgent:
-    target: agent.agent
+    target: foo.log.contracts.agent.agent
     via: /from_agent
     cardinality: one
     when: { instance: { required: [type], properties: { type: { const: delegate } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in agents'
   gateKind:
-    target: agent.handoff-type
+    target: foo.log.contracts.agent.handoff-type
     via: /gate_kind
     cardinality: one
     when: { instance: { required: [type], properties: { type: { const: gate } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in handoff_types'
   handoffKind:
-    target: agent.handoff-type
+    target: foo.log.contracts.agent.handoff-type
     via: /handoff_kind
     cardinality: one
     when: { instance: { required: [type], properties: { type: { const: handoff } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in handoff_types'
   handoffTask:
-    target: agent.task
+    target: foo.log.contracts.agent.task
     via: /task
     cardinality: one
     optional: true
@@ -87,7 +87,7 @@ relations:
     code: reference-not-found
     message: 'Reference "{value}" not found in tasks'
   handoffFromAgent:
-    target: agent.agent
+    target: foo.log.contracts.agent.agent
     via: /from_agent
     cardinality: one
     optional: true
@@ -95,74 +95,74 @@ relations:
     code: reference-not-found
     message: 'Reference "{value}" not found in agents'
   validation:
-    target: agent.validation
+    target: foo.log.contracts.agent.validation
     via: /validation
     cardinality: one
     when: { instance: { required: [type], properties: { type: { const: validation } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in validations'
   toTeam:
-    target: agent.team-import
+    target: foo.log.contracts.agent.team-import
     via: /to_team
     cardinality: one
     when: { instance: { required: [type], properties: { type: { const: team_task } } }, document: { required: [imports] } }
     code: team-import-not-found
     message: 'Reference "{value}" not found in imports'
   toTeamWithoutImports:
-    target: agent.team-import
+    target: foo.log.contracts.agent.team-import
     via: /to_team
     cardinality: one
     when: { instance: { required: [type], properties: { type: { const: team_task } } }, document: { not: { required: [imports] } } }
     code: team-task-missing-imports
     message: 'team_task step references team "{value}" but dsl.imports is not defined'
   teamTaskHandoff:
-    target: agent.handoff-type
+    target: foo.log.contracts.agent.handoff-type
     via: /handoff
     cardinality: one
     when: { instance: { required: [type], properties: { type: { const: team_task } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in handoff_types'
   teamTaskExpects:
-    target: agent.handoff-type
+    target: foo.log.contracts.agent.handoff-type
     via: /expects
     cardinality: one
     when: { instance: { required: [type], properties: { type: { const: team_task } } } }
     code: reference-not-found
     message: 'Reference "{value}" not found in handoff_types'
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The workflow of the step, and what the context of the workflow reads of the step when it is defined (contextReferences; an unresolved reference is reported by the Relations above).
-  workflow: { target: agent.workflow, via: /x-ssot-workflow, cardinality: one, severity: none }
+  workflow: { target: foo.log.contracts.agent.workflow, via: /x-ssot-workflow, cardinality: one, severity: none }
   contextTask:
-    target: agent.task
+    target: foo.log.contracts.agent.task
     via: /task
     cardinality: one
     optional: true
     severity: none
     when: { instance: { required: [type], properties: { type: { enum: [delegate, handoff] } } } }
   contextFixTask:
-    target: agent.task
+    target: foo.log.contracts.agent.task
     via: /retry/fix_task
     cardinality: one
     optional: true
     severity: none
     when: { instance: { anyOf: [{ required: [type], properties: { type: { const: delegate } } }, { required: [type, task], properties: { type: { const: handoff }, task: { minLength: 1 } } }] } }
   contextRevalidateTask:
-    target: agent.task
+    target: foo.log.contracts.agent.task
     via: /retry/revalidate_task
     cardinality: one
     optional: true
     severity: none
     when: { instance: { anyOf: [{ required: [type], properties: { type: { const: delegate } } }, { required: [type, task], properties: { type: { const: handoff }, task: { minLength: 1 } } }] } }
   contextFromAgent:
-    target: agent.agent
+    target: foo.log.contracts.agent.agent
     via: /from_agent
     cardinality: one
     optional: true
     severity: none
     when: { instance: { required: [type], properties: { type: { enum: [delegate, handoff] } } } }
   contextValidation:
-    target: agent.validation
+    target: foo.log.contracts.agent.validation
     via: /validation
     cardinality: one
     optional: true

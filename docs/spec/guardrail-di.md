@@ -79,7 +79,7 @@ enforcedGuardrails(agentId) =
 
 A guardrail attributed to agents (listed in `scope.agents`, or referenced by an agent's `guardrails`) applies only to those agents.
 
-A parallel mechanism exists for validations: the contexts of the agents, the tasks and the tools hold their validations as `relatedValidations` (the operation `promptContext` of their Contracts, each entry the operation `promptEntry` of `agent.validation`).
+A parallel mechanism exists for validations: the contexts of the agents, the tasks and the tools hold their validations as `relatedValidations` (the operation `promptContext` of their Contracts, each entry the operation `promptEntry` of `foo.log.contracts.agent.validation`).
 
 | Existing | Purpose | Guardrail Relation |
 |----------|---------|-------------------|
@@ -472,7 +472,7 @@ Existing configs without guardrail fields continue to work without modification.
 
 ### 4.1 File Location
 
-`contracts/binding.contract.yaml` (the Contract agent.binding, type `SoftwareBinding`; §12). The Schema below is written in the notation of zod.
+`contracts/binding.contract.yaml` (the Contract foo.log.contracts.agent.binding, type `SoftwareBinding`; §12). The Schema below is written in the notation of zod.
 
 ### 4.2 SoftwareBindingSchema
 
@@ -1084,7 +1084,7 @@ The resolved DSL contains both `no-force-push` (from base) and `english-only-cod
 
 Binding files support their own `extends` field, mirroring the DSL-level `extends` mechanism. This allows organizations to define shared base bindings (e.g., common guardrail implementations for Cursor or Git) and let individual projects extend them with project-specific additions or overrides.
 
-**Status**: The composition of ssot-contracts (the `compose` of the binding of agent.binding in `contracts/ssot.config.yaml`: `extends: /extends`, `entry: [binding.yaml, binding.yml]`, `packages: true`, `merge: { /renders: concat }`; docs/composition.md of ssot-contracts), read by `loadBindings` (`src/ssot/config.ts`).
+**Status**: The composition of ssot-contracts (the `compose` of the binding of foo.log.contracts.agent.binding in `contracts/ssot.config.yaml`: `extends: /extends`, `entry: [binding.yaml, binding.yml]`, `packages: true`, `merge: { /renders: concat }`; docs/composition.md of ssot-contracts), read by `loadBindings` (`src/ssot/config.ts`).
 
 #### 10.2.1 Resolution Pipeline
 
@@ -1095,7 +1095,7 @@ Binding files support their own `extends` field, mirroring the DSL-level `extend
    a. Resolve the base path (local or npm package — see §10.2.3)
    b. Compose the base binding recursively (the base may itself have `extends`)
    c. Lay the project over the base (see §10.2.2)
-3. Validate the composed result against the Contract agent.binding, with the `default` of its Schema applied
+3. Validate the composed result against the Contract foo.log.contracts.agent.binding, with the `default` of its Schema applied
 
 The `extends` field is stripped from the composed result, just like DSL `extends`.
 

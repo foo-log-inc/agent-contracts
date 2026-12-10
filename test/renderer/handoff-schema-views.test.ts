@@ -9,8 +9,8 @@ import { lookupPayloadFields } from "../support/handoff-helpers.js";
 /**
  * The views of the schema of a handoff type in the context of an agent - the fields and the resolved schema of the
  * handoffs it produces, the payload keys of the tasks it may delegate and the resolved handoff types (the operation
- * promptView of agent.handoff-type: Std.flattenAllOf, Std.schemaProperties, Std.memberNames and Std.jsonText) and the fields
- * that the helper lookupPayloadFields of the templates renders (the operation payloadFields of agent.payload-schema) - against
+ * promptView of foo.log.contracts.agent.handoff-type: Std.flattenAllOf, Std.schemaProperties, Std.memberNames and Std.jsonText) and the fields
+ * that the helper lookupPayloadFields of the templates renders (the operation payloadFields of foo.log.contracts.agent.payload-schema) - against
  * the views of the functions they replaced (extractSchemaFields and the helper lookupPayloadFields, extractSchemaFieldNames and
  * resolveSchemaRefs, which read the schema with resolveAllOfBefore; written below as they were), for every handoff schema of the composed DSLs of
  * sample/ and test/fixtures/ (the documents of the diagnostics, which have faults, are not read) and for one input of

@@ -31,8 +31,8 @@ import {
 /**
  * The configuration file (agent-contracts.config.yaml) and the binding files it names. Each file is composed by
  * ssot-contracts as contracts/ssot.config.yaml declares (the teams of the configuration take the members of the team
- * `_defaults`; a binding takes those of the binding it `extends`), checked against its Contract (agent.config,
- * agent.binding) with the `default` of its Schema applied, and the paths of the configuration are resolved against
+ * `_defaults`; a binding takes those of the binding it `extends`), checked against its Contract (foo.log.contracts.agent.config,
+ * foo.log.contracts.agent.binding) with the `default` of its Schema applied, and the paths of the configuration are resolved against
  * the directory of its file: a path of the configuration is relative to that directory, which the composition (whose
  * paths are relative to the root of its source) does not know of.
  */
@@ -124,7 +124,7 @@ export class ConfigLoadError extends Error {
 
 const DEFAULT_CONFIG_NAME = "agent-contracts.config.yaml";
 
-/** The team whose members the other teams take (the `parent` of the `inherit` of agent.config in contracts/ssot.config.yaml): it is not a team of its own. */
+/** The team whose members the other teams take (the `parent` of the `inherit` of foo.log.contracts.agent.config in contracts/ssot.config.yaml): it is not a team of its own. */
 const DEFAULTS_TEAM = "_defaults";
 
 /**
@@ -256,7 +256,7 @@ export async function loadConfig(
 
 /** The Contract (and the operation) whose output is the context of the templates of a kind, without the configuration of the run. */
 function contextInputOf(context: ContextType): { contract: string; operation?: string } {
-  if (context === "navigation_index") return { contract: "agent.navigation-index@1.0.0" };
+  if (context === "navigation_index") return { contract: "foo.log.contracts.agent.navigation-index@1.0.0" };
   return { contract: `${PROMPT_CONTEXT_CONTRACTS[context]}@1.0.0`, operation: "promptContext" };
 }
 
@@ -295,7 +295,7 @@ export function generateBindingsOf(
     }
     const input =
       target.context === "system" && configuration !== undefined
-        ? { contract: "agent.team@1.0.0", operation: "systemContext", include: [teamInstanceOf(configuration)] }
+        ? { contract: "foo.log.contracts.agent.team@1.0.0", operation: "systemContext", include: [teamInstanceOf(configuration)] }
         : { ...contextInputOf(target.context), ...narrowingOf(target) };
     return {
       renderer: TEMPLATE_RENDERER,

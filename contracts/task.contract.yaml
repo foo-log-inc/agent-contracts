@@ -1,4 +1,4 @@
-id: agent.task
+id: foo.log.contracts.agent.task
 version: 1.0.0
 typeName: Task
 authority: An entity of the tasks section of an agent-contracts DSL document.
@@ -16,11 +16,11 @@ schema:
     default_priority: { type: string }
     responsibilities: { type: array, items: { type: string } }
     constraints: { type: array, items: { type: string } }
-    execution_steps: { type: array, items: { x-ssot-type: agent.execution-step } }
+    execution_steps: { type: array, items: { x-ssot-type: foo.log.contracts.agent.execution-step } }
     completion_criteria: { type: array, items: { type: string } }
-    rules: { type: array, items: { x-ssot-type: agent.rule } }
+    rules: { type: array, items: { x-ssot-type: foo.log.contracts.agent.rule } }
     anti_patterns: { type: array, items: { type: string } }
-    escalation_criteria: { type: array, items: { x-ssot-type: agent.escalation-criterion } }
+    escalation_criteria: { type: array, items: { x-ssot-type: foo.log.contracts.agent.escalation-criterion } }
     sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
     validations: { type: array, items: { type: string }, default: [] }
     guardrails: { type: array, items: { type: string } }
@@ -30,30 +30,30 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  targetAgent: { target: agent.agent, via: /target_agent, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
-  allowedFromAgents: { target: agent.agent, via: /allowed_from_agents, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
-  workflow: { target: agent.workflow-ref, via: /workflow, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
-  invocationHandoff: { target: agent.handoff-type, via: /invocation_handoff, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
-  resultHandoff: { target: agent.handoff-type, via: /result_handoff, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
-  inputArtifacts: { target: agent.artifact, via: /input_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
-  validations: { target: agent.validation, via: /validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
-  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  targetAgent: { target: foo.log.contracts.agent.agent, via: /target_agent, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  allowedFromAgents: { target: foo.log.contracts.agent.agent, via: /allowed_from_agents, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  workflow: { target: foo.log.contracts.agent.workflow-ref, via: /workflow, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
+  invocationHandoff: { target: foo.log.contracts.agent.handoff-type, via: /invocation_handoff, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
+  resultHandoff: { target: foo.log.contracts.agent.handoff-type, via: /result_handoff, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
+  inputArtifacts: { target: foo.log.contracts.agent.artifact, via: /input_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  validations: { target: foo.log.contracts.agent.validation, via: /validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
+  guardrails: { target: foo.log.contracts.agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
   # The target agent where a check reads it only when it exists (the unresolved reference is reported by targetAgent).
-  targetAgentIfAny: { target: agent.agent, via: /target_agent, cardinality: one, optional: true, severity: none }
-  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
-  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+  targetAgentIfAny: { target: foo.log.contracts.agent.agent, via: /target_agent, cardinality: one, optional: true, severity: none }
+  allArtifacts: { target: foo.log.contracts.agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allTools: { target: foo.log.contracts.agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
   # The agents and the tools of the document with their effects, from which the effects of the task are derived.
-  agentsWithEffects: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none, with: [effectiveEffects] }
-  toolsWithEffects: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [toolEffects] }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  agentsWithEffects: { target: foo.log.contracts.agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none, with: [effectiveEffects] }
+  toolsWithEffects: { target: foo.log.contracts.agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [toolEffects] }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The guardrails and the guardrail policies of the document, and the validations of the task as the entries of its context (promptContext).
-  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
-  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
-  validationEntries: { target: agent.validation, via: /validations, cardinality: many, severity: none, with: [promptEntry] }
+  allGuardrails: { target: foo.log.contracts.agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: foo.log.contracts.agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
+  validationEntries: { target: foo.log.contracts.agent.validation, via: /validations, cardinality: many, severity: none, with: [promptEntry] }
 inverseRelations:
-  # The steps of the task (the member `execution_steps` holds them as values; each is also an Instance of agent.execution-step, which names its task).
-  steps: { source: agent.execution-step, relation: task }
+  # The steps of the task (the member `execution_steps` holds them as values; each is also an Instance of foo.log.contracts.agent.execution-step, which names its task).
+  steps: { source: foo.log.contracts.agent.execution-step, relation: task }
 behaviors:
   stepArtifacts:
     kind: operation
@@ -284,8 +284,8 @@ behaviors:
     kind: operation
     description: The context of the templates rendered for the task - the task and its target agent (each with its ID; null when the agent is not defined), its guardrails, its validations (in the order it lists them) and the document.
     output:
-      /task: { instance: agent.task, add: { id: "{id}" } }
-      /targetAgent: { instance: agent.agent, add: { id: "{id}" } }
+      /task: { instance: foo.log.contracts.agent.task, add: { id: "{id}" } }
+      /targetAgent: { instance: foo.log.contracts.agent.agent, add: { id: "{id}" } }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self, targetAgentIfAny: Agent | null, allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[], validationEntries: Validation$promptEntry[]): { task: string; targetAgent: string | null; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[]; dsl: string } {

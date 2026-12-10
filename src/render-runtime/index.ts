@@ -7,15 +7,15 @@ import { templateHelpers } from "./helpers.js";
 
 /** The ids of the Renderer Contracts (renderers/*.yaml). */
 export const RENDERERS = {
-  template: "agent-contracts.template",
-  jsonDocument: "agent-contracts.json-document",
-  yamlDocument: "agent-contracts.yaml-document",
-  teamInterfaceYaml: "agent-contracts.team-interface-yaml",
-  builtinRecorder: "agent-contracts.builtin-recorder",
-  builtinGitHook: "agent-contracts.builtin-git-hook",
-  auditReportText: "agent-contracts.audit-report-text",
-  auditReportMarkdown: "agent-contracts.audit-report-markdown",
-  auditReportJson: "agent-contracts.audit-report-json",
+  template: "foo.log.contracts.agent-contracts.template",
+  jsonDocument: "foo.log.contracts.agent-contracts.json-document",
+  yamlDocument: "foo.log.contracts.agent-contracts.yaml-document",
+  teamInterfaceYaml: "foo.log.contracts.agent-contracts.team-interface-yaml",
+  builtinRecorder: "foo.log.contracts.agent-contracts.builtin-recorder",
+  builtinGitHook: "foo.log.contracts.agent-contracts.builtin-git-hook",
+  auditReportText: "foo.log.contracts.agent-contracts.audit-report-text",
+  auditReportMarkdown: "foo.log.contracts.agent-contracts.audit-report-markdown",
+  auditReportJson: "foo.log.contracts.agent-contracts.audit-report-json",
 } as const;
 
 export type RendererId = (typeof RENDERERS)[keyof typeof RENDERERS];

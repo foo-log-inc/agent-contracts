@@ -1,8 +1,8 @@
-id: agent.extension-usage-guardrail
+id: foo.log.contracts.agent.extension-usage-guardrail
 version: 1.0.0
 typeName: GuardrailExtensionUsage
 authority: An extension member (`x-*`) of a guardrail of a DSL document.
-extends: agent.extension-usage@1.0.0
+extends: foo.log.contracts.agent.extension-usage@1.0.0
 behaviors:
   nodeType:
     kind: operation

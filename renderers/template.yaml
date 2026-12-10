@@ -2,21 +2,21 @@
 # The caller reads the template and passes it as the resource `template`; the input is the context of the render target.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: agent-contracts.template
+id: foo.log.contracts.agent-contracts.template
 description: Renders a user-supplied Handlebars template with the context of a render target. Values are not escaped.
 input:
   type: object
 # The helpers that compute a value from the value a template gives them: each runs an operation of a Contract with that value as its input,
 # checked against the Schema of the Contract (src/render-runtime/index.ts runs them).
 helpers:
-  handoffPayload: { contract: agent.handoff-message@1.0.0, operation: payload }                                 # (handoffPayload handoff_type)
-  handoffEnvelope: { contract: agent.handoff-message@1.0.0, operation: envelope }                               # (handoffEnvelope handoff_type id=@key)
-  lookupPayloadFields: { contract: agent.payload-schema@1.0.0, operation: payloadFields, arguments: [schema] }   # (lookupPayloadFields handoff_type.schema)
+  handoffPayload: { contract: foo.log.contracts.agent.handoff-message@1.0.0, operation: payload }                                 # (handoffPayload handoff_type)
+  handoffEnvelope: { contract: foo.log.contracts.agent.handoff-message@1.0.0, operation: envelope }                               # (handoffEnvelope handoff_type id=@key)
+  lookupPayloadFields: { contract: foo.log.contracts.agent.payload-schema@1.0.0, operation: payloadFields, arguments: [schema] }   # (lookupPayloadFields handoff_type.schema)
   # The helpers that run an operation of an Instance of the DSL that is rendered (src/render-runtime/index.ts templateRenderer): the Instance
   # whose ID the context holds (a call without an argument), or that the first argument names.
-  sequenceDiagram: { contract: agent.workflow@1.0.0, operation: sequenceDiagram, instance: { context: workflow.id, argument: 0 } }   # {{{sequenceDiagram}}} (a workflow), {{{sequenceDiagram @key ../dsl}}} (in {{#each dsl.workflow}})
-  # The document as a whole has the ID of its system (the identity of agent.dsl): the ID at dsl.system.id of the context, or at system.id of the first argument (the document).
-  overviewFlowchart: { contract: agent.dsl@1.0.0, operation: overviewFlowchart, instance: { context: dsl.system.id, argument: 0, at: system.id } }   # {{{overviewFlowchart dsl}}}, {{{overviewFlowchart}}} (a context with dsl)
+  sequenceDiagram: { contract: foo.log.contracts.agent.workflow@1.0.0, operation: sequenceDiagram, instance: { context: workflow.id, argument: 0 } }   # {{{sequenceDiagram}}} (a workflow), {{{sequenceDiagram @key ../dsl}}} (in {{#each dsl.workflow}})
+  # The document as a whole has the ID of its system (the identity of foo.log.contracts.agent.dsl): the ID at dsl.system.id of the context, or at system.id of the first argument (the document).
+  overviewFlowchart: { contract: foo.log.contracts.agent.dsl@1.0.0, operation: overviewFlowchart, instance: { context: dsl.system.id, argument: 0, at: system.id } }   # {{{overviewFlowchart dsl}}}, {{{overviewFlowchart}}} (a context with dsl)
 renderer:
   engine: handlebars
   template:

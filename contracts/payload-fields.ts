@@ -1,5 +1,5 @@
-// The Behavior that the handoff types (the context of an agent, agent.handoff-type promptView) and the helper lookupPayloadFields of the
-// templates (agent.payload-schema) share: their Contracts name it with `sourceRef: ./payload-fields.ts#PayloadFields.payloadFields`. The
+// The Behavior that the handoff types (the context of an agent, foo.log.contracts.agent.handoff-type promptView) and the helper lookupPayloadFields of the
+// templates (foo.log.contracts.agent.payload-schema) share: their Contracts name it with `sourceRef: ./payload-fields.ts#PayloadFields.payloadFields`. The
 // Self of each has the member `schema` (an object).
 // This file is not compiled by itself: ssot-contracts takes the source of the method into the module of each Contract.
 

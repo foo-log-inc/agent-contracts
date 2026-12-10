@@ -1,8 +1,8 @@
-id: agent.extension-usage-system
+id: foo.log.contracts.agent.extension-usage-system
 version: 1.0.0
 typeName: SystemExtensionUsage
 authority: An extension member (`x-*`) of a system of a DSL document.
-extends: agent.extension-usage@1.0.0
+extends: foo.log.contracts.agent.extension-usage@1.0.0
 behaviors:
   nodeType:
     kind: operation

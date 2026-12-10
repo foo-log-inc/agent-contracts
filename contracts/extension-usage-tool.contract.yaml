@@ -1,8 +1,8 @@
-id: agent.extension-usage-tool
+id: foo.log.contracts.agent.extension-usage-tool
 version: 1.0.0
 typeName: ToolExtensionUsage
 authority: An extension member (`x-*`) of a tool of a DSL document.
-extends: agent.extension-usage@1.0.0
+extends: foo.log.contracts.agent.extension-usage@1.0.0
 behaviors:
   nodeType:
     kind: operation

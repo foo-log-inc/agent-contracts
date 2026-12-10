@@ -17,7 +17,7 @@ const baseline = JSON.parse(readFileSync(join(ROOT, "test", "fixtures", "expand-
 
 /**
  * The inputs whose DSL has no version 1. The loader before stopped at the version with exit code 1. The version is a
- * member of the Schema of agent.dsl (docs/composition.md of ssot-contracts: not a check of the composition), which
+ * member of the Schema of foo.log.contracts.agent.dsl (docs/composition.md of ssot-contracts: not a check of the composition), which
  * `validate` checks: `resolve` composes the file and writes it, and --expand-defaults leaves a DSL that breaks a
  * Schema unchanged.
  */

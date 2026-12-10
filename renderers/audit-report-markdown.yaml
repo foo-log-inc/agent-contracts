@@ -1,7 +1,7 @@
 # The markdown form of one audit result (audit; formatAuditResult, formatAuditResults).
 apiVersion: render-contracts/v1
 kind: Renderer
-id: agent-contracts.audit-report-markdown
+id: foo.log.contracts.agent-contracts.audit-report-markdown
 description: Formats one audit result as markdown, with no line break at the end.
 input:
   type: object

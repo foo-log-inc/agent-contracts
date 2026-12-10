@@ -1,4 +1,4 @@
-id: agent.navigation-index
+id: foo.log.contracts.agent.navigation-index
 version: 1.0.0
 typeName: NavigationIndex
 authority: The navigation index of a DSL (src/navigation-index/ builds it from the DSL and the operations of its Contracts) as the context of the templates of the render targets of the context navigation_index. It is an Instance of this Contract only in the run of a render that renders such a template (src/ssot/source.ts renderSource).

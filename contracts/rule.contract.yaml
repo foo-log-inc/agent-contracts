@@ -1,5 +1,5 @@
-id: agent.rule
+id: foo.log.contracts.agent.rule
 version: 1.0.0
 typeName: Rule
-authority: A rule of an agent or of a task (common.yaml#/$defs/Rule). The rules of a task are Instances of this Contract; those of an agent are Instances of agent.agent-rule, which adds the checks of the extensions, because only they carry extensions.
+authority: A rule of an agent or of a task (common.yaml#/$defs/Rule). The rules of a task are Instances of this Contract; those of an agent are Instances of foo.log.contracts.agent.agent-rule, which adds the checks of the extensions, because only they carry extensions.
 schema: { $ref: "common.yaml#/$defs/Rule" }

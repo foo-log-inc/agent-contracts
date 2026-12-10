@@ -42,9 +42,9 @@ const CONFIG = documents["contracts/ssot.config.yaml"] as SsotConfig;
 
 /** The Contract of the document as a whole, by kind. */
 export const DOCUMENT_CONTRACT: Readonly<Record<DocumentKind, string>> = {
-  dsl: "agent.dsl",
-  config: "agent.config",
-  binding: "agent.binding",
+  dsl: "foo.log.contracts.agent.dsl",
+  config: "foo.log.contracts.agent.config",
+  binding: "foo.log.contracts.agent.binding",
 };
 
 /** The name of the file of the working directory whose content is the document (the file on the disk, if any, is not read). */
@@ -139,7 +139,7 @@ function namesFilesOf(kind: DocumentKind, binding: Binding): boolean {
 /**
  * Whether a binding is one of the bindings of a document of `kind` that is checked: those of the files of the DSL, and
  * the binding of the configuration or of a binding file as a whole. The bindings of the run of the render of the
- * context of the system (agent.team, agent.binding-guardrails) are only in that run (configurationSource).
+ * context of the system (foo.log.contracts.agent.team, foo.log.contracts.agent.binding-guardrails) are only in that run (configurationSource).
  */
 function belongsTo(kind: DocumentKind, binding: Binding): boolean {
   return kind === "dsl" ? namesFilesOf("dsl", binding) : contractOf(binding) === DOCUMENT_CONTRACT[kind];
@@ -314,9 +314,9 @@ export interface ConfigurationDocuments {
 }
 
 /** The Contracts that only the run of the render of the context of the system binds (configurationSource): what names the DSL, the binding files and the active guardrail policy of the render, and a binding file as the implementations of its guardrails. */
-const RUN_CONTRACTS = { names: "agent.team", bindingFile: "agent.binding-guardrails" } as const;
+const RUN_CONTRACTS = { names: "foo.log.contracts.agent.team", bindingFile: "foo.log.contracts.agent.binding-guardrails" } as const;
 
-/** The ID of the Instance of agent.team that names the DSL of `run`: the configuration as a whole has the ID of its file (`id: "{file}"`), a team its name. */
+/** The ID of the Instance of foo.log.contracts.agent.team that names the DSL of `run`: the configuration as a whole has the ID of its file (`id: "{file}"`), a team its name. */
 export function teamInstanceOf(run: { config: string; team?: string }): string {
   return run.team ?? fromRoot(run.config);
 }
@@ -345,14 +345,14 @@ export function configurationSource(run: ConfigurationDocuments, output: string)
   return sourceOf(configurationPlaced(run), operationBindings([{ contract: `${RUN_CONTRACTS.names}@1.0.0`, operation: "systemContext", output, include: [teamInstanceOf(run)] }]));
 }
 
-/** The navigation index of a DSL as the one Instance of the run of a render that renders it (agent.navigation-index; a value that src/navigation-index/ builds). */
-const NAVIGATION_INDEX = { contract: "agent.navigation-index", file: ".agent-contracts-embedded/navigation-index.json" } as const;
+/** The navigation index of a DSL as the one Instance of the run of a render that renders it (foo.log.contracts.agent.navigation-index; a value that src/navigation-index/ builds). */
+const NAVIGATION_INDEX = { contract: "foo.log.contracts.agent.navigation-index", file: ".agent-contracts-embedded/navigation-index.json" } as const;
 
 /**
  * The source of a run of `generate` that renders the templates of render targets (src/ssot/config.ts renderTargets):
  * the DSL `dsl` (bound as operationSource binds it) or, with `configuration`, the configuration with its DSL and
  * binding files (configurationPlaced); the navigation index of the DSL, when it is given, as the Instance of
- * agent.navigation-index; the bindings `generate` and the templates given as text, `texts` (by their path relative to the root).
+ * foo.log.contracts.agent.navigation-index; the bindings `generate` and the templates given as text, `texts` (by their path relative to the root).
  */
 export function renderSource(
   dsl: unknown,

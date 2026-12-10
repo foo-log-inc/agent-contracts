@@ -1,4 +1,4 @@
-id: agent.agent
+id: foo.log.contracts.agent.agent
 version: 1.0.0
 typeName: Agent
 authority: An entity of the agents section of an agent-contracts DSL document.
@@ -19,11 +19,11 @@ schema:
     mode: { enum: [read-only, read-write] }
     responsibilities: { type: array, items: { type: string } }
     constraints: { type: array, items: { type: string } }
-    rules: { type: array, items: { x-ssot-type: agent.rule } }
+    rules: { type: array, items: { x-ssot-type: foo.log.contracts.agent.rule } }
     anti_patterns: { type: array, items: { type: string } }
-    escalation_criteria: { type: array, items: { x-ssot-type: agent.escalation-criterion } }
+    escalation_criteria: { type: array, items: { x-ssot-type: foo.log.contracts.agent.escalation-criterion } }
     sections: { type: array, items: { $ref: "common.yaml#/$defs/Section" } }
-    prerequisites: { type: array, items: { x-ssot-type: agent.prerequisite } }
+    prerequisites: { type: array, items: { x-ssot-type: foo.log.contracts.agent.prerequisite } }
     guardrails: { type: array, items: { type: string } }
     memory:
       type: object
@@ -39,29 +39,29 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  ownArtifacts: { target: agent.artifact, via: /own_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
-  canReadArtifacts: { target: agent.artifact, via: /can_read_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
-  canWriteArtifacts: { target: agent.artifact, via: /can_write_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
-  canExecuteTools: { target: agent.tool, via: /can_execute_tools, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in tools' }
-  canPerformValidations: { target: agent.validation, via: /can_perform_validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
-  canInvokeAgents: { target: agent.agent, via: /can_invoke_agents, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
-  canReturnHandoffs: { target: agent.handoff-type, via: /can_return_handoffs, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
-  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  ownArtifacts: { target: foo.log.contracts.agent.artifact, via: /own_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  canReadArtifacts: { target: foo.log.contracts.agent.artifact, via: /can_read_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  canWriteArtifacts: { target: foo.log.contracts.agent.artifact, via: /can_write_artifacts, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in artifacts' }
+  canExecuteTools: { target: foo.log.contracts.agent.tool, via: /can_execute_tools, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in tools' }
+  canPerformValidations: { target: foo.log.contracts.agent.validation, via: /can_perform_validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
+  canInvokeAgents: { target: foo.log.contracts.agent.agent, via: /can_invoke_agents, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  canReturnHandoffs: { target: foo.log.contracts.agent.handoff-type, via: /can_return_handoffs, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in handoff_types' }
+  guardrails: { target: foo.log.contracts.agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # Every tool of the document with its effects (the operation toolEffects), from which the effects of the agent are derived.
-  toolsWithEffects: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [toolEffects] }
+  toolsWithEffects: { target: foo.log.contracts.agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [toolEffects] }
   # The elements of the document that the context of the agent reads (promptContext): the tasks with the Instances of their rules, escalation criteria and steps, the handoff types as the context reads them, and the validations the agent performs as the entries of the context.
-  allTasks: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [behaviorReferences] }
-  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
-  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
-  allHandoffTypes: { target: agent.handoff-type, from: document, via: /handoff_types/*, key: true, cardinality: many, severity: none, with: [promptView] }
-  performedValidations: { target: agent.validation, via: /can_perform_validations, cardinality: many, severity: none, with: [promptEntry] }
-  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
-  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
+  allTasks: { target: foo.log.contracts.agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [behaviorReferences] }
+  allArtifacts: { target: foo.log.contracts.agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  allTools: { target: foo.log.contracts.agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+  allHandoffTypes: { target: foo.log.contracts.agent.handoff-type, from: document, via: /handoff_types/*, key: true, cardinality: many, severity: none, with: [promptView] }
+  performedValidations: { target: foo.log.contracts.agent.validation, via: /can_perform_validations, cardinality: many, severity: none, with: [promptEntry] }
+  allGuardrails: { target: foo.log.contracts.agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: foo.log.contracts.agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
 inverseRelations:
-  tasks: { source: agent.task, relation: targetAgent }
-  executedValidations: { source: agent.validation, relation: executorAgent }
+  tasks: { source: foo.log.contracts.agent.task, relation: targetAgent }
+  executedValidations: { source: foo.log.contracts.agent.validation, relation: executorAgent }
 behaviors:
   effectiveEffects:
     kind: operation
@@ -199,19 +199,19 @@ behaviors:
     kind: operation
     description: The context of the templates rendered for the agent - the agent and the tasks it receives (each with its ID); the tasks it may delegate, each with the names of the payloads of its handoffs; the artifacts it reads or writes, the tools it executes and the handoff types of its tasks and of its returns (in the order of the document), with the schema of each handoff type (the allOf combined); the handoffs it produces and consumes (each with its task, once); its effects; its behavior merged with that of the tasks it receives (a rule of a task replaces the rule of the same ID); its guardrails; the validations it performs; and the document. A map of IDs holds the values of the document.
     output:
-      /agent: { instance: agent.agent, add: { id: "{id}" } }
-      /tasks/*: { instance: agent.task, add: { id: "{id}" } }
-      /receivableTasks/*: { instance: agent.task, add: { id: "{id}" } }
+      /agent: { instance: foo.log.contracts.agent.agent, add: { id: "{id}" } }
+      /tasks/*: { instance: foo.log.contracts.agent.task, add: { id: "{id}" } }
+      /receivableTasks/*: { instance: foo.log.contracts.agent.task, add: { id: "{id}" } }
       /relatedArtifacts: { entries: true }
-      /relatedArtifacts/*/value: { instance: agent.artifact }
+      /relatedArtifacts/*/value: { instance: foo.log.contracts.agent.artifact }
       /relatedTools: { entries: true }
-      /relatedTools/*/value: { instance: agent.tool }
+      /relatedTools/*/value: { instance: foo.log.contracts.agent.tool }
       /relatedHandoffTypes: { entries: true }
-      /relatedHandoffTypes/*/value: { instance: agent.handoff-type }
+      /relatedHandoffTypes/*/value: { instance: foo.log.contracts.agent.handoff-type }
       /resolvedHandoffTypes: { entries: true }
-      /mergedBehavior/rules/*: { instance: agent.rule }
-      /mergedBehavior/escalation_criteria/*: { instance: agent.escalation-criterion }
-      /mergedBehavior/execution_steps/*: { instance: agent.execution-step }
+      /mergedBehavior/rules/*: { instance: foo.log.contracts.agent.rule }
+      /mergedBehavior/escalation_criteria/*: { instance: foo.log.contracts.agent.escalation-criterion }
+      /mergedBehavior/execution_steps/*: { instance: foo.log.contracts.agent.execution-step }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self, allTasks: Task$behaviorReferences[], allArtifacts: Artifact[], allTools: Tool[], allHandoffTypes: HandoffType$promptView[], toolsWithEffects: Tool$toolEffects[], performedValidations: Validation$promptEntry[], allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[]): {

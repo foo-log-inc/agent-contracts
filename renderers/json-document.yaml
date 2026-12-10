@@ -2,7 +2,7 @@
 # the team interface, and the serialization of a merged JSON file (mode: patch).
 apiVersion: render-contracts/v1
 kind: Renderer
-id: agent-contracts.json-document
+id: foo.log.contracts.agent-contracts.json-document
 description: Serializes a value as JSON with two-space indentation and one line break at the end.
 input: {}
 renderer:

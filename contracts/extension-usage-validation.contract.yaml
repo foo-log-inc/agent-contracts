@@ -1,8 +1,8 @@
-id: agent.extension-usage-validation
+id: foo.log.contracts.agent.extension-usage-validation
 version: 1.0.0
 typeName: ValidationExtensionUsage
 authority: An extension member (`x-*`) of a validation of a DSL document.
-extends: agent.extension-usage@1.0.0
+extends: foo.log.contracts.agent.extension-usage@1.0.0
 behaviors:
   nodeType:
     kind: operation

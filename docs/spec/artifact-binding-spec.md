@@ -68,7 +68,7 @@ resolveBindingTargetPath(target, config.paths, software):
   target.replace("{var}", config.paths[var])    // 具象パスは config.paths から注入
 ```
 
-`SoftwareBinding` は `extends`（パッケージ / 相対パス）で合成可能（ssot-contracts の合成。`contracts/ssot.config.yaml` の agent.binding の `compose`、読み込みは `src/ssot/config.ts` の `loadBindings`）。
+`SoftwareBinding` は `extends`（パッケージ / 相対パス）で合成可能（ssot-contracts の合成。`contracts/ssot.config.yaml` の foo.log.contracts.agent.binding の `compose`、読み込みは `src/ssot/config.ts` の `loadBindings`）。
 
 ### 1.5 抽出される原則
 

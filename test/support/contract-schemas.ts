@@ -4,7 +4,7 @@ import { CONTRACTS } from "./contract-files.js";
 /**
  * The Schemas of the Contracts of contracts/, for the tests that state what a Schema accepts and rejects.
  *
- * `contractSchema("agent.agent")` reads a value as the Instance of the Contract and returns what ssot-contracts
+ * `contractSchema("foo.log.contracts.agent.agent")` reads a value as the Instance of the Contract and returns what ssot-contracts
  * reports: `parse` resolves to the value with the defaults of the Schema applied, and rejects with the violations of
  * the Schema; `safeParse` resolves to `{ success, data | error }`. `partOf` does the same for a part of the value of
  * a Contract (an entry of `outputs` of a binding, a rule of a guardrail policy): the value is put at `path` of a
@@ -119,25 +119,25 @@ export function contractSchema(contract: string) {
 
 // ─── the Contracts, named as the tests refer to them ───────────────────────
 
-export const SystemSchema = contractSchema("agent.system");
-export const AgentSchema = contractSchema("agent.agent");
-export const RuleSchema = contractSchema("agent.rule");
-export const EscalationCriterionSchema = contractSchema("agent.escalation-criterion");
-export const PrerequisiteSchema = contractSchema("agent.prerequisite");
-export const TaskSchema = contractSchema("agent.task");
-export const ExecutionStepSchema = contractSchema("agent.execution-step");
-export const ArtifactSchema = contractSchema("agent.artifact");
-export const ToolSchema = contractSchema("agent.tool");
-export const ValidationSchema = contractSchema("agent.validation");
-export const HandoffTypeSchema = contractSchema("agent.handoff-type");
-export const WorkflowSchema = contractSchema("agent.workflow");
-export const WorkflowStepSchema = contractSchema("agent.workflow-step");
-export const PolicySchema = contractSchema("agent.policy");
-export const GuardrailSchema = contractSchema("agent.guardrail");
-export const GuardrailPolicySchema = contractSchema("agent.guardrail-policy");
-export const TeamImportSchema = contractSchema("agent.team-import");
-export const AgentContractsConfigSchema = contractSchema("agent.config");
-export const SoftwareBindingSchema = contractSchema("agent.binding");
+export const SystemSchema = contractSchema("foo.log.contracts.agent.system");
+export const AgentSchema = contractSchema("foo.log.contracts.agent.agent");
+export const RuleSchema = contractSchema("foo.log.contracts.agent.rule");
+export const EscalationCriterionSchema = contractSchema("foo.log.contracts.agent.escalation-criterion");
+export const PrerequisiteSchema = contractSchema("foo.log.contracts.agent.prerequisite");
+export const TaskSchema = contractSchema("foo.log.contracts.agent.task");
+export const ExecutionStepSchema = contractSchema("foo.log.contracts.agent.execution-step");
+export const ArtifactSchema = contractSchema("foo.log.contracts.agent.artifact");
+export const ToolSchema = contractSchema("foo.log.contracts.agent.tool");
+export const ValidationSchema = contractSchema("foo.log.contracts.agent.validation");
+export const HandoffTypeSchema = contractSchema("foo.log.contracts.agent.handoff-type");
+export const WorkflowSchema = contractSchema("foo.log.contracts.agent.workflow");
+export const WorkflowStepSchema = contractSchema("foo.log.contracts.agent.workflow-step");
+export const PolicySchema = contractSchema("foo.log.contracts.agent.policy");
+export const GuardrailSchema = contractSchema("foo.log.contracts.agent.guardrail");
+export const GuardrailPolicySchema = contractSchema("foo.log.contracts.agent.guardrail-policy");
+export const TeamImportSchema = contractSchema("foo.log.contracts.agent.team-import");
+export const AgentContractsConfigSchema = contractSchema("foo.log.contracts.agent.config");
+export const SoftwareBindingSchema = contractSchema("foo.log.contracts.agent.binding");
 
 // ─── parts of the value of a Contract ──────────────────────────────────────
 
@@ -145,12 +145,12 @@ const DSL = { version: 1, system: { id: "s", name: "S", default_workflow_order: 
 const BINDING = { software: "s", version: 1 };
 const POLICY_RULE = { guardrail: "g", severity: "info", action: "block" };
 
-export const TeamInterfaceSchema = partOf("agent.dsl", DSL, ["team_interface"]);
-export const ContextTypeSchema = partOf("agent.config", { dsl: "d.yaml", renders: [{ template: "t", output: "o" }] }, ["renders", 0, "context"]);
-export const BindingOutputSchema = partOf("agent.binding", BINDING, ["outputs", "o"]);
-export const BindingRenderTargetSchema = partOf("agent.binding", BINDING, ["renders", 0]);
-export const CheckSchema = partOf("agent.binding", BINDING, ["guardrail_impl", "g", "checks", 0]);
-export const MatcherSchema = partOf("agent.binding", { ...BINDING, guardrail_impl: { g: { checks: [{}] } } }, ["guardrail_impl", "g", "checks", 0, "matcher"]);
-export const ReportingSchema = partOf("agent.binding", BINDING, ["reporting"]);
-export const GuardrailPolicyRuleSchema = partOf("agent.guardrail-policy", {}, ["rules", 0]);
-export const GuardrailPolicyRuleEscalationSchema = partOf("agent.guardrail-policy", { rules: [POLICY_RULE] }, ["rules", 0, "escalation"]);
+export const TeamInterfaceSchema = partOf("foo.log.contracts.agent.dsl", DSL, ["team_interface"]);
+export const ContextTypeSchema = partOf("foo.log.contracts.agent.config", { dsl: "d.yaml", renders: [{ template: "t", output: "o" }] }, ["renders", 0, "context"]);
+export const BindingOutputSchema = partOf("foo.log.contracts.agent.binding", BINDING, ["outputs", "o"]);
+export const BindingRenderTargetSchema = partOf("foo.log.contracts.agent.binding", BINDING, ["renders", 0]);
+export const CheckSchema = partOf("foo.log.contracts.agent.binding", BINDING, ["guardrail_impl", "g", "checks", 0]);
+export const MatcherSchema = partOf("foo.log.contracts.agent.binding", { ...BINDING, guardrail_impl: { g: { checks: [{}] } } }, ["guardrail_impl", "g", "checks", 0, "matcher"]);
+export const ReportingSchema = partOf("foo.log.contracts.agent.binding", BINDING, ["reporting"]);
+export const GuardrailPolicyRuleSchema = partOf("foo.log.contracts.agent.guardrail-policy", {}, ["rules", 0]);
+export const GuardrailPolicyRuleEscalationSchema = partOf("foo.log.contracts.agent.guardrail-policy", { rules: [POLICY_RULE] }, ["rules", 0, "escalation"]);

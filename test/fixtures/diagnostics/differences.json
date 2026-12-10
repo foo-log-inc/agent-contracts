@@ -5,7 +5,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "captured:dsl-110cf169e3c0",
@@ -13,7 +13,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "captured:dsl-98fad4d0c2d8",
@@ -21,7 +21,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "captured:dsl-98fad4d0c2d8",
@@ -29,7 +29,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "captured:dsl-ff0d988cefd9",
@@ -37,7 +37,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "captured:dsl-ff0d988cefd9",
@@ -45,7 +45,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "fixtures/invalid/bad-type",
@@ -53,7 +53,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "fixtures/invalid/bad-type",
@@ -61,7 +61,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "fixtures/invalid/missing-version",
@@ -69,7 +69,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "fixtures/invalid/missing-version",
@@ -77,7 +77,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "fixtures/invalid/wrong-version",
@@ -85,7 +85,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "fixtures/invalid/wrong-version",
@@ -93,7 +93,7 @@
     "kind": "failure",
     "detail": "baseline failed",
     "category": "D-3",
-    "reason": "The version of the DSL is a member of the Schema of agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
+    "reason": "The version of the DSL is a member of the Schema of foo.log.contracts.agent.dsl (`version: { const: 1 }`, required), not a check of the reading of the file (docs/composition.md of ssot-contracts: the check of `version` is not a matter of the composition, it is the Schema of the Contract): the composition reads the document, and validate and lint report the version as schema-validation with exit code 1, where the loader before stopped with an error before any diagnostic."
   },
   {
     "input": "captured:dsl-0ef299c4a5ed",
@@ -417,7 +417,7 @@
       "severity": "error"
     },
     "category": "D-3",
-    "reason": "`*` of the select of the declarations of `extensions` also selects the elements of an array: the element of the list that stands for the map is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own, besides the fault of `extensions` that the old code reports."
+    "reason": "`*` of the select of the declarations of `extensions` also selects the elements of an array: the element of the list that stands for the map is an Instance of foo.log.contracts.agent.extension that cannot take the member of its name, so it is a fault of its own, besides the fault of `extensions` that the old code reports."
   },
   {
     "input": "captured:dsl-f768f8fc0421",
@@ -429,7 +429,7 @@
       "severity": "error"
     },
     "category": "D-3",
-    "reason": "`*` of the select of the declarations of `extensions` also selects the elements of an array: the element of the list that stands for the map is an Instance of agent.extension that cannot take the member of its name, so it is a fault of its own, besides the fault of `extensions` that the old code reports."
+    "reason": "`*` of the select of the declarations of `extensions` also selects the elements of an array: the element of the list that stands for the map is an Instance of foo.log.contracts.agent.extension that cannot take the member of its name, so it is a fault of its own, besides the fault of `extensions` that the old code reports."
   },
   {
     "input": "captured:binding-288063742d05",
@@ -441,7 +441,7 @@
       "severity": "error"
     },
     "category": "D-3",
-    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+    "reason": "The binding file is composed by ssot-contracts (the compose of foo.log.contracts.agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
   },
   {
     "input": "captured:binding-288063742d05",
@@ -453,7 +453,7 @@
       "severity": "error"
     },
     "category": "D-3",
-    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+    "reason": "The binding file is composed by ssot-contracts (the compose of foo.log.contracts.agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
   },
   {
     "input": "captured:binding-9a9e87a19eee",
@@ -465,7 +465,7 @@
       "severity": "error"
     },
     "category": "D-3",
-    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+    "reason": "The binding file is composed by ssot-contracts (the compose of foo.log.contracts.agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
   },
   {
     "input": "captured:binding-9a9e87a19eee",
@@ -477,7 +477,7 @@
       "severity": "error"
     },
     "category": "D-3",
-    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+    "reason": "The binding file is composed by ssot-contracts (the compose of foo.log.contracts.agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
   },
   {
     "input": "captured:binding-dc8d841704a3",
@@ -489,7 +489,7 @@
       "severity": "error"
     },
     "category": "D-3",
-    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+    "reason": "The binding file is composed by ssot-contracts (the compose of foo.log.contracts.agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
   },
   {
     "input": "captured:binding-dc8d841704a3",
@@ -501,7 +501,7 @@
       "severity": "error"
     },
     "category": "D-3",
-    "reason": "The binding file is composed by ssot-contracts (the compose of agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
+    "reason": "The binding file is composed by ssot-contracts (the compose of foo.log.contracts.agent.binding: extends, entry, packages), and a fault of the composition is reported by its code of ssot-contracts (docs/composition.md of ssot-contracts, the codes of the errors): extends-unresolved for a base that is not found, extends-cycle for a circular extends. The loader before had its own messages, which the record classified as binding-extends-not-found and binding-extends-circular."
   },
   {
     "input": "captured:binding-5e668dfbab1a",
@@ -633,7 +633,7 @@
       "severity": "error"
     },
     "category": "D-4",
-    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of foo.log.contracts.agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
   },
   {
     "input": "captured:config-999bf1f33aa7",
@@ -645,7 +645,7 @@
       "severity": "error"
     },
     "category": "D-4",
-    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of foo.log.contracts.agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
   },
   {
     "input": "captured:config-999bf1f33aa7",
@@ -657,7 +657,7 @@
       "severity": "error"
     },
     "category": "D-4",
-    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of foo.log.contracts.agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
   },
   {
     "input": "captured:dsl-2da4980033e3",

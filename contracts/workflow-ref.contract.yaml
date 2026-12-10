@@ -1,4 +1,4 @@
-id: agent.workflow-ref
+id: foo.log.contracts.agent.workflow-ref
 version: 1.0.0
 typeName: WorkflowRef
 authority: A name in system.default_workflow_order. It is an Instance (the ID is the name) because the workflows are referred to by these names; the Instances are those of the names the order lists, not of the workflows that the document defines.

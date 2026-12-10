@@ -1,4 +1,4 @@
-id: agent.artifact
+id: foo.log.contracts.agent.artifact
 version: 1.0.0
 typeName: Artifact
 authority: An entity of the artifacts section of an agent-contracts DSL document.
@@ -30,39 +30,39 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  owner: { target: agent.agent, via: /owner, cardinality: one, optional: true, when: { value: { minLength: 1 } }, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
-  producers: { target: agent.agent, via: /producers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
-  editors: { target: agent.agent, via: /editors, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
-  consumers: { target: agent.agent, via: /consumers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
-  requiredValidations: { target: agent.validation, via: /required_validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
-  guardrails: { target: agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  owner: { target: foo.log.contracts.agent.agent, via: /owner, cardinality: one, optional: true, when: { value: { minLength: 1 } }, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  producers: { target: foo.log.contracts.agent.agent, via: /producers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  editors: { target: foo.log.contracts.agent.agent, via: /editors, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  consumers: { target: foo.log.contracts.agent.agent, via: /consumers, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in agents' }
+  requiredValidations: { target: foo.log.contracts.agent.validation, via: /required_validations, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in validations' }
+  guardrails: { target: foo.log.contracts.agent.guardrail, via: /guardrails, cardinality: many, code: entity-guardrail-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
   derivedFromOne:
-    target: agent.artifact
+    target: foo.log.contracts.agent.artifact
     via: /derived_from
     cardinality: one
     when: { instance: { required: [derived_from], properties: { derived_from: { type: string, minLength: 1 } } } }
     code: artifact-dataflow
     message: 'derived_from references non-existent artifact "{value}"'
   derivedFromMany:
-    target: agent.artifact
+    target: foo.log.contracts.agent.artifact
     via: /derived_from
     cardinality: many
     when: { instance: { required: [derived_from], properties: { derived_from: { type: array } } } }
     code: artifact-dataflow
     message: 'derived_from references non-existent artifact "{value}"'
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
-  allTools: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  allTools: { target: foo.log.contracts.agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none }
   # The agents, the tasks (with the artifacts of their steps) and the tools (with the slots of their CLI contracts) that may produce or consume the artifact.
-  allAgents: { target: agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
-  tasksWithSteps: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [stepArtifacts] }
-  toolsWithSlots: { target: agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [cliSlots] }
+  allAgents: { target: foo.log.contracts.agent.agent, from: document, via: /agents/*, key: true, cardinality: many, severity: none }
+  tasksWithSteps: { target: foo.log.contracts.agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none, with: [stepArtifacts] }
+  toolsWithSlots: { target: foo.log.contracts.agent.tool, from: document, via: /tools/*, key: true, cardinality: many, severity: none, with: [cliSlots] }
   # The validations, the guardrails and the guardrail policies of the document, which the context of the artifact reads (promptContext).
-  allValidations: { target: agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none }
-  allGuardrails: { target: agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
-  allGuardrailPolicies: { target: agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
+  allValidations: { target: foo.log.contracts.agent.validation, from: document, via: /validations/*, key: true, cardinality: many, severity: none }
+  allGuardrails: { target: foo.log.contracts.agent.guardrail, from: document, via: /guardrails/*, key: true, cardinality: many, severity: none }
+  allGuardrailPolicies: { target: foo.log.contracts.agent.guardrail-policy, from: document, via: /guardrail_policies/*, key: true, cardinality: many, severity: none }
 inverseRelations:
-  validations: { source: agent.validation, relation: targetArtifact }
+  validations: { source: foo.log.contracts.agent.validation, relation: targetArtifact }
 behaviors:
   hasProducer:
     kind: invariant
@@ -247,17 +247,17 @@ behaviors:
     kind: operation
     description: The context of the templates rendered for the artifact - the artifact (with its ID); the tools that read or write it and the validations that target it (in the order of the document); the agents that it names as its producers, consumers and editors (in its order, each once); the workflows of the tasks whose target agent can write it or whose steps produce it (in the order of the tasks, each once); its guardrails; and the document. A map of IDs holds the values of the document.
     output:
-      /artifact: { instance: agent.artifact, add: { id: "{id}" } }
+      /artifact: { instance: foo.log.contracts.agent.artifact, add: { id: "{id}" } }
       /relatedTools: { entries: true }
-      /relatedTools/*/value: { instance: agent.tool }
+      /relatedTools/*/value: { instance: foo.log.contracts.agent.tool }
       /relatedValidations: { entries: true }
-      /relatedValidations/*/value: { instance: agent.validation }
+      /relatedValidations/*/value: { instance: foo.log.contracts.agent.validation }
       /producerAgents: { entries: true }
-      /producerAgents/*/value: { instance: agent.agent }
+      /producerAgents/*/value: { instance: foo.log.contracts.agent.agent }
       /consumerAgents: { entries: true }
-      /consumerAgents/*/value: { instance: agent.agent }
+      /consumerAgents/*/value: { instance: foo.log.contracts.agent.agent }
       /editorAgents: { entries: true }
-      /editorAgents/*/value: { instance: agent.agent }
+      /editorAgents/*/value: { instance: foo.log.contracts.agent.agent }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self, allTools: Tool[], allValidations: Validation[], allAgents: Agent[], tasksWithSteps: Task$stepArtifacts[], allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[]): { artifact: string; relatedTools: { key: string; value: string }[]; relatedValidations: { key: string; value: string }[]; producerAgents: { key: string; value: string }[]; consumerAgents: { key: string; value: string }[]; editorAgents: { key: string; value: string }[]; createdInWorkflows: string[]; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; dsl: string } {

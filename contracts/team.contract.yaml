@@ -1,12 +1,12 @@
-id: agent.team
+id: foo.log.contracts.agent.team
 version: 1.0.0
 typeName: ConfigTeam
-authority: What names the DSL, the binding files and the active guardrail policy of a render - a configuration with one team (the configuration as a whole), or a team of a configuration with several teams (a member of `teams`, with the members it takes from `_defaults`). The configuration is checked by agent.config; it is an Instance of this Contract only in the run of the render of the context of the system (src/ssot/source.ts).
+authority: What names the DSL, the binding files and the active guardrail policy of a render - a configuration with one team (the configuration as a whole), or a team of a configuration with several teams (a member of `teams`, with the members it takes from `_defaults`). The configuration is checked by foo.log.contracts.agent.config; it is an Instance of this Contract only in the run of the render of the context of the system (src/ssot/source.ts).
 schema: { $ref: "common.yaml#/$defs/TeamConfig" }
 relations:
-  dslDocument: { target: agent.dsl, via: /dsl, match: file, cardinality: one, optional: true, severity: none, with: [taskIds] }
-  bindingFiles: { target: agent.binding-guardrails, via: /bindings, match: file, cardinality: many, severity: none }
-  activePolicy: { target: agent.guardrail-policy, via: /active_guardrail_policy, cardinality: one, optional: true, severity: none, with: [enforcement] }
+  dslDocument: { target: foo.log.contracts.agent.dsl, via: /dsl, match: file, cardinality: one, optional: true, severity: none, with: [taskIds] }
+  bindingFiles: { target: foo.log.contracts.agent.binding-guardrails, via: /bindings, match: file, cardinality: many, severity: none }
+  activePolicy: { target: foo.log.contracts.agent.guardrail-policy, via: /active_guardrail_policy, cardinality: one, optional: true, severity: none, with: [enforcement] }
 behaviors:
   systemContext:
     kind: operation
