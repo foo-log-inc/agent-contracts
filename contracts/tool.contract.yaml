@@ -81,7 +81,7 @@ behaviors:
                   : "read",
         }], [] as { slot: string; artifact: string; direction: string }[]);
         return {
-          tool: self["x-ssot-id"] ?? "",
+          tool: self["x-ssot-id"],
           resolved: resolved,
           declared: resolved ? declared : ([] as string[]),
           commandFound: commandFound,
@@ -140,7 +140,7 @@ behaviors:
     source: |
       @behavior static writeSlotsAreWritableByInvokers(self: Self, withSlots: Tool$cliSlots | null, allAgents: Agent[]): VerdictWithItems {
         const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
-        const writers: { agent: string; artifacts: string[] }[] = allAgents.map((a) => ({ agent: a["x-ssot-id"] ?? "", artifacts: [...(a.can_write_artifacts ?? []), ...(a.own_artifacts ?? [])] }));
+        const writers: { agent: string; artifacts: string[] }[] = allAgents.map((a) => ({ agent: a["x-ssot-id"], artifacts: [...(a.can_write_artifacts ?? []), ...(a.own_artifacts ?? [])] }));
         const invokers: string[] = self.invokable_by ?? [];
         const items: VerdictItem[] = (view.resolved ? view.links : ([] as { slot: string; artifact: string; direction: string }[]))
           .filter((l) => l.direction === "write")
@@ -206,7 +206,7 @@ behaviors:
         const bindings: Record<string, string> = self.artifact_bindings ?? {};
         const items: VerdictItem[] = Object.keys(bindings).reduce((acc: VerdictItem[], slot) => {
           const artifact: string | null = bindings[slot] ?? null;
-          return artifact !== null && allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === artifact && a.authority === "control" && (a.path_patterns ?? []).length === 0)
+          return artifact !== null && allArtifacts.some((a) => a["x-ssot-id"] === artifact && a.authority === "control" && (a.path_patterns ?? []).length === 0)
             ? [...acc, {
                 path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
                 reason: "Config artifact \"" + artifact + "\" has no path_patterns; consider adding them for path-based lookup",
@@ -224,12 +224,12 @@ behaviors:
     description: Every agent that the tool lists in invokable_by lists the tool in can_execute_tools.
     source: |
       @behavior static invokersCanExecute(self: Self, invokableBy: Agent[]): VerdictWithItems {
-        const id: string = self["x-ssot-id"] ?? "";
+        const id: string = self["x-ssot-id"];
         const walked: { next: Int; items: VerdictItem[] } = invokableBy.reduce(
           (acc: { next: Int; items: VerdictItem[] }, agent) => ({
             next: acc.next + 1,
             items: !(agent.can_execute_tools ?? []).includes(id)
-              ? [...acc.items, { path: `/invokable_by/${acc.next as Int}`, reason: "Tool \"" + id + "\" has invokable_by \"" + (agent["x-ssot-id"] ?? "") + "\" but agent's can_execute_tools does not include \"" + id + "\"" }]
+              ? [...acc.items, { path: `/invokable_by/${acc.next as Int}`, reason: "Tool \"" + id + "\" has invokable_by \"" + agent["x-ssot-id"] + "\" but agent's can_execute_tools does not include \"" + id + "\"" }]
               : acc.items,
           }),
           { next: 0, items: [] as VerdictItem[] },
@@ -262,9 +262,9 @@ behaviors:
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self, allAgents: Agent[], allArtifacts: Artifact[], allValidationEntries: Validation$promptEntry[], allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[]): { tool: string; invokableAgents: { key: string; value: string }[]; inputArtifactDetails: { key: string; value: string }[]; outputArtifactDetails: { key: string; value: string }[]; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[]; dsl: string } {
-        const id: string = self["x-ssot-id"] ?? "";
-        const agents: string[] = allAgents.map((a) => a["x-ssot-id"] ?? "");
-        const artifacts: string[] = allArtifacts.map((a) => a["x-ssot-id"] ?? "");
+        const id: string = self["x-ssot-id"];
+        const agents: string[] = allAgents.map((a) => a["x-ssot-id"]);
+        const artifacts: string[] = allArtifacts.map((a) => a["x-ssot-id"]);
         const invokers: string[] = (self.invokable_by ?? []).filter((a) => agents.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
         const inputs: string[] = (self.input_artifacts ?? []).filter((a) => artifacts.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);
         const outputs: string[] = (self.output_artifacts ?? []).filter((a) => artifacts.includes(a)).reduce<string[]>((acc, a) => (acc.includes(a) ? acc : [...acc, a]), [] as string[]);

@@ -141,8 +141,7 @@ function wj$2(v) {
 }
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_isUsed(input) {
-    let co$0;
-    return ((cgp.len(slBind(input, "usages")) > i64$0) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["Extension \"", ((co$0 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$0), "\" is declared but never used on any entity"]), "valid": false }));
+    return ((cgp.len(slBind(input, "usages")) > i64$0) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["Extension \"", slField("ref", slBind(input, "self"), "x-ssot-id"), "\" is declared but never used on any entity"]), "valid": false }));
 }
 async function run_isUsed_async(input) {
     return run_isUsed(input);
@@ -249,9 +248,9 @@ export function typedView_isUsed(_scope) {
     return __out;
 }
 
-export const digest = "sha256:d26db376b9772f0e3e299efe09075f677f8fa46b7df5d86a5e30f20b39f22779";
+export const digest = "sha256:01097df9e7bb23df363e9fb0224f0ecf3612e0950de0817a364bb71b70dd3d4d";
 export const className = "XExtensionDecl";
-export const methods = [{"method":"isUsed","behavior":"isUsed","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.extension","version":"1.0.0","digest":"sha256:f46e1c9412dd8ff255df5b85ce8771ab4aab647248b73c67bd3a350d00e92631"},"relations":["usages"],"path":"contracts/extension.contract.yaml#/behaviors/isUsed"}];
+export const methods = [{"method":"isUsed","behavior":"isUsed","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.extension","version":"1.0.0","digest":"sha256:a39217255a621d02c8e79c0255803a7c2771488567d560d7838bfa2cd2f5ec10"},"relations":["usages"],"path":"contracts/extension.contract.yaml#/behaviors/isUsed"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ExtensionUsage",{"kind":"ref","name":"WireValue"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"XExtensionDecl"}]],"methods":[["XExtensionDecl.isUsed",{"params":[["self",{"kind":"ref","name":"Self"}],["usages",{"kind":"array","element":{"kind":"ref","name":"ExtensionUsage"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {

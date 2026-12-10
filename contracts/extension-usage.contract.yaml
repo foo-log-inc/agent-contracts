@@ -68,7 +68,7 @@ behaviors:
     source: |
       @behavior static inScope(self: Self, decl: XExtensionDecl | null): Verdict {
         const scope: string[] = decl === null ? [] : (decl.scope ?? []);
-        const name: string = decl === null ? "" : (decl["x-ssot-id"] ?? "");
+        const name: string = decl === null ? "" : decl["x-ssot-id"];
         return scope.length === 0 || scope.includes(this.nodeType(self))
           ? { valid: true, reason: "" }
           : { valid: false, reason: "Extension \"" + name + "\" is not allowed on " + this.nodeType(self) + " (declared scope: " + scope.join(", ") + ")." };
@@ -80,7 +80,7 @@ behaviors:
     source: |
       @behavior static matchesDeclaredSchema(self: Self, decl: XExtensionDecl | null): Verdict {
         const scope: string[] = decl === null ? [] : (decl.scope ?? []);
-        const name: string = decl === null ? "" : (decl["x-ssot-id"] ?? "");
+        const name: string = decl === null ? "" : decl["x-ssot-id"];
         const schema: WireValue = decl === null ? self : decl.schema;
         const checked: boolean = decl !== null && Wire.typeOf(schema) === "object" && (scope.length === 0 || scope.includes(this.nodeType(self)));
         const invalid: string = Std.metaSchemaProblems(schema, "draft-07").map((p) => p.reason).join("; ");

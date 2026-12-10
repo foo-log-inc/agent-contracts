@@ -277,8 +277,7 @@ function wj$8(v) {
 }
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_promptContext(input) {
-    let co$0;
-    return ({ "dsl": "", "policy": ((co$0 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$0) });
+    return ({ "dsl": "", "policy": slField("ref", slBind(input, "self"), "x-ssot-id") });
 }
 async function run_promptContext_async(input) {
     return run_promptContext(input);
@@ -536,8 +535,8 @@ function typedOracle(..._operands) {
     return undefined;
 }
 void typedOracle;
-export function typedView_promptContext(_scope) {
-    const __out = { "dsl": "", "policy": typedOracle() };
+export function typedView_promptContext(scope) {
+    const __out = { "dsl": "", "policy": scope["self"]["x-ssot-id"] };
     return __out;
 }
 export function typedView_nodeType(_scope) {
@@ -549,9 +548,9 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:386d7bc32f35adcbe826397ade54044bf4026c4188f859522ee7da69cc84d3ec";
+export const digest = "sha256:278a951926d633483cb714b6088492799602489d06696329a16b0544eb764b5a";
 export const className = "Policy";
-export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.policy","version":"1.0.0","digest":"sha256:741bd0d0dba1e8280e9ddbdde2bddc37c89ab559221e1bfa935b795101abe8fc"},"relations":[],"path":"contracts/policy.contract.yaml#/behaviors/promptContext"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.policy","version":"1.0.0","digest":"sha256:741bd0d0dba1e8280e9ddbdde2bddc37c89ab559221e1bfa935b795101abe8fc"},"relations":[],"path":"contracts/policy.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.policy","version":"1.0.0","digest":"sha256:741bd0d0dba1e8280e9ddbdde2bddc37c89ab559221e1bfa935b795101abe8fc"},"relations":["usedExtensions","allExtensions"],"path":"contracts/policy.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.policy","version":"1.0.0","digest":"sha256:8494eb5eb7e09aa82ba1f74dfe12ae1a899af2fd7b27d4584722c584a954d641"},"relations":[],"path":"contracts/policy.contract.yaml#/behaviors/promptContext"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.policy","version":"1.0.0","digest":"sha256:8494eb5eb7e09aa82ba1f74dfe12ae1a899af2fd7b27d4584722c584a954d641"},"relations":[],"path":"contracts/policy.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.policy","version":"1.0.0","digest":"sha256:8494eb5eb7e09aa82ba1f74dfe12ae1a899af2fd7b27d4584722c584a954d641"},"relations":["usedExtensions","allExtensions"],"path":"contracts/policy.contract.yaml#/behaviors/requiredExtensionsPresent"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Policy",{"kind":"object","members":[["when",{"shape":{"kind":"object","members":[["artifact_type",{"shape":{"kind":"value"},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}],["requires_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"Policy"}]],"methods":[["Policy.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["policy",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["Policy.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["Policy.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {

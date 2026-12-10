@@ -3536,6 +3536,29 @@ function wj$104(v) {
 }
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_effectiveEffects(input) {
+    let co$0, co$1, co$2, co$3;
+    // ── op 'n0' (map undefined) ──
+    const over_n0 = slBind(input, "toolsWithEffects");
+    if (!Array.isArray(over_n0))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n0': 'over' did not evaluate to an array");
+    const collected_n0 = [];
+    for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
+        const el_n0 = over_n0[mi_n0];
+        collected_n0.push(({ "effects": slField("ref", el_n0, "toolEffects"), "id": slField("ref", el_n0, "x-ssot-id") }));
+    }
+    const r_n0 = cf$0("n0", collected_n0, "result");
+    // ── op 'n1' (expr) ──
+    const r_n1 = cf$2("n1", (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "can_execute_tools")) === null ? [] : co$0), cgp.sortStr(cgp.foldAppend([], cgp.foldAppend([], r_n0, (__fa1, __fe1) => { if (cgp.includes(co$1, slField("ref", __fe1, "id")) === true) {
+        cgp.arrAppend(__fa1, [slField("ref", __fe1, "effects")]);
+    } }), (__fa0, __fe0) => { if (cgp.includes(__fa0, __fe0) === false) {
+        cgp.arrAppend(__fa0, [[__fe0]]);
+    } }))), "result");
+    return (co$3 = ((co$2 = slField("ref", slBind(input, "self"), "effects")) === null ? [] : co$2), ({ "agent": slField("ref", slBind(input, "self"), "x-ssot-id"), "derived": r_n1, "effective": ((cgp.len(co$3) > i64$0) ? cgp.sortStr(co$3) : r_n1), "override": ((cgp.len(co$3) > i64$0) ? co$3 : null) }));
+}
+async function run_effectiveEffects_async(input) {
+    return run_effectiveEffects(input);
+}
+function run_effectsNarrowDerived(input) {
     let co$0, co$1, co$2, co$3, co$4, co$5;
     // ── op 'n0' (map undefined) ──
     const over_n0 = slBind(input, "toolsWithEffects");
@@ -3544,46 +3567,23 @@ function run_effectiveEffects(input) {
     const collected_n0 = [];
     for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
         const el_n0 = over_n0[mi_n0];
-        collected_n0.push(({ "effects": slField("ref", el_n0, "toolEffects"), "id": ((co$0 = slField("ref", el_n0, "x-ssot-id")) === null ? "" : co$0) }));
+        collected_n0.push(({ "effects": slField("ref", el_n0, "toolEffects"), "id": slField("ref", el_n0, "x-ssot-id") }));
     }
     const r_n0 = cf$0("n0", collected_n0, "result");
     // ── op 'n1' (expr) ──
-    const r_n1 = cf$2("n1", (co$2 = ((co$1 = slField("ref", slBind(input, "self"), "can_execute_tools")) === null ? [] : co$1), cgp.sortStr(cgp.foldAppend([], cgp.foldAppend([], r_n0, (__fa1, __fe1) => { if (cgp.includes(co$2, slField("ref", __fe1, "id")) === true) {
-        cgp.arrAppend(__fa1, [slField("ref", __fe1, "effects")]);
-    } }), (__fa0, __fe0) => { if (cgp.includes(__fa0, __fe0) === false) {
-        cgp.arrAppend(__fa0, [[__fe0]]);
-    } }))), "result");
-    return (co$4 = ((co$3 = slField("ref", slBind(input, "self"), "effects")) === null ? [] : co$3), ({ "agent": ((co$5 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$5), "derived": r_n1, "effective": ((cgp.len(co$4) > i64$0) ? cgp.sortStr(co$4) : r_n1), "override": ((cgp.len(co$4) > i64$0) ? co$4 : null) }));
-}
-async function run_effectiveEffects_async(input) {
-    return run_effectiveEffects(input);
-}
-function run_effectsNarrowDerived(input) {
-    let co$0, co$1, co$2, co$3, co$4, co$5, co$6, co$7;
-    // ── op 'n0' (map undefined) ──
-    const over_n0 = slBind(input, "toolsWithEffects");
-    if (!Array.isArray(over_n0))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n0': 'over' did not evaluate to an array");
-    const collected_n0 = [];
-    for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
-        const el_n0 = over_n0[mi_n0];
-        collected_n0.push(({ "effects": slField("ref", el_n0, "toolEffects"), "id": ((co$0 = slField("ref", el_n0, "x-ssot-id")) === null ? "" : co$0) }));
-    }
-    const r_n0 = cf$0("n0", collected_n0, "result");
-    // ── op 'n1' (expr) ──
-    const r_n1 = cf$2("n1", (co$2 = ((co$1 = slField("ref", slBind(input, "self"), "can_execute_tools")) === null ? [] : co$1), cgp.sortStr(cgp.foldAppend([], cgp.foldAppend([], r_n0, (__fa1, __fe1) => { if (cgp.includes(co$2, slField("ref", __fe1, "id")) === true) {
+    const r_n1 = cf$2("n1", (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "can_execute_tools")) === null ? [] : co$0), cgp.sortStr(cgp.foldAppend([], cgp.foldAppend([], r_n0, (__fa1, __fe1) => { if (cgp.includes(co$1, slField("ref", __fe1, "id")) === true) {
         cgp.arrAppend(__fa1, [slField("ref", __fe1, "effects")]);
     } }), (__fa0, __fe0) => { if (cgp.includes(__fa0, __fe0) === false) {
         cgp.arrAppend(__fa0, [[__fe0]]);
     } }))), "result");
     // ── op 'n2' (map undefined) ──
-    const over_n2 = ((co$3 = slField("ref", slBind(input, "self"), "effects")) === null ? [] : co$3);
+    const over_n2 = ((co$2 = slField("ref", slBind(input, "self"), "effects")) === null ? [] : co$2);
     if (!Array.isArray(over_n2))
         throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n2': 'over' did not evaluate to an array");
     const collected_n2 = [];
     for (let mi_n2 = 0; mi_n2 < over_n2.length; mi_n2++) {
         const el_n2 = over_n2[mi_n2];
-        if (((co$7 = (co$5 = ((co$4 = slField("ref", slBind(input, "self"), "effects")) === null ? [] : co$4), ({ "agent": ((co$6 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$6), "derived": r_n1, "effective": ((cgp.len(co$5) > i64$0) ? cgp.sortStr(co$5) : r_n1), "override": ((cgp.len(co$5) > i64$0) ? co$5 : null) })), (!cgp.includes(slField("ref", co$7, "derived"), el_n2))) ? true : false) !== true)
+        if (((co$5 = (co$4 = ((co$3 = slField("ref", slBind(input, "self"), "effects")) === null ? [] : co$3), ({ "agent": slField("ref", slBind(input, "self"), "x-ssot-id"), "derived": r_n1, "effective": ((cgp.len(co$4) > i64$0) ? cgp.sortStr(co$4) : r_n1), "override": ((cgp.len(co$4) > i64$0) ? co$4 : null) })), (!cgp.includes(slField("ref", co$5, "derived"), el_n2))) ? true : false) !== true)
             continue;
         collected_n2.push(el_n2);
     }
@@ -3594,46 +3594,46 @@ async function run_effectsNarrowDerived_async(input) {
     return run_effectsNarrowDerived(input);
 }
 function run_ownedArtifactsAreReadable(input) {
-    let co$0, co$1, co$2, co$3;
+    let co$0, co$1, co$2;
     // ── op 'n0' (expr) ──
-    const r_n0 = cf$3("n0", (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "can_read_artifacts")) === null ? [] : co$0), cgp.fold(({ "items": [], "next": i64$0 }), ((co$2 = slField("ref", slBind(input, "self"), "own_artifacts")) === null ? [] : co$2), (__fa0, __fe0) => ({ "items": (cgp.includes(co$1, __fe0) ? slField("ref", __fa0, "items") : cgp.arrConcat([slField("ref", __fa0, "items"), [({ "path": cgp.concat(["/own_artifacts/", cgp.intToStr(slField("ref", __fa0, "next"))]), "reason": cgp.concat(["Agent \"", ((co$3 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$3), "\" owns artifact \"", __fe0, "\" but does not include it in can_read_artifacts"]) })]])), "next": cgp.add(slField("ref", __fa0, "next"), i64$1) }))), "result");
+    const r_n0 = cf$3("n0", (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "can_read_artifacts")) === null ? [] : co$0), cgp.fold(({ "items": [], "next": i64$0 }), ((co$2 = slField("ref", slBind(input, "self"), "own_artifacts")) === null ? [] : co$2), (__fa0, __fe0) => ({ "items": (cgp.includes(co$1, __fe0) ? slField("ref", __fa0, "items") : cgp.arrConcat([slField("ref", __fa0, "items"), [({ "path": cgp.concat(["/own_artifacts/", cgp.intToStr(slField("ref", __fa0, "next"))]), "reason": cgp.concat(["Agent \"", slField("ref", slBind(input, "self"), "x-ssot-id"), "\" owns artifact \"", __fe0, "\" but does not include it in can_read_artifacts"]) })]])), "next": cgp.add(slField("ref", __fa0, "next"), i64$1) }))), "result");
     return ((BigInt(slField("ref", r_n0, "items").length) === i64$0) ? ({ "items": [], "reason": "", "valid": true }) : ({ "items": slField("ref", r_n0, "items"), "reason": "", "valid": false }));
 }
 async function run_ownedArtifactsAreReadable_async(input) {
     return run_ownedArtifactsAreReadable(input);
 }
 function run_resumableAgentEmitsMemoryRef(input) {
-    let co$0, co$1, co$2;
-    return (cgp.and(() => ((co$0 = slField("refOpt", slField("refOpt", slBind(input, "self"), "memory"), "resumable")) === null ? false : co$0), () => cgp.not(((co$1 = slField("refOpt", slField("refOpt", slBind(input, "self"), "memory"), "emits_memory_ref")) === null ? false : co$1))) ? ({ "items": [({ "path": "/memory", "reason": cgp.concat(["Agent \"", ((co$2 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$2), "\" declares memory.resumable but does not declare emits_memory_ref — resumed sessions will not produce a memory_ref for downstream continuation"]) })], "reason": "", "valid": false }) : ({ "items": [], "reason": "", "valid": true }));
+    let co$0, co$1;
+    return (cgp.and(() => ((co$0 = slField("refOpt", slField("refOpt", slBind(input, "self"), "memory"), "resumable")) === null ? false : co$0), () => cgp.not(((co$1 = slField("refOpt", slField("refOpt", slBind(input, "self"), "memory"), "emits_memory_ref")) === null ? false : co$1))) ? ({ "items": [({ "path": "/memory", "reason": cgp.concat(["Agent \"", slField("ref", slBind(input, "self"), "x-ssot-id"), "\" declares memory.resumable but does not declare emits_memory_ref — resumed sessions will not produce a memory_ref for downstream continuation"]) })], "reason": "", "valid": false }) : ({ "items": [], "reason": "", "valid": true }));
 }
 async function run_resumableAgentEmitsMemoryRef_async(input) {
     return run_resumableAgentEmitsMemoryRef(input);
 }
 function run_memoryRefRequiresResumable(input) {
-    let co$0, co$1, co$2;
-    return (cgp.and(() => ((co$0 = slField("refOpt", slField("refOpt", slBind(input, "self"), "memory"), "ref_required")) === null ? false : co$0), () => cgp.not(((co$1 = slField("refOpt", slField("refOpt", slBind(input, "self"), "memory"), "resumable")) === null ? false : co$1))) ? ({ "items": [({ "path": "/memory", "reason": cgp.concat(["Agent \"", ((co$2 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$2), "\" declares memory.ref_required but resumable is not true — ref_required requires resumable capability"]) })], "reason": "", "valid": false }) : ({ "items": [], "reason": "", "valid": true }));
+    let co$0, co$1;
+    return (cgp.and(() => ((co$0 = slField("refOpt", slField("refOpt", slBind(input, "self"), "memory"), "ref_required")) === null ? false : co$0), () => cgp.not(((co$1 = slField("refOpt", slField("refOpt", slBind(input, "self"), "memory"), "resumable")) === null ? false : co$1))) ? ({ "items": [({ "path": "/memory", "reason": cgp.concat(["Agent \"", slField("ref", slBind(input, "self"), "x-ssot-id"), "\" declares memory.ref_required but resumable is not true — ref_required requires resumable capability"]) })], "reason": "", "valid": false }) : ({ "items": [], "reason": "", "valid": true }));
 }
 async function run_memoryRefRequiresResumable_async(input) {
     return run_memoryRefRequiresResumable(input);
 }
 function run_hasTask(input) {
-    let co$0, co$1;
-    return (cgp.or(() => ((co$0 = slField("ref", slBind(input, "self"), "dispatch_only")) === null ? false : co$0), () => (cgp.len(slBind(input, "tasks")) > i64$0)) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["Agent \"", ((co$1 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$1), "\" has no tasks assigned (target_agent). Consider adding dispatch_only if intentional."]), "valid": false }));
+    let co$0;
+    return (cgp.or(() => ((co$0 = slField("ref", slBind(input, "self"), "dispatch_only")) === null ? false : co$0), () => (cgp.len(slBind(input, "tasks")) > i64$0)) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["Agent \"", slField("ref", slBind(input, "self"), "x-ssot-id"), "\" has no tasks assigned (target_agent). Consider adding dispatch_only if intentional."]), "valid": false }));
 }
 async function run_hasTask_async(input) {
     return run_hasTask(input);
 }
 function run_executableToolsAllowInvocation(input) {
-    let co$0, co$1, co$2, co$3, co$4, co$5;
+    let co$0, co$1;
     // ── op 'n0' (expr) ──
-    const r_n0 = cf$3("n0", cgp.fold(({ "items": [], "next": i64$0 }), slBind(input, "canExecuteTools"), (__fa0, __fe0) => ({ "items": (((cgp.len(((co$0 = slField("ref", __fe0, "invokable_by")) === null ? [] : co$0)) > i64$0) && (!cgp.includes(((co$1 = slField("ref", __fe0, "invokable_by")) === null ? [] : co$1), ((co$2 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$2)))) ? cgp.arrConcat([slField("ref", __fa0, "items"), [({ "path": cgp.concat(["/can_execute_tools/", cgp.intToStr(slField("ref", __fa0, "next"))]), "reason": cgp.concat(["Agent \"", ((co$3 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$3), "\" has can_execute_tools \"", ((co$4 = slField("ref", __fe0, "x-ssot-id")) === null ? "" : co$4), "\" but tool's invokable_by does not include \"", ((co$5 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$5), "\""]) })]]) : slField("ref", __fa0, "items")), "next": cgp.add(slField("ref", __fa0, "next"), i64$1) })), "result");
+    const r_n0 = cf$3("n0", cgp.fold(({ "items": [], "next": i64$0 }), slBind(input, "canExecuteTools"), (__fa0, __fe0) => ({ "items": (((cgp.len(((co$0 = slField("ref", __fe0, "invokable_by")) === null ? [] : co$0)) > i64$0) && (!cgp.includes(((co$1 = slField("ref", __fe0, "invokable_by")) === null ? [] : co$1), slField("ref", slBind(input, "self"), "x-ssot-id")))) ? cgp.arrConcat([slField("ref", __fa0, "items"), [({ "path": cgp.concat(["/can_execute_tools/", cgp.intToStr(slField("ref", __fa0, "next"))]), "reason": cgp.concat(["Agent \"", slField("ref", slBind(input, "self"), "x-ssot-id"), "\" has can_execute_tools \"", slField("ref", __fe0, "x-ssot-id"), "\" but tool's invokable_by does not include \"", slField("ref", slBind(input, "self"), "x-ssot-id"), "\""]) })]]) : slField("ref", __fa0, "items")), "next": cgp.add(slField("ref", __fa0, "next"), i64$1) })), "result");
     return ((BigInt(slField("ref", r_n0, "items").length) === i64$0) ? ({ "items": [], "reason": "", "valid": true }) : ({ "items": slField("ref", r_n0, "items"), "reason": "", "valid": false }));
 }
 async function run_executableToolsAllowInvocation_async(input) {
     return run_executableToolsAllowInvocation(input);
 }
 function run_performedValidationsAreListed(input) {
-    let co$0, co$1, co$2, co$3, co$4;
+    let co$0, co$1;
     // ── op 'n0' (map undefined) ──
     const over_n0 = slBind(input, "executedValidations");
     if (!Array.isArray(over_n0))
@@ -3641,7 +3641,7 @@ function run_performedValidationsAreListed(input) {
     const collected_n0 = [];
     for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
         const el_n0 = over_n0[mi_n0];
-        if (((co$1 = ((co$0 = slField("ref", slBind(input, "self"), "can_perform_validations")) === null ? [] : co$0), (!cgp.includes(co$1, ((co$2 = slField("ref", el_n0, "x-ssot-id")) === null ? "" : co$2)))) ? true : false) !== true)
+        if (((co$1 = ((co$0 = slField("ref", slBind(input, "self"), "can_perform_validations")) === null ? [] : co$0), (!cgp.includes(co$1, slField("ref", el_n0, "x-ssot-id")))) ? true : false) !== true)
             continue;
         collected_n0.push(el_n0);
     }
@@ -3653,7 +3653,7 @@ function run_performedValidationsAreListed(input) {
     const collected_n1 = [];
     for (let mi_n1 = 0; mi_n1 < over_n1.length; mi_n1++) {
         const el_n1 = over_n1[mi_n1];
-        collected_n1.push(({ "path": "/can_perform_validations", "reason": cgp.concat(["Validation \"", ((co$3 = slField("ref", el_n1, "x-ssot-id")) === null ? "" : co$3), "\" is executed by agent \"", ((co$4 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$4), "\" but is not listed in can_perform_validations, so it will be missing from that agent's prompt context"]) }));
+        collected_n1.push(({ "path": "/can_perform_validations", "reason": cgp.concat(["Validation \"", slField("ref", el_n1, "x-ssot-id"), "\" is executed by agent \"", slField("ref", slBind(input, "self"), "x-ssot-id"), "\" but is not listed in can_perform_validations, so it will be missing from that agent's prompt context"]) }));
     }
     const r_n1 = collected_n1;
     return ((BigInt(r_n1.length) === i64$0) ? ({ "items": [], "reason": "", "valid": true }) : ({ "items": r_n1, "reason": "", "valid": false }));
@@ -3669,7 +3669,7 @@ async function run_readonlyAgentHasNoWrites_async(input) {
     return run_readonlyAgentHasNoWrites(input);
 }
 function run_promptContext(input) {
-    let co$0, co$1, co$2, co$3, co$4, co$5, co$6, co$7, co$8, co$9, co$10, co$11, co$12, co$13, co$14, co$15, co$16, co$17, co$18, co$19, co$20, co$21, co$22, co$23, co$24, co$25, co$26, co$27, co$28, co$29, co$30, co$31, co$32, co$33, co$34, co$35, co$36, co$37, co$38, co$39, co$40, co$41, co$42, co$43, co$44, co$45, co$46, co$47, co$48, co$49, co$50, co$51, co$52, co$53, co$54, co$55, co$56, co$57, co$58, co$59, co$60, co$61, co$62, co$63, co$64, co$65, co$66, co$67;
+    let co$0, co$1, co$2, co$3, co$4, co$5, co$6, co$7, co$8, co$9, co$10, co$11, co$12, co$13, co$14, co$15, co$16, co$17, co$18, co$19, co$20, co$21, co$22, co$23, co$24, co$25, co$26, co$27, co$28, co$29, co$30, co$31, co$32, co$33, co$34, co$35;
     // ── op 'n0' (map undefined) ──
     const over_n0 = slBind(input, "allTasks");
     if (!Array.isArray(over_n0))
@@ -3677,7 +3677,7 @@ function run_promptContext(input) {
     const collected_n0 = [];
     for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
         const el_n0 = over_n0[mi_n0];
-        if (((co$1 = ((co$0 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$0), cgp.eq(slField("ref", el_n0, "target_agent"), co$1)) ? true : false) !== true)
+        if ((cgp.eq(slField("ref", el_n0, "target_agent"), slField("ref", slBind(input, "self"), "x-ssot-id")) ? true : false) !== true)
             continue;
         collected_n0.push(el_n0);
     }
@@ -3689,13 +3689,13 @@ function run_promptContext(input) {
     const collected_n1 = [];
     for (let mi_n1 = 0; mi_n1 < over_n1.length; mi_n1++) {
         const el_n1 = over_n1[mi_n1];
-        if (((co$3 = ((co$2 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$2), cgp.includes(((co$4 = slField("ref", el_n1, "allowed_from_agents")) === null ? [] : co$4), co$3)) ? true : false) !== true)
+        if ((cgp.includes(((co$0 = slField("ref", el_n1, "allowed_from_agents")) === null ? [] : co$0), slField("ref", slBind(input, "self"), "x-ssot-id")) ? true : false) !== true)
             continue;
         collected_n1.push(el_n1);
     }
     const r_n1 = cf$8("n1", collected_n1, "result");
     // ── op 'n8' (map undefined) ──
-    const over_n8 = ((co$5 = slField("ref", slBind(input, "self"), "can_return_handoffs")) === null ? [] : co$5);
+    const over_n8 = ((co$1 = slField("ref", slBind(input, "self"), "can_return_handoffs")) === null ? [] : co$1);
     if (!Array.isArray(over_n8))
         throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n8': 'over' did not evaluate to an array");
     const collected_n8 = [];
@@ -3711,13 +3711,13 @@ function run_promptContext(input) {
     const collected_n11 = [];
     for (let mi_n11 = 0; mi_n11 < over_n11.length; mi_n11++) {
         const el_n11 = over_n11[mi_n11];
-        collected_n11.push(({ "effects": slField("ref", el_n11, "toolEffects"), "id": ((co$6 = slField("ref", el_n11, "x-ssot-id")) === null ? "" : co$6) }));
+        collected_n11.push(({ "effects": slField("ref", el_n11, "toolEffects"), "id": slField("ref", el_n11, "x-ssot-id") }));
     }
     const r_n11 = cf$0("n11", collected_n11, "result");
     // ── op 'n13' (expr) ──
-    const r_n13 = cf$11("n13", (co$8 = ((co$7 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$7), cgp.fold([], ((co$9 = slField("ref", slBind(input, "self"), "rules")) === null ? [] : co$9), (__fa0, __fe0) => cgp.arrConcat([__fa0, [({ "id": slField("ref", __fe0, "id"), "ref": cgp.concat(["agents.", co$8, ".", cgp.intToStr(cgp.len(__fa0))]) })]]))), "result");
+    const r_n13 = cf$11("n13", cgp.fold([], ((co$2 = slField("ref", slBind(input, "self"), "rules")) === null ? [] : co$2), (__fa0, __fe0) => cgp.arrConcat([__fa0, [({ "id": slField("ref", __fe0, "id"), "ref": cgp.concat(["agents.", slField("ref", slBind(input, "self"), "x-ssot-id"), ".", cgp.intToStr(cgp.len(__fa0))]) })]])), "result");
     // ── op 'n15' (expr) ──
-    const r_n15 = cf$2("n15", (co$11 = ((co$10 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$10), cgp.fold([], ((co$12 = slField("ref", slBind(input, "self"), "escalation_criteria")) === null ? [] : co$12), (__fa0, __fe0) => cgp.arrConcat([__fa0, [cgp.concat(["agents.", co$11, ".", cgp.intToStr(cgp.len(__fa0))])]]))), "result");
+    const r_n15 = cf$2("n15", cgp.fold([], ((co$3 = slField("ref", slBind(input, "self"), "escalation_criteria")) === null ? [] : co$3), (__fa0, __fe0) => cgp.arrConcat([__fa0, [cgp.concat(["agents.", slField("ref", slBind(input, "self"), "x-ssot-id"), ".", cgp.intToStr(cgp.len(__fa0))])]])), "result");
     // ── op 'n18' (map undefined) ──
     const over_n18 = slBind(input, "allArtifacts");
     if (!Array.isArray(over_n18))
@@ -3725,7 +3725,7 @@ function run_promptContext(input) {
     const collected_n18 = [];
     for (let mi_n18 = 0; mi_n18 < over_n18.length; mi_n18++) {
         const el_n18 = over_n18[mi_n18];
-        if (((co$15 = cgp.arrConcat([((co$13 = slField("ref", slBind(input, "self"), "can_read_artifacts")) === null ? [] : co$13), ((co$14 = slField("ref", slBind(input, "self"), "can_write_artifacts")) === null ? [] : co$14)]), cgp.includes(co$15, ((co$16 = slField("ref", el_n18, "x-ssot-id")) === null ? "" : co$16))) ? true : false) !== true)
+        if (((co$6 = cgp.arrConcat([((co$4 = slField("ref", slBind(input, "self"), "can_read_artifacts")) === null ? [] : co$4), ((co$5 = slField("ref", slBind(input, "self"), "can_write_artifacts")) === null ? [] : co$5)]), cgp.includes(co$6, slField("ref", el_n18, "x-ssot-id"))) ? true : false) !== true)
             continue;
         collected_n18.push(el_n18);
     }
@@ -3737,7 +3737,7 @@ function run_promptContext(input) {
     const collected_n20 = [];
     for (let mi_n20 = 0; mi_n20 < over_n20.length; mi_n20++) {
         const el_n20 = over_n20[mi_n20];
-        if (((co$18 = ((co$17 = slField("ref", slBind(input, "self"), "can_execute_tools")) === null ? [] : co$17), cgp.includes(co$18, ((co$19 = slField("ref", el_n20, "x-ssot-id")) === null ? "" : co$19))) ? true : false) !== true)
+        if (((co$8 = ((co$7 = slField("ref", slBind(input, "self"), "can_execute_tools")) === null ? [] : co$7), cgp.includes(co$8, slField("ref", el_n20, "x-ssot-id"))) ? true : false) !== true)
             continue;
         collected_n20.push(el_n20);
     }
@@ -3749,7 +3749,7 @@ function run_promptContext(input) {
     const collected_n33 = [];
     for (let mi_n33 = 0; mi_n33 < over_n33.length; mi_n33++) {
         const el_n33 = over_n33[mi_n33];
-        collected_n33.push(({ "description": slField("ref", el_n33, "description"), "id": ((co$20 = slField("ref", el_n33, "x-ssot-id")) === null ? "" : co$20), "names": (("agent" === "agent") ? ((co$21 = slField("ref", slField("ref", el_n33, "scope"), "agents")) === null ? [] : co$21) : (("agent" === "task") ? ((co$22 = slField("ref", slField("ref", el_n33, "scope"), "tasks")) === null ? [] : co$22) : (("agent" === "tool") ? ((co$23 = slField("ref", slField("ref", el_n33, "scope"), "tools")) === null ? [] : co$23) : ((co$24 = slField("ref", slField("ref", el_n33, "scope"), "artifacts")) === null ? [] : co$24)))), "rationale": slField("ref", el_n33, "rationale"), "tags": ((co$25 = slField("ref", el_n33, "tags")) === null ? [] : co$25) }));
+        collected_n33.push(({ "description": slField("ref", el_n33, "description"), "id": ((co$9 = slField("ref", el_n33, "x-ssot-id")) === null ? "" : co$9), "names": (("agent" === "agent") ? ((co$10 = slField("ref", slField("ref", el_n33, "scope"), "agents")) === null ? [] : co$10) : (("agent" === "task") ? ((co$11 = slField("ref", slField("ref", el_n33, "scope"), "tasks")) === null ? [] : co$11) : (("agent" === "tool") ? ((co$12 = slField("ref", slField("ref", el_n33, "scope"), "tools")) === null ? [] : co$12) : ((co$13 = slField("ref", slField("ref", el_n33, "scope"), "artifacts")) === null ? [] : co$13)))), "rationale": slField("ref", el_n33, "rationale"), "tags": ((co$14 = slField("ref", el_n33, "tags")) === null ? [] : co$14) }));
     }
     const r_n33 = cf$31("n33", collected_n33, "result");
     // ── op 'n37' (map undefined) ──
@@ -3779,9 +3779,9 @@ function run_promptContext(input) {
     const collected_n2 = [];
     for (let mi_n2 = 0; mi_n2 < over_n2.length; mi_n2++) {
         const el_n2 = over_n2[mi_n2];
-        collected_n2.push(({ "description": slField("ref", el_n2, "description"), "id": ((co$26 = slField("ref", el_n2, "x-ssot-id")) === null ? "" : co$26), "input_artifacts": slField("ref", el_n2, "input_artifacts"), "invocation_handoff": slField("ref", el_n2, "invocation_handoff"), "invocation_payload_keys": cgp.flat(cgp.foldAppend([], cgp.foldAppend([], slBind(input, "allHandoffTypes"), (__fa1, __fe1) => { if (cgp.eq(((co$27 = slField("ref", __fe1, "x-ssot-id")) === null ? "" : co$27), slField("ref", el_n2, "invocation_handoff")) === true) {
+        collected_n2.push(({ "description": slField("ref", el_n2, "description"), "id": slField("ref", el_n2, "x-ssot-id"), "input_artifacts": slField("ref", el_n2, "input_artifacts"), "invocation_handoff": slField("ref", el_n2, "invocation_handoff"), "invocation_payload_keys": cgp.flat(cgp.foldAppend([], cgp.foldAppend([], slBind(input, "allHandoffTypes"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "x-ssot-id"), slField("ref", el_n2, "invocation_handoff")) === true) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
-            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[slField("ref", slField("ref", __fe0, "promptView"), "payloadKeys")]]); })), "model_class": slField("ref", el_n2, "model_class"), "result_handoff": slField("ref", el_n2, "result_handoff"), "result_payload_keys": cgp.flat(cgp.foldAppend([], cgp.foldAppend([], slBind(input, "allHandoffTypes"), (__fa1, __fe1) => { if (cgp.eq(((co$28 = slField("ref", __fe1, "x-ssot-id")) === null ? "" : co$28), slField("ref", el_n2, "result_handoff")) === true) {
+            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[slField("ref", slField("ref", __fe0, "promptView"), "payloadKeys")]]); })), "model_class": slField("ref", el_n2, "model_class"), "result_handoff": slField("ref", el_n2, "result_handoff"), "result_payload_keys": cgp.flat(cgp.foldAppend([], cgp.foldAppend([], slBind(input, "allHandoffTypes"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "x-ssot-id"), slField("ref", el_n2, "result_handoff")) === true) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
             } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[slField("ref", slField("ref", __fe0, "promptView"), "payloadKeys")]]); })), "target_agent": slField("ref", el_n2, "target_agent"), "workflow": slField("ref", el_n2, "workflow") }));
     }
@@ -3813,7 +3813,7 @@ function run_promptContext(input) {
     const collected_n6 = [];
     for (let mi_n6 = 0; mi_n6 < over_n6.length; mi_n6++) {
         const el_n6 = over_n6[mi_n6];
-        collected_n6.push([({ "handoffId": slField("ref", el_n6, "invocation_handoff"), "role": "consumer", "taskId": ((co$29 = slField("ref", el_n6, "x-ssot-id")) === null ? "" : co$29) }), ({ "handoffId": slField("ref", el_n6, "result_handoff"), "role": "producer", "taskId": ((co$30 = slField("ref", el_n6, "x-ssot-id")) === null ? "" : co$30) })]);
+        collected_n6.push([({ "handoffId": slField("ref", el_n6, "invocation_handoff"), "role": "consumer", "taskId": slField("ref", el_n6, "x-ssot-id") }), ({ "handoffId": slField("ref", el_n6, "result_handoff"), "role": "producer", "taskId": slField("ref", el_n6, "x-ssot-id") })]);
     }
     const r_n6 = collected_n6;
     // ── op 'n7' (map undefined) ──
@@ -3823,11 +3823,11 @@ function run_promptContext(input) {
     const collected_n7 = [];
     for (let mi_n7 = 0; mi_n7 < over_n7.length; mi_n7++) {
         const el_n7 = over_n7[mi_n7];
-        collected_n7.push([({ "handoffId": slField("ref", el_n7, "invocation_handoff"), "role": "producer", "taskId": ((co$31 = slField("ref", el_n7, "x-ssot-id")) === null ? "" : co$31) }), ({ "handoffId": slField("ref", el_n7, "result_handoff"), "role": "consumer", "taskId": ((co$32 = slField("ref", el_n7, "x-ssot-id")) === null ? "" : co$32) })]);
+        collected_n7.push([({ "handoffId": slField("ref", el_n7, "invocation_handoff"), "role": "producer", "taskId": slField("ref", el_n7, "x-ssot-id") }), ({ "handoffId": slField("ref", el_n7, "result_handoff"), "role": "consumer", "taskId": slField("ref", el_n7, "x-ssot-id") })]);
     }
     const r_n7 = collected_n7;
     // ── op 'n12' (expr) ──
-    const r_n12 = cf$2("n12", (co$34 = ((co$33 = slField("ref", slBind(input, "self"), "can_execute_tools")) === null ? [] : co$33), cgp.sortStr(cgp.foldAppend([], cgp.foldAppend([], r_n11, (__fa1, __fe1) => { if (cgp.includes(co$34, slField("ref", __fe1, "id")) === true) {
+    const r_n12 = cf$2("n12", (co$16 = ((co$15 = slField("ref", slBind(input, "self"), "can_execute_tools")) === null ? [] : co$15), cgp.sortStr(cgp.foldAppend([], cgp.foldAppend([], r_n11, (__fa1, __fe1) => { if (cgp.includes(co$16, slField("ref", __fe1, "id")) === true) {
         cgp.arrAppend(__fa1, [slField("ref", __fe1, "effects")]);
     } }), (__fa0, __fe0) => { if (cgp.includes(__fa0, __fe0) === false) {
         cgp.arrAppend(__fa0, [[__fe0]]);
@@ -3841,7 +3841,7 @@ function run_promptContext(input) {
     const collected_n16 = [];
     for (let mi_n16 = 0; mi_n16 < over_n16.length; mi_n16++) {
         const el_n16 = over_n16[mi_n16];
-        collected_n16.push(((co$35 = slField("ref", el_n16, "x-ssot-id")) === null ? "" : co$35));
+        collected_n16.push(slField("ref", el_n16, "x-ssot-id"));
     }
     const r_n16 = collected_n16;
     // ── op 'n17' (map undefined) ──
@@ -3851,7 +3851,7 @@ function run_promptContext(input) {
     const collected_n17 = [];
     for (let mi_n17 = 0; mi_n17 < over_n17.length; mi_n17++) {
         const el_n17 = over_n17[mi_n17];
-        collected_n17.push(((co$36 = slField("ref", el_n17, "x-ssot-id")) === null ? "" : co$36));
+        collected_n17.push(slField("ref", el_n17, "x-ssot-id"));
     }
     const r_n17 = collected_n17;
     // ── op 'n19' (map undefined) ──
@@ -3861,7 +3861,7 @@ function run_promptContext(input) {
     const collected_n19 = [];
     for (let mi_n19 = 0; mi_n19 < over_n19.length; mi_n19++) {
         const el_n19 = over_n19[mi_n19];
-        collected_n19.push(({ "key": ((co$37 = slField("ref", el_n19, "x-ssot-id")) === null ? "" : co$37), "value": ((co$38 = slField("ref", el_n19, "x-ssot-id")) === null ? "" : co$38) }));
+        collected_n19.push(({ "key": slField("ref", el_n19, "x-ssot-id"), "value": slField("ref", el_n19, "x-ssot-id") }));
     }
     const r_n19 = collected_n19;
     // ── op 'n21' (map undefined) ──
@@ -3871,7 +3871,7 @@ function run_promptContext(input) {
     const collected_n21 = [];
     for (let mi_n21 = 0; mi_n21 < over_n21.length; mi_n21++) {
         const el_n21 = over_n21[mi_n21];
-        collected_n21.push(({ "key": ((co$39 = slField("ref", el_n21, "x-ssot-id")) === null ? "" : co$39), "value": ((co$40 = slField("ref", el_n21, "x-ssot-id")) === null ? "" : co$40) }));
+        collected_n21.push(({ "key": slField("ref", el_n21, "x-ssot-id"), "value": slField("ref", el_n21, "x-ssot-id") }));
     }
     const r_n21 = collected_n21;
     // ── op 'n26' (map undefined) ──
@@ -3881,7 +3881,7 @@ function run_promptContext(input) {
     const collected_n26 = [];
     for (let mi_n26 = 0; mi_n26 < over_n26.length; mi_n26++) {
         const el_n26 = over_n26[mi_n26];
-        collected_n26.push(((co$41 = slField("ref", el_n26, "responsibilities")) === null ? [] : co$41));
+        collected_n26.push(((co$17 = slField("ref", el_n26, "responsibilities")) === null ? [] : co$17));
     }
     const r_n26 = cf$40("n26", collected_n26, "result");
     // ── op 'n27' (map undefined) ──
@@ -3891,7 +3891,7 @@ function run_promptContext(input) {
     const collected_n27 = [];
     for (let mi_n27 = 0; mi_n27 < over_n27.length; mi_n27++) {
         const el_n27 = over_n27[mi_n27];
-        collected_n27.push(((co$42 = slField("ref", el_n27, "constraints")) === null ? [] : co$42));
+        collected_n27.push(((co$18 = slField("ref", el_n27, "constraints")) === null ? [] : co$18));
     }
     const r_n27 = cf$40("n27", collected_n27, "result");
     // ── op 'n29' (map undefined) ──
@@ -3901,7 +3901,7 @@ function run_promptContext(input) {
     const collected_n29 = [];
     for (let mi_n29 = 0; mi_n29 < over_n29.length; mi_n29++) {
         const el_n29 = over_n29[mi_n29];
-        collected_n29.push(((co$43 = slField("ref", el_n29, "anti_patterns")) === null ? [] : co$43));
+        collected_n29.push(((co$19 = slField("ref", el_n29, "anti_patterns")) === null ? [] : co$19));
     }
     const r_n29 = cf$40("n29", collected_n29, "result");
     // ── op 'n30' (map undefined) ──
@@ -3931,7 +3931,7 @@ function run_promptContext(input) {
     const collected_n32 = [];
     for (let mi_n32 = 0; mi_n32 < over_n32.length; mi_n32++) {
         const el_n32 = over_n32[mi_n32];
-        collected_n32.push(((co$44 = slField("ref", el_n32, "completion_criteria")) === null ? [] : co$44));
+        collected_n32.push(((co$20 = slField("ref", el_n32, "completion_criteria")) === null ? [] : co$20));
     }
     const r_n32 = cf$40("n32", collected_n32, "result");
     // ── op 'n34' (map undefined) ──
@@ -3941,7 +3941,7 @@ function run_promptContext(input) {
     const collected_n34 = [];
     for (let mi_n34 = 0; mi_n34 < over_n34.length; mi_n34++) {
         const el_n34 = over_n34[mi_n34];
-        if (((co$46 = ((co$45 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$45), cgp.includes(slField("ref", el_n34, "names"), co$46)) ? true : false) !== true)
+        if (((co$22 = ((co$21 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$21), cgp.includes(slField("ref", el_n34, "names"), co$22)) ? true : false) !== true)
             continue;
         collected_n34.push(el_n34);
     }
@@ -3953,7 +3953,7 @@ function run_promptContext(input) {
     const collected_n5 = [];
     for (let mi_n5 = 0; mi_n5 < over_n5.length; mi_n5++) {
         const el_n5 = over_n5[mi_n5];
-        if (((co$48 = cgp.arrConcat([((co$47 = slField("ref", slBind(input, "self"), "can_return_handoffs")) === null ? [] : co$47), cgp.flat(r_n3), cgp.flat(r_n4)]), cgp.includes(co$48, ((co$49 = slField("ref", el_n5, "x-ssot-id")) === null ? "" : co$49))) ? true : false) !== true)
+        if (((co$24 = cgp.arrConcat([((co$23 = slField("ref", slBind(input, "self"), "can_return_handoffs")) === null ? [] : co$23), cgp.flat(r_n3), cgp.flat(r_n4)]), cgp.includes(co$24, slField("ref", el_n5, "x-ssot-id"))) ? true : false) !== true)
             continue;
         collected_n5.push(el_n5);
     }
@@ -3989,7 +3989,7 @@ function run_promptContext(input) {
     const collected_n10 = [];
     for (let mi_n10 = 0; mi_n10 < over_n10.length; mi_n10++) {
         const el_n10 = over_n10[mi_n10];
-        collected_n10.push(cgp.foldAppend([], cgp.foldAppend([], slBind(input, "allHandoffTypes"), (__fa1, __fe1) => { if (cgp.eq(((co$50 = slField("ref", __fe1, "x-ssot-id")) === null ? "" : co$50), slField("ref", el_n10, "handoffId")) === true) {
+        collected_n10.push(cgp.foldAppend([], cgp.foldAppend([], slBind(input, "allHandoffTypes"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "x-ssot-id"), slField("ref", el_n10, "handoffId")) === true) {
             cgp.arrAppend(__fa1, [[__fe1]]);
         } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "description": slField("ref", slField("ref", __fe0, "promptView"), "description"), "fields": slField("ref", slField("ref", __fe0, "promptView"), "fields"), "handoffId": slField("ref", el_n10, "handoffId"), "resolvedSchema": slField("ref", slField("ref", __fe0, "promptView"), "resolvedSchema"), "role": slField("ref", el_n10, "role"), "taskId": ((slField("ref", el_n10, "taskId") === "") ? null : slField("ref", el_n10, "taskId")) })]]); }));
     }
@@ -4001,7 +4001,7 @@ function run_promptContext(input) {
     const collected_n22 = [];
     for (let mi_n22 = 0; mi_n22 < over_n22.length; mi_n22++) {
         const el_n22 = over_n22[mi_n22];
-        collected_n22.push(({ "key": ((co$51 = slField("ref", el_n22, "x-ssot-id")) === null ? "" : co$51), "value": ((co$52 = slField("ref", el_n22, "x-ssot-id")) === null ? "" : co$52) }));
+        collected_n22.push(({ "key": slField("ref", el_n22, "x-ssot-id"), "value": slField("ref", el_n22, "x-ssot-id") }));
     }
     const r_n22 = collected_n22;
     // ── op 'n23' (map undefined) ──
@@ -4011,11 +4011,11 @@ function run_promptContext(input) {
     const collected_n23 = [];
     for (let mi_n23 = 0; mi_n23 < over_n23.length; mi_n23++) {
         const el_n23 = over_n23[mi_n23];
-        collected_n23.push(({ "key": ((co$53 = slField("ref", el_n23, "x-ssot-id")) === null ? "" : co$53), "value": slField("ref", slField("ref", el_n23, "promptView"), "resolvedSchema") }));
+        collected_n23.push(({ "key": slField("ref", el_n23, "x-ssot-id"), "value": slField("ref", slField("ref", el_n23, "promptView"), "resolvedSchema") }));
     }
     const r_n23 = cf$49("n23", collected_n23, "result");
     // ── op 'n36' (expr) ──
-    const r_n36 = cf$2("n36", (co$55 = ((co$54 = slField("ref", slBind(input, "self"), "guardrails")) === null ? [] : co$54), cgp.foldAppend([], cgp.arrConcat([co$55, r_n35]), (__fa0, __fe0) => { if (cgp.includes(__fa0, __fe0) === false) {
+    const r_n36 = cf$2("n36", (co$26 = ((co$25 = slField("ref", slBind(input, "self"), "guardrails")) === null ? [] : co$25), cgp.foldAppend([], cgp.arrConcat([co$26, r_n35]), (__fa0, __fe0) => { if (cgp.includes(__fa0, __fe0) === false) {
         cgp.arrAppend(__fa0, [[__fe0]]);
     } })), "result");
     // ── op 'n24' (map undefined) ──
@@ -4061,14 +4061,14 @@ function run_promptContext(input) {
     const collected_n39 = [];
     for (let mi_n39 = 0; mi_n39 < over_n39.length; mi_n39++) {
         const el_n39 = over_n39[mi_n39];
-        collected_n39.push((co$57 = ((co$56 = slField("ref", slBind(input, "self"), "guardrails")) === null ? [] : co$56), (co$58 = cgp.flat(r_n37), ({ "action": cgp.getOpt(cgp.at(cgp.foldAppend([], co$58, (__fa0, __fe0) => { if (cgp.eq(slField("ref", __fe0, "guardrail"), slField("ref", el_n39, "id")) === true) {
+        collected_n39.push((co$28 = ((co$27 = slField("ref", slBind(input, "self"), "guardrails")) === null ? [] : co$27), (co$29 = cgp.flat(r_n37), ({ "action": cgp.getOpt(cgp.at(cgp.foldAppend([], co$29, (__fa0, __fe0) => { if (cgp.eq(slField("ref", __fe0, "guardrail"), slField("ref", el_n39, "id")) === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0), "action"), "description": slField("ref", el_n39, "description"), "guardrail_id": slField("ref", el_n39, "id"), "rationale": slField("ref", el_n39, "rationale"), "severity": cgp.getOpt(cgp.at(cgp.foldAppend([], co$58, (__fa0, __fe0) => { if (cgp.eq(slField("ref", __fe0, "guardrail"), slField("ref", el_n39, "id")) === true) {
+            } }), i64$0), "action"), "description": slField("ref", el_n39, "description"), "guardrail_id": slField("ref", el_n39, "id"), "rationale": slField("ref", el_n39, "rationale"), "severity": cgp.getOpt(cgp.at(cgp.foldAppend([], co$29, (__fa0, __fe0) => { if (cgp.eq(slField("ref", __fe0, "guardrail"), slField("ref", el_n39, "id")) === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0), "severity"), "source": ((cgp.includes(co$57, slField("ref", el_n39, "id")) && cgp.includes(r_n35, slField("ref", el_n39, "id"))) ? "both" : (cgp.includes(co$57, slField("ref", el_n39, "id")) ? "entity" : "scope")), "tags": slField("ref", el_n39, "tags") }))));
+            } }), i64$0), "severity"), "source": ((cgp.includes(co$28, slField("ref", el_n39, "id")) && cgp.includes(r_n35, slField("ref", el_n39, "id"))) ? "both" : (cgp.includes(co$28, slField("ref", el_n39, "id")) ? "entity" : "scope")), "tags": slField("ref", el_n39, "tags") }))));
     }
     const r_n39 = cf$52("n39", collected_n39, "result");
-    return (co$60 = ((co$59 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$59), (co$64 = (co$62 = ((co$61 = slField("ref", slBind(input, "self"), "effects")) === null ? [] : co$61), ({ "agent": ((co$63 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$63), "derived": r_n12, "effective": ((cgp.len(co$62) > i64$0) ? cgp.sortStr(co$62) : r_n12), "override": ((cgp.len(co$62) > i64$0) ? co$62 : null) })), ({ "agent": co$60, "consumerHandoffs": r_n25, "delegatableTasks": r_n2, "dsl": "", "effectiveEffects": ({ "derived": slField("ref", co$64, "derived"), "effective": slField("ref", co$64, "effective"), "override": slField("ref", co$64, "override") }), "mergedBehavior": ({ "anti_patterns": cgp.arrConcat([((co$65 = slField("ref", slBind(input, "self"), "anti_patterns")) === null ? [] : co$65), cgp.flat(r_n29)]), "completion_criteria": cgp.flat(r_n32), "constraints": cgp.arrConcat([((co$66 = slField("ref", slBind(input, "self"), "constraints")) === null ? [] : co$66), cgp.flat(r_n27)]), "escalation_criteria": cgp.arrConcat([r_n15, cgp.flat(r_n30)]), "execution_steps": cgp.flat(r_n31), "responsibilities": cgp.arrConcat([((co$67 = slField("ref", slBind(input, "self"), "responsibilities")) === null ? [] : co$67), cgp.flat(r_n26)]), "rules": r_n28 }), "producerHandoffs": r_n24, "receivableTasks": r_n17, "relatedArtifacts": r_n19, "relatedGuardrails": r_n39, "relatedHandoffTypes": r_n22, "relatedTools": r_n21, "relatedValidations": r_n40, "resolvedHandoffTypes": r_n23, "tasks": r_n16 })));
+    return (co$32 = (co$31 = ((co$30 = slField("ref", slBind(input, "self"), "effects")) === null ? [] : co$30), ({ "agent": slField("ref", slBind(input, "self"), "x-ssot-id"), "derived": r_n12, "effective": ((cgp.len(co$31) > i64$0) ? cgp.sortStr(co$31) : r_n12), "override": ((cgp.len(co$31) > i64$0) ? co$31 : null) })), ({ "agent": slField("ref", slBind(input, "self"), "x-ssot-id"), "consumerHandoffs": r_n25, "delegatableTasks": r_n2, "dsl": "", "effectiveEffects": ({ "derived": slField("ref", co$32, "derived"), "effective": slField("ref", co$32, "effective"), "override": slField("ref", co$32, "override") }), "mergedBehavior": ({ "anti_patterns": cgp.arrConcat([((co$33 = slField("ref", slBind(input, "self"), "anti_patterns")) === null ? [] : co$33), cgp.flat(r_n29)]), "completion_criteria": cgp.flat(r_n32), "constraints": cgp.arrConcat([((co$34 = slField("ref", slBind(input, "self"), "constraints")) === null ? [] : co$34), cgp.flat(r_n27)]), "escalation_criteria": cgp.arrConcat([r_n15, cgp.flat(r_n30)]), "execution_steps": cgp.flat(r_n31), "responsibilities": cgp.arrConcat([((co$35 = slField("ref", slBind(input, "self"), "responsibilities")) === null ? [] : co$35), cgp.flat(r_n26)]), "rules": r_n28 }), "producerHandoffs": r_n24, "receivableTasks": r_n17, "relatedArtifacts": r_n19, "relatedGuardrails": r_n39, "relatedHandoffTypes": r_n22, "relatedTools": r_n21, "relatedValidations": r_n40, "resolvedHandoffTypes": r_n23, "tasks": r_n16 }));
 }
 async function run_promptContext_async(input) {
     return run_promptContext(input);
@@ -4933,9 +4933,9 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:9d86b874ae505d64afd58b0fe2aa881e5381a95f5b07a77938b6a569973faf0a";
+export const digest = "sha256:6aa22d4e1c87a548d8d0555bf2f5e33fa05ee273a943a80b72a72f3a2752194e";
 export const className = "Agent";
-export const methods = [{"method":"effectiveEffects","behavior":"effectiveEffects","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":["toolsWithEffects"],"path":"contracts/agent.contract.yaml#/behaviors/effectiveEffects"},{"method":"effectsNarrowDerived","behavior":"effectsNarrowDerived","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":["toolsWithEffects"],"path":"contracts/agent.contract.yaml#/behaviors/effectsNarrowDerived"},{"method":"ownedArtifactsAreReadable","behavior":"ownedArtifactsAreReadable","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/ownedArtifactsAreReadable"},{"method":"resumableAgentEmitsMemoryRef","behavior":"resumableAgentEmitsMemoryRef","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/resumableAgentEmitsMemoryRef"},{"method":"memoryRefRequiresResumable","behavior":"memoryRefRequiresResumable","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/memoryRefRequiresResumable"},{"method":"hasTask","behavior":"hasTask","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":["tasks"],"path":"contracts/agent.contract.yaml#/behaviors/hasTask"},{"method":"executableToolsAllowInvocation","behavior":"executableToolsAllowInvocation","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":["canExecuteTools"],"path":"contracts/agent.contract.yaml#/behaviors/executableToolsAllowInvocation"},{"method":"performedValidationsAreListed","behavior":"performedValidationsAreListed","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":["executedValidations"],"path":"contracts/agent.contract.yaml#/behaviors/performedValidationsAreListed"},{"method":"readonlyAgentHasNoWrites","behavior":"readonlyAgentHasNoWrites","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/readonlyAgentHasNoWrites"},{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":["allTasks","allArtifacts","allTools","allHandoffTypes","toolsWithEffects","performedValidations","allGuardrails","allGuardrailPolicies"],"path":"contracts/agent.contract.yaml#/behaviors/promptContext"},{"method":"relatedGuardrails","behavior":"relatedGuardrails","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":["allGuardrails","allGuardrailPolicies"],"path":"contracts/agent.contract.yaml#/behaviors/relatedGuardrails"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:7248b26cdf5cb6464c0262564a7be1c2cfc3547f3d4e453faa03267eba7f88e1"},"relations":["usedExtensions","allExtensions"],"path":"contracts/agent.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const methods = [{"method":"effectiveEffects","behavior":"effectiveEffects","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":["toolsWithEffects"],"path":"contracts/agent.contract.yaml#/behaviors/effectiveEffects"},{"method":"effectsNarrowDerived","behavior":"effectsNarrowDerived","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":["toolsWithEffects"],"path":"contracts/agent.contract.yaml#/behaviors/effectsNarrowDerived"},{"method":"ownedArtifactsAreReadable","behavior":"ownedArtifactsAreReadable","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/ownedArtifactsAreReadable"},{"method":"resumableAgentEmitsMemoryRef","behavior":"resumableAgentEmitsMemoryRef","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/resumableAgentEmitsMemoryRef"},{"method":"memoryRefRequiresResumable","behavior":"memoryRefRequiresResumable","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/memoryRefRequiresResumable"},{"method":"hasTask","behavior":"hasTask","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":["tasks"],"path":"contracts/agent.contract.yaml#/behaviors/hasTask"},{"method":"executableToolsAllowInvocation","behavior":"executableToolsAllowInvocation","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":["canExecuteTools"],"path":"contracts/agent.contract.yaml#/behaviors/executableToolsAllowInvocation"},{"method":"performedValidationsAreListed","behavior":"performedValidationsAreListed","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":["executedValidations"],"path":"contracts/agent.contract.yaml#/behaviors/performedValidationsAreListed"},{"method":"readonlyAgentHasNoWrites","behavior":"readonlyAgentHasNoWrites","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/readonlyAgentHasNoWrites"},{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":["allTasks","allArtifacts","allTools","allHandoffTypes","toolsWithEffects","performedValidations","allGuardrails","allGuardrailPolicies"],"path":"contracts/agent.contract.yaml#/behaviors/promptContext"},{"method":"relatedGuardrails","behavior":"relatedGuardrails","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":["allGuardrails","allGuardrailPolicies"],"path":"contracts/agent.contract.yaml#/behaviors/relatedGuardrails"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":[],"path":"contracts/agent.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.agent","version":"1.0.0","digest":"sha256:0faa40e790745e043ec7f0bc065ff11b1828318ba6d21508aa92abfc80008574"},"relations":["usedExtensions","allExtensions"],"path":"contracts/agent.contract.yaml#/behaviors/requiredExtensionsPresent"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Agent",{"kind":"object","members":[["role_name",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["own_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_read_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_write_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_execute_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_perform_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_invoke_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_return_handoffs",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["dispatch_only",{"shape":{"kind":"value"},"optional":true}],["mode",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["prerequisites",{"shape":{"kind":"array","element":{"kind":"ref","name":"Prerequisite"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["memory",{"shape":{"kind":"object","members":[["resumable",{"shape":{"kind":"value"},"optional":true}],["ref_required",{"shape":{"kind":"value"},"optional":true}],["emits_memory_ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Artifact",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["owner",{"shape":{"kind":"value"},"optional":true}],["producers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["editors",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["consumers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["required_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["visibility",{"shape":{"kind":"value"},"optional":true}],["classification",{"shape":{"kind":"value"},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["authority",{"shape":{"kind":"value"},"optional":true}],["path_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["manual_edit",{"shape":{"kind":"value"},"optional":true}],["change_control",{"shape":{"kind":"value"},"optional":true}],["derived_from",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Command",{"kind":"object","members":[["command",{"shape":{"kind":"value"},"optional":false}],["category",{"shape":{"kind":"value"},"optional":false}],["reads",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["writes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["purpose",{"shape":{"kind":"value"},"optional":true}],["x-ssot-tool",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["EscalationCriterion",{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ExecutionStep",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["abort_on_failure",{"shape":{"kind":"value"},"optional":true}],["uses_tool",{"shape":{"kind":"value"},"optional":true}],["produces_artifact",{"shape":{"kind":"value"},"optional":true}],["reads_artifact",{"shape":{"kind":"value"},"optional":true}],["validates_artifact",{"shape":{"kind":"value"},"optional":true}],["validation_kind",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["skip_condition",{"shape":{"kind":"value"},"optional":true}],["wait_for_approval",{"shape":{"kind":"value"},"optional":true}],["x-ssot-task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Guardrail",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["scope",{"shape":{"kind":"object","members":[["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exemptions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["HandoffType",{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Prerequisite",{"kind":"object","members":[["action",{"shape":{"kind":"value"},"optional":false}],["target",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-agent",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Rule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"ExecutionStep"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Tool",{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":true}],["extends",{"shape":{"kind":"value"},"optional":true}],["command",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["output_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["invokable_by",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["cli_contract",{"shape":{"kind":"value"},"optional":true}],["component_contract",{"shape":{"kind":"value"},"optional":true}],["artifact_bindings",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["side_effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["commands",{"shape":{"kind":"array","element":{"kind":"ref","name":"Command"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Validation",{"kind":"object","members":[["target_artifact",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["executor",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["HandoffType$promptView",{"kind":"object","members":[["promptView",{"shape":{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["resolvedSchema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["fields",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["enum",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}],["payloadKeys",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["HandoffType"]}],["Task$behaviorReferences",{"kind":"object","members":[["behaviorReferences",{"shape":{"kind":"object","members":[["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["ref",{"shape":{"kind":"value"},"optional":false}],["id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["escalationCriteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["executionSteps",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["Task"]}],["Tool$toolEffects",{"kind":"object","members":[["toolEffects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":["Tool"]}],["Validation$promptEntry",{"kind":"object","members":[["promptEntry",{"shape":{"kind":"object","members":[["validation_id",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["target_artifact",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}]],"extends":["Validation"]}],["Self",{"kind":"ref","name":"Agent"}]],"methods":[["Agent.effectiveEffects",{"params":[["self",{"kind":"ref","name":"Self"}],["toolsWithEffects",{"kind":"array","element":{"kind":"ref","name":"Tool$toolEffects"}}]],"result":{"kind":"object","members":[["agent",{"shape":{"kind":"value"},"optional":false}],["derived",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["override",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["effective",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}}],["Agent.effectsNarrowDerived",{"params":[["self",{"kind":"ref","name":"Self"}],["toolsWithEffects",{"kind":"array","element":{"kind":"ref","name":"Tool$toolEffects"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Agent.ownedArtifactsAreReadable",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Agent.resumableAgentEmitsMemoryRef",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Agent.memoryRefRequiresResumable",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Agent.hasTask",{"params":[["self",{"kind":"ref","name":"Self"}],["tasks",{"kind":"array","element":{"kind":"ref","name":"Task"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Agent.executableToolsAllowInvocation",{"params":[["self",{"kind":"ref","name":"Self"}],["canExecuteTools",{"kind":"array","element":{"kind":"ref","name":"Tool"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Agent.performedValidationsAreListed",{"params":[["self",{"kind":"ref","name":"Self"}],["executedValidations",{"kind":"array","element":{"kind":"ref","name":"Validation"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Agent.readonlyAgentHasNoWrites",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Agent.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}],["allTasks",{"kind":"array","element":{"kind":"ref","name":"Task$behaviorReferences"}}],["allArtifacts",{"kind":"array","element":{"kind":"ref","name":"Artifact"}}],["allTools",{"kind":"array","element":{"kind":"ref","name":"Tool"}}],["allHandoffTypes",{"kind":"array","element":{"kind":"ref","name":"HandoffType$promptView"}}],["toolsWithEffects",{"kind":"array","element":{"kind":"ref","name":"Tool$toolEffects"}}],["performedValidations",{"kind":"array","element":{"kind":"ref","name":"Validation$promptEntry"}}],["allGuardrails",{"kind":"array","element":{"kind":"ref","name":"Guardrail"}}],["allGuardrailPolicies",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"object","members":[["agent",{"shape":{"kind":"value"},"optional":false}],["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["receivableTasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["delegatableTasks",{"shape":{"kind":"array","element":{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["invocation_payload_keys",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["result_payload_keys",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["model_class",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}],["relatedArtifacts",{"shape":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["relatedTools",{"shape":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["relatedHandoffTypes",{"shape":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["resolvedHandoffTypes",{"shape":{"kind":"array","element":{"kind":"object","members":[["key",{"shape":{"kind":"value"},"optional":false}],["value",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}]],"extends":[]}},"optional":false}],["producerHandoffs",{"shape":{"kind":"array","element":{"kind":"object","members":[["handoffId",{"shape":{"kind":"value"},"optional":false}],["role",{"shape":{"kind":"value"},"optional":false}],["taskId",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["resolvedSchema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["fields",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["enum",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}],["consumerHandoffs",{"shape":{"kind":"array","element":{"kind":"object","members":[["handoffId",{"shape":{"kind":"value"},"optional":false}],["role",{"shape":{"kind":"value"},"optional":false}],["taskId",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["resolvedSchema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["fields",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["enum",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}],["effectiveEffects",{"shape":{"kind":"object","members":[["derived",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["override",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["effective",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]},"optional":false}],["mergedBehavior",{"shape":{"kind":"object","members":[["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["rules",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]},"optional":false}],["relatedGuardrails",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["source",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":true}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}},"optional":false}],["relatedValidations",{"shape":{"kind":"array","element":{"kind":"object","members":[["validation_id",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["target_artifact",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["Agent.relatedGuardrails",{"params":[["self",{"kind":"ref","name":"Self"}],["allGuardrails",{"kind":"array","element":{"kind":"ref","name":"Guardrail"}}],["allGuardrailPolicies",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["source",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":true}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}}}],["Agent.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["Agent.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
