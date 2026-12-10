@@ -123,7 +123,7 @@ behaviors:
     description: A resumable agent declares emits_memory_ref.
     source: |
       @behavior static resumableAgentEmitsMemoryRef(self: Self): VerdictWithItems {
-        return (self.memory?.resumable ?? false) && !(self.memory?.emits_memory_ref ?? false)
+        return self.memory?.resumable === true && !(self.memory?.emits_memory_ref === true)
           ? { valid: false, reason: "", items: [{ path: "/memory", reason: "Agent \"" + self["x-ssot-id"] + "\" declares memory.resumable but does not declare emits_memory_ref — resumed sessions will not produce a memory_ref for downstream continuation" }] }
           : { valid: true, reason: "", items: [] as VerdictItem[] };
       }
@@ -134,7 +134,7 @@ behaviors:
     description: An agent that requires a memory_ref is resumable.
     source: |
       @behavior static memoryRefRequiresResumable(self: Self): VerdictWithItems {
-        return (self.memory?.ref_required ?? false) && !(self.memory?.resumable ?? false)
+        return self.memory?.ref_required === true && !(self.memory?.resumable === true)
           ? { valid: false, reason: "", items: [{ path: "/memory", reason: "Agent \"" + self["x-ssot-id"] + "\" declares memory.ref_required but resumable is not true — ref_required requires resumable capability" }] }
           : { valid: true, reason: "", items: [] as VerdictItem[] };
       }
@@ -145,7 +145,7 @@ behaviors:
     description: Some task has the agent as its target, unless the agent only dispatches.
     source: |
       @behavior static hasTask(self: Self, tasks: Task[]): Verdict {
-        return (self.dispatch_only ?? false) || tasks.length > 0
+        return self.dispatch_only === true || tasks.length > 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "Agent \"" + self["x-ssot-id"] + "\" has no tasks assigned (target_agent). Consider adding dispatch_only if intentional." };
       }

@@ -51,7 +51,7 @@ behaviors:
       each artifact_bindings entry (read when the file has no slot). The links are empty for a tool without cli_contract.
     source: |
       @behavior static cliSlots(self: Self, cliContract: CliContractSlots | null): { tool: string; resolved: boolean; declared: string[]; commandFound: boolean; referenced: string[]; links: { slot: string; artifact: string; direction: string }[] } {
-        const named: boolean = (self.cli_contract ?? "") !== "";
+        const named: boolean = self.cli_contract !== null && self.cli_contract !== "";
         const slots = cliContract?.artifact_slots ?? {};
         const declared: string[] = Object.keys(slots).filter((s) => ["read", "write", "readwrite"].includes(slots[s].direction ?? ""));
         const resolved: boolean = named && declared.length > 0;
@@ -244,7 +244,7 @@ behaviors:
     description: A tool names a CLI contract or a component contract, not both.
     source: |
       @behavior static oneContractReference(self: Self): Verdict {
-        return (self.cli_contract ?? "").length > 0 && (self.component_contract ?? "").length > 0
+        return self.cli_contract !== null && self.cli_contract !== "" && self.component_contract !== null && self.component_contract !== ""
           ? { valid: false, reason: "Tool cannot specify both \"cli_contract\" and \"component_contract\". Use one contract reference." }
           : { valid: true, reason: "" };
       }
