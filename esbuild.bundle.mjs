@@ -2,10 +2,14 @@
 /**
  * Bundle builder for the agent-contracts CLI.
  *
- * Produces dist/bundle/: main.mjs (the CLI) and the chunks that it loads when a command runs (the modules of the
- * commands are imported when the command runs, src/cli/cli.ts, so a run of no command — --version, --help,
- * --introspect — loads none of them). The CLI needs only Node.js 22.5+ and, for `audit`, agent-contracts-runtime
- * (which loads the LLM SDK adapters with its own dynamic imports).
+ * Produces
+ *   dist/agent-contracts.bundle.mjs  the command (the bin of package.json, src/launcher.ts): turns on the compile cache of
+ *                                    Node.js and loads dist/bundle/main.mjs
+ *   dist/bundle/                     main.mjs (the CLI) and the chunks that it loads when a command runs (the modules of
+ *                                    the commands are imported when the command runs, src/cli/cli.ts, so a run of no
+ *                                    command — --version, --help, --introspect — loads none of them)
+ * The CLI needs only Node.js 22.5+ and, for `audit`, agent-contracts-runtime (which loads the LLM SDK adapters with its
+ * own dynamic imports).
  *
  * Usage:
  *   node esbuild.bundle.mjs            # normal bundle
@@ -40,7 +44,7 @@ const inlinePackageVersion = {
     build.onLoad({ filter: /cli[\\/]cli\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
 
-      // Strip the source shebang (banner provides it)
+      // Strip the source shebang (the command, src/launcher.ts, is the bin)
       contents = contents.replace(/^#!.*\n/, "");
 
       // Replace the runtime package.json read block with a constant
@@ -82,7 +86,6 @@ const result = await build({
 
   banner: {
     js: [
-      "#!/usr/bin/env node",
       "import { createRequire as __banner_createRequire } from 'module';",
       "const require = __banner_createRequire(import.meta.url);",
     ].join("\n"),
@@ -94,7 +97,20 @@ const result = await build({
   logLevel: "info",
 });
 
-if (result.errors.length > 0) {
+// The command: src/launcher.ts loads the CLI from the file next to it (./bundle/main.mjs), which it does not bundle.
+const launcher = await build({
+  entryPoints: ["src/launcher.ts"],
+  bundle: true,
+  format: "esm",
+  platform: "node",
+  target: "node22",
+  outfile: "dist/agent-contracts.bundle.mjs",
+  minify,
+  banner: { js: "#!/usr/bin/env node" },
+  logLevel: "info",
+});
+
+if (result.errors.length > 0 || launcher.errors.length > 0) {
   process.exit(1);
 }
 
