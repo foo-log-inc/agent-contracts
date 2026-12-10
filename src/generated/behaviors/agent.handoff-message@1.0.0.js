@@ -19,7 +19,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, PlanFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+import { SPEC_VERSIONS, BehaviorFailure, PlanFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -66,12 +66,63 @@ function slField(op, cur, seg) {
     return cur[seg];
 }
 const type$0 = { "name": "HandoffMessage", "obj": { "example": { "opt": "value" }, "id": { "opt": "string" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } };
-const type$1 = "value";
+function wj$0(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["example"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["id"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["schema"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["target_agent"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["version"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["workflow_phase"];
+    const m5 = (e5 === undefined ? null : e5);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "example":
+                out["example"] = m0;
+                break;
+            case "id":
+                out["id"] = m1;
+                break;
+            case "schema":
+                out["schema"] = m2;
+                break;
+            case "target_agent":
+                out["target_agent"] = m3;
+                break;
+            case "version":
+                out["version"] = m4;
+                break;
+            case "workflow_phase":
+                out["workflow_phase"] = m5;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "example"))
+        out["example"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "id"))
+        out["id"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "target_agent"))
+        out["target_agent"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "version"))
+        out["version"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "workflow_phase"))
+        out["workflow_phase"] = m5;
+    return out;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_payload(h$flattenAllOf, h$exampleFromSchema, input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     let co$0;
     // ── op 'n0' (flattenAllOf) ──
     if (!h$flattenAllOf)
@@ -82,7 +133,7 @@ function run_payload(h$flattenAllOf, h$exampleFromSchema, input) {
     const o_n0 = h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
     if ("error" in o_n0)
         throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = conformResultToOutType("n0", o_n0.ok, type$1, false, true);
+    const r_n0 = o_n0.ok;
     // ── op 'n1' (exampleFromSchema) ──
     if (!h$exampleFromSchema)
         throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
@@ -92,13 +143,10 @@ function run_payload(h$flattenAllOf, h$exampleFromSchema, input) {
     const o_n1 = h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
     if ("error" in o_n1)
         throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = conformResultToOutType("n1", o_n1.ok, type$1, false, true);
+    const r_n1 = o_n1.ok;
     return ((co$0 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$0);
 }
 async function run_payload_async(h$flattenAllOf, h$exampleFromSchema, input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     let co$0;
     // ── op 'n0' (flattenAllOf) ──
     if (!h$flattenAllOf)
@@ -109,7 +157,7 @@ async function run_payload_async(h$flattenAllOf, h$exampleFromSchema, input) {
     const o_n0 = await h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
     if ("error" in o_n0)
         throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = conformResultToOutType("n0", o_n0.ok, type$1, false, true);
+    const r_n0 = o_n0.ok;
     // ── op 'n1' (exampleFromSchema) ──
     if (!h$exampleFromSchema)
         throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
@@ -119,13 +167,10 @@ async function run_payload_async(h$flattenAllOf, h$exampleFromSchema, input) {
     const o_n1 = await h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
     if ("error" in o_n1)
         throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = conformResultToOutType("n1", o_n1.ok, type$1, false, true);
+    const r_n1 = o_n1.ok;
     return ((co$0 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$0);
 }
 function run_envelope(h$flattenAllOf, h$exampleFromSchema, input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     let co$0, co$1, co$2, co$3, co$4, co$5, co$6;
     // ── op 'n0' (flattenAllOf) ──
     if (!h$flattenAllOf)
@@ -136,7 +181,7 @@ function run_envelope(h$flattenAllOf, h$exampleFromSchema, input) {
     const o_n0 = h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
     if ("error" in o_n0)
         throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = conformResultToOutType("n0", o_n0.ok, type$1, false, true);
+    const r_n0 = o_n0.ok;
     // ── op 'n1' (exampleFromSchema) ──
     if (!h$exampleFromSchema)
         throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
@@ -146,13 +191,10 @@ function run_envelope(h$flattenAllOf, h$exampleFromSchema, input) {
     const o_n1 = h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
     if ("error" in o_n1)
         throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = conformResultToOutType("n1", o_n1.ok, type$1, false, true);
+    const r_n1 = o_n1.ok;
     return (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "id")) === null ? "" : co$0), (co$3 = ((co$2 = slField("ref", slBind(input, "self"), "target_agent")) === null ? "" : co$2), (co$5 = ((co$4 = slField("ref", slBind(input, "self"), "workflow_phase")) === null ? "" : co$4), ({ "$tags": ((cgp.eq(co$3, "") && cgp.eq(co$5, "")) ? null : ({ "target_agent": (cgp.eq(co$3, "") ? null : co$3), "workflow_phase": (cgp.eq(co$5, "") ? null : co$5) })), "payload": ((co$6 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$6), "type": (cgp.eq(co$1, "") ? null : co$1), "version": slField("ref", slBind(input, "self"), "version") }))));
 }
 async function run_envelope_async(h$flattenAllOf, h$exampleFromSchema, input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     let co$0, co$1, co$2, co$3, co$4, co$5, co$6;
     // ── op 'n0' (flattenAllOf) ──
     if (!h$flattenAllOf)
@@ -163,7 +205,7 @@ async function run_envelope_async(h$flattenAllOf, h$exampleFromSchema, input) {
     const o_n0 = await h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
     if ("error" in o_n0)
         throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = conformResultToOutType("n0", o_n0.ok, type$1, false, true);
+    const r_n0 = o_n0.ok;
     // ── op 'n1' (exampleFromSchema) ──
     if (!h$exampleFromSchema)
         throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
@@ -173,30 +215,96 @@ async function run_envelope_async(h$flattenAllOf, h$exampleFromSchema, input) {
     const o_n1 = await h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
     if ("error" in o_n1)
         throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = conformResultToOutType("n1", o_n1.ok, type$1, false, true);
+    const r_n1 = o_n1.ok;
     return (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "id")) === null ? "" : co$0), (co$3 = ((co$2 = slField("ref", slBind(input, "self"), "target_agent")) === null ? "" : co$2), (co$5 = ((co$4 = slField("ref", slBind(input, "self"), "workflow_phase")) === null ? "" : co$4), ({ "$tags": ((cgp.eq(co$3, "") && cgp.eq(co$5, "")) ? null : ({ "target_agent": (cgp.eq(co$3, "") ? null : co$3), "workflow_phase": (cgp.eq(co$5, "") ? null : co$5) })), "payload": ((co$6 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$6), "type": (cgp.eq(co$1, "") ? null : co$1), "version": slField("ref", slBind(input, "self"), "version") }))));
+}
+function in_payload(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
+    return input;
+}
+function inJson_payload(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$0(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_payload(handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     const h$flattenAllOf = handlers["flattenAllOf"];
     const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_payload(h$flattenAllOf, h$exampleFromSchema, { ...input });
+    return (input = {}) => run_payload(h$flattenAllOf, h$exampleFromSchema, in_payload({ ...input }));
 }
 function bindAsync_payload(handlers) {
     const h$flattenAllOf = handlers["flattenAllOf"];
     const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_payload_async(h$flattenAllOf, h$exampleFromSchema, { ...input });
+    return (input = {}) => run_payload_async(h$flattenAllOf, h$exampleFromSchema, in_payload({ ...input }));
+}
+function bindJson_payload(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_payload(h$flattenAllOf, h$exampleFromSchema, inJson_payload(input));
+}
+function bindJsonAsync_payload(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_payload_async(h$flattenAllOf, h$exampleFromSchema, inJson_payload(input));
+}
+function in_envelope(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
+    return input;
+}
+function inJson_envelope(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$0(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_envelope(handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     const h$flattenAllOf = handlers["flattenAllOf"];
     const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_envelope(h$flattenAllOf, h$exampleFromSchema, { ...input });
+    return (input = {}) => run_envelope(h$flattenAllOf, h$exampleFromSchema, in_envelope({ ...input }));
 }
 function bindAsync_envelope(handlers) {
     const h$flattenAllOf = handlers["flattenAllOf"];
     const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_envelope_async(h$flattenAllOf, h$exampleFromSchema, { ...input });
+    return (input = {}) => run_envelope_async(h$flattenAllOf, h$exampleFromSchema, in_envelope({ ...input }));
+}
+function bindJson_envelope(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_envelope(h$flattenAllOf, h$exampleFromSchema, inJson_envelope(input));
+}
+function bindJsonAsync_envelope(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_envelope_async(h$flattenAllOf, h$exampleFromSchema, inJson_envelope(input));
 }
 /**
  * bind — inject handlers (boundary injection; catalog name → implementation) and get one
@@ -220,6 +328,27 @@ export function bindAsync(handlers) {
     return {
         "payload": bindAsync_payload(handlers),
         "envelope": bindAsync_envelope(handlers),
+    };
+}
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers) {
+    return {
+        "payload": bindJson_payload(handlers),
+        "envelope": bindJson_envelope(handlers),
+    };
+}
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers) {
+    return {
+        "payload": bindJsonAsync_payload(handlers),
+        "envelope": bindJsonAsync_envelope(handlers),
     };
 }
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
@@ -254,7 +383,7 @@ export function typedView_envelope(scope) {
     return __out;
 }
 
-export const digest = "sha256:254ded0e6a97f57bf4baa6852562b36846f8a1e2114229185530951179eae90b";
+export const digest = "sha256:8bc682ad464877df9c41931ab5c29d2cdfc0b36173f0e742310ecce46d3781bd";
 export const className = "HandoffMessage";
 export const methods = [{"method":"payload","behavior":"payload","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-message","version":"1.0.0","digest":"sha256:d67e026b5ea68e329a6f130bc35da3683f5133510d06823db280943910b5cd75"},"relations":[],"path":"contracts/handoff-message.contract.yaml#/behaviors/payload"},{"method":"envelope","behavior":"envelope","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-message","version":"1.0.0","digest":"sha256:d67e026b5ea68e329a6f130bc35da3683f5133510d06823db280943910b5cd75"},"relations":[],"path":"contracts/handoff-message.contract.yaml#/behaviors/envelope"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["HandoffMessage",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":true}],["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Self",{"kind":"ref","name":"HandoffMessage"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["AgentContracts.hashToColor",{"params":[["s",{"kind":"value"}],["saturation",{"kind":"ref","name":"Float"}],["lightness",{"kind":"ref","name":"Float"}]],"result":{"kind":"value"}}],["AgentContracts.exampleFromSchema",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["HandoffMessage.payload",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"WireValue"}}],["HandoffMessage.envelope",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":true}],["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["payload",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["$tags",{"shape":{"kind":"object","members":[["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}}]]};

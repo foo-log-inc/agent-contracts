@@ -19,7 +19,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -66,28 +66,182 @@ function slField(op, cur, seg) {
     return cur[seg];
 }
 const i64$0 = BigInt("0");
-const type$0 = { "name": "AgentEscalationCriterion", "obj": { "action": "string", "condition": "string" } };
+const type$0 = { "arr": "string" };
 const type$1 = { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } };
-const type$2 = "string";
-const type$3 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+const type$2 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+const type$3 = "string";
+const type$4 = { "name": "AgentEscalationCriterion", "obj": { "action": "string", "condition": "string" } };
+function cf$0(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$0, v);
+    return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i)));
+}
+function cf$1(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$1, v);
+    return v.map((e, i) => cf$2(n, e, f + "[" + i + "]"));
+}
+function cf$2(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$2, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6;
+    if (Object.prototype.hasOwnProperty.call(o, "description")) {
+        const e = o["description"];
+        m0 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "description", true)));
+    }
+    else
+        m0 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "items")) {
+        const e = o["items"];
+        m1 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "items", true)));
+    }
+    else
+        m1 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "required")) {
+        const e = o["required"];
+        m2 = (e === null ? null : (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "required", true)));
+    }
+    else
+        m2 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "schema")) {
+        const e = o["schema"];
+        m3 = e;
+    }
+    else
+        m3 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "scope")) {
+        const e = o["scope"];
+        m4 = (e === null ? null : cf$3(n, e, f + "." + "scope"));
+    }
+    else
+        m4 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "type")) {
+        const e = o["type"];
+        m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "type", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "type", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "x-ssot-id")) {
+        const e = o["x-ssot-id"];
+        m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-ssot-id", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "x-ssot-id", type$3);
+    return { "description": m0, "items": m1, "required": m2, "schema": m3, "scope": m4, "type": m5, "x-ssot-id": m6 };
+}
+function cf$3(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$0, v);
+    return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i, true)));
+}
+function wj$4(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["action"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["condition"];
+    const m1 = (e1 === undefined ? null : e1);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "action":
+                out["action"] = m0;
+                break;
+            case "condition":
+                out["condition"] = m1;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "action"))
+        out["action"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "condition"))
+        out["condition"] = m1;
+    return out;
+}
+function wj$5(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$6(e)) : v;
+}
+function wj$6(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["description"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["items"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["required"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["schema"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["scope"];
+    const m4 = wj$7(e4);
+    const e5 = o["type"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["x-ssot-id"];
+    const m6 = (e6 === undefined ? null : e6);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "description":
+                out["description"] = m0;
+                break;
+            case "items":
+                out["items"] = m1;
+                break;
+            case "required":
+                out["required"] = m2;
+                break;
+            case "schema":
+                out["schema"] = m3;
+                break;
+            case "scope":
+                out["scope"] = m4;
+                break;
+            case "type":
+                out["type"] = m5;
+                break;
+            case "x-ssot-id":
+                out["x-ssot-id"] = m6;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "items"))
+        out["items"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "required"))
+        out["required"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "scope"))
+        out["scope"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "type"))
+        out["type"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
+        out["x-ssot-id"] = m6;
+    return out;
+}
+function wj$7(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
-function run_nodeType(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
+function run_nodeType(_input) {
     return "escalation_criterion";
 }
 async function run_nodeType_async(input) {
     return run_nodeType(input);
 }
 function run_requiredExtensionsPresent(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
-        input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], type$1) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
-    if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
-        input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], type$1) };
     let co$0, co$1, co$2, co$3, co$4, co$5;
     // ── op 'n0' (map undefined) ──
     const over_n0 = slBind(input, "usedExtensions");
@@ -98,7 +252,7 @@ function run_requiredExtensionsPresent(input) {
         const el_n0 = over_n0[mi_n0];
         collected_n0.push(((co$0 = slField("ref", el_n0, "x-ssot-id")) === null ? "" : co$0));
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$2, true);
+    const r_n0 = cf$0("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = slBind(input, "allExtensions");
     if (!Array.isArray(over_n1))
@@ -110,7 +264,7 @@ function run_requiredExtensionsPresent(input) {
             continue;
         collected_n1.push(el_n1);
     }
-    const r_n1 = conformResultToOutType("n1", collected_n1, type$3, true, true);
+    const r_n1 = cf$1("n1", collected_n1, "result");
     // ── op 'n2' (map undefined) ──
     const over_n2 = r_n1;
     if (!Array.isArray(over_n2))
@@ -122,7 +276,7 @@ function run_requiredExtensionsPresent(input) {
             continue;
         collected_n2.push(el_n2);
     }
-    const r_n2 = conformResultToOutType("n2", collected_n2, type$3, true, true);
+    const r_n2 = cf$1("n2", collected_n2, "result");
     // ── op 'n3' (map undefined) ──
     const over_n3 = r_n2;
     if (!Array.isArray(over_n3))
@@ -134,7 +288,7 @@ function run_requiredExtensionsPresent(input) {
             continue;
         collected_n3.push(el_n3);
     }
-    const r_n3 = conformResultToOutType("n3", collected_n3, type$3, true, true);
+    const r_n3 = cf$1("n3", collected_n3, "result");
     // ── op 'n4' (map undefined) ──
     const over_n4 = r_n3;
     if (!Array.isArray(over_n4))
@@ -150,19 +304,87 @@ function run_requiredExtensionsPresent(input) {
 async function run_requiredExtensionsPresent_async(input) {
     return run_requiredExtensionsPresent(input);
 }
+function in_nodeType(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$4) };
+    return input;
+}
+function inJson_nodeType(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$4(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
 function bind_nodeType(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_nodeType({ ...input });
+    return (input = {}) => run_nodeType(in_nodeType({ ...input }));
 }
 function bindAsync_nodeType(_handlers) {
-    return (input = {}) => run_nodeType_async({ ...input });
+    return (input = {}) => run_nodeType_async(in_nodeType({ ...input }));
+}
+function bindJson_nodeType(_handlers) {
+    return (input = {}) => run_nodeType(inJson_nodeType(input));
+}
+function bindJsonAsync_nodeType(_handlers) {
+    return (input = {}) => run_nodeType_async(inJson_nodeType(input));
+}
+function in_requiredExtensionsPresent(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
+        input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], type$1) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$4) };
+    if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
+        input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], type$1) };
+    return input;
+}
+function inJson_requiredExtensionsPresent(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "allExtensions":
+                input["allExtensions"] = wj$5(v);
+                break;
+            case "self":
+                input["self"] = wj$4(v);
+                break;
+            case "usedExtensions":
+                input["usedExtensions"] = wj$5(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_requiredExtensionsPresent(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_requiredExtensionsPresent({ ...input });
+    return (input = {}) => run_requiredExtensionsPresent(in_requiredExtensionsPresent({ ...input }));
 }
 function bindAsync_requiredExtensionsPresent(_handlers) {
-    return (input = {}) => run_requiredExtensionsPresent_async({ ...input });
+    return (input = {}) => run_requiredExtensionsPresent_async(in_requiredExtensionsPresent({ ...input }));
+}
+function bindJson_requiredExtensionsPresent(_handlers) {
+    return (input = {}) => run_requiredExtensionsPresent(inJson_requiredExtensionsPresent(input));
+}
+function bindJsonAsync_requiredExtensionsPresent(_handlers) {
+    return (input = {}) => run_requiredExtensionsPresent_async(inJson_requiredExtensionsPresent(input));
 }
 /**
  * bind — inject handlers (boundary injection; catalog name → implementation) and get one
@@ -186,6 +408,27 @@ export function bindAsync(handlers) {
     return {
         "nodeType": bindAsync_nodeType(handlers),
         "requiredExtensionsPresent": bindAsync_requiredExtensionsPresent(handlers),
+    };
+}
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers) {
+    return {
+        "nodeType": bindJson_nodeType(handlers),
+        "requiredExtensionsPresent": bindJson_requiredExtensionsPresent(handlers),
+    };
+}
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers) {
+    return {
+        "nodeType": bindJsonAsync_nodeType(handlers),
+        "requiredExtensionsPresent": bindJsonAsync_requiredExtensionsPresent(handlers),
     };
 }
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
@@ -214,7 +457,7 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:5f6a19d15909d7aeda219d39769fa51a7551933de44b5613a1134782ffeac24d";
+export const digest = "sha256:65683c33f1e376807246baa1d3a695a743de78662d09c5e4c2a690940ee673c1";
 export const className = "AgentEscalationCriterion";
 export const methods = [{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.agent-escalation-criterion","version":"1.0.0","digest":"sha256:456b5c588f66a5dffbec546789fad6be9845e8ea40f5ce5e4c71e179de1a2a29"},"relations":[],"path":"contracts/agent-escalation-criterion.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.agent-escalation-criterion","version":"1.0.0","digest":"sha256:456b5c588f66a5dffbec546789fad6be9845e8ea40f5ce5e4c71e179de1a2a29"},"relations":["usedExtensions","allExtensions"],"path":"contracts/agent-escalation-criterion.contract.yaml#/behaviors/requiredExtensionsPresent"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["AgentEscalationCriterion",{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"AgentEscalationCriterion"}]],"methods":[["AgentEscalationCriterion.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["AgentEscalationCriterion.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};

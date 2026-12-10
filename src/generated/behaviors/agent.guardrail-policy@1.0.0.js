@@ -19,7 +19,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -66,17 +66,580 @@ function slField(op, cur, seg) {
     return cur[seg];
 }
 const i64$0 = BigInt("0");
-const type$0 = { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } };
-const type$1 = { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } };
-const type$2 = { "arr": { "obj": { "action": "value", "allow_override": "bool", "description": "string", "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail_id": "string", "override_requires": { "arr": "string" }, "scoped_agents": { "arr": "string" }, "scoped_artifacts": { "arr": "string" }, "scoped_tasks": { "arr": "string" }, "scoped_tools": { "arr": "string" }, "scoped_workflows": { "arr": "string" }, "severity": "string" } } };
-const type$3 = { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } };
-const type$4 = "string";
-const type$5 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+const type$0 = { "arr": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } } };
+const type$1 = { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": "string" } };
+const type$2 = "string";
+const type$3 = { "arr": "string" };
+const type$4 = { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } };
+const type$5 = { "arr": { "arr": { "obj": { "action": "value", "allow_override": "bool", "description": "string", "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail_id": "string", "override_requires": { "arr": "string" }, "scoped_agents": { "arr": "string" }, "scoped_artifacts": { "arr": "string" }, "scoped_tasks": { "arr": "string" }, "scoped_tools": { "arr": "string" }, "scoped_workflows": { "arr": "string" }, "severity": "string" } } } };
+const type$6 = { "arr": { "obj": { "action": "value", "allow_override": "bool", "description": "string", "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail_id": "string", "override_requires": { "arr": "string" }, "scoped_agents": { "arr": "string" }, "scoped_artifacts": { "arr": "string" }, "scoped_tasks": { "arr": "string" }, "scoped_tools": { "arr": "string" }, "scoped_workflows": { "arr": "string" }, "severity": "string" } } };
+const type$7 = { "obj": { "action": "value", "allow_override": "bool", "description": "string", "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail_id": "string", "override_requires": { "arr": "string" }, "scoped_agents": { "arr": "string" }, "scoped_artifacts": { "arr": "string" }, "scoped_tasks": { "arr": "string" }, "scoped_tools": { "arr": "string" }, "scoped_workflows": { "arr": "string" }, "severity": "string" } };
+const type$8 = "value";
+const type$9 = "bool";
+const type$10 = { "obj": { "condition": { "opt": "string" }, "target": "string" } };
+const type$11 = { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } };
+const type$12 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+const type$13 = { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } };
+function cf$0(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$0, v);
+    return v.map((e, i) => cf$1(n, e, f + "[" + i + "]"));
+}
+function cf$1(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$1, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5;
+    if (Object.prototype.hasOwnProperty.call(o, "description")) {
+        const e = o["description"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "description"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "description", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "exemptions")) {
+        const e = o["exemptions"];
+        m1 = (e === null ? null : cf$2(n, e, f + "." + "exemptions"));
+    }
+    else
+        m1 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "rationale")) {
+        const e = o["rationale"];
+        m2 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "rationale")));
+    }
+    else
+        m2 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "scope")) {
+        const e = o["scope"];
+        m3 = cf$3(n, e, f + "." + "scope");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "scope", type$4);
+    if (Object.prototype.hasOwnProperty.call(o, "tags")) {
+        const e = o["tags"];
+        m4 = (e === null ? null : cf$2(n, e, f + "." + "tags"));
+    }
+    else
+        m4 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-ssot-id")) {
+        const e = o["x-ssot-id"];
+        m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-ssot-id"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "x-ssot-id", type$2);
+    return { "description": m0, "exemptions": m1, "rationale": m2, "scope": m3, "tags": m4, "x-ssot-id": m5 };
+}
+function cf$2(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$3, v);
+    return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i)));
+}
+function cf$3(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$4, v);
+    const o = v;
+    let m0, m1, m2, m3, m4;
+    if (Object.prototype.hasOwnProperty.call(o, "agents")) {
+        const e = o["agents"];
+        m0 = (e === null ? null : cf$2(n, e, f + "." + "agents"));
+    }
+    else
+        m0 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "artifacts")) {
+        const e = o["artifacts"];
+        m1 = (e === null ? null : cf$2(n, e, f + "." + "artifacts"));
+    }
+    else
+        m1 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "tasks")) {
+        const e = o["tasks"];
+        m2 = (e === null ? null : cf$2(n, e, f + "." + "tasks"));
+    }
+    else
+        m2 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "tools")) {
+        const e = o["tools"];
+        m3 = (e === null ? null : cf$2(n, e, f + "." + "tools"));
+    }
+    else
+        m3 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "workflows")) {
+        const e = o["workflows"];
+        m4 = (e === null ? null : cf$2(n, e, f + "." + "workflows"));
+    }
+    else
+        m4 = null;
+    return { "agents": m0, "artifacts": m1, "tasks": m2, "tools": m3, "workflows": m4 };
+}
+function cf$4(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$5, v);
+    return v.map((e, i) => cf$5(n, e, f + "[" + i + "]"));
+}
+function cf$5(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$6, v);
+    return v.map((e, i) => cf$6(n, e, f + "[" + i + "]"));
+}
+function cf$6(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$7, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11;
+    if (Object.prototype.hasOwnProperty.call(o, "action")) {
+        const e = o["action"];
+        m0 = e;
+    }
+    else
+        return cgp.conformMissingProp(n, f, "action", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "allow_override")) {
+        const e = o["allow_override"];
+        m1 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "allow_override", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "allow_override", type$9);
+    if (Object.prototype.hasOwnProperty.call(o, "description")) {
+        const e = o["description"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "description", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "description", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "escalation")) {
+        const e = o["escalation"];
+        m3 = (e === null ? null : cf$7(n, e, f + "." + "escalation"));
+    }
+    else
+        m3 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "guardrail_id")) {
+        const e = o["guardrail_id"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "guardrail_id", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "guardrail_id", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "override_requires")) {
+        const e = o["override_requires"];
+        m5 = cf$8(n, e, f + "." + "override_requires");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "override_requires", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "scoped_agents")) {
+        const e = o["scoped_agents"];
+        m6 = cf$8(n, e, f + "." + "scoped_agents");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "scoped_agents", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "scoped_artifacts")) {
+        const e = o["scoped_artifacts"];
+        m7 = cf$8(n, e, f + "." + "scoped_artifacts");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "scoped_artifacts", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "scoped_tasks")) {
+        const e = o["scoped_tasks"];
+        m8 = cf$8(n, e, f + "." + "scoped_tasks");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "scoped_tasks", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "scoped_tools")) {
+        const e = o["scoped_tools"];
+        m9 = cf$8(n, e, f + "." + "scoped_tools");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "scoped_tools", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "scoped_workflows")) {
+        const e = o["scoped_workflows"];
+        m10 = cf$8(n, e, f + "." + "scoped_workflows");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "scoped_workflows", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "severity")) {
+        const e = o["severity"];
+        m11 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "severity", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "severity", type$2);
+    return { "action": m0, "allow_override": m1, "description": m2, "escalation": m3, "guardrail_id": m4, "override_requires": m5, "scoped_agents": m6, "scoped_artifacts": m7, "scoped_tasks": m8, "scoped_tools": m9, "scoped_workflows": m10, "severity": m11 };
+}
+function cf$7(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$10, v);
+    const o = v;
+    let m0, m1;
+    if (Object.prototype.hasOwnProperty.call(o, "condition")) {
+        const e = o["condition"];
+        m0 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "condition", true)));
+    }
+    else
+        m0 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "target")) {
+        const e = o["target"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "target", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "target", type$2);
+    return { "condition": m0, "target": m1 };
+}
+function cf$8(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$3, v);
+    return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i, true)));
+}
+function cf$9(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$11, v);
+    return v.map((e, i) => cf$10(n, e, f + "[" + i + "]"));
+}
+function cf$10(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$12, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6;
+    if (Object.prototype.hasOwnProperty.call(o, "description")) {
+        const e = o["description"];
+        m0 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "description", true)));
+    }
+    else
+        m0 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "items")) {
+        const e = o["items"];
+        m1 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "items", true)));
+    }
+    else
+        m1 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "required")) {
+        const e = o["required"];
+        m2 = (e === null ? null : (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "required", true)));
+    }
+    else
+        m2 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "schema")) {
+        const e = o["schema"];
+        m3 = e;
+    }
+    else
+        m3 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "scope")) {
+        const e = o["scope"];
+        m4 = (e === null ? null : cf$8(n, e, f + "." + "scope"));
+    }
+    else
+        m4 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "type")) {
+        const e = o["type"];
+        m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "type", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "type", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "x-ssot-id")) {
+        const e = o["x-ssot-id"];
+        m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-ssot-id", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "x-ssot-id", type$2);
+    return { "description": m0, "items": m1, "required": m2, "schema": m3, "scope": m4, "type": m5, "x-ssot-id": m6 };
+}
+function wj$11(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["description"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["rules"];
+    const m1 = wj$12(e1);
+    const e2 = o["x-ssot-id"];
+    const m2 = (e2 === undefined ? null : e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "description":
+                out["description"] = m0;
+                break;
+            case "rules":
+                out["rules"] = m1;
+                break;
+            case "x-ssot-id":
+                out["x-ssot-id"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "rules"))
+        out["rules"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
+        out["x-ssot-id"] = m2;
+    return out;
+}
+function wj$12(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$13(e)) : v;
+}
+function wj$13(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["action"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["allow_override"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["escalation"];
+    const m2 = wj$14(e2);
+    const e3 = o["guardrail"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["override_requires"];
+    const m4 = wj$15(e4);
+    const e5 = o["severity"];
+    const m5 = (e5 === undefined ? null : e5);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "action":
+                out["action"] = m0;
+                break;
+            case "allow_override":
+                out["allow_override"] = m1;
+                break;
+            case "escalation":
+                out["escalation"] = m2;
+                break;
+            case "guardrail":
+                out["guardrail"] = m3;
+                break;
+            case "override_requires":
+                out["override_requires"] = m4;
+                break;
+            case "severity":
+                out["severity"] = m5;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "action"))
+        out["action"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "allow_override"))
+        out["allow_override"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "escalation"))
+        out["escalation"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "guardrail"))
+        out["guardrail"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "override_requires"))
+        out["override_requires"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "severity"))
+        out["severity"] = m5;
+    return out;
+}
+function wj$14(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["condition"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["target"];
+    const m1 = (e1 === undefined ? null : e1);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "condition":
+                out["condition"] = m0;
+                break;
+            case "target":
+                out["target"] = m1;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "condition"))
+        out["condition"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "target"))
+        out["target"] = m1;
+    return out;
+}
+function wj$15(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
+}
+function wj$16(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$17(e)) : v;
+}
+function wj$17(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["description"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["exemptions"];
+    const m1 = wj$15(e1);
+    const e2 = o["rationale"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["scope"];
+    const m3 = wj$18(e3);
+    const e4 = o["tags"];
+    const m4 = wj$15(e4);
+    const e5 = o["x-ssot-id"];
+    const m5 = (e5 === undefined ? null : e5);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "description":
+                out["description"] = m0;
+                break;
+            case "exemptions":
+                out["exemptions"] = m1;
+                break;
+            case "rationale":
+                out["rationale"] = m2;
+                break;
+            case "scope":
+                out["scope"] = m3;
+                break;
+            case "tags":
+                out["tags"] = m4;
+                break;
+            case "x-ssot-id":
+                out["x-ssot-id"] = m5;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "exemptions"))
+        out["exemptions"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "rationale"))
+        out["rationale"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "scope"))
+        out["scope"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "tags"))
+        out["tags"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
+        out["x-ssot-id"] = m5;
+    return out;
+}
+function wj$18(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["agents"];
+    const m0 = wj$15(e0);
+    const e1 = o["artifacts"];
+    const m1 = wj$15(e1);
+    const e2 = o["tasks"];
+    const m2 = wj$15(e2);
+    const e3 = o["tools"];
+    const m3 = wj$15(e3);
+    const e4 = o["workflows"];
+    const m4 = wj$15(e4);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "agents":
+                out["agents"] = m0;
+                break;
+            case "artifacts":
+                out["artifacts"] = m1;
+                break;
+            case "tasks":
+                out["tasks"] = m2;
+                break;
+            case "tools":
+                out["tools"] = m3;
+                break;
+            case "workflows":
+                out["workflows"] = m4;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "agents"))
+        out["agents"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "artifacts"))
+        out["artifacts"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "tasks"))
+        out["tasks"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "tools"))
+        out["tools"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "workflows"))
+        out["workflows"] = m4;
+    return out;
+}
+function wj$19(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$20(e)) : v;
+}
+function wj$20(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["description"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["items"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["required"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["schema"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["scope"];
+    const m4 = wj$15(e4);
+    const e5 = o["type"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["x-ssot-id"];
+    const m6 = (e6 === undefined ? null : e6);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "description":
+                out["description"] = m0;
+                break;
+            case "items":
+                out["items"] = m1;
+                break;
+            case "required":
+                out["required"] = m2;
+                break;
+            case "schema":
+                out["schema"] = m3;
+                break;
+            case "scope":
+                out["scope"] = m4;
+                break;
+            case "type":
+                out["type"] = m5;
+                break;
+            case "x-ssot-id":
+                out["x-ssot-id"] = m6;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "items"))
+        out["items"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "required"))
+        out["required"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "scope"))
+        out["scope"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "type"))
+        out["type"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
+        out["x-ssot-id"] = m6;
+    return out;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_promptContext(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     let co$0;
     return ({ "dsl": "", "guardrail_policy": ((co$0 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$0) });
 }
@@ -84,16 +647,11 @@ async function run_promptContext_async(input) {
     return run_promptContext(input);
 }
 function run_enforcement(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "ruleGuardrailsIfAny"))
-        input = { ...input, "ruleGuardrailsIfAny": materializeAbsentOpt(input["ruleGuardrailsIfAny"], type$1) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     let co$0, co$1, co$2, co$3, co$4, co$5, co$6, co$7, co$8, co$9, co$10;
     // ── op 'n0' (expr) ──
-    const r_n0 = conformResultToOutType("n0", cgp.foldAppend([], slBind(input, "ruleGuardrailsIfAny"), (__fa0, __fe0) => { if (cgp.cond(() => cgp.fold(false, __fa0, (__fa1, __fe1) => cgp.or(() => cgp.eq(((co$0 = slField("ref", __fe1, "x-ssot-id")) === null ? "" : co$0), ((co$1 = slField("ref", __fe0, "x-ssot-id")) === null ? "" : co$1)), () => __fa1)), () => true, () => false) === false) {
+    const r_n0 = cf$0("n0", cgp.foldAppend([], slBind(input, "ruleGuardrailsIfAny"), (__fa0, __fe0) => { if (cgp.cond(() => cgp.fold(false, __fa0, (__fa1, __fe1) => cgp.or(() => cgp.eq(((co$0 = slField("ref", __fe1, "x-ssot-id")) === null ? "" : co$0), ((co$1 = slField("ref", __fe0, "x-ssot-id")) === null ? "" : co$1)), () => __fa1)), () => true, () => false) === false) {
         cgp.arrAppend(__fa0, [[__fe0]]);
-    } }), type$1, false);
+    } }), "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = slField("ref", slBind(input, "self"), "rules");
     if (!Array.isArray(over_n1))
@@ -105,29 +663,19 @@ function run_enforcement(input) {
             cgp.arrAppend(__fa1, [[__fe1]]);
         } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "action": slField("ref", el_n1, "action"), "allow_override": ((co$3 = slField("ref", el_n1, "allow_override")) === null ? false : co$3), "description": slField("ref", __fe0, "description"), "escalation": ((slField("ref", el_n1, "escalation") === null) ? null : ({ "condition": slField("refOpt", slField("refOpt", el_n1, "escalation"), "condition"), "target": ((co$4 = slField("refOpt", slField("refOpt", el_n1, "escalation"), "target")) === null ? "" : co$4) })), "guardrail_id": slField("ref", el_n1, "guardrail"), "override_requires": ((co$5 = slField("ref", el_n1, "override_requires")) === null ? [] : co$5), "scoped_agents": ((co$6 = slField("ref", slField("ref", __fe0, "scope"), "agents")) === null ? [] : co$6), "scoped_artifacts": ((co$7 = slField("ref", slField("ref", __fe0, "scope"), "artifacts")) === null ? [] : co$7), "scoped_tasks": ((co$8 = slField("ref", slField("ref", __fe0, "scope"), "tasks")) === null ? [] : co$8), "scoped_tools": ((co$9 = slField("ref", slField("ref", __fe0, "scope"), "tools")) === null ? [] : co$9), "scoped_workflows": ((co$10 = slField("ref", slField("ref", __fe0, "scope"), "workflows")) === null ? [] : co$10), "severity": slField("ref", el_n1, "severity") })]]); }));
     }
-    const r_n1 = conformResultToOutType("n1", collected_n1, type$2, true, true);
+    const r_n1 = cf$4("n1", collected_n1, "result");
     return cgp.flat(r_n1);
 }
 async function run_enforcement_async(input) {
     return run_enforcement(input);
 }
-function run_nodeType(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
+function run_nodeType(_input) {
     return "guardrail_policy";
 }
 async function run_nodeType_async(input) {
     return run_nodeType(input);
 }
 function run_requiredExtensionsPresent(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
-        input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], type$3) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
-    if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
-        input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], type$3) };
     let co$0, co$1, co$2, co$3, co$4, co$5;
     // ── op 'n0' (map undefined) ──
     const over_n0 = slBind(input, "usedExtensions");
@@ -138,7 +686,7 @@ function run_requiredExtensionsPresent(input) {
         const el_n0 = over_n0[mi_n0];
         collected_n0.push(((co$0 = slField("ref", el_n0, "x-ssot-id")) === null ? "" : co$0));
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$4, true);
+    const r_n0 = cf$2("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = slBind(input, "allExtensions");
     if (!Array.isArray(over_n1))
@@ -150,7 +698,7 @@ function run_requiredExtensionsPresent(input) {
             continue;
         collected_n1.push(el_n1);
     }
-    const r_n1 = conformResultToOutType("n1", collected_n1, type$5, true, true);
+    const r_n1 = cf$9("n1", collected_n1, "result");
     // ── op 'n2' (map undefined) ──
     const over_n2 = r_n1;
     if (!Array.isArray(over_n2))
@@ -162,7 +710,7 @@ function run_requiredExtensionsPresent(input) {
             continue;
         collected_n2.push(el_n2);
     }
-    const r_n2 = conformResultToOutType("n2", collected_n2, type$5, true, true);
+    const r_n2 = cf$9("n2", collected_n2, "result");
     // ── op 'n3' (map undefined) ──
     const over_n3 = r_n2;
     if (!Array.isArray(over_n3))
@@ -174,7 +722,7 @@ function run_requiredExtensionsPresent(input) {
             continue;
         collected_n3.push(el_n3);
     }
-    const r_n3 = conformResultToOutType("n3", collected_n3, type$5, true, true);
+    const r_n3 = cf$9("n3", collected_n3, "result");
     // ── op 'n4' (map undefined) ──
     const over_n4 = r_n3;
     if (!Array.isArray(over_n4))
@@ -190,33 +738,164 @@ function run_requiredExtensionsPresent(input) {
 async function run_requiredExtensionsPresent_async(input) {
     return run_requiredExtensionsPresent(input);
 }
+function in_promptContext(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$13) };
+    return input;
+}
+function inJson_promptContext(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$11(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
 function bind_promptContext(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_promptContext({ ...input });
+    return (input = {}) => run_promptContext(in_promptContext({ ...input }));
 }
 function bindAsync_promptContext(_handlers) {
-    return (input = {}) => run_promptContext_async({ ...input });
+    return (input = {}) => run_promptContext_async(in_promptContext({ ...input }));
+}
+function bindJson_promptContext(_handlers) {
+    return (input = {}) => run_promptContext(inJson_promptContext(input));
+}
+function bindJsonAsync_promptContext(_handlers) {
+    return (input = {}) => run_promptContext_async(inJson_promptContext(input));
+}
+function in_enforcement(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "ruleGuardrailsIfAny"))
+        input = { ...input, "ruleGuardrailsIfAny": materializeAbsentOpt(input["ruleGuardrailsIfAny"], type$0) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$13) };
+    return input;
+}
+function inJson_enforcement(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "ruleGuardrailsIfAny":
+                input["ruleGuardrailsIfAny"] = wj$16(v);
+                break;
+            case "self":
+                input["self"] = wj$11(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_enforcement(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_enforcement({ ...input });
+    return (input = {}) => run_enforcement(in_enforcement({ ...input }));
 }
 function bindAsync_enforcement(_handlers) {
-    return (input = {}) => run_enforcement_async({ ...input });
+    return (input = {}) => run_enforcement_async(in_enforcement({ ...input }));
+}
+function bindJson_enforcement(_handlers) {
+    return (input = {}) => run_enforcement(inJson_enforcement(input));
+}
+function bindJsonAsync_enforcement(_handlers) {
+    return (input = {}) => run_enforcement_async(inJson_enforcement(input));
+}
+function in_nodeType(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$13) };
+    return input;
+}
+function inJson_nodeType(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$11(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_nodeType(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_nodeType({ ...input });
+    return (input = {}) => run_nodeType(in_nodeType({ ...input }));
 }
 function bindAsync_nodeType(_handlers) {
-    return (input = {}) => run_nodeType_async({ ...input });
+    return (input = {}) => run_nodeType_async(in_nodeType({ ...input }));
+}
+function bindJson_nodeType(_handlers) {
+    return (input = {}) => run_nodeType(inJson_nodeType(input));
+}
+function bindJsonAsync_nodeType(_handlers) {
+    return (input = {}) => run_nodeType_async(inJson_nodeType(input));
+}
+function in_requiredExtensionsPresent(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
+        input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], type$11) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$13) };
+    if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
+        input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], type$11) };
+    return input;
+}
+function inJson_requiredExtensionsPresent(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "allExtensions":
+                input["allExtensions"] = wj$19(v);
+                break;
+            case "self":
+                input["self"] = wj$11(v);
+                break;
+            case "usedExtensions":
+                input["usedExtensions"] = wj$19(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_requiredExtensionsPresent(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_requiredExtensionsPresent({ ...input });
+    return (input = {}) => run_requiredExtensionsPresent(in_requiredExtensionsPresent({ ...input }));
 }
 function bindAsync_requiredExtensionsPresent(_handlers) {
-    return (input = {}) => run_requiredExtensionsPresent_async({ ...input });
+    return (input = {}) => run_requiredExtensionsPresent_async(in_requiredExtensionsPresent({ ...input }));
+}
+function bindJson_requiredExtensionsPresent(_handlers) {
+    return (input = {}) => run_requiredExtensionsPresent(inJson_requiredExtensionsPresent(input));
+}
+function bindJsonAsync_requiredExtensionsPresent(_handlers) {
+    return (input = {}) => run_requiredExtensionsPresent_async(inJson_requiredExtensionsPresent(input));
 }
 /**
  * bind — inject handlers (boundary injection; catalog name → implementation) and get one
@@ -244,6 +923,31 @@ export function bindAsync(handlers) {
         "enforcement": bindAsync_enforcement(handlers),
         "nodeType": bindAsync_nodeType(handlers),
         "requiredExtensionsPresent": bindAsync_requiredExtensionsPresent(handlers),
+    };
+}
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers) {
+    return {
+        "promptContext": bindJson_promptContext(handlers),
+        "enforcement": bindJson_enforcement(handlers),
+        "nodeType": bindJson_nodeType(handlers),
+        "requiredExtensionsPresent": bindJson_requiredExtensionsPresent(handlers),
+    };
+}
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers) {
+    return {
+        "promptContext": bindJsonAsync_promptContext(handlers),
+        "enforcement": bindJsonAsync_enforcement(handlers),
+        "nodeType": bindJsonAsync_nodeType(handlers),
+        "requiredExtensionsPresent": bindJsonAsync_requiredExtensionsPresent(handlers),
     };
 }
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
@@ -280,7 +984,7 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:9cf37a79c86f826994e215fddcf9accdd72215707e73766a411fe2362fbc915e";
+export const digest = "sha256:467e0f84b369d03212f96b2d4e1f2fc9660fb4a1789278a48e350b666b842bee";
 export const className = "GuardrailPolicy";
 export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:9d9cd4a883d2693d1d5a623c0e13cbd8ed73ea56b65ef1fe59e4b6b20c2a6c84"},"relations":[],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/promptContext"},{"method":"enforcement","behavior":"enforcement","kind":"operation","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:9d9cd4a883d2693d1d5a623c0e13cbd8ed73ea56b65ef1fe59e4b6b20c2a6c84"},"relations":["ruleGuardrailsIfAny"],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/enforcement"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:9d9cd4a883d2693d1d5a623c0e13cbd8ed73ea56b65ef1fe59e4b6b20c2a6c84"},"relations":[],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.guardrail-policy","version":"1.0.0","digest":"sha256:9d9cd4a883d2693d1d5a623c0e13cbd8ed73ea56b65ef1fe59e4b6b20c2a6c84"},"relations":["usedExtensions","allExtensions"],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/requiredExtensionsPresent"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Guardrail",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["scope",{"shape":{"kind":"object","members":[["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exemptions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["State",{"kind":"value"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"GuardrailPolicy"}]],"methods":[["GuardrailPolicy.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["guardrail_policy",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["GuardrailPolicy.enforcement",{"params":[["self",{"kind":"ref","name":"Self"}],["ruleGuardrailsIfAny",{"kind":"array","element":{"kind":"ref","name":"Guardrail"}}]],"result":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["scoped_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":false}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}]],"extends":[]}}}],["GuardrailPolicy.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["GuardrailPolicy.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};

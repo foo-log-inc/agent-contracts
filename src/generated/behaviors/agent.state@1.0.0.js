@@ -54,22 +54,179 @@ function slBind(scope, head) {
 }
 const i64$0 = BigInt("0");
 const type$0 = { "arr": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } } };
+function wj$0(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$1(e)) : v;
+}
+function wj$1(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["description"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["rules"];
+    const m1 = wj$2(e1);
+    const e2 = o["x-ssot-id"];
+    const m2 = (e2 === undefined ? null : e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "description":
+                out["description"] = m0;
+                break;
+            case "rules":
+                out["rules"] = m1;
+                break;
+            case "x-ssot-id":
+                out["x-ssot-id"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "rules"))
+        out["rules"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
+        out["x-ssot-id"] = m2;
+    return out;
+}
+function wj$2(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$3(e)) : v;
+}
+function wj$3(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["action"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["allow_override"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["escalation"];
+    const m2 = wj$4(e2);
+    const e3 = o["guardrail"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["override_requires"];
+    const m4 = wj$5(e4);
+    const e5 = o["severity"];
+    const m5 = (e5 === undefined ? null : e5);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "action":
+                out["action"] = m0;
+                break;
+            case "allow_override":
+                out["allow_override"] = m1;
+                break;
+            case "escalation":
+                out["escalation"] = m2;
+                break;
+            case "guardrail":
+                out["guardrail"] = m3;
+                break;
+            case "override_requires":
+                out["override_requires"] = m4;
+                break;
+            case "severity":
+                out["severity"] = m5;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "action"))
+        out["action"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "allow_override"))
+        out["allow_override"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "escalation"))
+        out["escalation"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "guardrail"))
+        out["guardrail"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "override_requires"))
+        out["override_requires"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "severity"))
+        out["severity"] = m5;
+    return out;
+}
+function wj$4(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["condition"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["target"];
+    const m1 = (e1 === undefined ? null : e1);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "condition":
+                out["condition"] = m0;
+                break;
+            case "target":
+                out["target"] = m1;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "condition"))
+        out["condition"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "target"))
+        out["target"] = m1;
+    return out;
+}
+function wj$5(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_isReferenced(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "usedBy"))
-        input = { ...input, "usedBy": materializeAbsentOpt(input["usedBy"], type$0) };
     return ((cgp.len(slBind(input, "usedBy")) > i64$0) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["State \"", slBind(input, "self"), "\" is declared in system.states but not referenced by any policy rule action.when"]), "valid": false }));
 }
 async function run_isReferenced_async(input) {
     return run_isReferenced(input);
 }
+function in_isReferenced(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "usedBy"))
+        input = { ...input, "usedBy": materializeAbsentOpt(input["usedBy"], type$0) };
+    return input;
+}
+function inJson_isReferenced(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "usedBy":
+                input["usedBy"] = wj$0(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
 function bind_isReferenced(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_isReferenced({ ...input });
+    return (input = {}) => run_isReferenced(in_isReferenced({ ...input }));
 }
 function bindAsync_isReferenced(_handlers) {
-    return (input = {}) => run_isReferenced_async({ ...input });
+    return (input = {}) => run_isReferenced_async(in_isReferenced({ ...input }));
+}
+function bindJson_isReferenced(_handlers) {
+    return (input = {}) => run_isReferenced(inJson_isReferenced(input));
+}
+function bindJsonAsync_isReferenced(_handlers) {
+    return (input = {}) => run_isReferenced_async(inJson_isReferenced(input));
 }
 /**
  * bind — inject handlers (boundary injection; catalog name → implementation) and get one
@@ -91,6 +248,25 @@ export function bind(handlers) {
 export function bindAsync(handlers) {
     return {
         "isReferenced": bindAsync_isReferenced(handlers),
+    };
+}
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers) {
+    return {
+        "isReferenced": bindJson_isReferenced(handlers),
+    };
+}
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers) {
+    return {
+        "isReferenced": bindJsonAsync_isReferenced(handlers),
     };
 }
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
@@ -115,7 +291,7 @@ export function typedView_isReferenced(_scope) {
     return __out;
 }
 
-export const digest = "sha256:220bb2bafdff1011cc293513f0198c859c9cda72b17102bd880893ab6d504681";
+export const digest = "sha256:610499c41315b0308804915a4aeba5f82ab768aa4c14bd72c31e046a8726cc39";
 export const className = "State";
 export const methods = [{"method":"isReferenced","behavior":"isReferenced","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"agent.state","version":"1.0.0","digest":"sha256:5122769841ede1dd62f5eee7495e1858551ddb67e40bbad60392055fa5f8d631"},"relations":["usedBy"],"path":"contracts/state.contract.yaml#/behaviors/isReferenced"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"value"}]],"methods":[["State.isReferenced",{"params":[["self",{"kind":"ref","name":"Self"}],["usedBy",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};

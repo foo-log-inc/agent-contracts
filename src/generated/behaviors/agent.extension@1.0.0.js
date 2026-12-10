@@ -67,23 +67,124 @@ function slField(op, cur, seg) {
 }
 const i64$0 = BigInt("0");
 const type$0 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+function wj$0(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["description"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["items"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["required"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["schema"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["scope"];
+    const m4 = wj$1(e4);
+    const e5 = o["type"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["x-ssot-id"];
+    const m6 = (e6 === undefined ? null : e6);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "description":
+                out["description"] = m0;
+                break;
+            case "items":
+                out["items"] = m1;
+                break;
+            case "required":
+                out["required"] = m2;
+                break;
+            case "schema":
+                out["schema"] = m3;
+                break;
+            case "scope":
+                out["scope"] = m4;
+                break;
+            case "type":
+                out["type"] = m5;
+                break;
+            case "x-ssot-id":
+                out["x-ssot-id"] = m6;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "items"))
+        out["items"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "required"))
+        out["required"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "scope"))
+        out["scope"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "type"))
+        out["type"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
+        out["x-ssot-id"] = m6;
+    return out;
+}
+function wj$1(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
+}
+function wj$2(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_isUsed(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     let co$0;
     return ((cgp.len(slBind(input, "usages")) > i64$0) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["Extension \"", ((co$0 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$0), "\" is declared but never used on any entity"]), "valid": false }));
 }
 async function run_isUsed_async(input) {
     return run_isUsed(input);
 }
+function in_isUsed(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
+    return input;
+}
+function inJson_isUsed(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$0(v);
+                break;
+            case "usages":
+                input["usages"] = wj$2(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
 function bind_isUsed(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_isUsed({ ...input });
+    return (input = {}) => run_isUsed(in_isUsed({ ...input }));
 }
 function bindAsync_isUsed(_handlers) {
-    return (input = {}) => run_isUsed_async({ ...input });
+    return (input = {}) => run_isUsed_async(in_isUsed({ ...input }));
+}
+function bindJson_isUsed(_handlers) {
+    return (input = {}) => run_isUsed(inJson_isUsed(input));
+}
+function bindJsonAsync_isUsed(_handlers) {
+    return (input = {}) => run_isUsed_async(inJson_isUsed(input));
 }
 /**
  * bind — inject handlers (boundary injection; catalog name → implementation) and get one
@@ -105,6 +206,25 @@ export function bind(handlers) {
 export function bindAsync(handlers) {
     return {
         "isUsed": bindAsync_isUsed(handlers),
+    };
+}
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers) {
+    return {
+        "isUsed": bindJson_isUsed(handlers),
+    };
+}
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers) {
+    return {
+        "isUsed": bindJsonAsync_isUsed(handlers),
     };
 }
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
@@ -129,7 +249,7 @@ export function typedView_isUsed(_scope) {
     return __out;
 }
 
-export const digest = "sha256:3531bc80d7db1a6540454b991f2259f6ab615c6aef7c660cda61cceaa970cb05";
+export const digest = "sha256:26b4c3300ab356d2c7d94694e4f4b2b0b0624ff53121f64f63483500fd5ed55e";
 export const className = "XExtensionDecl";
 export const methods = [{"method":"isUsed","behavior":"isUsed","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.extension","version":"1.0.0","digest":"sha256:7478ccd9d5b3954cb6c451a42a42784e2c655d2cca23cda95de54f1b0af80c0e"},"relations":["usages"],"path":"contracts/extension.contract.yaml#/behaviors/isUsed"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ExtensionUsage",{"kind":"ref","name":"WireValue"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"XExtensionDecl"}]],"methods":[["XExtensionDecl.isUsed",{"params":[["self",{"kind":"ref","name":"Self"}],["usages",{"kind":"array","element":{"kind":"ref","name":"ExtensionUsage"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
