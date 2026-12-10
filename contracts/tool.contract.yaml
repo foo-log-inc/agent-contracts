@@ -208,7 +208,7 @@ behaviors:
           .filter((slot) => allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === bindings[slot] && a.authority === "control" && (a.path_patterns ?? []).length === 0))
           .map((slot) => ({
             path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
-            reason: "Config artifact \"" + bindings[slot] + "\" has no path_patterns; consider adding them for path-based lookup",
+            reason: "Config artifact \"" + (bindings[slot] ?? "") + "\" has no path_patterns; consider adding them for path-based lookup",
           }));
         return items.length === 0
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
