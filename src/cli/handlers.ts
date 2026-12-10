@@ -4,7 +4,7 @@ import { basename, dirname, join, resolve as pathResolve } from "node:path";
 import { stringify } from "yaml";
 import type { CommandHandlers, LintHandlerOptions, ValidateHandlerOptions } from "../generated/cli-contract/program.js";
 import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderTargets, madeFiles, driftFiles } from "../ssot/config.js";
-import type { ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
+import type { LoadedBinding, ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
 import { deriveDsl, expandDefaults, resolveDsl, type ConfigurationRun } from "../ssot/index.js";
 import { validateSchema, type SchemaValidationResult } from "../ssot/validate.js";
 import { score } from "../scorer/index.js";
@@ -59,10 +59,13 @@ function keyedByTeam<T>(teams: TeamRun[], values: T[]): T | Record<string, T> {
   return teams[0].id === undefined ? values[0] : Object.fromEntries(teams.map((t, i) => [t.id, values[i]]));
 }
 
-/** The configuration a DSL is rendered with when its team names bindings (the context of the system then has them). */
-async function configurationOf(configPath: string | undefined, { id, team }: TeamRun): Promise<ConfigurationRun | undefined> {
+/**
+ * The configuration a DSL is rendered with when its team names bindings (the context of the system then has them):
+ * `bindings` are the binding files of the team as they were read (loadBindings), which a run reads once.
+ */
+function configurationOf(configPath: string | undefined, { id, team }: TeamRun, bindings: readonly LoadedBinding[]): ConfigurationRun | undefined {
   if (team.bindings.length === 0) return undefined;
-  return { config: configFileOf(configPath), team: id, dsl: team.dsl, bindings: await loadBindings(team.bindings) };
+  return { config: configFileOf(configPath), team: id, dsl: team.dsl, bindings };
 }
 
 // ─── resolve ────────────────────────────────────────────────────
@@ -186,7 +189,8 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
         if (opts.strict && result.lint.some((d) => d.severity === "warning")) failed = true;
       }
 
-      const drift = driftFiles(await renderTargets(result.data!, config.renders, { configuration: await configurationOf(opts.config, run), check: true }));
+      const configuration = configurationOf(opts.config, run, await loadBindings(team.bindings));
+      const drift = driftFiles(await renderTargets(result.data!, config.renders, { configuration, check: true }));
       if (drift.length > 0) {
         process.stderr.write(`Drift detected${id === undefined ? "" : ` for team ${id}`} in:\n`);
         for (const f of drift) process.stderr.write(`  ${f}\n`);
@@ -351,6 +355,9 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
     const processTeam = async (run: TeamRun): Promise<boolean> => {
       const { id, team } = run;
       let exitWithError = false;
+      // The binding files of the team, read once for the templates and the guardrails.
+      let bindings: LoadedBinding[] | undefined;
+      const bindingsOfTeam = async (): Promise<LoadedBinding[]> => (bindings ??= await loadBindings(team.bindings));
       const result = await checkTeam(team);
       if (!result.success) {
         process.stderr.write(
@@ -360,7 +367,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       }
 
       if (targets.templates) {
-        const configuration = await configurationOf(opts.config, run);
+        const configuration = configurationOf(opts.config, run, await bindingsOfTeam());
         if (opts.check) {
           const drift = driftFiles(await renderTargets(result.data!, config.renders, { configuration, check: true }));
           if (drift.length > 0) {
@@ -399,7 +406,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
         const generated = await generateGuardrails({
           dsl: result.data!,
           config: id ? resolvedConfigForTeam(config, team) : config,
-          loadedBindings: await loadBindings(team.bindings),
+          loadedBindings: await bindingsOfTeam(),
           filterBindings: opts.binding,
           dryRun: !!opts.dryRun,
         });

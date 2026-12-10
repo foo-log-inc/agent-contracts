@@ -190,6 +190,25 @@ const RENDERER_MOUNT_FILES: Readonly<Record<string, unknown>> = Object.fromEntri
   [JSON_RENDERER, TEMPLATE_RENDERER.slice(RENDERERS_MOUNT.length + 1)].map((name) => [name, documents[`renderers/${name}`]]),
 );
 
+/** The configurations that configOf returned, by their JSON text (the last CONFIGS_KEPT of them). */
+const CONFIGS = new Map<string, Config>();
+const CONFIGS_KEPT = 32;
+
+/**
+ * The configuration of a source: `config`, or the object that an earlier source of the process was given for an equal
+ * configuration. ssot-contracts checks a configuration object once in a process, so the sources of a run that bind
+ * documents alike (the document of a kind, each binding file, the renders of the teams) share the check. Only the last
+ * CONFIGS_KEPT configurations are kept, so that a process that reads many files does not keep them all.
+ */
+function configOf(config: Config): Config {
+  const key = JSON.stringify(config);
+  const known = CONFIGS.get(key);
+  if (known !== undefined) return known;
+  if (CONFIGS.size >= CONFIGS_KEPT) CONFIGS.delete(CONFIGS.keys().next().value!);
+  CONFIGS.set(key, config);
+  return config;
+}
+
 /**
  * A source with the embedded Contracts and the files `placed`, with the bindings `generate` of `generate` and the text
  * files `texts` (the templates given as text, by their path relative to the root).
@@ -202,7 +221,7 @@ function sourceOf(placed: readonly Placed[], generate: readonly GenerateBinding[
   );
   const mounted = placed.flatMap((p) => (p.document === undefined ? [] : [[p.file, { file: JSON.parse(JSON.stringify(p.document.value ?? null)) as unknown }] as const]));
   return directorySource(ROOT, {
-    config: { contracts: [CONTRACTS_MOUNT], ...(CONFIG.leaves === undefined ? {} : { leaves: CONFIG.leaves }), instances, ...(generate.length === 0 ? {} : { generate }) } as never,
+    config: configOf({ contracts: [CONTRACTS_MOUNT], ...(CONFIG.leaves === undefined ? {} : { leaves: CONFIG.leaves }), instances, ...(generate.length === 0 ? {} : { generate }) } as Config),
     // The resolutions of the Contracts that the build recorded: the mount holds the Contract files at the same places relative to each other.
     resolutions,
     mounts: {
