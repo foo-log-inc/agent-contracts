@@ -158,9 +158,13 @@ const CONTRACT_MOUNT_FILES: Readonly<Record<string, unknown>> = Object.fromEntri
 /** The root of every source: the root of the file system. */
 const ROOT = resolve("/");
 
-/** The path of `path` (absolute, or relative to the working directory) relative to the root of a source. */
+/**
+ * The path of `path` (absolute, or relative to the working directory) as a source spells it: a source whose root is the
+ * root of the file system spells a path as its absolute path (`/` first), in the paths it reports (the files of
+ * `generate`) and in the IDs of the Instances (`{file}`).
+ */
 function fromRoot(path: string): string {
-  return relative(ROOT, resolve(path)).split(sep).join("/");
+  return posix.join("/", relative(ROOT, resolve(path)).split(sep).join("/"));
 }
 
 /** The absolute path of `file`, a path relative to the root of a source. */
@@ -228,10 +232,9 @@ function checkCompose({ rename }: Compose): Compose {
   return { ...(rename === undefined ? {} : { rename }), defaults: true };
 }
 
-/** The path of the document of `documentSource`: the file DOCUMENT_FILE of the working directory, relative to the root. */
+/** The path of the document of `documentSource`: the file DOCUMENT_FILE of the working directory. */
 function documentFile(): string {
-  const at = fromRoot(process.cwd());
-  return at === "" ? DOCUMENT_FILE : posix.join(at, DOCUMENT_FILE);
+  return posix.join(fromRoot(process.cwd()), DOCUMENT_FILE);
 }
 
 /**
