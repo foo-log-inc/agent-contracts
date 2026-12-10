@@ -2,11 +2,30 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
-import { createProgram } from "../generated/cli-contract/program.js";
-import { handlers } from "./handlers.js";
+import { createProgram, type CommandHandlers } from "../generated/cli-contract/program.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8"));
+
+/**
+ * The handlers of the commands (./handlers.js), imported when a command runs: a run of no command (--version, --help,
+ * --introspect) loads none of them, and the bundle puts them and what they import in chunks of their own
+ * (esbuild.bundle.mjs).
+ */
+const commands = async (): Promise<CommandHandlers> => (await import("./handlers.js")).handlers;
+
+const handlers: CommandHandlers = {
+  resolve: async (...args) => (await commands()).resolve(...args),
+  validate: async (...args) => (await commands()).validate(...args),
+  lint: async (...args) => (await commands()).lint(...args),
+  render: async (...args) => (await commands()).render(...args),
+  check: async (...args) => (await commands()).check(...args),
+  score: async (...args) => (await commands()).score(...args),
+  audit: async (...args) => (await commands()).audit(...args),
+  generate: async (...args) => (await commands()).generate(...args),
+  navigationIndex: async (...args) => (await commands()).navigationIndex(...args),
+  artifactCoverage: async (...args) => (await commands()).artifactCoverage(...args),
+};
 
 const program = createProgram(handlers, pkg.version);
 await program.parse();

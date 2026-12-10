@@ -3,9 +3,10 @@ import { execSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { copyCli } from "../support/bundle.js";
 
 /**
- * The single-file bundle validates and lints a DSL in a directory that has no node_modules, and its invariants (the Behaviors of
+ * The CLI of the bundle (the bin and dist/bundle/) validates and lints a DSL in a directory that has no node_modules, and its invariants (the Behaviors of
  * the Contracts, generated at build time into src/generated/behaviors/ and bundled) run without `typescript`: the
  * process runs with a hook (test/support/forbid-typescript.mjs) that makes the resolution of `typescript` fail.
  */
@@ -14,11 +15,12 @@ const FORBID = join(ROOT, "test", "support", "forbid-typescript.mjs");
 
 describe("bundle validate without node_modules", () => {
   let dir: string;
+  let cli: string;
 
   beforeAll(() => {
     execSync("node esbuild.bundle.mjs", { cwd: ROOT, stdio: "pipe" });
     dir = mkdtempSync(join(tmpdir(), "agent-contracts-validate-"));
-    cpSync(join(ROOT, "dist", "agent-contracts.bundle.mjs"), join(dir, "agent-contracts.bundle.mjs"));
+    cli = copyCli(dir);
     cpSync(join(ROOT, "sample", "agent-contracts.yaml"), join(dir, "sample.yaml"));
     for (const name of ["schema-stage", "reference-stage"]) {
       cpSync(join(ROOT, "test", "fixtures", "lazy-typescript", `${name}.yaml`), join(dir, `${name}.yaml`));
@@ -30,7 +32,7 @@ describe("bundle validate without node_modules", () => {
   });
 
   const run = (command: "validate" | "lint", file: string): { status: number | null; stdout: string; stderr: string } =>
-    spawnSync(process.execPath, ["--import", FORBID, "agent-contracts.bundle.mjs", command, file], { cwd: dir, encoding: "utf8" });
+    spawnSync(process.execPath, ["--import", FORBID, cli, command, file], { cwd: dir, encoding: "utf8" });
   const validate = (file: string): ReturnType<typeof run> => run("validate", file);
 
   it("has no node_modules next to it", () => {

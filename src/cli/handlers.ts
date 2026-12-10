@@ -7,16 +7,11 @@ import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderTargets,
 import type { LoadedBinding, ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
 import { deriveDsl, expandDefaults, resolveDsl, type ConfigurationRun } from "../ssot/index.js";
 import { validateSchema, type SchemaValidationResult } from "../ssot/validate.js";
-import { score } from "../scorer/index.js";
-import { generateGuardrails } from "../guardrail-generator/index.js";
-import { defaultInterfaceOutput, interfaceDiffers } from "../interface-generator/index.js";
-import { runAudit, runAllAudits, formatAuditResult, formatAuditResults, computeExitCode } from "../auditor/index.js";
+// The modules that only some commands use are imported when the command runs (a chunk of their own in the bundle).
 import type { AuditConfig, AuditType, OutputFormat as AuditOutputFormat } from "../auditor/index.js";
 import { formatDiagnostics, formatScoreText, type CliDiagnostic, type OutputFormat } from "./format.js";
 import { teamsOf, writeTeamHeader, type TeamRun } from "./multi-team.js";
-import { runGenerateInterfaceCli } from "./commands/generate-interface.js";
 import { buildNavigationIndex, selectArtifact, type ProjectNavigationIndex } from "../navigation-index/index.js";
-import { artifactFilesOf, buildCoverageReport, enumerateProjectFiles, formatCoverageText } from "../artifact-coverage/index.js";
 
 // ─── shared wiring ──────────────────────────────────────────────
 
@@ -199,6 +194,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
 
       // The team interface file of the DSL: the one its team's interface_output names, else the configuration's directory's.
       if (result.data!.team_interface) {
+        const { defaultInterfaceOutput, interfaceDiffers } = await import("../interface-generator/index.js");
         const interfacePath = team.interfaceOutput ?? join(config.configDir, defaultInterfaceOutput("yaml"));
         if (existsSync(interfacePath) && interfaceDiffers(result.data!, readFileSync(interfacePath, "utf8"))) {
           process.stderr.write(`Drift detected${id === undefined ? "" : ` for team ${id}`} in ${basename(interfacePath)}\n`);
@@ -241,6 +237,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
 
 const handleScore: CommandHandlers["score"] = async (dir, opts) => {
   try {
+    const { score } = await import("../scorer/index.js");
     const threshold = opts.threshold === undefined ? undefined : parseInt(opts.threshold, 10);
     let failed = false;
     for (const { id, team } of teamsOf(await loadConfig(opts.config), opts.team, dir)) {
@@ -281,6 +278,7 @@ async function runAuditForDsl(
     return { exitCode: 1, output: "" };
   }
 
+  const { runAudit, runAllAudits, formatAuditResult, formatAuditResults, computeExitCode } = await import("../auditor/index.js");
   if (auditType === "all") {
     const results = await runAllAudits(result.data!, config, auditConfig, auditOpts);
     const output = auditOpts.showPrompt
@@ -389,6 +387,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
 
       if (targets.interface) {
         if (result.data!.team_interface) {
+          const { runGenerateInterfaceCli } = await import("./commands/generate-interface.js");
           runGenerateInterfaceCli({
             dsl: result.data!,
             output: team.interfaceOutput ?? opts.output,
@@ -403,6 +402,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       }
 
       if (targets.guardrails) {
+        const { generateGuardrails } = await import("../guardrail-generator/index.js");
         const generated = await generateGuardrails({
           dsl: result.data!,
           config: id ? resolvedConfigForTeam(config, team) : config,
@@ -496,6 +496,7 @@ const handleNavigationIndex: CommandHandlers["navigationIndex"] = async (dir, op
 
 const handleArtifactCoverage: CommandHandlers["artifactCoverage"] = async (dir, opts) => {
   try {
+    const { artifactFilesOf, buildCoverageReport, enumerateProjectFiles, formatCoverageText } = await import("../artifact-coverage/index.js");
     const config = await loadConfig(opts.config);
     const excludePatterns = config?.artifactCoverage?.exclude_patterns ?? [];
     const teams = teamsOf(config, opts.team, dir);

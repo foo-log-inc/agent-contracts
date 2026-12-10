@@ -6,7 +6,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "agent-contracts": "dist/agent-contracts.bundle.mjs"
+    "agent-contracts": "dist/bundle/main.mjs"
   },
   "exports": {
     ".": {
@@ -15,8 +15,7 @@
     }
   },
   "files": [
-    "dist/agent-contracts.bundle.mjs",
-    "dist/agent-contracts.bundle.mjs.map",
+    "dist/bundle",
     "dist/index.js",
     "dist/index.js.map",
     "dist/index.d.ts",

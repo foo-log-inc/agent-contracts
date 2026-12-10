@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Single-file bundle builder for agent-contracts CLI.
+ * Bundle builder for the agent-contracts CLI.
  *
- * Produces dist/agent-contracts.bundle.mjs — a self-contained CLI that only
- * requires Node.js 20+ and agent-contracts-runtime (which handles LLM SDK
- * adapter loading internally via its own dynamic imports).
+ * Produces dist/bundle/: main.mjs (the CLI) and the chunks that it loads when a command runs (the modules of the
+ * commands are imported when the command runs, src/cli/cli.ts, so a run of no command — --version, --help,
+ * --introspect — loads none of them). The CLI needs only Node.js 22.5+ and, for `audit`, agent-contracts-runtime
+ * (which loads the LLM SDK adapters with its own dynamic imports).
  *
  * Usage:
  *   node esbuild.bundle.mjs            # normal bundle
@@ -16,6 +17,7 @@ import { readFileSync } from "node:fs";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const minify = process.argv.includes("--minify");
+const OUT = "dist/bundle";
 
 // LLM SDK packages and runtime — kept external so the bundle user installs only what they need.
 const externalSdks = [
@@ -25,14 +27,6 @@ const externalSdks = [
   "@google/adk",
   "@google/genai",
 ];
-
-/**
- * Plugin: no-op (formerly resolved RUNTIME_PKG obfuscation, no longer needed).
- */
-const resolveRuntimeDynamicImports = {
-  name: "resolve-runtime-dynamic-imports",
-  setup(_build) {},
-};
 
 /**
  * Plugin: inline package version at build time.
@@ -61,14 +55,19 @@ const inlinePackageVersion = {
 };
 
 const result = await build({
-  entryPoints: ["src/cli/cli.ts"],
+  entryPoints: { main: "src/cli/cli.ts" },
   bundle: true,
   format: "esm",
   platform: "node",
   target: "node20",
-  outfile: "dist/agent-contracts.bundle.mjs",
+  outdir: OUT,
+  outExtension: { ".js": ".mjs" },
+  // The modules that a command imports when it runs are chunks of their own.
+  splitting: true,
+  chunkNames: "chunk-[hash]",
   minify,
   sourcemap: true,
+  metafile: true,
 
   // Keep LLM SDK packages external — user installs only what they use
   external: externalSdks,
@@ -89,7 +88,7 @@ const result = await build({
     ].join("\n"),
   },
 
-  plugins: [resolveRuntimeDynamicImports, inlinePackageVersion],
+  plugins: [inlinePackageVersion],
 
   // Deduplicate logs
   logLevel: "info",
@@ -99,9 +98,7 @@ if (result.errors.length > 0) {
   process.exit(1);
 }
 
-// Report sizes
-const { statSync } = await import("node:fs");
-const stat = statSync("dist/agent-contracts.bundle.mjs");
-const sizeKB = (stat.size / 1024).toFixed(1);
-const sizeMB = (stat.size / 1024 / 1024).toFixed(2);
-console.log(`\n✓ dist/agent-contracts.bundle.mjs  ${sizeKB} KB (${sizeMB} MB)`);
+// Report sizes (the files of this build: a chunk of an earlier build may remain in the directory)
+const outputs = Object.entries(result.metafile.outputs).filter(([path]) => path.endsWith(".mjs"));
+const bytes = outputs.reduce((sum, [, output]) => sum + output.bytes, 0);
+console.log(`\n✓ ${OUT}/main.mjs and ${outputs.length - 1} chunks  ${(bytes / 1024).toFixed(1)} KB (${(bytes / 1024 / 1024).toFixed(2)} MB)`);

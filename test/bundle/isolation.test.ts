@@ -3,12 +3,14 @@ import { execSync, execFileSync } from "node:child_process";
 import { mkdtempSync, cpSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { BIN, copyCli } from "../support/bundle.js";
 
 const ROOT = join(__dirname, "..", "..");
-const BUNDLE_PATH = join(ROOT, "dist", "agent-contracts.bundle.mjs");
+const BUNDLE_PATH = join(ROOT, BIN);
 
 describe("bundle-isolation", () => {
   let tempDir: string;
+  let cli: string;
 
   beforeAll(() => {
     if (!existsSync(BUNDLE_PATH)) {
@@ -16,7 +18,7 @@ describe("bundle-isolation", () => {
     }
 
     tempDir = mkdtempSync(join(tmpdir(), "agent-contracts-test-"));
-    cpSync(BUNDLE_PATH, join(tempDir, "agent-contracts.bundle.mjs"));
+    cli = copyCli(tempDir);
 
     if (existsSync(join(ROOT, "agent-contracts.config.yaml"))) {
       cpSync(join(ROOT, "agent-contracts.config.yaml"), join(tempDir, "agent-contracts.config.yaml"));
@@ -49,7 +51,7 @@ describe("bundle-isolation", () => {
   });
 
   it("starts without agent-contracts-runtime installed globally", () => {
-    const output = execFileSync("node", ["agent-contracts.bundle.mjs", "--version"], {
+    const output = execFileSync("node", [cli, "--version"], {
       cwd: tempDir,
       encoding: "utf8",
     });
@@ -59,7 +61,7 @@ describe("bundle-isolation", () => {
   it("constructs LLM prompt from isolated directory (--show-prompt)", () => {
     const result = execFileSync(
       "node",
-      ["agent-contracts.bundle.mjs", "audit", "--adapter", "openai", "--show-prompt"],
+      [cli, "audit", "--adapter", "openai", "--show-prompt"],
       {
         cwd: tempDir,
         encoding: "utf8",
@@ -77,7 +79,7 @@ describe("bundle-isolation", () => {
 
     const output = execFileSync(
       "node",
-      ["agent-contracts.bundle.mjs", "audit", "--adapter", "openai"],
+      [cli, "audit", "--adapter", "openai"],
       {
         cwd: tempDir,
         encoding: "utf8",
