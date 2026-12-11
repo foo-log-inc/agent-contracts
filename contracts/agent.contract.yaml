@@ -276,7 +276,7 @@ behaviors:
           .flat();
         const effects: { agent: string; derived: string[]; override?: string[] | null; effective: string[] } = this.effectiveEffects(self, toolsWithEffects);
         // The rules of the agent, then those of each task it receives: a rule of a task replaces the first rule of the same ID that is there before the task, else it is added.
-        const agentRules: { ref: string; id: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "agents." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
+        const agentRules: { ref: string; id: string }[] = self.rules.reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "agents." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
         const rules: { ref: string; id: string }[] = receivable.reduce<{ ref: string; id: string }[]>(
           (result, t) => t.behaviorReferences.rules.reduce<{ ref: string; id: string }[]>(
             (acc, rule) => (result.map((r) => r.id).includes(rule.id)
@@ -289,7 +289,7 @@ behaviors:
           ),
           agentRules,
         );
-        const agentEscalation: string[] = (self.escalation_criteria ?? []).reduce<string[]>((acc, e) => [...acc, "agents." + id + "." + String(acc.length as Int)], [] as string[]);
+        const agentEscalation: string[] = self.escalation_criteria.reduce<string[]>((acc, e) => [...acc, "agents." + id + "." + String(acc.length as Int)], [] as string[]);
         return {
           agent: id,
           tasks: receivable.map((t) => t["x-ssot-id"]),

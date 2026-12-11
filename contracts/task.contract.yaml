@@ -71,9 +71,9 @@ behaviors:
     source: |
       @behavior static behaviorReferences(self: Self): { rules: { ref: string; id: string }[]; escalationCriteria: string[]; executionSteps: string[] } {
         const id: string = self["x-ssot-id"];
-        const rules: { ref: string; id: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "tasks." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
-        const escalationCriteria: string[] = (self.escalation_criteria ?? []).reduce<string[]>((acc, e) => [...acc, "tasks." + id + "." + String(acc.length as Int)], [] as string[]);
-        const executionSteps: string[] = (self.execution_steps ?? []).reduce<string[]>((acc, s) => [...acc, id + "." + String(acc.length as Int)], [] as string[]);
+        const rules: { ref: string; id: string }[] = self.rules.reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "tasks." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
+        const escalationCriteria: string[] = self.escalation_criteria.reduce<string[]>((acc, e) => [...acc, "tasks." + id + "." + String(acc.length as Int)], [] as string[]);
+        const executionSteps: string[] = self.execution_steps.reduce<string[]>((acc, s) => [...acc, id + "." + String(acc.length as Int)], [] as string[]);
         return { rules: rules, escalationCriteria: escalationCriteria, executionSteps: executionSteps };
       }
   stepReferences:
