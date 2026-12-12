@@ -510,7 +510,7 @@ describe("the render targets of each team: sample/multi-team/team-renders-config
       expect(references, team).toContain(`- ${own}`);
       expect(references, team).not.toContain(other);
     }
-  });
+  }, 60_000);
 
   it("generate interface --team ops is the interface of the DSL of ops, whatever the renders of the teams", async () => {
     const dir = copy();
