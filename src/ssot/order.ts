@@ -8,6 +8,8 @@
  * appended to a value, not placed where the Schema declares them).
  */
 
+import { escapePointerToken } from "./pointer.js";
+
 type Schema = Record<string, unknown>;
 
 function isSchema(v: unknown): v is Schema {
@@ -75,7 +77,7 @@ function orderValue(value: unknown, pointer: string, inherited: Schema | undefin
   const rest = schema !== undefined && isSchema(schema["additionalProperties"]) ? schema["additionalProperties"] : undefined;
   const result: Record<string, unknown> = {};
   const member = (name: string, sub: Schema | undefined): void => {
-    result[name] = orderValue(value[name], `${pointer}/${name.replace(/~/g, "~0").replace(/\//g, "~1")}`, sub, byPointer);
+    result[name] = orderValue(value[name], `${pointer}/${escapePointerToken(name)}`, sub, byPointer);
   };
   for (const [name, sub] of known) if (name in value) member(name, sub);
   for (const name of Object.keys(value)) if (!known.has(name)) member(name, rest);

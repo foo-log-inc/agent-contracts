@@ -103,6 +103,12 @@
               "items": {
                 "type": "string"
               }
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "patternProperties": {
@@ -126,6 +132,18 @@
       "type": "object",
       "additionalProperties": {
         "$ref": "#/$defs/TeamImport"
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/TeamRule"
+      }
+    },
+    "rule_documents": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/RuleDocument"
       }
     },
     "workflow": {
@@ -896,11 +914,6 @@
     },
     "Rule": {
       "type": "object",
-      "required": [
-        "id",
-        "description",
-        "severity"
-      ],
       "properties": {
         "id": {
           "type": "string"
@@ -925,6 +938,49 @@
           "type": "string"
         },
         "ref": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "severity"
+      ]
+    },
+    "RuleDocument": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "RuleParagraph": {
+      "type": "object",
+      "required": [
+        "target",
+        "order",
+        "text"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "order": {
+          "type": "number"
+        },
+        "text": {
           "type": "string"
         }
       },
@@ -1192,6 +1248,51 @@
         "^x-": {}
       },
       "additionalProperties": false
+    },
+    "TeamRule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "mandatory",
+            "recommended",
+            "optional"
+          ]
+        },
+        "detection_method": {
+          "type": "string"
+        },
+        "escalation": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "paragraphs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/RuleParagraph"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "severity"
+      ]
     },
     "Tool": {
       "type": "object",

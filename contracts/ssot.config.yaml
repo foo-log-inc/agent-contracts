@@ -69,6 +69,9 @@ instances:
   - { files: [agent-contracts.yaml], contract: agent.policy@1.0.0, select: /policies/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.guardrail@1.0.0, select: /guardrails/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.guardrail-policy@1.0.0, select: /guardrail_policies/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.team-rule@1.0.0, select: /rules/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.rule-paragraph@1.0.0, select: /rules/*/paragraphs/*, id: "{1}.{2}", members: { x-ssot-rule: "{1}", x-ssot-id: "{2}" }, scope: document, compose: *dsl }
+  - { files: [agent-contracts.yaml], contract: agent.rule-document@1.0.0, select: /rule_documents/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.team-import@1.0.0, select: /imports/*, id: "{1}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.team-workflow@1.0.0, select: /team_interface/accepts/workflows/*, id: "{1}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.extension@1.0.0, select: /extensions/*, id: "{1}", members: { x-ssot-id: "{1}" }, scope: document, compose: *dsl }
@@ -77,6 +80,8 @@ instances:
   - { files: [agent-contracts.yaml], contract: agent.extension-usage-system@1.0.0, select: /system/x-*, id: "system.{1}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.extension-usage-agent@1.0.0, select: /agents/*/x-*, id: "agent.{1}.{2}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.extension-usage-rule@1.0.0, select: /agents/*/rules/*/x-*, id: "rule.{1}.{2}.{3}", scope: document, compose: *dsl }
+  # A rule of the team is a rule as the scope of an extension names it (the node type rule).
+  - { files: [agent-contracts.yaml], contract: agent.extension-usage-rule@1.0.0, select: /rules/*/x-*, id: "team_rule.{1}.{2}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.extension-usage-escalation-criterion@1.0.0, select: /agents/*/escalation_criteria/*/x-*, id: "escalation_criterion.{1}.{2}.{3}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.extension-usage-prerequisite@1.0.0, select: /agents/*/prerequisites/*/x-*, id: "prerequisite.{1}.{2}.{3}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.extension-usage-task@1.0.0, select: /tasks/*/x-*, id: "task.{1}.{2}", scope: document, compose: *dsl }
@@ -97,7 +102,7 @@ instances:
     scope: document
     compose: &config
       # Every team takes the members of the team _defaults, which stays and is checked as it is written: the bindings
-      # of _defaults before its own, the vars and the paths of _defaults under its own, and the active guardrail
+      # and the renders of _defaults before its own, the vars and the paths of _defaults under its own, and the active guardrail
       # policy and the artifact binding of _defaults when it has none. The paths of the configuration are resolved
       # after the composition (src/ssot/config.ts).
       inherit:
@@ -105,6 +110,7 @@ instances:
           parent: _defaults
           merge:
             bindings: concat
+            renders: concat
             vars: shallowIfAny
             paths: shallowIfAny
             active_guardrail_policy: absent

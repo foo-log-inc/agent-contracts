@@ -1,0 +1,14 @@
+# Multi-team configuration of the rules of the teams: each team writes the document claude-md of its rules
+# (rule_documents and rules of its DSL and of the common base it extends) to out/<system id>/CLAUDE.md.
+teams:
+  ops:
+    dsl: ./ops-team.yaml
+    interface_output: ./ops-team-interface.yaml
+  sec:
+    dsl: ./sec-team.yaml
+
+renders:
+  - template: ./templates/CLAUDE.md.hbs
+    context: system
+    output: ./out/{system.id}/CLAUDE.md
+    skip_empty: true

@@ -1,4 +1,5 @@
 import type { ValidateReport } from "ssot-contracts";
+import { pointerTokens } from "./pointer.js";
 import { diagnosticsDeclarationOf, isInverseRelationOf } from "./source.js";
 
 /** A diagnostic of a document, in the form of the diagnostics of validate. */
@@ -28,10 +29,6 @@ export const SCHEMA_VALIDATION = "schema-validation";
 
 type Violation = ValidateReport["violations"][number];
 
-function tokensOf(pointer: string): string[] {
-  return pointer === "" ? [] : pointer.slice(1).split("/").map((raw) => raw.replace(/~1/g, "/").replace(/~0/g, "~"));
-}
-
 /**
  * The path of the tokens of a JSON Pointer in the notation of the diagnostics: `workflow.w1.steps[0].task`. A token
  * is an index (`[n]`) when the value that holds it is an array, a member (`.name`) otherwise.
@@ -53,7 +50,7 @@ function notation(tokens: readonly string[], document: unknown): string {
 
 /** The path of a JSON Pointer in the notation of the diagnostics. */
 export function diagnosticPath(pointer: string, document: unknown): string {
-  return notation(tokensOf(pointer), document);
+  return notation(pointerTokens(pointer), document);
 }
 
 /**
@@ -66,7 +63,7 @@ export function diagnosticPath(pointer: string, document: unknown): string {
  *   element, the diagnostic names the member the key stands for).
  */
 function shapedNotation(pointer: string, mode: string, document: unknown): string {
-  const tokens = tokensOf(pointer);
+  const tokens = pointerTokens(pointer);
   if (mode === "as-is") return notation(tokens, document);
   if (mode === "array") {
     const holder = tokens.slice(0, -1);

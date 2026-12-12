@@ -18,9 +18,10 @@ $defs:
     patternProperties: { "^x-": {} }
     additionalProperties: false
     x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
-  Rule:
+  # The members of a rule, none of them required: the one definition of the members of a rule (agent.rule-fields). A rule of
+  # an agent or of a task (agent.rule) and a rule of the team (agent.team-rule) extend it, each with the members it requires.
+  RuleFields:
     type: object
-    required: [id, description, severity]
     properties:
       id: { type: string }
       name: { type: string }
@@ -50,11 +51,34 @@ $defs:
         properties:
           source: { type: string }
           mappings: { type: object, additionalProperties: { type: string } }
+  # A render target of a configuration: of the configuration as a whole (agent.config `renders`) and of a team (TeamConfig `renders`).
+  RenderTarget:
+    type: object
+    required: [template, context, output]
+    properties:
+      template: { type: string }
+      context: { $ref: "#/$defs/ContextType" }
+      output: { type: string }
+      include: { type: array, items: { type: string } }
+      exclude: { type: array, items: { type: string } }
+      skip_empty: { type: boolean }
+    not:
+      required: [include, exclude]
+    if:
+      required: [context]
+      properties: { context: { const: system } }
+    then:
+      not:
+        anyOf:
+          - { required: [include] }
+          - { required: [exclude] }
   TeamConfig:
     type: object
     properties:
       dsl: { type: string }
       bindings: { type: array, items: { type: string }, default: [] }
+      # No default: a team without renders (of its own or of _defaults) renders the renders of the configuration as a whole.
+      renders: { type: array, items: { $ref: "#/$defs/RenderTarget" } }
       vars: { type: object, additionalProperties: { type: string } }
       paths: { type: object, additionalProperties: { type: string } }
       active_guardrail_policy: { type: string }

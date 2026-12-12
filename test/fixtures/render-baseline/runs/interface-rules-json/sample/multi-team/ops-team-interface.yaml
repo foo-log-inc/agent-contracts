@@ -1,0 +1,19 @@
+{
+  "team_id": "ops-team",
+  "team_name": "Ops Team",
+  "version": 1,
+  "generated_at": "2026-01-01T00:00:00.000Z",
+  "description": "Ops team public interface",
+  "exposes": {
+    "rules": {
+      "RULE-BASE-01": {
+        "summary": "Report in Japanese",
+        "pointer": "/rules/RULE-BASE-01"
+      },
+      "RULE-OPS-01": {
+        "summary": "Change production through the pipeline",
+        "pointer": "/rules/RULE-OPS-01"
+      }
+    }
+  }
+}

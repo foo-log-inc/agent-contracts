@@ -1,0 +1,22 @@
+id: agent.rule-paragraph
+version: 1.0.0
+typeName: RuleParagraph
+authority: >-
+  A paragraph of a rule of the team (rules.<rule>.paragraphs.<paragraph>): its text, written as it is (its indentation
+  included), into the document of rule_documents that `target` names, at the place of `order` (the paragraphs of a
+  document in the ascending order of `order`, the paragraphs of the same order in the order of the document).
+schema:
+  type: object
+  required: [target, order, text]
+  properties:
+    target: { type: string }
+    order: { type: number }
+    text: { type: string }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  target: { target: agent.rule-document, via: /target, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in rule_documents' }
+x-diagnostics:
+  relations:
+    target: [{ commands: [validate, lint], path: as-is }]

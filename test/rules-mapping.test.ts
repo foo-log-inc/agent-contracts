@@ -63,7 +63,7 @@ function schemaText(contract: Declared): string {
 
 describe("rules mapping (docs/rules-mapping.md)", () => {
   it("the rule table has every rule", () => {
-    expect(rows.map((r) => r.no)).toEqual(Array.from({ length: 135 }, (_, i) => i + 1));
+    expect(rows.map((r) => r.no)).toEqual(Array.from({ length: 137 }, (_, i) => i + 1));
     const codes = new Set(rows.flatMap((r) => r.codes));
     expect([...codes].sort()).toEqual([...new Set([...ruleTable.validate, ...ruleTable.lint])].sort());
   });
@@ -72,7 +72,7 @@ describe("rules mapping (docs/rules-mapping.md)", () => {
     const count = (kind: string): number => rows.filter((r) => r.kind === kind).length;
     expect({ Schema: count("Schema"), Relation: count("Relation"), invariant: count("invariant"), compose: count("compose") }).toEqual({
       Schema: 4,
-      Relation: 59,
+      Relation: 61,
       invariant: 70,
       compose: 2,
     });

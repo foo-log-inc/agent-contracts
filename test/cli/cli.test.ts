@@ -1,8 +1,8 @@
-import { resolve, join } from "node:path";
+import { resolve, join, relative } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
-import { rmSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
+import { rmSync, existsSync, writeFileSync, mkdirSync, cpSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 
 const exec = promisify(execFile);
@@ -362,6 +362,165 @@ describe("artifact-coverage takes a percentage for --min-coverage, for a single 
       });
     }
   }
+});
+
+describe("the rules of the team: generate templates, generate interface and check of sample/multi-team/rules-config.yaml", () => {
+  const sample = resolve(import.meta.dirname, "../../sample/multi-team");
+  const copies: string[] = [];
+  /** A copy of sample/multi-team (the configuration rules-config.yaml, the common base and the teams ops and sec). */
+  const copy = (): string => {
+    const dir = mkdtempSync(join(tmpdir(), "agc-cli-rules-"));
+    cpSync(sample, dir, { recursive: true });
+    copies.push(dir);
+    return dir;
+  };
+  const OPS_ONLY = ["- Change production only through the deployment pipeline.", "  - ops: write the runbooks in Japanese as well."];
+  const SEC_ONLY = ["- Report a security hole to the security lead before fixing it."];
+  const BASE = ["- Write reports, messages between sessions and documents in Japanese.", "- Do not write tokens, passwords or keys to the work tree, logs or commits."];
+
+  afterAll(() => {
+    for (const dir of copies) rmSync(dir, { recursive: true, force: true });
+  });
+
+  for (const [team, own, other] of [["ops", OPS_ONLY, SEC_ONLY], ["sec", SEC_ONLY, OPS_ONLY]] as const) {
+    it(`--team ${team} writes the document of ${team} only: the title, the paragraphs of the common base and of ${team}, and no text of the other team`, async () => {
+      const dir = copy();
+      const { exitCode } = await run(["generate", "templates", "-c", join(dir, "rules-config.yaml"), "--team", team]);
+      expect(exitCode).toBe(0);
+      const written = readFileSync(join(dir, "out", `${team}-team`, "CLAUDE.md"), "utf8");
+      expect(written.startsWith("---\ndescription: The rules of the team\n---\n# Rules of the team\n\n")).toBe(true);
+      for (const line of [...BASE, ...own]) expect(written).toContain(`${line}\n`);
+      for (const line of other) expect(written).not.toContain(line);
+      expect(existsSync(join(dir, "out", `${team === "ops" ? "sec" : "ops"}-team`))).toBe(false);
+    });
+  }
+
+  it("check reports the drift of the interface file when the name of an exposed rule or the list of the exposed rules changes, and not when only generated_at differs", async () => {
+    const dir = copy();
+    const config = join(dir, "rules-config.yaml");
+    expect((await run(["generate", "templates", "-c", config])).exitCode).toBe(0);
+    expect((await run(["generate", "interface", "-c", config, "--team", "ops"])).exitCode).toBe(0);
+    const interfaceFile = join(dir, "ops-team-interface.yaml");
+    expect(readFileSync(interfaceFile, "utf8")).toContain("pointer: /rules/RULE-OPS-01\n");
+    expect((await run(["check", "-c", config])).exitCode).toBe(0);
+
+    // Only the time of the generation differs: no drift.
+    writeFileSync(interfaceFile, readFileSync(interfaceFile, "utf8").replace(/^generated_at: .*$/m, "generated_at: 2000-01-01T00:00:00.000Z"));
+    const sameRules = await run(["check", "-c", config]);
+    expect(sameRules.stderr).not.toContain("Drift detected");
+    expect(sameRules.exitCode).toBe(0);
+
+    const dsl = join(dir, "ops-team.yaml");
+    const original = readFileSync(dsl, "utf8");
+    for (const [what, edited] of [
+      ["the name of an exposed rule", original.replace("name: Change production through the pipeline", "name: Change production by the pipeline")],
+      ["the list of the exposed rules", original.replace("      - RULE-BASE-01\n", "")],
+    ] as const) {
+      expect(edited, what).not.toBe(original);
+      writeFileSync(dsl, edited);
+      const { exitCode, stderr } = await run(["check", "-c", config]);
+      expect(stderr, what).toContain("Drift detected for team ops in ops-team-interface.yaml");
+      expect(exitCode, what).toBe(1);
+      writeFileSync(dsl, original);
+    }
+  }, 60_000);
+});
+
+describe("the render targets of each team: sample/multi-team/team-renders-config.yaml (teams.<id>.renders, after those of _defaults)", () => {
+  const sample = resolve(import.meta.dirname, "../../sample/multi-team");
+  const copies: string[] = [];
+  const copy = (): string => {
+    const dir = mkdtempSync(join(tmpdir(), "agc-cli-team-renders-"));
+    cpSync(sample, dir, { recursive: true });
+    copies.push(dir);
+    return dir;
+  };
+  /** The files that a run wrote below out/team-renders of the copy `dir`, relative to it, sorted. */
+  const written = (dir: string): string[] => {
+    const root = join(dir, "out", "team-renders");
+    if (!existsSync(root)) return [];
+    const found: string[] = [];
+    const walk = (at: string): void => {
+      for (const entry of readdirSync(at, { withFileTypes: true })) {
+        if (entry.isDirectory()) walk(join(at, entry.name));
+        else found.push(relative(root, join(at, entry.name)));
+      }
+    };
+    walk(root);
+    return found.sort();
+  };
+
+  afterAll(() => {
+    for (const dir of copies) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("generate templates renders, for each team, the renders of _defaults and its own, and no render of the other team", async () => {
+    const dir = copy();
+    expect((await run(["generate", "templates", "-c", join(dir, "team-renders-config.yaml")])).exitCode).toBe(0);
+    expect(written(dir)).toEqual(["ops-team/navigation-index.md", "ops-team/rules.md", "sec-team/rule-index.md", "sec-team/rules.md"]);
+  });
+
+  for (const [team, own, other] of [
+    ["ops", ["ops-team/navigation-index.md", "ops-team/rules.md"], "sec-team"],
+    ["sec", ["sec-team/rule-index.md", "sec-team/rules.md"], "ops-team"],
+  ] as const) {
+    it(`generate templates --team ${team} renders the renders of _defaults and of ${team} only`, async () => {
+      const dir = copy();
+      expect((await run(["generate", "templates", "-c", join(dir, "team-renders-config.yaml"), "--team", team])).exitCode).toBe(0);
+      expect(written(dir)).toEqual(own);
+      for (const file of own) expect(readFileSync(join(dir, "out", "team-renders", file), "utf8")).not.toContain(other);
+    });
+  }
+
+  it("the render of the navigation index of ops (context navigation_index) holds the index of the DSL of ops only", async () => {
+    const dir = copy();
+    await run(["generate", "templates", "-c", join(dir, "team-renders-config.yaml")]);
+    expect(readFileSync(join(dir, "out", "team-renders", "ops-team", "navigation-index.md"), "utf8")).toBe("# Navigation index of Ops Team (ops-team)\n");
+  });
+
+  it("check passes (exit 0, no drift) after the generation, for every team and for --team, and reports the drift of a file of a render target of the team", async () => {
+    const dir = copy();
+    const config = join(dir, "team-renders-config.yaml");
+    await run(["generate", "templates", "-c", config]);
+    await run(["generate", "interface", "-c", config, "--team", "ops"]);
+    const all = await run(["check", "-c", config]);
+    expect(all.stderr).not.toContain("Drift detected");
+    expect(all.exitCode).toBe(0);
+    expect((await run(["check", "-c", config, "--team", "sec"])).exitCode).toBe(0);
+    // A file of a render target of ops that differs from the render is drift for ops (check compares the render targets of the team), not for sec.
+    writeFileSync(join(dir, "out", "team-renders", "ops-team", "navigation-index.md"), "stale\n");
+    const drifted = await run(["check", "-c", config]);
+    expect(drifted.stderr).toContain("Drift detected for team ops in:");
+    expect(drifted.stderr).not.toContain("Drift detected for team sec");
+    expect(drifted.exitCode).toBe(1);
+    expect((await run(["check", "-c", config, "--team", "sec"])).exitCode).toBe(0);
+  });
+
+  it("audit --team reads the renders of the team: the x-* references of the templates of that team only", async () => {
+    const dir = copy();
+    writeFileSync(join(dir, "templates", "ops-extra.hbs"), "{{system.x-ops-owner}}\n");
+    writeFileSync(join(dir, "templates", "sec-extra.hbs"), "{{system.x-sec-owner}}\n");
+    const config = readFileSync(join(dir, "team-renders-config.yaml"), "utf8")
+      .replace("        output: ./out/team-renders/ops-team/navigation-index.md\n", "        output: ./out/team-renders/ops-team/navigation-index.md\n      - { template: ./templates/ops-extra.hbs, context: system, output: ./out/extra-ops.md }\n")
+      .replace("        output: ./out/team-renders/sec-team/rule-index.md\n", "        output: ./out/team-renders/sec-team/rule-index.md\n      - { template: ./templates/sec-extra.hbs, context: system, output: ./out/extra-sec.md }\n");
+    writeFileSync(join(dir, "audit.config.yaml"), config);
+    for (const [team, own, other] of [["ops", "x-ops-owner", "x-sec-owner"], ["sec", "x-sec-owner", "x-ops-owner"]] as const) {
+      const { stdout } = await run(["audit", "extensions", "--show-prompt", "-c", join(dir, "audit.config.yaml"), "--team", team]);
+      const references = stdout.slice(stdout.indexOf("## Template x-* References"), stdout.indexOf("## Runtime Codegen Fixed Fields"));
+      expect(references, team).toContain(`- ${own}`);
+      expect(references, team).not.toContain(other);
+    }
+  });
+
+  it("generate interface --team ops is the interface of the DSL of ops, whatever the renders of the teams", async () => {
+    const dir = copy();
+    const withTeamRenders = (await run(["generate", "interface", "-c", join(dir, "team-renders-config.yaml"), "--team", "ops", "--dry-run", "--quiet"])).stdout;
+    const withoutTeamRenders = (await run(["generate", "interface", "-c", join(dir, "rules-config.yaml"), "--team", "ops", "--dry-run", "--quiet"])).stdout;
+    const withoutTime = (text: string): string => text.replace(/^generated_at: .*$/m, "");
+    expect(withTeamRenders).toContain("pointer: /rules/RULE-OPS-01");
+    expect(withoutTime(withTeamRenders)).toBe(withoutTime(withoutTeamRenders));
+    expect(written(dir)).toEqual([]);
+  });
 });
 
 describe("error handling", () => {

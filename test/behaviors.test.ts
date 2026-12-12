@@ -117,7 +117,10 @@ describe("behaviors: the node types of the extensions are the node types of the 
   it("every Contract of a node type that the usage Contracts name is bound in contracts/ssot.config.yaml to the `x-*` members of its elements", () => {
     const config = parse(CONTRACTS["contracts/ssot.config.yaml"]) as { instances: { contract: string; select?: string }[] };
     const selects = config.instances.filter((b) => b.contract.startsWith("agent.extension-usage-"));
-    expect(selects).toHaveLength(SCOPE_NODE_TYPES.length);
+    // One binding of each node type, and a second one of the node type rule: the rules of an agent and the rules of the team (the rules section).
+    expect(new Set(selects.map((b) => b.contract)).size).toBe(SCOPE_NODE_TYPES.length);
+    expect(selects).toHaveLength(SCOPE_NODE_TYPES.length + 1);
+    expect(selects.filter((b) => b.contract === "agent.extension-usage-rule@1.0.0").map((b) => b.select)).toEqual(["/agents/*/rules/*/x-*", "/rules/*/x-*"]);
     for (const binding of selects) expect(binding.select, binding.contract).toMatch(/\/x-\*$/);
   });
 });

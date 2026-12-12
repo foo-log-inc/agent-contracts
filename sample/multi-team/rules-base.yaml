@@ -1,0 +1,38 @@
+# The common base of the rules of the teams ops and sec (rules-config.yaml): the document that every team writes
+# (rule_documents) and the rules that every team follows. A team extends this file and adds its own rules, and
+# paragraphs to the rules of this file under their keys.
+version: 1
+system:
+  id: rules-base
+  name: Rules Base
+  default_workflow_order: []
+
+rule_documents:
+  claude-md:
+    title: |
+      ---
+      description: The rules of the team
+      ---
+      # Rules of the team
+
+rules:
+  RULE-BASE-01:
+    name: Report in Japanese
+    description: Reports, messages between sessions and documents are written in Japanese.
+    severity: mandatory
+    paragraphs:
+      main:
+        target: claude-md
+        order: 10
+        text: |-
+          - Write reports, messages between sessions and documents in Japanese.
+            - Code, commands and identifiers stay in English.
+  RULE-BASE-02:
+    name: No secrets in the work tree
+    description: Tokens, passwords and keys are not written to the work tree, logs or commits.
+    severity: mandatory
+    paragraphs:
+      main:
+        target: claude-md
+        order: 30
+        text: "- Do not write tokens, passwords or keys to the work tree, logs or commits."

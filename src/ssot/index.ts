@@ -1,6 +1,7 @@
 import { generate, helperOperations, loadInstances, resolve, ResolveError, validate, type ErrorEntry, type SpecSource, type ValidateReport } from "ssot-contracts";
 import type { RunOperation } from "ssot-contracts/render";
 import { orderByContract } from "./order.js";
+import { escapePointerToken, pointerTokens } from "./pointer.js";
 import { compiledBehaviors } from "../generated/behaviors/index.js";
 import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
 import { templateHelpers } from "../render-runtime/helpers.js";
@@ -183,8 +184,7 @@ export interface Validated {
 /** The position of the document that the error of an Instance names (`<location>#<JSON Pointer>`). */
 function pointerOf(error: ErrorEntry): string[] {
   const at = (error.path ?? "").indexOf("#");
-  const pointer = at < 0 ? "" : error.path!.slice(at + 1);
-  return pointer === "" ? [] : pointer.slice(1).split("/").map((raw) => raw.replace(/~1/g, "/").replace(/~0/g, "~"));
+  return pointerTokens(at < 0 ? "" : error.path!.slice(at + 1));
 }
 
 /**
@@ -216,7 +216,7 @@ export async function validateTolerant(kind: DocumentKind, document: unknown): P
         if (reserved === undefined) holder[last] = {};
         else delete (holder[last] as Record<string, unknown>)[reserved];
         faults.push({
-          pointer: "/" + tokens.map((t) => t.replace(/~/g, "~0").replace(/\//g, "~1")).join("/"),
+          pointer: "/" + tokens.map(escapePointerToken).join("/"),
           message: reserved === undefined ? "Invalid input: expected object" : `The member "${reserved}" is reserved for the name of the element`,
         });
       }

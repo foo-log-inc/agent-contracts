@@ -12,5 +12,47 @@
     "it": "loadBindings > throws ConfigLoadError for invalid YAML syntax",
     "actual": "error [\"yaml-error\",\"not-json-compatible\"]",
     "reason": "The binding file (`:` / `  :` / `   {{{{`) is a fault of the YAML syntax for both (yaml-error); the reader of ssot-contracts reports, for the same text, a second fault as well: the flow mapping whose key is a mapping is not a JSON value (not-json-compatible). The loader before stopped at the first fault of the YAML parser."
+  },
+  {
+    "case": 168,
+    "fn": "loadConfig",
+    "it": "loadConfig multi-team > loads multi-team config with resolved team configs",
+    "actual": "value",
+    "reason": "The loaded configuration (ResolvedConfig) gives each team its render targets (renders: the resolved renders of the team and of _defaults, else those of the configuration as a whole; issue #228, the render targets of each team of a multi-team configuration), a member that the code before did not have. Each team of this configuration has no renders of its own or of _defaults and the configuration has none as a whole, so the member is [] and every other member is the recorded one (the comparison passes when the member is left out)."
+  },
+  {
+    "case": 170,
+    "fn": "loadConfig",
+    "it": "loadConfig multi-team > multi-team config has dsl as empty string",
+    "actual": "value",
+    "reason": "The loaded configuration (ResolvedConfig) gives each team its render targets (renders: the resolved renders of the team and of _defaults, else those of the configuration as a whole; issue #228, the render targets of each team of a multi-team configuration), a member that the code before did not have. Each team of this configuration has no renders of its own or of _defaults and the configuration has none as a whole, so the member is [] and every other member is the recorded one (the comparison passes when the member is left out)."
+  },
+  {
+    "case": 171,
+    "fn": "loadConfig",
+    "it": "loadConfig multi-team > prepends _defaults bindings before team bindings",
+    "actual": "value",
+    "reason": "The loaded configuration (ResolvedConfig) gives each team its render targets (renders: the resolved renders of the team and of _defaults, else those of the configuration as a whole; issue #228, the render targets of each team of a multi-team configuration), a member that the code before did not have. Each team of this configuration has no renders of its own or of _defaults and the configuration has none as a whole, so the member is [] and every other member is the recorded one (the comparison passes when the member is left out)."
+  },
+  {
+    "case": 172,
+    "fn": "loadConfig",
+    "it": "loadConfig multi-team > team vars override _defaults vars (shallow merge)",
+    "actual": "value",
+    "reason": "The loaded configuration (ResolvedConfig) gives each team its render targets (renders: the resolved renders of the team and of _defaults, else those of the configuration as a whole; issue #228, the render targets of each team of a multi-team configuration), a member that the code before did not have. Each team of this configuration has no renders of its own or of _defaults and the configuration has none as a whole, so the member is [] and every other member is the recorded one (the comparison passes when the member is left out)."
+  },
+  {
+    "case": 173,
+    "fn": "loadConfig",
+    "it": "loadConfig multi-team > team paths override _defaults paths (shallow merge)",
+    "actual": "value",
+    "reason": "The loaded configuration (ResolvedConfig) gives each team its render targets (renders: the resolved renders of the team and of _defaults, else those of the configuration as a whole; issue #228, the render targets of each team of a multi-team configuration), a member that the code before did not have. Each team of this configuration has no renders of its own or of _defaults and the configuration has none as a whole, so the member is [] and every other member is the recorded one (the comparison passes when the member is left out)."
+  },
+  {
+    "case": 174,
+    "fn": "loadConfig",
+    "it": "loadConfig multi-team > team active_guardrail_policy overrides _defaults",
+    "actual": "value",
+    "reason": "The loaded configuration (ResolvedConfig) gives each team its render targets (renders: the resolved renders of the team and of _defaults, else those of the configuration as a whole; issue #228, the render targets of each team of a multi-team configuration), a member that the code before did not have. Each team of this configuration has no renders of its own or of _defaults and the configuration has none as a whole, so the member is [] and every other member is the recorded one (the comparison passes when the member is left out)."
   }
 ]

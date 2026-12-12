@@ -1,0 +1,4 @@
+{{#each (filterByField (ruleDocuments dsl) "target" "claude-md")}}
+{{{title}}}
+{{{text}}}
+{{/each}}

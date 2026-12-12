@@ -1,0 +1,37 @@
+# The team ops: the rules of the common base (rules-base.yaml), a paragraph added to one of them, and its own rule.
+extends: ./rules-base.yaml
+version: 1
+system:
+  id: ops-team
+  name: Ops Team
+  default_workflow_order: []
+
+team_interface:
+  version: 1
+  description: "Ops team public interface"
+  exposes:
+    artifacts: []
+    rules:
+      - RULE-OPS-01
+      - RULE-BASE-01
+
+rules:
+  RULE-BASE-01:
+    paragraphs:
+      ops:
+        target: claude-md
+        order: 10
+        text: |2-
+            - ops: write the runbooks in Japanese as well.
+  RULE-OPS-01:
+    name: Change production through the pipeline
+    description: A change of production runs through the deployment pipeline, never by hand.
+    severity: mandatory
+    paragraphs:
+      main:
+        target: claude-md
+        order: 20
+        text: |-
+          - Change production only through the deployment pipeline.
+            1. Open a pull request.
+            2. Merge it after the review.

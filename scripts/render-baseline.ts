@@ -114,6 +114,17 @@ const FULL_WITHOUT_EXTENDS = readFileSync(join(repoRoot, "test/fixtures/full/age
 
 const SAMPLE_CONFIG = "agent-contracts.config.yaml";
 const MULTI_TEAM_CONFIG = "config.yaml";
+const RULES_CONFIG = "rules-config.yaml";
+const TEAM_RENDERS_CONFIG = "team-renders-config.yaml";
+
+/**
+ * sample/multi-team/rules-config.yaml with the file of its render target named claude-md.md instead of CLAUDE.md. The
+ * baseline holds the files that a run writes, and a file named CLAUDE.md in the repository is read by Claude Code as
+ * instructions (and the container that runs the tests does not let a file of that name be created in the repository).
+ */
+const RULES_CONFIG_TEXT = readFileSync(join(repoRoot, "sample/multi-team", RULES_CONFIG), "utf8");
+const SYNTHETIC_RULES_TEMPLATES = RULES_CONFIG_TEXT.replace("/{system.id}/CLAUDE.md\n", "/{system.id}/claude-md.md\n");
+if (SYNTHETIC_RULES_TEMPLATES === RULES_CONFIG_TEXT) throw new Error(`sample/multi-team/${RULES_CONFIG} has no render target output ./out/{system.id}/CLAUDE.md`);
 const INPUTS = "test/fixtures/render-baseline/inputs";
 
 const AUDIT_TYPES = ["render", "dsl", "prompt", "extensions", "all"] as const;
@@ -207,6 +218,26 @@ const RUNS: Run[] = [
     cwd: "sample/multi-team",
     commands: [["generate", "interface", "-c", MULTI_TEAM_CONFIG, "--team", "backend", "--dry-run", "--quiet"]],
     captureStdout: true,
+  },
+  // the rules of the team: the document of the rules of each team (the helper ruleDocuments) and the rules that the interface exposes
+  {
+    id: "templates-rules",
+    route: "templates",
+    cwd: "sample/multi-team",
+    commands: [["generate", "templates", "-c", "synthetic.config.yaml"]],
+    setup: { "sample/multi-team/synthetic.config.yaml": SYNTHETIC_RULES_TEMPLATES },
+  },
+  { id: "interface-rules-yaml", route: "interface", cwd: "sample/multi-team", commands: [["generate", "interface", "-c", RULES_CONFIG, "--team", "ops"]] },
+  { id: "interface-rules-json", route: "interface", cwd: "sample/multi-team", commands: [["generate", "interface", "-c", RULES_CONFIG, "--team", "ops", "--format", "json"]] },
+  // the render targets of each team (teams.<id>.renders after those of _defaults), then check of the same configuration (no drift)
+  {
+    id: "templates-team-renders",
+    route: "templates",
+    cwd: "sample/multi-team",
+    commands: [
+      ["generate", "templates", "-c", TEAM_RENDERS_CONFIG],
+      ["check", "-c", TEAM_RENDERS_CONFIG],
+    ],
   },
 ];
 

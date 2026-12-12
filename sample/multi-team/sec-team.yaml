@@ -1,0 +1,18 @@
+# The team sec: the rules of the common base (rules-base.yaml) and its own rule.
+extends: ./rules-base.yaml
+version: 1
+system:
+  id: sec-team
+  name: Sec Team
+  default_workflow_order: []
+
+rules:
+  RULE-SEC-01:
+    name: Report a security hole first
+    description: A security hole is reported to the security lead before it is fixed.
+    severity: mandatory
+    paragraphs:
+      main:
+        target: claude-md
+        order: 20
+        text: "- Report a security hole to the security lead before fixing it."

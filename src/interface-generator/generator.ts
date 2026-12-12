@@ -1,5 +1,6 @@
 import { parse as parseYaml, stringify } from "yaml";
 import { renderText, RENDERERS } from "../render-runtime/index.js";
+import { escapePointerToken } from "../ssot/pointer.js";
 import type { Dsl } from "../types.js";
 
 export interface GenerateInterfaceOptions {
@@ -73,8 +74,24 @@ function buildInterfaceDocument(dsl: Dsl, generatedAt: string): Record<string, u
       }
     }
   }
+  // A rule that the team exposes: its index only (its name as the summary, and where its definition is, a JSON Pointer
+  // into the composed DSL of the team of team_id), not its text.
+  const rulesOut: Record<string, unknown> = {};
+  for (const key of [...(ti.exposes?.rules ?? [])].sort()) {
+    const rule = dsl.rules?.[key];
+    if (rule) {
+      rulesOut[key] = { summary: rule.name, pointer: `/rules/${escapePointerToken(key)}` };
+    }
+  }
+  const exposes: Record<string, unknown> = {};
   if (Object.keys(artifactsOut).length > 0) {
-    doc.exposes = { artifacts: artifactsOut };
+    exposes.artifacts = artifactsOut;
+  }
+  if (Object.keys(rulesOut).length > 0) {
+    exposes.rules = rulesOut;
+  }
+  if (Object.keys(exposes).length > 0) {
+    doc.exposes = exposes;
   }
 
   if (ti.constraints !== undefined && ti.constraints.length > 0) {

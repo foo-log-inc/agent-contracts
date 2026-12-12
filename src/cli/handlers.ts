@@ -186,7 +186,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
         if (opts.strict && result.lint.some((d) => d.severity === "warning")) failed = true;
       }
 
-      const drift = driftFiles(await renderTargets(result.data!, config.renders, { configuration: await configurationOf(opts.config, run), check: true }));
+      const drift = driftFiles(await renderTargets(result.data!, team.renders, { configuration: await configurationOf(opts.config, run), check: true }));
       if (drift.length > 0) {
         process.stderr.write(`Drift detected${id === undefined ? "" : ` for team ${id}`} in:\n`);
         for (const f of drift) process.stderr.write(`  ${f}\n`);
@@ -276,16 +276,18 @@ async function runAuditForDsl(
     process.stderr.write("Schema validation failed. Run 'agent-contracts validate' first.\n");
     return { exitCode: 1, output: "" };
   }
+  // The configuration as the audit reads it: its render targets are those of the team (the context of the render audit).
+  const ofTeam: ResolvedConfig = { ...config, renders: team.renders };
 
   if (auditType === "all") {
-    const results = await runAllAudits(result.data!, config, auditConfig, auditOpts);
+    const results = await runAllAudits(result.data!, ofTeam, auditConfig, auditOpts);
     const output = auditOpts.showPrompt
       ? results.map((r) => `\n--- Audit prompt: ${r.auditType} ---\n${r.prompt}\n`).join("")
       : formatAuditResults(results, auditOpts.format) + "\n";
     return { exitCode: computeExitCode(results, failOn), output };
   }
 
-  const audited = await runAudit(result.data!, config, auditConfig, { ...auditOpts, auditType: auditType as AuditType });
+  const audited = await runAudit(result.data!, ofTeam, auditConfig, { ...auditOpts, auditType: auditType as AuditType });
   const output = auditOpts.showPrompt ? audited.prompt + "\n" : formatAuditResult(audited, auditOpts.format) + "\n";
   return { exitCode: computeExitCode([audited], failOn), output };
 }
@@ -328,7 +330,7 @@ function resolvedConfigForTeam(
   return {
     dsl: "",
     vars: teamConfig.vars,
-    renders: workspace.renders,
+    renders: teamConfig.renders,
     configDir: workspace.configDir,
     bindings: teamConfig.bindings,
     activeGuardrailPolicy: teamConfig.activeGuardrailPolicy,
@@ -362,7 +364,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       if (targets.templates) {
         const configuration = await configurationOf(opts.config, run);
         if (opts.check) {
-          const drift = driftFiles(await renderTargets(result.data!, config.renders, { configuration, check: true }));
+          const drift = driftFiles(await renderTargets(result.data!, team.renders, { configuration, check: true }));
           if (drift.length > 0) {
             process.stderr.write(`Drift detected${id ? ` for team ${id}` : ""} in the following files:\n`);
             for (const f of drift) process.stderr.write(`  ${f}\n`);
@@ -371,7 +373,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
             process.stdout.write("No drift detected.\n");
           }
         } else {
-          const files = madeFiles(await renderTargets(result.data!, config.renders, { configuration, dryRun: !!opts.dryRun }));
+          const files = madeFiles(await renderTargets(result.data!, team.renders, { configuration, dryRun: !!opts.dryRun }));
           if (!opts.quiet) {
             const action = opts.dryRun ? "Would render" : "Rendered";
             process.stdout.write(`${action} ${files.length} file(s):\n`);
