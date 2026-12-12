@@ -86,6 +86,8 @@ export interface ResolvedTeamConfig {
   dsl: string;
   vars?: Record<string, string>;
   bindings: string[];
+  /** The render targets of the team: its own and those of `_defaults` (concatenated), else those of the configuration as a whole */
+  renders: ResolvedRenderTarget[];
   activeGuardrailPolicy?: string;
   paths?: Record<string, string>;
   interfaceOutput?: string;
@@ -165,10 +167,25 @@ function resolveArtifactBindingConfig(
   };
 }
 
-/** The teams of the configuration (each with the members it took from `_defaults`), their paths resolved against `configDir`. */
+/** The render targets `renders` of the configuration, their template and output resolved against `configDir`. */
+function resolveRenders(renders: readonly RenderTarget[], configDir: string): ResolvedRenderTarget[] {
+  return renders.map((r) => ({
+    ...r,
+    template: resolve(configDir, r.template),
+    output: resolve(configDir, r.output),
+  }));
+}
+
+/**
+ * The teams of the configuration (each with the members it took from `_defaults`), their paths resolved against
+ * `configDir`. The render targets of a team are those it has after the composition (its own after those of
+ * `_defaults`), only those; a team that has none (neither it nor `_defaults` writes `renders`) has those of the
+ * configuration as a whole (`renders`, resolved).
+ */
 function resolveTeamConfigs(
   teams: Record<string, TeamConfig | undefined>,
   configDir: string,
+  renders: ResolvedRenderTarget[],
 ): Record<string, ResolvedTeamConfig> {
   const result: Record<string, ResolvedTeamConfig> = {};
 
@@ -178,6 +195,7 @@ function resolveTeamConfigs(
     result[key] = {
       dsl: resolve(configDir, team.dsl!),
       bindings: team.bindings.map((b) => resolve(configDir, b)),
+      renders: team.renders === undefined ? renders : resolveRenders(team.renders, configDir),
       vars: team.vars,
       activeGuardrailPolicy: team.active_guardrail_policy,
       paths: team.paths,
@@ -219,11 +237,7 @@ export async function loadConfig(
   const config = (await loadDocument("config", targetPath, "Invalid config")) as AgentContractsConfig;
   const configDir = dirname(targetPath);
 
-  const renders = config.renders.map((r) => ({
-    ...r,
-    template: resolve(configDir, r.template),
-    output: resolve(configDir, r.output),
-  }));
+  const renders = resolveRenders(config.renders, configDir);
 
   if (config.teams) {
     return {
@@ -234,7 +248,7 @@ export async function loadConfig(
       bindings: [],
       activeGuardrailPolicy: undefined,
       paths: undefined,
-      teams: resolveTeamConfigs(config.teams, configDir),
+      teams: resolveTeamConfigs(config.teams, configDir, renders),
       audit: config.audit ?? undefined,
       artifactCoverage: config.artifact_coverage ?? undefined,
     };

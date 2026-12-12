@@ -102,7 +102,7 @@ instances:
     scope: document
     compose: &config
       # Every team takes the members of the team _defaults, which stays and is checked as it is written: the bindings
-      # of _defaults before its own, the vars and the paths of _defaults under its own, and the active guardrail
+      # and the renders of _defaults before its own, the vars and the paths of _defaults under its own, and the active guardrail
       # policy and the artifact binding of _defaults when it has none. The paths of the configuration are resolved
       # after the composition (src/ssot/config.ts).
       inherit:
@@ -110,6 +110,7 @@ instances:
           parent: _defaults
           merge:
             bindings: concat
+            renders: concat
             vars: shallowIfAny
             paths: shallowIfAny
             active_guardrail_policy: absent

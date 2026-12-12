@@ -47,6 +47,7 @@ export function teamsOf(config: ResolvedConfig | null, teamFilter: string | unde
         dsl: resolveDslPath(dir ?? DSL_DEFAULT, DSL_DEFAULT, config),
         vars: config?.vars,
         bindings: config?.bindings ?? [],
+        renders: config?.renders ?? [],
         activeGuardrailPolicy: config?.activeGuardrailPolicy,
         paths: config?.paths,
         artifactBinding: config?.artifactBinding,

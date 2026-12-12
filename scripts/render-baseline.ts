@@ -115,6 +115,7 @@ const FULL_WITHOUT_EXTENDS = readFileSync(join(repoRoot, "test/fixtures/full/age
 const SAMPLE_CONFIG = "agent-contracts.config.yaml";
 const MULTI_TEAM_CONFIG = "config.yaml";
 const RULES_CONFIG = "rules-config.yaml";
+const TEAM_RENDERS_CONFIG = "team-renders-config.yaml";
 
 /**
  * sample/multi-team/rules-config.yaml with the file of its render target named claude-md.md instead of CLAUDE.md. The
@@ -228,6 +229,16 @@ const RUNS: Run[] = [
   },
   { id: "interface-rules-yaml", route: "interface", cwd: "sample/multi-team", commands: [["generate", "interface", "-c", RULES_CONFIG, "--team", "ops"]] },
   { id: "interface-rules-json", route: "interface", cwd: "sample/multi-team", commands: [["generate", "interface", "-c", RULES_CONFIG, "--team", "ops", "--format", "json"]] },
+  // the render targets of each team (teams.<id>.renders after those of _defaults), then check of the same configuration (no drift)
+  {
+    id: "templates-team-renders",
+    route: "templates",
+    cwd: "sample/multi-team",
+    commands: [
+      ["generate", "templates", "-c", TEAM_RENDERS_CONFIG],
+      ["check", "-c", TEAM_RENDERS_CONFIG],
+    ],
+  },
 ];
 
 interface WrittenFile {

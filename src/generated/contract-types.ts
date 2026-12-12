@@ -144,14 +144,7 @@ export interface AgentContractsConfig {
   vars?: {
     [key: string]: string;
   };
-  renders: {
-    template: string;
-    context: ContextType;
-    output: string;
-    include?: string[];
-    exclude?: string[];
-    skip_empty?: boolean;
-  }[];
+  renders: RenderTarget[];
   bindings: string[];
   active_guardrail_policy?: string;
   paths?: {
@@ -734,6 +727,15 @@ export interface HandoffStep {
 
 export type ModelClass = "fast" | "standard" | "thinking";
 
+export interface RenderTarget {
+  template: string;
+  context: ContextType;
+  output: string;
+  include?: string[];
+  exclude?: string[];
+  skip_empty?: boolean;
+}
+
 export interface Retry {
   condition: string;
   fix_task: string;
@@ -762,6 +764,7 @@ export interface Section {
 export interface TeamConfig {
   dsl?: string;
   bindings: string[];
+  renders?: RenderTarget[];
   vars?: {
     [key: string]: string;
   };

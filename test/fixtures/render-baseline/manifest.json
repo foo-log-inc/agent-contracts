@@ -1281,6 +1281,55 @@
         }
       ],
       "deleted": []
+    },
+    {
+      "id": "templates-team-renders",
+      "route": "templates",
+      "cwd": "sample/multi-team",
+      "commands": [
+        [
+          "generate",
+          "templates",
+          "-c",
+          "team-renders-config.yaml"
+        ],
+        [
+          "check",
+          "-c",
+          "team-renders-config.yaml"
+        ]
+      ],
+      "exitCodes": [
+        0,
+        0
+      ],
+      "files": [
+        {
+          "path": "sample/multi-team/out/team-renders/ops-team/navigation-index.md",
+          "bytes": 42,
+          "sha256": "c662fa510f7f89f6091b33846df3a3ddaa524c249609345f3d6bce6adcbf2f53",
+          "mode": "644"
+        },
+        {
+          "path": "sample/multi-team/out/team-renders/ops-team/rules.md",
+          "bytes": 427,
+          "sha256": "c9389f83f5b14459ca28eb56bb1d592ae92580d42f042a154c6ac33f0cf5fcd3",
+          "mode": "644"
+        },
+        {
+          "path": "sample/multi-team/out/team-renders/sec-team/rule-index.md",
+          "bytes": 180,
+          "sha256": "74238a8f8041beef8f57c3796dfdf744a16a1edfb77ea3422c149672f2970fe9",
+          "mode": "644"
+        },
+        {
+          "path": "sample/multi-team/out/team-renders/sec-team/rules.md",
+          "bytes": 326,
+          "sha256": "2c1a253c84e8655a42b10a5396eac2cc7d51818d3ea66bdacea609d6fa192d74",
+          "mode": "644"
+        }
+      ],
+      "deleted": []
     }
   ],
   "volatileValues": [
