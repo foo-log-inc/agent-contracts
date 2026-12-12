@@ -1416,9 +1416,40 @@ teams:
 **Merge with `_defaults`:**
 
 * `bindings` — `_defaults` bindings are prepended before team-specific bindings
+* `renders` — `_defaults` render targets are prepended before team-specific render targets (concat, as `bindings`)
 * `vars` — shallow merge; team values win
 * `paths` — shallow merge; team values win
 * `active_guardrail_policy`, `artifact_binding` — team wins when present
+
+**Render targets of each team (`teams.<id>.renders`):** a team (or `_defaults`) can declare its own `renders`, with the same fields as the top-level `renders`:
+
+````yaml
+renders:                      # top-level: used only by the teams that have no renders
+  - template: ./templates/overview.md.hbs
+    context: system
+    output: ./out/{system.id}/overview.md
+
+teams:
+  _defaults:
+    renders:                  # rendered for every team: put a value of the team ({system.id}) in the output
+      - template: ./templates/rules.md.hbs
+        context: system
+        output: ./out/{system.id}/rules.md
+  ops:
+    dsl: ./teams/ops/agent-contracts.yaml
+    renders:                  # rendered for ops only, after those of _defaults
+      - template: ./templates/navigation-index.md.hbs
+        context: navigation_index
+        output: ./out/ops/navigation-index.md
+  sec:
+    dsl: ./teams/sec/agent-contracts.yaml   # renders of _defaults only
+````
+
+* The render targets of a team are those of `_defaults` followed by its own. When the team or `_defaults` has `renders`, only those are rendered for the team, and the top-level `renders` are not.
+* A team that has no `renders` (neither its own nor of `_defaults`) uses the top-level `renders`, as a multi-team configuration without team render targets always did.
+* `renders: []` on a team stops the top-level `renders` for that team only when `_defaults` has no `renders`: the render targets of `_defaults` are rendered for every team. Do not put in `_defaults` a render target that only some teams need.
+* The render targets of `_defaults` are rendered for every team, so their `output` must contain a value that differs between the teams (`{system.id}`, for example); otherwise the teams write one file.
+* `generate templates`, `check` (the drift of the rendered files) and `audit` use the render targets of the team they run for (`--team <id>` for one team). `generate interface` and `navigation-index` do not read render targets. See `sample/multi-team/team-renders-config.yaml`.
 
 All commands accept `--team <id>` to run against a single team:
 

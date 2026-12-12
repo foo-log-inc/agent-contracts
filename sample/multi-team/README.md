@@ -52,3 +52,19 @@ agent-contracts generate interface -c rules-config.yaml --team ops   # ops-team-
 ```
 
 Each team's document holds the title, then the paragraphs of the base and of the team in the ascending order of `order`. The output of `--team ops` is rendered from the DSL of ops and its `extends` only, so it holds no text of the rules of sec.
+
+## Render targets of each team
+
+`team-renders-config.yaml` gives each team its own render targets (`teams.<id>.renders`), with the DSLs of `rules-config.yaml`:
+
+- `_defaults` renders the document of the rules of each team to `out/team-renders/<system id>/rules.md` (`templates/CLAUDE.md.hbs`)
+- `ops` adds the navigation index of its DSL (`context: navigation_index`, `templates/navigation-index.md.hbs`)
+- `sec` adds the list of its rules (`templates/rule-index.md.hbs`)
+
+```bash
+agent-contracts generate templates -c team-renders-config.yaml              # the renders of _defaults and of each team
+agent-contracts generate templates -c team-renders-config.yaml --team ops   # the renders of _defaults and of ops only
+agent-contracts check -c team-renders-config.yaml                           # no drift after the generation
+```
+
+A render target of ops is not rendered for sec, and the reverse. The top-level `renders` would be rendered only for a team that has no render targets (neither its own nor of `_defaults`).
