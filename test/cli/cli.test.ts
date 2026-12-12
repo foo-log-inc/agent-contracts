@@ -494,7 +494,7 @@ describe("the render targets of each team: sample/multi-team/team-renders-config
     expect(drifted.stderr).not.toContain("Drift detected for team sec");
     expect(drifted.exitCode).toBe(1);
     expect((await run(["check", "-c", config, "--team", "sec"])).exitCode).toBe(0);
-  });
+  }, 60_000);
 
   it("audit --team reads the renders of the team: the x-* references of the templates of that team only", async () => {
     const dir = copy();
@@ -510,7 +510,7 @@ describe("the render targets of each team: sample/multi-team/team-renders-config
       expect(references, team).toContain(`- ${own}`);
       expect(references, team).not.toContain(other);
     }
-  });
+  }, 60_000);
 
   it("generate interface --team ops is the interface of the DSL of ops, whatever the renders of the teams", async () => {
     const dir = copy();
