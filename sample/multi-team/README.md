@@ -34,3 +34,21 @@ agent-contracts check -c config.yaml
 2. `generate interface --team backend` produces `backend-team-interface.yaml` containing only the public surface
 3. The **QA team** imports the backend interface and uses `team_task` steps to delegate work
 4. `check` verifies that all imported interface files exist on disk
+
+## Rules of the teams
+
+`rules-config.yaml` is a second configuration of this directory: the rules of the teams (top-level `rules` and `rule_documents`) and the document of each team's rules.
+
+- `rules-config.yaml` — The teams `ops` and `sec`, and one render target that writes `out/<system id>/CLAUDE.md` for each team (`skip_empty`)
+- `rules-base.yaml` — The common base: the document `claude-md` (`rule_documents`) and the rules that every team follows
+- `ops-team.yaml` — Extends the base, adds a paragraph to the base rule `RULE-BASE-01` (only `paragraphs` under the same rule ID), adds its own rule, and exposes two rules in its `team_interface`
+- `sec-team.yaml` — Extends the base and adds its own rule
+- `templates/CLAUDE.md.hbs` — Selects the document `claude-md` with the helper `ruleDocuments` and writes its title and its paragraphs
+
+```bash
+agent-contracts generate templates -c rules-config.yaml              # out/ops-team/CLAUDE.md and out/sec-team/CLAUDE.md
+agent-contracts generate templates -c rules-config.yaml --team ops   # out/ops-team/CLAUDE.md only
+agent-contracts generate interface -c rules-config.yaml --team ops   # ops-team-interface.yaml with exposes.rules
+```
+
+Each team's document holds the title, then the paragraphs of the base and of the team in the ascending order of `order`. The output of `--team ops` is rendered from the DSL of ops and its `extends` only, so it holds no text of the rules of sec.

@@ -398,7 +398,10 @@ team_interface:             # optional — multi-team public boundary
     workflows: {}
   exposes:
     artifacts: []
+    rules: []               # optional — rules of the team listed in the interface (an index, not the text)
 imports: {}                 # optional — consumed team interfaces
+rules: {}                   # optional — rules of the team (of no agent), keyed by rule ID
+rule_documents: {}          # optional — documents the paragraphs of the rules are written into (CLAUDE.md, ...)
 workflow: {}
 policies: {}
 guardrails: {}
@@ -998,6 +1001,8 @@ team_interface:
     artifacts:
       - api-contract
       - build-report
+    rules:                  # optional — IDs of the rules of the team (top-level `rules`)
+      - RULE-API-01
   constraints:
     - "feature-request must include acceptance_criteria"
 ````
@@ -1007,6 +1012,35 @@ Key design decisions:
 * **Workflow-level accepts** — external callers invoke a workflow, not individual tasks
 * **Explicit mapping** — `internal_workflow` separates the stable public name from the internal workflow ID
 * **Listing-based exposure** — an entity is external only if listed in `team_interface`
+* **Rules as an index** — an exposed rule appears in the interface as its ID, its `name` (the summary) and the JSON Pointer of its definition in the team's composed DSL; its text stays in the team's DSL. A team that exposes only rules writes `artifacts: []`
+
+### Rules of the team
+
+The top-level `rules` holds the rules of the team as a whole (of no agent), keyed by rule ID, and `rule_documents` holds the documents that their paragraphs are written into (for example the CLAUDE.md of each team), keyed by document ID:
+
+````yaml
+rule_documents:
+  claude-md:
+    title: |                # written as is (a frontmatter included), before the paragraphs
+      # Rules of the team
+
+rules:
+  RULE-BASE-01:
+    name: Report in Japanese          # required
+    description: Reports are written in Japanese.   # required
+    severity: mandatory               # required
+    paragraphs:                       # keyed by paragraph ID
+      main:
+        target: claude-md             # an ID of rule_documents (reference-not-found otherwise)
+        order: 10                     # ascending, compared as numbers
+        text: |-                      # written as is, its indentation included
+          - Write reports in Japanese.
+````
+
+* A rule of the team has the members of a rule of an agent (`id` is optional: the key is its ID) and `paragraphs`. `paragraphs` exists only here: on a rule of an agent or of a task it is `unknown-property`.
+* A DSL that `extends` a common base adds paragraphs to a rule of the base by writing only `paragraphs` under the same rule ID; the two are merged into one rule.
+* An `x-*` member of a rule of the team is an extension of the node type `rule` (checked by `extensions_strict` and the `scope` of its declaration).
+* The helper `ruleDocuments` lists, for each document, its paragraphs in the ascending order of `order` (the same `order` in the order of the document), and the configuration's `renders` write each team's document. `generate templates --team <id>` composes only that team's DSL and its `extends`, so the text of another team's rules is not in its output. See `sample/multi-team/rules-config.yaml`.
 
 ### Imports
 
@@ -1060,6 +1094,7 @@ The output includes:
 * Workflow entries with handoff key references
 * A `handoff_types` section containing only schemas referenced by external workflows
 * An `exposes.artifacts` section with type, description, and states
+* An `exposes.rules` section (when `team_interface.exposes.rules` lists rules) with, for each rule ID in the order of the IDs, `summary` (the `name` of the rule) and `pointer` (the JSON Pointer of the rule in the composed DSL of the team of `team_id`, `/rules/<ID>` with `~` as `~0` and `/` as `~1`)
 * Metadata (`team_id`, `team_name`, `version`, `generated_at`)
 
 ### Interface drift detection
@@ -1070,7 +1105,7 @@ The `check` command detects drift between the declared `team_interface` and the 
 agent-contracts check -c agent-contracts.config.yaml
 ````
 
-If a `team-interface.yaml` exists and differs from what would be regenerated, the check reports drift. For a team of a multi-team configuration, the file checked is the one its `interface_output` names (else `team-interface.yaml` in the configuration's directory).
+If a `team-interface.yaml` exists and differs from what would be regenerated (other than `generated_at`), the check reports drift — for example when the `name` of an exposed rule or the list of the exposed rules changes. For a team of a multi-team configuration, the file checked is the one its `interface_output` names (else `team-interface.yaml` in the configuration's directory).
 
 For managing multiple teams from a single configuration file (shared bindings, vars, and `--team` filtering), see [Multi-team configuration](#multi-team-configuration).
 
@@ -1569,6 +1604,7 @@ Templates can use these built-in helpers:
 | `gt` / `gte` / `lt` | `{{#if (gt a b)}}` | Numeric comparisons |
 | `sequenceDiagram` | `{{{sequenceDiagram}}}` or `{{{sequenceDiagram @key ../dsl}}}` | Generate Mermaid sequence diagram. Supports `external_participants`, `group` (par blocks), `retry` (opt blocks), and read-only agent separation into Audit box |
 | `overviewFlowchart` | `{{{overviewFlowchart dsl}}}` | Generate Mermaid graph showing phases → agents/tools/artifacts relationships (system context) |
+| `ruleDocuments` | `{{#each (filterByField (ruleDocuments dsl) "target" "claude-md")}}{{{title}}}{{{text}}}{{/each}}` | The documents of `rule_documents`, each `{ target, title, text, paragraphs }`: the paragraphs of the rules of the team whose `target` is the document, in the ascending order of `order` (the same `order` in the order of the document), and `text`, their texts joined by one line break (a context with `dsl`) |
 
 ---
 
@@ -1871,7 +1907,8 @@ Checks:
 * owner / producer / editor / consumer validity
 * handoff schema consistency (`required` vs. `properties` alignment, non-empty `enum`), in nested objects and object `items` as well
 * permission alignment between agents and artifacts
-* `team_interface` internal consistency (workflows, handoffs, and exposed artifacts exist in the DSL)
+* `team_interface` internal consistency (workflows, handoffs, and exposed artifacts and rules exist in the DSL)
+* the `target` of each paragraph of a rule of the team exists in `rule_documents`
 * cross-team reference validity (`team_task` targets exist in `imports`)
 
 ### Semantic lint
