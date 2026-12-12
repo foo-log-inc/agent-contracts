@@ -1,0 +1,13 @@
+id: agent.team-rule
+version: 1.0.0
+typeName: TeamRule
+authority: >-
+  A rule of the team (an entity of the rules section of a DSL document, whose key is its ID): the members of a rule
+  (agent.rule-fields) with a name, and the paragraphs that the rule writes into the documents of rule_documents (the
+  helper ruleDocuments of the templates). A DSL that extends another one adds paragraphs to a rule of the other one
+  under the key of the rule.
+extends: agent.rule-fields@1.0.0
+schema:
+  required: [name, description, severity]
+  properties:
+    paragraphs: { type: object, additionalProperties: { x-ssot-type: agent.rule-paragraph } }

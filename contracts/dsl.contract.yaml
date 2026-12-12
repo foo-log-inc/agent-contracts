@@ -35,6 +35,7 @@ schema:
           required: [artifacts]
           properties:
             artifacts: { type: array, items: { type: string } }
+            rules: { type: array, items: { type: string } }
           patternProperties: { "^x-": {} }
           additionalProperties: false
           x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
@@ -43,6 +44,10 @@ schema:
       additionalProperties: false
       x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
     imports: { type: object, additionalProperties: { x-ssot-type: agent.team-import } }
+    # The rules of the team (of no agent), by their IDs, and the documents their paragraphs are written into, by their IDs.
+    # No default, as imports and team_interface: a document without them is read as it is written.
+    rules: { type: object, additionalProperties: { x-ssot-type: agent.team-rule } }
+    rule_documents: { type: object, additionalProperties: { x-ssot-type: agent.rule-document } }
     workflow: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.workflow } }
     policies: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.policy } }
     guardrails: { type: object, default: {}, additionalProperties: { x-ssot-type: agent.guardrail } }
@@ -74,6 +79,10 @@ schema:
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
   exposedArtifacts: { target: agent.artifact, via: /team_interface/exposes/artifacts, cardinality: many, code: team-interface-artifact-not-found, message: 'Reference "{value}" not found in artifacts' }
+  exposedRules: { target: agent.team-rule, via: /team_interface/exposes/rules, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in rules' }
+  # The documents of rule_documents and the paragraphs of the rules, in the order of the document, which the operation ruleDocuments reads.
+  allRuleDocuments: { target: agent.rule-document, via: /rule_documents/*, key: true, cardinality: many, severity: none }
+  allRuleParagraphs: { target: agent.rule-paragraph, all: true, cardinality: many, severity: none }
   usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The entities of the sections, which the lint rules of the document as a whole read (the Schema of this Contract leaves them to their own Contracts).
@@ -135,6 +144,25 @@ behaviors:
             ].join("\n"),
           );
         return sections.join("\n\n");
+      }
+  ruleDocuments:
+    kind: operation
+    description: >-
+      The documents of rule_documents with the paragraphs of the rules of the team (the helper ruleDocuments), in the order of
+      the document: for each document, its ID (target), its title, and the paragraphs whose target names it, in the ascending
+      order of their order (the paragraphs of the same order in the order of the document), each with the ID of its rule and
+      its own ID, and their texts joined by one line break (text).
+    source: |
+      @behavior static ruleDocuments(self: Self, allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): { target: string; title: string; text: string; paragraphs: { rule: string; id: string; order: Float; text: string }[] }[] {
+        const documents: { target: string; title: string; text: string; paragraphs: { rule: string; id: string; order: Float; text: string }[] }[] = allRuleDocuments.map((d) => ({
+          target: d["x-ssot-id"] ?? "",
+          title: d.title,
+          paragraphs: allRuleParagraphs
+            .filter((p) => p.target === (d["x-ssot-id"] ?? ""))
+            .map((p) => ({ rule: p["x-ssot-rule"] ?? "", id: p["x-ssot-id"] ?? "", order: p.order, text: p.text }))
+            .reduce((acc: { rule: string; id: string; order: Float; text: string }[], p) => [...acc.filter((q) => q.order <= p.order), p, ...acc.filter((q) => q.order > p.order)], [] as { rule: string; id: string; order: Float; text: string }[]),
+        })).map((d) => ({ target: d.target, title: d.title, text: d.paragraphs.map((p) => p.text).join("\n"), paragraphs: d.paragraphs }));
+        return documents;
       }
   requiredExtensionsPresent:
     kind: invariant
@@ -311,3 +339,4 @@ x-diagnostics:
     semanticValidationsInEarlyPhases: [{ stage: lint, path: as-is }]
   relations:
     exposedArtifacts: [{ commands: [validate, lint], path: as-is }]
+    exposedRules: [{ commands: [validate, lint], path: as-is }]

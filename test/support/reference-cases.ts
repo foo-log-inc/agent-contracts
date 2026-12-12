@@ -9,7 +9,7 @@ import { join } from "node:path";
 type Edit = { set: string; value: unknown } | { delete: string };
 
 export interface ReferenceCase {
-  /** The number of the check in the table of the rules (13 to 62). */
+  /** The number of the check in the table of the rules (docs/rules-mapping.md: 13 to 62, and 136 and 137). */
   no: number;
   /** Where the old check looked. */
   was: string;
@@ -103,8 +103,10 @@ export function validDocument(): Record<string, unknown> {
           w2: { internal_workflow: "w1", input_handoff: "h1", output_handoff: "h1" },
         },
       },
-      exposes: { artifacts: ["art1"] },
+      exposes: { artifacts: ["art1"], rules: ["r1"] },
     },
+    rule_documents: { d1: { title: "# T" } },
+    rules: { r1: { name: "R", description: "d", severity: "mandatory", paragraphs: { p1: { target: "d1", order: 1, text: "t" } } } },
   };
 }
 

@@ -1,0 +1,8 @@
+id: agent.rule-fields
+version: 1.0.0
+typeName: RuleFields
+authority: >-
+  The members of a rule (common.yaml#/$defs/RuleFields), none of them required. No section binds it: a rule of an agent
+  or of a task (agent.rule) and a rule of the team (agent.team-rule) extend it, each with the members it requires (and a
+  rule of the team with its paragraphs).
+schema: { $ref: "common.yaml#/$defs/RuleFields" }

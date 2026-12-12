@@ -20,7 +20,7 @@ agent-contracts の既存の成果物の生成処理を、ssot-contracts の ren
 | G-4 | `generateGuardrails` の `outputs` の通常の分岐（`src/guardrail-generator/generator.ts:536`） | `generate guardrails` | binding の `outputs.<id>.target` | G-3 と同じ（`template` または `inline_template`、`mode: patch` の統合を含む） | 解決済みの検査、DSL、binding | `src/guardrail-generator/generator.ts:549` |
 | G-5 | `generateGuardrails` の `renders`（context が `system`・`navigation_index`。`src/guardrail-generator/generator.ts:559`）。binding ごとに、全ての `renders` を 1 回の `renderTargets`（T-1 と同じ。`src/guardrail-generator/generator.ts:601`）で描画する | `generate guardrails` | binding の `renders[].output`（`{paths の変数}` を `resolveBindingRenderOutputPath`、`src/guardrail-generator/generator.ts:612` で展開し、`{<context>.<member>}` は T-1 と同じ）。`skip_empty` は T-1 と同じ。`executable` が真の対象は `generate` の binding の `mode: "0755"`（`generateBindingsOf`、`src/ssot/config.ts:283`） | `renderers/template.yaml`。テンプレートは `renders[].template` のファイル、または `inline_template` | 文脈は agent.system の operation `promptContext`（binding のファイルは設定を名指さないため、DSL だけの文脈）と、`buildNavigationIndex`（`src/navigation-index/builder.ts:272`）が作る agent.navigation-index の Instance。`generate` の binding の `values` で `vars`・`paths`・`binding`・`resolved_checks` を加える | なし（T-1 と同じ） |
 | G-6 | `generateGuardrails` の `renders`（context が実体ごとの種別。`src/guardrail-generator/generator.ts:559`）。G-5 と同じ 1 回の `renderTargets` で描画する | `generate guardrails` | G-5 と同じ（`{<context>.id}` の展開を含む） | G-5 と同じ | 種類の Contract の operation `promptContext` の出力に、G-5 と同じ値を加えた物 | なし（T-1 と同じ） |
-| I-1 | `runGenerateInterfaceCli`（`src/cli/commands/generate-interface.ts:14`）、内容は `generateInterface`（`src/interface-generator/generator.ts:92`） | `generate interface`（`src/cli/handlers.ts:385`） | `--output`、チームの設定の `interface_output`、または `team-interface.<format>`（`defaultInterfaceOutput`、`src/interface-generator/generator.ts:87`。yaml は `team-interface.yaml`、json は `team-interface.json`。実行時のカレントディレクトリからの相対）。`--dry-run` の場合は標準出力 | yaml は `renderers/team-interface-yaml.yaml`（Engine `yaml`）、json は `renderers/json-document.yaml`（Engine `json`）。テンプレートなし | DSL の `team_interface`・`system`・`handoff_types`・`artifacts` | `src/cli/commands/generate-interface.ts:28` |
+| I-1 | `runGenerateInterfaceCli`（`src/cli/commands/generate-interface.ts:14`）、内容は `generateInterface`（`src/interface-generator/generator.ts:109`） | `generate interface`（`src/cli/handlers.ts:385`） | `--output`、チームの設定の `interface_output`、または `team-interface.<format>`（`defaultInterfaceOutput`、`src/interface-generator/generator.ts:105`。yaml は `team-interface.yaml`、json は `team-interface.json`。実行時のカレントディレクトリからの相対）。`--dry-run` の場合は標準出力 | yaml は `renderers/team-interface-yaml.yaml`（Engine `yaml`）、json は `renderers/json-document.yaml`（Engine `json`）。テンプレートなし | DSL の `team_interface`・`system`・`handoff_types`・`artifacts` | `src/cli/commands/generate-interface.ts:28` |
 | U-1 | `handleAudit`（`src/cli/handlers.ts:293`）→ `runAuditForDsl`（`src/cli/handlers.ts:266`）→ `runAudit`（`src/auditor/auditor.ts:40`）・`runAllAudits`（`src/auditor/auditor.ts:109`）→ `formatAuditResult`（`src/auditor/formatter.ts:21`） | `audit <type> --output`（単一チームの設定） | `--output` のパス | model の呼び出しの結果の整形は、text が `renderers/audit-report-text.yaml` と `templates/audit-report.text.hbs`、markdown が `renderers/audit-report-markdown.yaml` と `templates/audit-report.md.hbs`、json が `renderers/audit-report-json.yaml`（Engine `json`）。`--show-prompt` の出力（プロンプトの本文）は 8 章のとおり整形の対象外 | DSL、設定の `audit` | `src/cli/handlers.ts:311` |
 | U-2 | U-1 と同じ。複数チームの設定では全チームの出力を連結する（`formatAuditResults`、`src/auditor/formatter.ts:32`） | `audit <type> --output`（複数チームの設定） | `--output` のパス | U-1 と同じ | U-1 と同じ（チームごと） | U-1 と同じ（`src/cli/handlers.ts:311`） |
 
@@ -82,9 +82,9 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 
 ### 3.2 実行（経路 × 入力）と基準のファイル
 
-基準は 30 件の実行から成り、`manifest.json` の `runs` の件数と、次の表の行の数が一致する。`test/fixtures/render-baseline/runs/` の直下のディレクトリは、書かれたファイルが 0 件の 3 件の実行（R-23〜R-25）を除く 27 件である。基準のファイルは 97 件である。
+基準は 33 件の実行から成り、`manifest.json` の `runs` の件数と、次の表の行の数が一致する。`test/fixtures/render-baseline/runs/` の直下のディレクトリは、書かれたファイルが 0 件の 3 件の実行（R-23〜R-25）を除く 30 件である。基準のファイルは 101 件である。
 
-入力は次の 14 種である。IN-1〜IN-7 は `sample/` と `test/fixtures/` の入力（IN-5〜IN-7 は設定を合成した物）、IN-8〜IN-14 は `test/fixtures/render-baseline/inputs/` に合成した入力である。
+入力は次の 15 種である。IN-1〜IN-7 と IN-15 は `sample/` と `test/fixtures/` の入力（IN-5〜IN-7 は設定を合成した物）、IN-8〜IN-14 は `test/fixtures/render-baseline/inputs/` に合成した入力である。
 
 | 入力 | 内容 |
 |---|---|
@@ -102,6 +102,7 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 | IN-12 | `test/fixtures/render-baseline/inputs/skip-empty/`。`skip_empty` を宣言する設定と binding、削除される既存のファイル（`out/`）。DSL は `sample/agent-contracts.yaml` |
 | IN-13 | `test/fixtures/render-baseline/inputs/special-chars/`。値に HTML の特殊文字（`&`・`<`・`>`・`"`・`'`・`` ` ``・`=`）を含む DSL と、`{{ }}` と `{{{ }}}` で値を出力するテンプレート 2 件、設定。DSL は `sample/` と独立した最小の定義 |
 | IN-14 | `scripts/render-baseline.ts` の `formatAuditFixtures` が持つ、固定した監査の結果 5 種（全項目あり・集計のみ・error・data なし・escalation）。`--show-prompt` を付けない監査の出力は model の呼び出しの結果に依存するため、整形の関数だけを固定した入力で基準にする |
+| IN-15 | `sample/multi-team/rules-config.yaml`（チーム全体の規則。DSL は共通の基 `rules-base.yaml` を `extends` で継ぐ `ops-team.yaml`・`sec-team.yaml`、テンプレートは `templates/CLAUDE.md.hbs`、renders の出力は `./out/{system.id}/CLAUDE.md`）。描画の実行（R-31）は、出力のファイル名だけを `claude-md.md` に置き換えた設定をスクリプトが合成して使う（リポの中の `CLAUDE.md` の名前のファイルは Claude Code が指示として読み込み、試験を実行するコンテナはその名前のファイルをリポの中に作らせないため） |
 
 合成した設定（IN-5〜IN-7）は、設定を持たないテンプレートを実行するためにスクリプトの中で生成する（既存の試験 `test/cli/cli.test.ts` が設定を合成する方法と同じである）。
 
@@ -137,6 +138,9 @@ npx tsx scripts/render-baseline.ts --out <空のディレクトリ> --work <空�
 | R-28 | `interface-default-output-json` | I-1 | R-27 と同じ | `generate interface -c synthetic.config.yaml --format json` | 1 |
 | R-29 | `templates-special-chars` | T-1 | IN-13 | `generate templates -c config.yaml` | 2 |
 | R-30 | `audit-format` | U-1、U-2（`formatAuditResult`・`formatAuditResults`） | IN-14 | 擬似コマンド `@format-audit`（`scripts/render-baseline.ts` が、固定した 5 種の監査の結果を text・markdown・json に整形し、`out/audit-format/` に書く） | 18 |
+| R-31 | `templates-rules` | T-1 | IN-15 | `generate templates -c synthetic.config.yaml`（チームごとに、共通の基とそのチームの規則の段落を order の順に title の後に並べた文書。helper `ruleDocuments`） | 2 |
+| R-32 | `interface-rules-yaml` | I-1 | IN-15 | `generate interface -c rules-config.yaml --team ops`（`exposes.rules` の規則の索引） | 1 |
+| R-33 | `interface-rules-json` | I-1 | IN-15 | `generate interface -c rules-config.yaml --team ops --format json` | 1 |
 
 R-07 の 6 件の内訳は、G-4 の通常の出力（`.cursor/hooks/guardrail-hook.sh`・`.observ/config/guardrail-events.yaml`）、G-4 の `mode: patch` の統合（`.cursor/guardrails/policy.json`。`cursor.yaml` と `observability.yaml` の 2 つの binding が同じファイルに統合する）、G-3 の `group_by`（`scripts/git-hooks/pre-commit`・`scripts/git-hooks/pre-push`）、G-2 の `source` のコピー（`.observ/config/enrich.lua`）である。
 
@@ -149,13 +153,13 @@ R-21 は、書かれたファイル 2 件（空でない出力）に加えて、
 次のコマンドで、実行の数とファイルの数を照合する。
 
 ```bash
-jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 30
-find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 27
-jq '[.runs[] | select(.files | length > 0)] | length' test/fixtures/render-baseline/manifest.json   # 27
-grep -c '^| R-[0-9]' docs/render-migration.md                                           # 30
-jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 97
-find test/fixtures/render-baseline/runs -type f | wc -l                                 # 97
-grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'            # 97
+jq '.runs | length' test/fixtures/render-baseline/manifest.json                         # 33
+find test/fixtures/render-baseline/runs -mindepth 1 -maxdepth 1 -type d | wc -l        # 30
+jq '[.runs[] | select(.files | length > 0)] | length' test/fixtures/render-baseline/manifest.json   # 30
+grep -c '^| R-[0-9]' docs/render-migration.md                                           # 33
+jq '[.runs[].files | length] | add' test/fixtures/render-baseline/manifest.json          # 101
+find test/fixtures/render-baseline/runs -type f | wc -l                                 # 101
+grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'            # 101
 ```
 
 ### 3.4 実行の決定性
@@ -166,7 +170,7 @@ grep '^| R-[0-9]' docs/render-migration.md | awk -F'|' '{s+=$7} END{print s}'   
 diff -r <1 回目の出力先> <2 回目の出力先> && echo "差分なし"    # 出力: 差分なし
 ```
 
-負の対照として、時計の固定を外して（環境変数 `AGC_BASELINE_REAL_CLOCK=1`）2 回実行すると、`interface-multi-team-yaml`・`interface-multi-team-json` の `backend-team-interface.yaml` と、`dry-run-interface` の `__stdout.txt` の 3 件に差分が出た（`generated_at` の値）。他の 72 件は時計を固定しない場合も差分が無かった。
+負の対照として、時計の固定を外して（環境変数 `AGC_BASELINE_REAL_CLOCK=1`）2 回実行すると、`interface-multi-team-yaml`・`interface-multi-team-json` の `backend-team-interface.yaml`、`interface-default-output-yaml`・`interface-default-output-json` の `team-interface.yaml`・`team-interface.json`、`interface-rules-yaml`・`interface-rules-json` の `ops-team-interface.yaml` と、`dry-run-interface` の `__stdout.txt` の 7 件に差分が出た（`generated_at` の値）。他の 94 件は時計を固定しない場合も差分が無かった。
 
 ## 4. 実行ごとに変わる値
 
@@ -174,7 +178,7 @@ diff -r <1 回目の出力先> <2 回目の出力先> && echo "差分なし"    
 
 | 経路 | 値 | 所在 | 基準での扱い |
 |---|---|---|---|
-| I-1 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/interface-generator/generator.ts:97`（`new Date().toISOString()`）。出力の `generated_at` の項目（R-08、R-09 の各 1 件のファイルと、R-26 の標準出力） | スクリプトが時計を `2026-01-01T00:00:00.000Z` に固定する |
+| I-1 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/interface-generator/generator.ts:114`（`new Date().toISOString()`）。出力の `generated_at` の項目（R-08、R-09、R-27、R-28、R-32、R-33 の各 1 件のファイルと、R-26 の標準出力） | スクリプトが時計を `2026-01-01T00:00:00.000Z` に固定する |
 | T-1、G-5 | 現在時刻の ISO 8601 の文字列（`generated_at`） | `src/navigation-index/builder.ts:383`。context が `navigation_index` の場合の context の値。基準の入力（IN-6、IN-10）のテンプレートは出力しない | 出力に現れないため、基準のファイルには含まれない |
 | I-1、T-1、G-1〜G-6 | 絶対パス | 標準出力の「Wrote <絶対パス>」（`src/cli/commands/generate-interface.ts:31`）と、描画したファイルの一覧（`src/cli/handlers.ts:378`、`src/cli/handlers.ts:426`）。ファイルの内容には含まれない | 標準出力は、R-26 を除いて基準に含めない（R-26 の標準出力に絶対パスは含まれない）。基準のファイルに作業用のディレクトリの絶対パスが含まれないことを、`manifest.json` の `volatileValues`（種別 `work-path`）の検出が 0 件であることで確認した |
 | T-1、G-1〜G-6 | 乱数・UUID | `src` に `Math.random`・`randomUUID`・`randomBytes` の使用は無い（`git grep` の出力が 0 件）。基準のファイルに UUID は含まれない（`volatileValues` の種別 `uuid` が 0 件） | 該当なし |
@@ -351,11 +355,11 @@ git grep -n -E "Handlebars|from \"handlebars\"|registerHelper|\.compile\(" -- sr
 |---|---|
 | `src/guardrail-generator/generator.ts:274` | シェルの引数の引用符付けの文字列を、`git-hook` の Renderer の入力（`command`）に加える |
 
-`src/interface-generator/generator.ts:116`（`interfaceDiffers`）の `stringify` は、`check`（`src/cli/handlers.ts:199`）が既存のファイルとの相違を比較する前に正規化する処理であり、ファイルを生成しない。
+`src/interface-generator/generator.ts:133`（`interfaceDiffers`）の `stringify` は、`check`（`src/cli/handlers.ts:199`）が既存のファイルとの相違を比較する前に正規化する処理であり、ファイルを生成しない。
 
 ### 9.2 一致の確認
 
-置き換えの後の出力は、基準の全 97 ファイルと `manifest.json` がバイト一致する（`test/render-baseline.test.ts` の 3 件）。基準のファイルは書き換えていない。末尾の改行は、テンプレートの空白制御（`templates/audit-report.md.hbs` の `{{#each}}` の行の内側へ改行を移す）で合わせた。
+置き換えの後の出力は、基準の全 101 ファイルと `manifest.json` がバイト一致する（`test/render-baseline.test.ts` の 3 件）。基準のファイルは書き換えていない。末尾の改行は、テンプレートの空白制御（`templates/audit-report.md.hbs` の `{{#each}}` の行の内側へ改行を移す）で合わせた。
 
 ### 9.3 埋め込みの資産
 

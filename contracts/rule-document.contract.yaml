@@ -1,0 +1,15 @@
+id: agent.rule-document
+version: 1.0.0
+typeName: RuleDocument
+authority: >-
+  A document that the paragraphs of the rules of the team are written into (an entity of the rule_documents section of a
+  DSL document, whose key is its ID, which the target of a paragraph names): its title, written as it is (a frontmatter
+  included) before the paragraphs. A render target of the configuration (renders[].output) writes it.
+schema:
+  type: object
+  required: [title]
+  properties:
+    title: { type: string }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }

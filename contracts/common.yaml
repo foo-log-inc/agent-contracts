@@ -18,9 +18,10 @@ $defs:
     patternProperties: { "^x-": {} }
     additionalProperties: false
     x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
-  Rule:
+  # The members of a rule, none of them required: the one definition of the members of a rule (agent.rule-fields). A rule of
+  # an agent or of a task (agent.rule) and a rule of the team (agent.team-rule) extend it, each with the members it requires.
+  RuleFields:
     type: object
-    required: [id, description, severity]
     properties:
       id: { type: string }
       name: { type: string }

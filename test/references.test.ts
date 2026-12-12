@@ -10,11 +10,14 @@ import { documentFor, referenceCases, relationKey, validDocument } from "./suppo
  * The reference checks of the code before the replacement (the 50 checks that a reference names an existing entity,
  * numbered 13 to 62 in test/fixtures/diagnostics/reference-table.json) are the Relations of the Contracts in
  * contracts/. A check that holds in two cases (the team of a team_task step with and without imports; the workflow of
- * a team interface written or taken from the key) is two Relations, so that the table has 52 rows.
+ * a team interface written or taken from the key) is two Relations, so that these checks are 52 rows. The checks added
+ * after the replacement (numbered 136 and 137 in docs/rules-mapping.md: the target of a paragraph of a rule of the team,
+ * and a rule that the team interface exposes) are one Relation each, so that the table has 54 rows.
  *
- * The table names, for each Relation, the code and the position the old check reported, and one edit of a valid
- * document that breaks exactly that reference. The positions and the codes are those of the old code (the same
- * documents were run through it when the table was made).
+ * The table names, for each Relation, the code and the position the old check reported (the position the Relation
+ * reports, for a check added after the replacement), and one edit of a valid document that breaks exactly that
+ * reference. The positions and the codes of the 50 checks are those of the old code (the same documents were run
+ * through it when the table was made).
  */
 const table = referenceCases;
 const ruleTable = JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", "diagnostics", "rule-table.json"), "utf8")) as { validate: string[] };
@@ -65,10 +68,10 @@ const contracts = new Map(
 );
 
 describe("reference checks: every reference check has its Relation", () => {
-  it("the table has the 50 checks, numbered 13 to 62, and a Relation for each case of a check (52)", () => {
-    expect([...new Set(table.map((r) => r.no))]).toEqual(Array.from({ length: 50 }, (_, i) => i + 13));
-    expect(table).toHaveLength(52);
-    expect(new Set(table.map((r) => relationKey(r.contract, r.relation))).size).toBe(52);
+  it("the table has the 50 checks, numbered 13 to 62, the 2 checks added after them, numbered 136 and 137, and a Relation for each case of a check (54)", () => {
+    expect([...new Set(table.map((r) => r.no))]).toEqual([...Array.from({ length: 50 }, (_, i) => i + 13), 136, 137]);
+    expect(table).toHaveLength(54);
+    expect(new Set(table.map((r) => relationKey(r.contract, r.relation))).size).toBe(54);
   });
 
   it("every reference check has its Relation: the Contract declares it with the code of the check and the message of an unresolved reference", () => {
