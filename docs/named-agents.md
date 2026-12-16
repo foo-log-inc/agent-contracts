@@ -102,9 +102,9 @@ AC2: AI 組織の画面に、上の名前がチームの担当として出る
 
 | 確認 | 方法 |
 |---|---|
-| DSL の検査 | `agent-contracts validate agents/agent-contracts.yaml` が成功する。aaac の dev-team の DSL を継承する（`extends: "/$embedded/"`）ワークスペースでは、`node bin/dev-team.mjs claude check` が `inSync: true` になる |
+| DSL の検査 | `agent-contracts validate agents/agent-contracts.yaml` が成功する |
 | 成果物の宣言の検査 | `artifact-contracts validate --config agents/artifact-contracts.yaml` が成功する |
-| サブエージェントの生成 | aaac の dev-team を使うワークスペースでは、`node bin/dev-team.mjs claude sync` で `.claude/agents/<名前>.md` が生成され、本文にドメイン知識の出典がある |
+| 生成物の検査 | チームのワークスペースが DSL から生成物（エージェントの定義のファイルなど）を作る仕組みを持つ場合は、生成を実行し、生成物と DSL の間に差分が無いことを検査する。生成物の本文にドメイン知識の出典があることを確認する |
 | 連絡のアドレス | 管理者の登録の後、連絡の基盤のメンバーの一覧に `<チームのアドレス>.<名前>` が出る |
 | 画面 | 登録と取り込みの後、AI 組織の画面に、チームの担当として名前が出る |
 
