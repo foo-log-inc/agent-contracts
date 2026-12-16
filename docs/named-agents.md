@@ -49,6 +49,10 @@ named agent は、次の 3 か所で定義する。1 と 2 はチームが PR �
 ### 5.1 agents/agent-contracts.yaml
 
 ```yaml
+artifacts:
+  <名前>:
+    type: source
+    description: "<owner>/<repo> のプロダクト"
 agents:
   <名前>:
     role_name: "<名前> 担当"
@@ -75,6 +79,13 @@ agents:
 
 - `role_name` と `purpose` は必須である。`rules` の各項目は `id`・`description`・`severity`（`mandatory`・`recommended`・`optional` のいずれか）が必須である。
 - `can_read_artifacts` の `docs`・`test-code` は、チームの DSL に宣言済みの共通の成果物の ID に置き換える。
+- `own_artifacts`・`can_write_artifacts`・`can_read_artifacts` で参照する成果物の ID は、同じ DSL の `artifacts` 節にも宣言する（無いと validate が参照の不在で失敗する）。DSL の宣言は `type` と `description` だけの既定値とし、範囲（`path_patterns`）は 5.2 節の artifact-contracts の宣言にだけ持たせる。両者は agent-contracts の設定ファイル（`agent-contracts.config.yaml`）の `artifact_binding` で結び付け、artifact-contracts の宣言が項目ごとに上書きする（`docs/spec/artifact-binding-spec.md` の 3.1 節・4.2 節）。
+
+```yaml
+# agent-contracts.config.yaml
+dsl: ./agents/agent-contracts.yaml
+artifact_binding: ./agents/artifact-contracts.yaml
+```
 
 ### 5.2 agents/artifact-contracts.yaml
 
@@ -104,7 +115,7 @@ AC2: AI 組織の画面に、上の名前がチームの担当として出る
 
 | 確認 | 方法 |
 |---|---|
-| DSL の検査 | `agent-contracts validate agents/agent-contracts.yaml` が成功する |
+| DSL の検査 | `agent-contracts validate -c agent-contracts.config.yaml` が成功する |
 | 成果物の宣言の検査 | `artifact-contracts validate --config agents/artifact-contracts.yaml` が成功する |
 | 生成物の検査 | チームのワークスペースが DSL から生成物（エージェントの定義のファイルなど）を作る仕組みを持つ場合は、生成を実行し、生成物と DSL の間に差分が無いことを検査する。生成物の本文にドメイン知識の出典があることを確認する |
 | 連絡のアドレス | 管理者の登録の後、連絡の基盤のメンバーの一覧に `<チームのアドレス>.<名前>` が出る |
