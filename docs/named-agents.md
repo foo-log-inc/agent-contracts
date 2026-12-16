@@ -23,7 +23,8 @@ named agent は、次の 3 か所で定義する。1 と 2 はチームが PR �
 | 3 | 組織の定義（連絡の基盤の名前の表と、AI 組織の画面が読む組織の定義） | `agent <チームのアドレス>.<名前> <sandbox>/w-<名前>` の行 | 組織の定義の管理者（セキュリティ統括）。チームは 5.3 節の依頼文で依頼する |
 
 - 1 と 2 は同じ commit で変更し、agent の `own_artifacts` と artifact の ID を一致させる。
-- チームのワークスペースが git のリポでない（チーム全体の DSL が無い）場合は、各プロダクトのリポの agent-contracts の DSL と artifact-contracts の宣言に、1 と 2 をそのプロダクトの 1 件ずつ置く。`own_artifacts`・`can_write_artifacts` には、そのリポの artifact-contracts に宣言したリポ全体の成果物の ID を指定する。チームのためだけに新しいリポを作らない（定義とドメイン知識が別のリポに分かれるため）。
+- チームのワークスペースが git のリポでない（チーム全体の DSL が無い）場合は、各プロダクトのリポの agent-contracts の DSL に、1 をそのプロダクトの 1 件ずつ置く。チームのためだけに新しいリポを作らない（定義とドメイン知識が別のリポに分かれるため）。
+- プロダクトのリポの artifact-contracts に成果物が宣言済みの場合は、2 の成果物を足さず、named agent の `can_write_artifacts`・`can_read_artifacts` に既存の成果物の ID を並べる。既存の agent が所有する成果物は、named agent の `own_artifacts` に入れない（所有を 1 か所に保つ）。リポ全体の成果物を足すと既存の成果物と範囲が重なり、`artifact-contracts validate --check-files` が「同じファイルが複数の成果物に当たる」エラーで失敗する。成果物が宣言されていないリポでは、リポ全体を指す成果物（`path_patterns: ["**"]`）を 1 件宣言し、`own_artifacts` に指定する。
 - AI 組織の画面に出る named agent は、3 の行と 1 対 1 に対応する。1・2 だけを定義しても画面には出ない。3 の行はチームの sandbox から書き込めないため、必ず管理者に依頼する。
 - 画面のメンバーの欄には、担当範囲・リポ・ドメイン知識の欄が無い。ドメイン知識は画面ではなく、1・2 の DSL に持つ（4 節）。
 - 組織の定義の agent の行の正本は、各チームの agent-contracts の DSL に移す計画がある。移行の後は、3 の依頼は 1 の DSL の変更に置き換わる。移行までは、本節の 3 か所で定義する。
