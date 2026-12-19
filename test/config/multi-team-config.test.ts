@@ -4,8 +4,10 @@ import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { AgentContractsConfigSchema } from "../support/contract-schemas.js";
 import { loadConfig } from "../../src/ssot/config.js";
-import { CONTRACTS } from "../../src/generated/embedded-assets/index.js";
+import { contractTexts } from "../../scripts/generate-embedded-assets.js";
 import { parse } from "yaml";
+
+const CONTRACTS = contractTexts();
 
 // Test schema validation
 describe("AgentContractsConfigSchema multi-team", () => {
