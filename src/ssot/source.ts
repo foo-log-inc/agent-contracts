@@ -294,7 +294,7 @@ const RUN_CONTRACTS = { names: "agent.team", bindingFile: "agent.binding-guardra
 
 /** The ID of the Instance of agent.team that names the DSL of `run`: the configuration as a whole has the ID of its file (`id: "{file}"`), a team its name. */
 export function teamInstanceOf(run: { config: string; team?: string }): string {
-  return run.team ?? fromRoot(run.config);
+  return run.team ?? absolutePath(fromRoot(run.config));
 }
 
 /**
