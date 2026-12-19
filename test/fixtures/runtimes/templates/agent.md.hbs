@@ -1,0 +1,3 @@
+# {{agent.role_name}}
+{{#each (filterByField runtimeRules "runtime" runtime)}}{{#each rules}}
+- {{id}}: {{description}}{{/each}}{{/each}}

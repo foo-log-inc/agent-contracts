@@ -1,0 +1,75 @@
+# The base of a DSL that declares runtimes: the runtimes, the documents and the rules of the team, which a team extends.
+version: 1
+system:
+  id: runtimes-base
+  name: Runtimes base
+  default_workflow_order: []
+
+runtimes: [claude, codex]
+
+rule_documents:
+  kit:
+    applies_to: common
+    title: |
+      # Kit
+    names:
+      claude: { name: CLAUDE.md, title: "# Claude kit\n" }
+      codex: { name: AGENTS.md, title: "# Codex kit\n" }
+  claude-settings:
+    applies_to: claude
+    title: |
+      # Claude settings
+    names:
+      claude: { name: claude-settings.md }
+
+rules:
+  RULE-LANG:
+    name: Language
+    description: Reports are written in Japanese.
+    severity: mandatory
+    applies_to: common
+    paragraphs:
+      main:
+        target: kit
+        order: 10
+        applies_to: common
+        text: "- Write reports in Japanese."
+      index:
+        target: kit
+        order: 20
+        applies_to: common
+        segments:
+          - text: "- Read "
+          - document: kit
+          - text: " before starting, and start a session with `"
+          - choice: { claude: "claude --model opus", codex: "codex --model gpt-5" }
+          - text: "`."
+  RULE-LAUNCH:
+    name: Launch
+    description: How a session is launched.
+    severity: mandatory
+    applies_to: common
+    paragraphs:
+      launch-claude:
+        target: kit
+        order: 30
+        applies_to: claude
+        text: |-
+          - Launch a session with `claude`.
+            Its settings are in claude-settings.md.
+      launch-codex:
+        target: kit
+        order: 30
+        applies_to: codex
+        text: "- Launch a session with `codex`."
+  RULE-SETTINGS:
+    name: Settings
+    description: The settings of Claude Code.
+    severity: recommended
+    applies_to: claude
+    paragraphs:
+      settings:
+        target: claude-settings
+        order: 1
+        applies_to: claude
+        text: "- Keep settings.json minimal."

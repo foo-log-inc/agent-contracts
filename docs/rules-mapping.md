@@ -2,9 +2,9 @@
 
 agent-contracts の検査の規則（validate の構造・参照・値の検査と lint の規則）は、contracts/ の Contract の Schema・Relation・invariant が判定する。この表は、規則ごとに、判定する Contract の宣言を示す。
 
-- 対象は 137 件の規則である。件数は「診断を出す箇所」の単位で数える（同じ code でも条件が異なる箇所は別の行）。
+- 対象は 145 件の規則である。件数は「診断を出す箇所」の単位で数える（同じ code でも条件が異なる箇所は別の行）。
 - 「code」は診断の code（validate）または ruleId（lint）である。
-- 「現行の位置」は、置き換えの前のコードの検査の位置である。no 136・137 は置き換えの後に追加した規則で、「追加:」の後に検査する DSL の位置を記載する。
+- 「現行の位置」は、置き換えの前のコードの検査の位置である。no 136〜145 は置き換えの後に追加した規則で、「追加:」の後に検査する DSL の位置を記載する。
 - 「移した先」は、判定の種類である。Schema（Contract の Schema と `x-ssot-violation` の code）、Relation（未解決の参照）、invariant（Behavior の不変条件）、compose（文書の合成の宣言。contracts/ssot.config.yaml の、その Contract の文書全体の binding の `compose`）のいずれかである。
 - 「名前」は、Relation・invariant の名前である。Schema の行は `schema`、compose の行は読み替える member の位置（`from`）と記載する。1 つの規則を複数の宣言が判定する場合は `・` で並べる。
 - 1 つの判定を別の code でも出す規則（lint の規則の id で重ねて出す診断）は、判定する宣言の `x-diagnostics` に、その code の項目がある。
@@ -149,6 +149,14 @@ agent-contracts の検査の規則（validate の構造・参照・値の検査�
 | 135 | linter: yaml-reserved-key-safety（branches の key が YAML 1.1 の予約語） | yaml-reserved-key-safety | invariant | agent.workflow-step | branchKeysAreNotYamlBooleans |
 | 136 | 追加: rules.<id>.paragraphs.<id>.target | reference-not-found | Relation | agent.rule-paragraph | target |
 | 137 | 追加: team_interface.exposes.rules[n] | reference-not-found | Relation | agent.dsl | exposedRules |
+| 138 | 追加: runtimes の無い DSL の agents.<id>.runtimes・規則と文書と段落の applies_to・rule_documents.<id>.names・段落の segments | runtime-undeclared | invariant | agent.dsl | runtimeUndeclared |
+| 139 | 追加: runtimes の有る DSL の agents.<id>（runtimes）・規則と文書と段落（applies_to） | runtime-missing | invariant | agent.dsl | runtimeMissing |
+| 140 | 追加: agents.<id>.runtimes[n]・規則と文書と段落の applies_to・rule_documents.<id>.names.<runtime> | runtime-unknown | invariant | agent.dsl | runtimeUnknown |
+| 141 | 追加: rules.<id>.paragraphs.<id>.applies_to・agents.<id>.rules[n].applies_to・tasks.<id>.rules[n].applies_to | runtime-scope-widened | invariant | agent.dsl | runtimeScopeWidened |
+| 142 | 追加: 同じ規則・target・order の段落の組（rules.<id>.paragraphs.<id>） | runtime-choice-missing | invariant | agent.dsl | runtimeChoiceMissing |
+| 143 | 追加: 同じ規則・target・order の段落の組（rules.<id>.paragraphs.<id>.applies_to） | runtime-choice-duplicate | invariant | agent.dsl | runtimeChoiceDuplicate |
+| 144 | 追加: 同じ規則・target・order の段落の組（rules.<id>.paragraphs.<id>.applies_to） | runtime-choice-mixed | invariant | agent.dsl | runtimeChoiceMixed |
+| 145 | 追加: rules.<id>.paragraphs.<id>.segments[n].document・segments[n].choice | runtime-reference-out-of-scope | invariant | agent.dsl | runtimeReferenceOutOfScope |
 
 ## 移した先の集計
 
@@ -156,9 +164,9 @@ agent-contracts の検査の規則（validate の構造・参照・値の検査�
 | --- | ---: |
 | Schema | 4 |
 | Relation | 61 |
-| invariant | 70 |
+| invariant | 78 |
 | compose | 2 |
-| 計 | 137 |
+| 計 | 145 |
 
 - compose の 2 件（no 6・7。旧い名前 `x-extensions`・`x-extensions-strict` の読み替えと警告）は、contracts/ssot.config.yaml の agent.dsl の binding の `compose.rename` が宣言する（「名前」は旧い名前の位置 `from`）。旧い名前は、合成した文書を検査する時に新しい名前として読み、読み替えた member ごとに warning を報告する（位置は文書に書かれた旧い名前の位置）。
 - 1 つの判定を別の code でも出す規則（no 82・91・95・114・115・126）は、判定する宣言の `x-diagnostics` に、その code の項目がある。

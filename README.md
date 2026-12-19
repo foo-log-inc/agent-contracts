@@ -402,6 +402,7 @@ team_interface:             # optional — multi-team public boundary
 imports: {}                 # optional — consumed team interfaces
 rules: {}                   # optional — rules of the team (of no agent), keyed by rule ID
 rule_documents: {}          # optional — documents the paragraphs of the rules are written into (CLAUDE.md, ...)
+runtimes: [claude, codex]   # optional — the runtimes the rules and documents are written for (see "Rules for each runtime")
 workflow: {}
 policies: {}
 guardrails: {}
@@ -1042,6 +1043,74 @@ rules:
 * An `x-*` member of a rule of the team is an extension of the node type `rule` (checked by `extensions_strict` and the `scope` of its declaration).
 * The helper `ruleDocuments` lists, for each document, its paragraphs in the ascending order of `order` (the same `order` in the order of the document), and the configuration's `renders` write each team's document. `generate templates --team <id>` composes only that team's DSL and its `extends`, so the text of another team's rules is not in its output. See `sample/multi-team/rules-config.yaml`.
 
+### Rules for each runtime
+
+A DSL that declares the top-level `runtimes` (`claude`, `codex`) writes its rules, documents and paragraphs once and renders a document for each runtime. A paragraph that applies to every runtime is written once; a paragraph that differs is written once for each runtime, and a value inside a common paragraph is a typed reference:
+
+````yaml
+runtimes: [claude, codex]
+
+rule_documents:
+  kit:
+    applies_to: common              # common, or one runtime
+    title: |
+      # Kit
+    names:                          # the name and the title of the document in each runtime
+      claude: { name: CLAUDE.md, title: "# Claude kit\n" }
+      codex: { name: AGENTS.md }    # without title: the title of the document
+
+rules:
+  RULE-LAUNCH:
+    name: Launch
+    description: How a session is launched.
+    severity: mandatory
+    applies_to: common
+    paragraphs:
+      index:
+        target: kit
+        order: 10
+        applies_to: common
+        segments:                   # instead of text: joined in their order for each runtime
+          - text: "- Read "
+          - document: kit           # the name of the document in the runtime (names.<runtime>.name)
+          - text: " and start a session with `"
+          - choice: { claude: "claude --model opus", codex: "codex --model gpt-5" }
+          - text: "`."
+      launch-claude:                # a choice: the paragraphs of a rule with the same target and order, one for each runtime
+        target: kit
+        order: 20
+        applies_to: claude
+        text: "- Launch a session with `claude`."
+      launch-codex:
+        target: kit
+        order: 20
+        applies_to: codex
+        text: "- Launch a session with `codex`."
+
+agents:
+  worker:
+    role_name: Worker
+    purpose: Builds.
+    runtimes: [claude, codex]       # some of the runtimes, or none (an agent that only sends and receives)
+    rules:
+      - { id: R-1, description: Commit often., severity: mandatory, applies_to: claude }
+````
+
+* `runtimes` (a non-empty list of `claude` and `codex`) makes the DSL a DSL of runtimes. In it, every agent has `runtimes`, and every rule (of the team, of an agent, of a task), document and paragraph has `applies_to` (`runtime-missing`); a runtime that `runtimes` does not declare is `runtime-unknown`. A DSL without `runtimes` writes none of `runtimes`, `applies_to`, `segments` and `names` (`runtime-undeclared`), and renders as a DSL without runtimes.
+* A paragraph applies to no runtime that its rule or its document does not apply to, and a rule of an agent (of a task) that applies to one runtime applies to a runtime of the agent (of the target agent of the task) (`runtime-scope-widened`). A rule of an agent or of a task that applies to common is a rule of the agent in every runtime.
+* The paragraphs of a rule with the same `target` and `order` that apply to one runtime are a choice: it has one paragraph for each runtime that the rule and the document apply to (`runtime-choice-missing`, `runtime-choice-duplicate`), and no paragraph that applies to common (`runtime-choice-mixed`).
+* A paragraph has `text` or `segments`. A segment is one of `text`, `document` (an ID of `rule_documents`, written for each runtime of the paragraph, with a name in `names`) and `choice` (a value for each runtime of the paragraph, keyed by the runtimes of the DSL) (`runtime-reference-out-of-scope`).
+* `runtimes`, a rule, a document and a paragraph are inherited through `extends` as any other member: the checks read the composed DSL.
+* The helper `ruleDocuments` lists, for each runtime (in the order of `runtimes`) and each document that applies to it, `{ target, runtime, name, title, text, paragraphs }`: the paragraphs that apply to the runtime (the paragraph and its rule apply to common or to the runtime), the choice of the runtime, and the segments joined for the runtime. Each paragraph has `source` (the JSON Pointer of its definition, `/rules/<rule>/paragraphs/<paragraph>`) and `line` (the line of the document, its title followed by its text, where it starts). A template selects the document of its runtime: `{{#each (filterByField (filterByField (ruleDocuments dsl) "target" "kit") "runtime" runtime)}}{{{title}}}{{{text}}}{{/each}}`.
+* The context of an agent has `runtimeRules`: for each runtime of the agent, `{ runtime, rules }`, the rules of the agent and of the tasks it receives that apply to common or to the runtime, merged as `mergedBehavior.rules` (a rule of a task replaces the rule of the same ID). An agent of runtimes `none` has none. A template selects the rules of its runtime: `{{#each (filterByField runtimeRules "runtime" runtime)}}{{#each rules}}...{{/each}}{{/each}}`.
+* Each render target of the configuration names the runtime it renders (`runtime`), which the template reads as `runtime`: one of the runtimes of the DSL, or `none` for an output that renders no rule document. In a DSL of runtimes, a render target without `runtime`, or with a runtime the DSL does not declare, fails `check` and `generate` and names the target (`teams.<team>.renders[<n>].runtime`). One render target is written for each runtime of a document:
+
+````yaml
+renders:
+  - { template: ./templates/kit.md.hbs, context: system, output: ./CLAUDE.md, runtime: claude }
+  - { template: ./templates/kit.md.hbs, context: system, output: ./AGENTS.md, runtime: codex }
+````
+
 ### Imports
 
 A team consumes another team's generated interface via `imports`:
@@ -1514,6 +1583,7 @@ Each entry in `renders` supports these fields:
 | `include` | string[] | no | Only render these entity IDs (not with `system`) |
 | `exclude` | string[] | no | Skip these entity IDs (not with `system`) |
 | `skip_empty` | boolean | no | When `true`, if the rendered output is empty or whitespace-only, the file is **not written**. If the file already exists, it is **deleted**. |
+| `runtime` | string | in a DSL with `runtimes` | The runtime whose rules and documents the target renders (one of the `runtimes` of the DSL, or `none`); the template reads it as `runtime` (see "Rules for each runtime") |
 
 #### `skip_empty` usage
 
@@ -1635,7 +1705,7 @@ Templates can use these built-in helpers:
 | `gt` / `gte` / `lt` | `{{#if (gt a b)}}` | Numeric comparisons |
 | `sequenceDiagram` | `{{{sequenceDiagram}}}` or `{{{sequenceDiagram @key ../dsl}}}` | Generate Mermaid sequence diagram. Supports `external_participants`, `group` (par blocks), `retry` (opt blocks), and read-only agent separation into Audit box |
 | `overviewFlowchart` | `{{{overviewFlowchart dsl}}}` | Generate Mermaid graph showing phases → agents/tools/artifacts relationships (system context) |
-| `ruleDocuments` | `{{#each (filterByField (ruleDocuments dsl) "target" "claude-md")}}{{{title}}}{{{text}}}{{/each}}` | The documents of `rule_documents`, each `{ target, title, text, paragraphs }`: the paragraphs of the rules of the team whose `target` is the document, in the ascending order of `order` (the same `order` in the order of the document), and `text`, their texts joined by one line break (a context with `dsl`) |
+| `ruleDocuments` | `{{#each (filterByField (ruleDocuments dsl) "target" "claude-md")}}{{{title}}}{{{text}}}{{/each}}` | The documents of `rule_documents`, each `{ target, title, text, paragraphs }`: the paragraphs of the rules of the team whose `target` is the document, in the ascending order of `order` (the same `order` in the order of the document), and `text`, their texts joined by one line break (a context with `dsl`). In a DSL with `runtimes`, a document for each runtime, each `{ target, runtime, name, title, text, paragraphs }` with the `source` and the `line` of each paragraph (see "Rules for each runtime") |
 
 ---
 

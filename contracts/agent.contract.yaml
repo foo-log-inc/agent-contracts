@@ -35,6 +35,12 @@ schema:
       additionalProperties: false
       x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
     effects: { type: array, items: { type: string } }
+    # The runtimes the agent runs in (some of the top-level runtimes of the DSL), or none for an agent that runs in no
+    # runtime (one that only sends and receives): written only in a DSL that declares runtimes, where it is required.
+    runtimes:
+      oneOf:
+        - { type: array, minItems: 1, uniqueItems: true, items: { type: string } }
+        - { const: none }
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
@@ -197,7 +203,7 @@ behaviors:
       }
   promptContext:
     kind: operation
-    description: The context of the templates rendered for the agent - the agent and the tasks it receives (each with its ID); the tasks it may delegate, each with the names of the payloads of its handoffs; the artifacts it reads or writes, the tools it executes and the handoff types of its tasks and of its returns (in the order of the document), with the schema of each handoff type (the allOf combined); the handoffs it produces and consumes (each with its task, once); its effects; its behavior merged with that of the tasks it receives (a rule of a task replaces the rule of the same ID); its guardrails; the validations it performs; and the document. A map of IDs holds the values of the document.
+    description: The context of the templates rendered for the agent - the agent and the tasks it receives (each with its ID); the tasks it may delegate, each with the names of the payloads of its handoffs; the artifacts it reads or writes, the tools it executes and the handoff types of its tasks and of its returns (in the order of the document), with the schema of each handoff type (the allOf combined); the handoffs it produces and consumes (each with its task, once); its effects; its behavior merged with that of the tasks it receives (a rule of a task replaces the rule of the same ID), and, in a DSL that declares runtimes, the same merge for each runtime of the agent of the rules that apply to common or to the runtime (runtimeRules); its guardrails; the validations it performs; and the document. A map of IDs holds the values of the document.
     output:
       /agent: { instance: agent.agent, add: { id: "{id}" } }
       /tasks/*: { instance: agent.task, add: { id: "{id}" } }
@@ -210,6 +216,7 @@ behaviors:
       /relatedHandoffTypes/*/value: { instance: agent.handoff-type }
       /resolvedHandoffTypes: { entries: true }
       /mergedBehavior/rules/*: { instance: agent.rule }
+      /runtimeRules/*/rules/*: { instance: agent.rule }
       /mergedBehavior/escalation_criteria/*: { instance: agent.escalation-criterion }
       /mergedBehavior/execution_steps/*: { instance: agent.execution-step }
       /dsl: { document: true }
@@ -227,6 +234,7 @@ behaviors:
         consumerHandoffs: { handoffId: string; role: string; taskId?: string | null; description?: string | null; resolvedSchema: WireValue; fields: { name: string; type: string; required: boolean; enum?: string | null }[] }[];
         effectiveEffects: { derived: string[]; override?: string[] | null; effective: string[] };
         mergedBehavior: { responsibilities: string[]; constraints: string[]; rules: string[]; anti_patterns: string[]; escalation_criteria: string[]; execution_steps: string[]; completion_criteria: string[] };
+        runtimeRules?: { runtime: string; rules: string[] }[] | null;
         relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[];
         relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[];
         dsl: string;
@@ -276,19 +284,24 @@ behaviors:
           .flat();
         const effects: { agent: string; derived: string[]; override?: string[] | null; effective: string[] } = this.effectiveEffects(self, toolsWithEffects);
         // The rules of the agent, then those of each task it receives: a rule of a task replaces the first rule of the same ID that is there before the task, else it is added.
-        const agentRules: { ref: string; id: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "agents." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
-        const rules: { ref: string; id: string }[] = receivable.reduce<{ ref: string; id: string }[]>(
-          (result, t) => t.behaviorReferences.rules.reduce<{ ref: string; id: string }[]>(
-            (acc, rule) => (result.map((r) => r.id).includes(rule.id)
-              ? acc.reduce<{ done: boolean; out: { ref: string; id: string }[] }>(
-                (z, r) => (!z.done && r.id === rule.id ? { done: true, out: [...z.out, rule] } : { done: z.done, out: [...z.out, r] }),
-                { done: false, out: [] as { ref: string; id: string }[] },
-              ).out
-              : [...acc, rule]),
-            result,
-          ),
-          agentRules,
-        );
+        // The merge runs on all the rules (mergedBehavior), and, in a DSL that declares runtimes, on the rules that apply to common or to each runtime of the agent (runtimeRules).
+        const agentRules: { ref: string; id: string; applies: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string; applies: string }[]>((acc, r) => [...acc, { ref: "agents." + id + "." + String(acc.length as Int), id: r.id, applies: r.applies_to ?? "common" }], [] as { ref: string; id: string; applies: string }[]);
+        const runtimes: string[] = ["", ...(Wire.asArray(self.runtimes) ?? ([] as WireValue[])).map((v) => Wire.asString(v) ?? "")];
+        const merged: { runtime: string; rules: string[] }[] = runtimes.map((runtime) => ({
+          runtime: runtime,
+          rules: receivable.reduce<{ ref: string; id: string; applies: string }[]>(
+            (result, t) => t.behaviorReferences.rules.filter((rule) => runtime === "" || rule.applies === "common" || rule.applies === runtime).reduce<{ ref: string; id: string; applies: string }[]>(
+              (acc, rule) => (result.map((r) => r.id).includes(rule.id)
+                ? acc.reduce<{ done: boolean; out: { ref: string; id: string; applies: string }[] }>(
+                  (z, r) => (!z.done && r.id === rule.id ? { done: true, out: [...z.out, rule] } : { done: z.done, out: [...z.out, r] }),
+                  { done: false, out: [] as { ref: string; id: string; applies: string }[] },
+                ).out
+                : [...acc, rule]),
+              result,
+            ),
+            agentRules.filter((r) => runtime === "" || r.applies === "common" || r.applies === runtime),
+          ).map((r) => r.ref),
+        }));
         const agentEscalation: string[] = (self.escalation_criteria ?? []).reduce<string[]>((acc, e) => [...acc, "agents." + id + "." + String(acc.length as Int)], [] as string[]);
         return {
           agent: id,
@@ -305,12 +318,13 @@ behaviors:
           mergedBehavior: {
             responsibilities: [...(self.responsibilities ?? []), ...receivable.map((t) => t.responsibilities ?? []).flat()],
             constraints: [...(self.constraints ?? []), ...receivable.map((t) => t.constraints ?? []).flat()],
-            rules: rules.map((r) => r.ref),
+            rules: merged.filter((m) => m.runtime === "").map((m) => m.rules).flat(),
             anti_patterns: [...(self.anti_patterns ?? []), ...receivable.map((t) => t.anti_patterns ?? []).flat()],
             escalation_criteria: [...agentEscalation, ...receivable.map((t) => t.behaviorReferences.escalationCriteria).flat()],
             execution_steps: receivable.map((t) => t.behaviorReferences.executionSteps).flat(),
             completion_criteria: receivable.map((t) => t.completion_criteria ?? []).flat(),
           },
+          runtimeRules: Wire.typeOf(self.runtimes) === "null" ? null : merged.filter((m) => m.runtime !== ""),
           relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
           relatedValidations: performedValidations.map((v) => v.promptEntry),
           dsl: "",

@@ -67,11 +67,11 @@ behaviors:
       }
   behaviorReferences:
     kind: operation
-    description: The IDs of the Instances of the rules (each with the ID that the rule states), the escalation criteria and the execution steps of the task, in their order; the merged behavior of the context of its target agent names them.
+    description: The IDs of the Instances of the rules (each with the ID that the rule states and the runtime it applies to, common when it names none), the escalation criteria and the execution steps of the task, in their order; the merged behavior of the context of its target agent names them.
     source: |
-      @behavior static behaviorReferences(self: Self): { rules: { ref: string; id: string }[]; escalationCriteria: string[]; executionSteps: string[] } {
+      @behavior static behaviorReferences(self: Self): { rules: { ref: string; id: string; applies: string }[]; escalationCriteria: string[]; executionSteps: string[] } {
         const id: string = self["x-ssot-id"] ?? "";
-        const rules: { ref: string; id: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "tasks." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
+        const rules: { ref: string; id: string; applies: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string; applies: string }[]>((acc, r) => [...acc, { ref: "tasks." + id + "." + String(acc.length as Int), id: r.id, applies: r.applies_to ?? "common" }], [] as { ref: string; id: string; applies: string }[]);
         const escalationCriteria: string[] = (self.escalation_criteria ?? []).reduce<string[]>((acc, e) => [...acc, "tasks." + id + "." + String(acc.length as Int)], [] as string[]);
         const executionSteps: string[] = (self.execution_steps ?? []).reduce<string[]>((acc, s) => [...acc, id + "." + String(acc.length as Int)], [] as string[]);
         return { rules: rules, escalationCriteria: escalationCriteria, executionSteps: executionSteps };

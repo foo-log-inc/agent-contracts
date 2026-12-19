@@ -33,6 +33,21 @@ const ruleTable = JSON.parse(readFileSync(join(FIXTURE, "rule-table.json"), "utf
   lint: string[];
 };
 
+/**
+ * The codes of the rule table that the baseline does not hold: the baseline is recorded from the implementation before the
+ * replacement, so a code added after it does not occur in it. test/runtimes.test.ts checks that each of them occurs.
+ */
+const ADDED_AFTER_BASELINE: readonly string[] = [
+  "runtime-undeclared",
+  "runtime-missing",
+  "runtime-unknown",
+  "runtime-scope-widened",
+  "runtime-choice-missing",
+  "runtime-choice-duplicate",
+  "runtime-choice-mixed",
+  "runtime-reference-out-of-scope",
+];
+
 function pairKey(input: string, command: string): string {
   return `${input}\u0000${command}`;
 }
@@ -71,14 +86,17 @@ describe("diagnostics baseline: the diagnostics equal the baseline", () => {
     expect(actual.entries.map((e) => pairKey(e.input, e.command)).sort()).toEqual(expectedPairs.sort());
   });
 
-  it("every code of the rule table occurs in the baseline", () => {
+  it("every code of the rule table occurs in the baseline, but the codes added after it", () => {
     const occurring = (command: "validate" | "lint"): Set<string> =>
       new Set(baseline.entries.filter((e) => e.command === command).flatMap((e) => rowsOf(e).map((r) => r.id)));
     const missing = [
-      ...ruleTable.validate.filter((id) => !occurring("validate").has(id)).map((id) => `validate ${id}`),
-      ...ruleTable.lint.filter((id) => !occurring("lint").has(id)).map((id) => `lint ${id}`),
+      ...ruleTable.validate.filter((id) => !ADDED_AFTER_BASELINE.includes(id) && !occurring("validate").has(id)).map((id) => `validate ${id}`),
+      ...ruleTable.lint.filter((id) => !ADDED_AFTER_BASELINE.includes(id) && !occurring("lint").has(id)).map((id) => `lint ${id}`),
     ];
     expect(missing).toEqual([]);
+    // Each code added after the baseline is a code of the rule table that the baseline does not hold, so that leaving it out hides no code of the baseline.
+    const tabled = new Set([...ruleTable.validate, ...ruleTable.lint]);
+    expect(ADDED_AFTER_BASELINE.filter((id) => !tabled.has(id) || occurring("validate").has(id) || occurring("lint").has(id))).toEqual([]);
   });
 
   it("the diagnostics are deterministic", () => {

@@ -70,7 +70,7 @@ const type$0 = { "arr": "string" };
 const type$1 = { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } };
 const type$2 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
 const type$3 = "string";
-const type$4 = { "name": "AgentRule", "obj": { "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } };
+const type$4 = { "name": "AgentRule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } };
 function cf$0(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$0, v);
@@ -142,59 +142,66 @@ function wj$4(v) {
         return v;
     const o = v;
     const out = {};
-    const e0 = o["description"];
+    const e0 = o["applies_to"];
     const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["detection_method"];
+    const e1 = o["description"];
     const m1 = (e1 === undefined ? null : e1);
-    const e2 = o["escalation"];
+    const e2 = o["detection_method"];
     const m2 = (e2 === undefined ? null : e2);
-    const e3 = o["id"];
+    const e3 = o["escalation"];
     const m3 = (e3 === undefined ? null : e3);
-    const e4 = o["name"];
+    const e4 = o["id"];
     const m4 = (e4 === undefined ? null : e4);
-    const e5 = o["ref"];
+    const e5 = o["name"];
     const m5 = (e5 === undefined ? null : e5);
-    const e6 = o["severity"];
+    const e6 = o["ref"];
     const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["severity"];
+    const m7 = (e7 === undefined ? null : e7);
     for (const k of Object.keys(o)) {
         switch (k) {
+            case "applies_to":
+                out["applies_to"] = m0;
+                break;
             case "description":
-                out["description"] = m0;
+                out["description"] = m1;
                 break;
             case "detection_method":
-                out["detection_method"] = m1;
+                out["detection_method"] = m2;
                 break;
             case "escalation":
-                out["escalation"] = m2;
+                out["escalation"] = m3;
                 break;
             case "id":
-                out["id"] = m3;
+                out["id"] = m4;
                 break;
             case "name":
-                out["name"] = m4;
+                out["name"] = m5;
                 break;
             case "ref":
-                out["ref"] = m5;
+                out["ref"] = m6;
                 break;
             case "severity":
-                out["severity"] = m6;
+                out["severity"] = m7;
                 break;
         }
     }
+    if (!Object.prototype.hasOwnProperty.call(o, "applies_to"))
+        out["applies_to"] = m0;
     if (!Object.prototype.hasOwnProperty.call(o, "description"))
-        out["description"] = m0;
+        out["description"] = m1;
     if (!Object.prototype.hasOwnProperty.call(o, "detection_method"))
-        out["detection_method"] = m1;
+        out["detection_method"] = m2;
     if (!Object.prototype.hasOwnProperty.call(o, "escalation"))
-        out["escalation"] = m2;
+        out["escalation"] = m3;
     if (!Object.prototype.hasOwnProperty.call(o, "id"))
-        out["id"] = m3;
+        out["id"] = m4;
     if (!Object.prototype.hasOwnProperty.call(o, "name"))
-        out["name"] = m4;
+        out["name"] = m5;
     if (!Object.prototype.hasOwnProperty.call(o, "ref"))
-        out["ref"] = m5;
+        out["ref"] = m6;
     if (!Object.prototype.hasOwnProperty.call(o, "severity"))
-        out["severity"] = m6;
+        out["severity"] = m7;
     return out;
 }
 function wj$5(v) {
@@ -492,10 +499,10 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:6e4f06eeb07db380b017f0dff00140cd4ebac7dcf94cc6d819420135020e9928";
+export const digest = "sha256:6d3c799649a5cf04c17e06c1fe76eb95fd9874f8f84130f08f4d8967483a73b3";
 export const className = "AgentRule";
 export const methods = [{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.agent-rule","version":"1.0.0","digest":"sha256:0a742433682028b35dc1707c442bfc8c6fcad08534cca15f046a75dbd4c65b97"},"relations":[],"path":"contracts/agent-rule.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.agent-rule","version":"1.0.0","digest":"sha256:0a742433682028b35dc1707c442bfc8c6fcad08534cca15f046a75dbd4c65b97"},"relations":["usedExtensions","allExtensions"],"path":"contracts/agent-rule.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["AgentRule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"AgentRule"}]],"methods":[["AgentRule.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["AgentRule.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["AgentRule.nodeType__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}]]};
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["AgentRule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}],["applies_to",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"AgentRule"}]],"methods":[["AgentRule.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["AgentRule.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["AgentRule.nodeType__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
   const classes = {};

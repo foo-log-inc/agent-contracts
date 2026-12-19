@@ -30,6 +30,9 @@ $defs:
       detection_method: { type: string }
       escalation: { type: string }
       ref: { type: string }
+      # The runtime the rule applies to (common, or one of the top-level runtimes of the DSL): written only in a DSL that
+      # declares runtimes, where it is required (agent.dsl runtimeMissing).
+      applies_to: { type: string }
     patternProperties: { "^x-": {} }
     additionalProperties: false
     x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
@@ -62,6 +65,9 @@ $defs:
       include: { type: array, items: { type: string } }
       exclude: { type: array, items: { type: string } }
       skip_empty: { type: boolean }
+      # The runtime whose rules the target renders (one of the top-level runtimes of the DSL, or none for an output that
+      # renders no rule document): required when the DSL declares runtimes (src/ssot/config.ts generateBindingsOf).
+      runtime: { type: string }
     not:
       required: [include, exclude]
     if:

@@ -1061,6 +1061,26 @@ describe("binding renders", () => {
     expect(body).toBe("name=System");
   });
 
+  it("renders for no runtime (none), so that a DSL that declares runtimes renders it", async () => {
+    const configDir = await newConfigDir();
+    const dsl = { ...dslWithEntities(), runtimes: ["claude", "codex"] } as Dsl;
+    const config = baseResolvedConfig(configDir, {
+      paths: { out: join(configDir, "gen") },
+    });
+    const lb = bindingWithRenders(configDir, "app", [
+      {
+        context: "system" as const,
+        output: "{out}/sys.txt",
+        inline_template: "name={{system.name}} runtime={{runtime}}",
+      },
+    ]);
+
+    const result = await generateGuardrails({ dsl, config, loadedBindings: [lb] });
+
+    expect(result.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+    expect(await readFile(join(configDir, "gen", "sys.txt"), "utf8")).toBe("name=System runtime=none");
+  });
+
   it("renders agent context with entity iteration", async () => {
     const configDir = await newConfigDir();
     const dsl = dslWithEntities();
