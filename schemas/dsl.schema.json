@@ -201,15 +201,7 @@
           "$ref": "#/$defs/XExtensionDecl"
         }
       },
-      "additionalProperties": {
-        "type": "object",
-        "not": {},
-        "allOf": [
-          {
-            "$ref": "#/$defs/XExtensionDecl"
-          }
-        ]
-      }
+      "additionalProperties": false
     },
     "extensions_strict": {
       "type": "boolean",

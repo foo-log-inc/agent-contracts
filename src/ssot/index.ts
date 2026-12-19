@@ -318,7 +318,7 @@ const contextOutput = (kind: PromptContextKind): string => `${OUTPUTS}/context-$
 async function contentsOf(source: SpecSource): Promise<(path: string) => unknown> {
   const report = await generate(source, { content: true }, { behaviors: compiledBehaviors });
   return (path) => {
-    const file = report.files.find((f) => f.path === path);
+    const file = report.files.find((f) => absolutePath(f.path) === absolutePath(path));
     if (file?.content === undefined) throw new Error(`generate returned no content for ${path}`);
     return JSON.parse(file.content) as unknown;
   };

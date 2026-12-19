@@ -233,7 +233,6 @@ export interface Dsl {
     [key: `x-${string}`]: unknown;
   };
   extensions: {
-    [key: string]: XExtensionDecl;
     [key: `x-${string}`]: XExtensionDecl;
   };
   extensions_strict: boolean;

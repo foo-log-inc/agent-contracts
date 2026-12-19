@@ -216,18 +216,6 @@
     "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
   },
   {
-    "input": "captured:dsl-1b7738764c1d",
-    "command": "validate",
-    "kind": "extra",
-    "row": {
-      "id": "invalid-handoff-schema",
-      "path": "handoff_types.h.schema.type",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
-  },
-  {
     "input": "captured:dsl-262e12fd032a",
     "command": "validate",
     "kind": "missing",
@@ -306,18 +294,6 @@
     "row": {
       "id": "invalid-handoff-schema",
       "path": "handoff_types.h.schema/type",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
-  },
-  {
-    "input": "captured:dsl-a28d11c41cb5",
-    "command": "validate",
-    "kind": "extra",
-    "row": {
-      "id": "invalid-handoff-schema",
-      "path": "handoff_types.h.schema.type",
       "severity": "error"
     },
     "category": "D-4",
