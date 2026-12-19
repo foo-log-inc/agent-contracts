@@ -15,7 +15,6 @@ import { formatDiagnostics, formatScoreText, type CliDiagnostic, type OutputForm
 import { teamsOf, writeTeamHeader, type TeamRun } from "./multi-team.js";
 import { runGenerateInterfaceCli } from "./commands/generate-interface.js";
 import { buildNavigationIndex, selectArtifact, type ProjectNavigationIndex } from "../navigation-index/index.js";
-import { artifactFilesOf, buildCoverageReport, enumerateProjectFiles, formatCoverageText } from "../artifact-coverage/index.js";
 
 // ─── shared wiring ──────────────────────────────────────────────
 
@@ -492,6 +491,8 @@ const handleNavigationIndex: CommandHandlers["navigationIndex"] = async (dir, op
 
 const handleArtifactCoverage: CommandHandlers["artifactCoverage"] = async (dir, opts) => {
   try {
+    // The coverage module (and the schemas of artifact-contracts it reads) is loaded by the artifact-coverage command only, not to start every command.
+    const { artifactFilesOf, buildCoverageReport, enumerateProjectFiles, formatCoverageText } = await import("../artifact-coverage/index.js");
     const config = await loadConfig(opts.config);
     const excludePatterns = config?.artifactCoverage?.exclude_patterns ?? [];
     const teams = teamsOf(config, opts.team, dir);
