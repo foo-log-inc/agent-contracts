@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { parse } from "yaml";
 import { RenderError, validateSchema, type RendererContract } from "ssot-contracts/render";
-import { RENDERER_CONTRACTS } from "../../src/generated/embedded-assets/index.js";
+import { RENDERER_CONTRACT_DOCUMENTS } from "../../src/generated/embedded-assets/index.js";
 import { renderText, RENDERERS, type RendererId } from "../../src/render-runtime/index.js";
 
 /**
@@ -9,7 +8,7 @@ import { renderText, RENDERERS, type RendererId } from "../../src/render-runtime
  * default validation of ssot-contracts: `validateSchema` of ssot-contracts/render, the JSON Schema processor that `validate`
  * judges the Instances with. A render of an input that does not satisfy the input Schema fails with the violations it reports.
  */
-const contracts = Object.values(RENDERER_CONTRACTS).map((text) => parse(text) as RendererContract);
+const contracts = Object.values(RENDERER_CONTRACT_DOCUMENTS) as RendererContract[];
 
 function contractOf(id: RendererId): RendererContract {
   const contract = contracts.find((c) => c.id === id);

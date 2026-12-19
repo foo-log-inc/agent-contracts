@@ -1,7 +1,6 @@
 import { posix, relative, resolve, sep } from "node:path";
-import { directorySource, parseYaml, type Config, type SpecSource } from "ssot-contracts";
-import { parse } from "yaml";
-import { CONTRACTS, RENDERER_CONTRACTS } from "../generated/embedded-assets/index.js";
+import { directorySource, type Config, type SpecSource } from "ssot-contracts";
+import { CONTRACT_DOCUMENTS, RENDERER_CONTRACT_DOCUMENTS, SSOT_CONFIG } from "../generated/embedded-assets/index.js";
 
 /**
  * The sources of ssot-contracts that hold the embedded Contracts (contracts/) and one document: the bindings of
@@ -38,7 +37,7 @@ interface SsotConfig {
   instances: Binding[];
 }
 
-const CONFIG = parse(CONTRACTS["contracts/ssot.config.yaml"]) as SsotConfig;
+const CONFIG = SSOT_CONFIG as SsotConfig;
 
 /** The Contract of the document as a whole, by kind. */
 export const DOCUMENT_CONTRACT: Readonly<Record<DocumentKind, string>> = {
@@ -70,17 +69,6 @@ export function inlineTemplateFile(n: number): string {
 
 /** A binding of `generate` (the `generate` of the configuration of ssot-contracts, docs/render.md of ssot-contracts). */
 export type GenerateBinding = NonNullable<Config["generate"]>[number];
-
-/**
- * The Contract files as documents, parsed once: the Contracts are embedded constants, and a source reads a value
- * that is not text as one document without parsing it again (the parse of the Contracts dominates the cost of a
- * check). A file that is not YAML (the source that a Behavior takes with `sourceRef`) stays text.
- */
-const CONTRACT_DOCUMENTS: Readonly<Record<string, unknown>> = Object.fromEntries(
-  Object.entries(CONTRACTS)
-    .filter(([path]) => path !== "contracts/ssot.config.yaml")
-    .map(([path, text]) => [path, path.endsWith(".yaml") ? parseYaml(text, path)[0] : text]),
-);
 
 interface DeclaredContract {
   id?: unknown;
@@ -182,8 +170,8 @@ interface Placed {
 }
 
 /** The Renderer Contracts that the bindings of `generate` of a run name (TEMPLATE_RENDERER and that of the outputs of operations), by their file below RENDERERS_MOUNT. */
-const RENDERER_MOUNT_FILES: Readonly<Record<string, string>> = Object.fromEntries(
-  [JSON_RENDERER, TEMPLATE_RENDERER.slice(RENDERERS_MOUNT.length + 1)].map((name) => [name, RENDERER_CONTRACTS[`renderers/${name}`]!]),
+const RENDERER_MOUNT_FILES: Readonly<Record<string, unknown>> = Object.fromEntries(
+  [JSON_RENDERER, TEMPLATE_RENDERER.slice(RENDERERS_MOUNT.length + 1)].map((name) => [name, RENDERER_CONTRACT_DOCUMENTS[`renderers/${name}`]!]),
 );
 
 /**
@@ -202,7 +190,7 @@ function sourceOf(placed: readonly Placed[], generate: readonly GenerateBinding[
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_MOUNT_FILES },
       // The Leaf modules at the paths that contracts/ssot.config.yaml names (relative to the root, as when the Behaviors are generated).
-      ...Object.fromEntries(Object.values(CONFIG.leaves ?? {}).map((path) => [path, { file: CONTRACTS[path] }])),
+      ...Object.fromEntries(Object.values(CONFIG.leaves ?? {}).map((path) => [path, { file: CONTRACT_DOCUMENTS[path] }])),
       ...(generate.length === 0 ? {} : { [RENDERERS_MOUNT]: { files: RENDERER_MOUNT_FILES } }),
       ...Object.fromEntries(Object.entries(texts).map(([path, text]) => [path, { file: text }])),
       ...Object.fromEntries(mounted),

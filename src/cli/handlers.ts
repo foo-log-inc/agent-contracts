@@ -10,7 +10,6 @@ import { validateSchema, type SchemaValidationResult } from "../ssot/validate.js
 import { score } from "../scorer/index.js";
 import { generateGuardrails } from "../guardrail-generator/index.js";
 import { defaultInterfaceOutput, interfaceDiffers } from "../interface-generator/index.js";
-import { runAudit, runAllAudits, formatAuditResult, formatAuditResults, computeExitCode } from "../auditor/index.js";
 import type { AuditConfig, AuditType, OutputFormat as AuditOutputFormat } from "../auditor/index.js";
 import { formatDiagnostics, formatScoreText, type CliDiagnostic, type OutputFormat } from "./format.js";
 import { teamsOf, writeTeamHeader, type TeamRun } from "./multi-team.js";
@@ -276,6 +275,8 @@ async function runAuditForDsl(
     process.stderr.write("Schema validation failed. Run 'agent-contracts validate' first.\n");
     return { exitCode: 1, output: "" };
   }
+  // The auditor (and the schemas of its results) is loaded by the audit command only, not to start every command.
+  const { runAudit, runAllAudits, formatAuditResult, formatAuditResults, computeExitCode } = await import("../auditor/index.js");
   // The configuration as the audit reads it: its render targets are those of the team (the context of the render audit).
   const ofTeam: ResolvedConfig = { ...config, renders: team.renders };
 
