@@ -1,5 +1,6 @@
 import { createRenderRuntime, type RenderRuntime, type RendererContract } from "ssot-contracts/render";
-import { RENDERER_CONTRACT_DOCUMENTS, TEMPLATES } from "../generated/embedded-assets/index.js";
+import { documents } from "../generated/behaviors/documents.js";
+import { TEMPLATES } from "../generated/embedded-assets/index.js";
 import { helperOperationsOf } from "../ssot/index.js";
 import { templateHelpers } from "./helpers.js";
 
@@ -18,8 +19,11 @@ export const RENDERERS = {
 
 export type RendererId = (typeof RENDERERS)[keyof typeof RENDERERS];
 
+/** The Renderer Contracts (renderers/*.yaml, the documents of src/generated/behaviors/documents.js), by id. */
 const contracts = new Map<string, RendererContract>(
-  Object.values(RENDERER_CONTRACT_DOCUMENTS).map((contract) => [(contract as RendererContract).id, contract as RendererContract]),
+  Object.entries(documents)
+    .filter(([path]) => path.startsWith("renderers/"))
+    .map(([, contract]) => [(contract as RendererContract).id, contract as RendererContract]),
 );
 
 /**

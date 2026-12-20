@@ -67,10 +67,11 @@ function slField(op, cur, seg) {
 }
 const i64$0 = BigInt("0");
 const type$0 = { "arr": "string" };
-const type$1 = { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } };
-const type$2 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
-const type$3 = "string";
-const type$4 = { "name": "AgentRule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } };
+const type$1 = { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": "bool", "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } };
+const type$2 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": "bool", "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+const type$3 = "bool";
+const type$4 = "string";
+const type$5 = { "name": "AgentRule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } };
 function cf$0(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$0, v);
@@ -100,10 +101,10 @@ function cf$2(n, v, f) {
         m1 = null;
     if (Object.prototype.hasOwnProperty.call(o, "required")) {
         const e = o["required"];
-        m2 = (e === null ? null : (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "required", true)));
+        m2 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "required", true));
     }
     else
-        m2 = null;
+        return cgp.conformMissingProp(n, f, "required", type$3);
     if (Object.prototype.hasOwnProperty.call(o, "schema")) {
         const e = o["schema"];
         m3 = e;
@@ -121,13 +122,13 @@ function cf$2(n, v, f) {
         m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "type", true));
     }
     else
-        return cgp.conformMissingProp(n, f, "type", type$3);
+        return cgp.conformMissingProp(n, f, "type", type$4);
     if (Object.prototype.hasOwnProperty.call(o, "x-ssot-id")) {
         const e = o["x-ssot-id"];
         m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-ssot-id", true));
     }
     else
-        return cgp.conformMissingProp(n, f, "x-ssot-id", type$3);
+        return cgp.conformMissingProp(n, f, "x-ssot-id", type$4);
     return { "description": m0, "items": m1, "required": m2, "schema": m3, "scope": m4, "type": m5, "x-ssot-id": m6 };
 }
 function cf$3(n, v, f) {
@@ -349,7 +350,7 @@ async function run_requiredExtensionsPresent_async(input) {
 function in_nodeType(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$4) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$5) };
     return input;
 }
 function inJson_nodeType(json) {
@@ -387,7 +388,7 @@ function in_requiredExtensionsPresent(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], type$1) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$4) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$5) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], type$1) };
     return input;
@@ -499,10 +500,10 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:6d3c799649a5cf04c17e06c1fe76eb95fd9874f8f84130f08f4d8967483a73b3";
+export const digest = "sha256:a7ef2d389d26e01ba225124fbe50cefbbc5b913a0cfcaebc9d84780919c219e1";
 export const className = "AgentRule";
 export const methods = [{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.agent-rule","version":"1.0.0","digest":"sha256:0a742433682028b35dc1707c442bfc8c6fcad08534cca15f046a75dbd4c65b97"},"relations":[],"path":"contracts/agent-rule.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.agent-rule","version":"1.0.0","digest":"sha256:0a742433682028b35dc1707c442bfc8c6fcad08534cca15f046a75dbd4c65b97"},"relations":["usedExtensions","allExtensions"],"path":"contracts/agent-rule.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["AgentRule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}],["applies_to",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"AgentRule"}]],"methods":[["AgentRule.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["AgentRule.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["AgentRule.nodeType__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}]]};
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["AgentRule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}],["applies_to",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"AgentRule"}]],"methods":[["AgentRule.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["AgentRule.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["AgentRule.nodeType__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
   const classes = {};

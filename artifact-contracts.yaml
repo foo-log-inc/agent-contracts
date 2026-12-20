@@ -46,7 +46,7 @@ artifacts:
 
   generated-behaviors:
     type: generated-code
-    description: "The invariants and operations of the Contracts as JavaScript modules, run by src/ssot/ without typescript (npm run behaviors:compile)"
+    description: "The invariants and operations of the Contracts as JavaScript modules, run by src/ssot/ without typescript, and the parsed documents of the Contracts, of their binding and of the Renderer Contracts with the resolutions of the Contracts (documents.js), mounted by src/ssot/ and src/render-runtime/ (npm run behaviors:compile)"
     authority: generated
     path_patterns: ["src/generated/behaviors/**"]
 

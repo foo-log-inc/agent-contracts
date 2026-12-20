@@ -1,6 +1,7 @@
 import { posix, relative, resolve, sep } from "node:path";
 import { directorySource, type Config, type SpecSource } from "ssot-contracts";
-import { CONTRACT_DOCUMENTS, RENDERER_CONTRACT_DOCUMENTS, SSOT_CONFIG } from "../generated/embedded-assets/index.js";
+import { documents, resolutions } from "../generated/behaviors/documents.js";
+import { CONTRACT_SOURCES } from "../generated/embedded-assets/index.js";
 
 /**
  * The sources of ssot-contracts that hold the embedded Contracts (contracts/) and one document: the bindings of
@@ -37,7 +38,9 @@ interface SsotConfig {
   instances: Binding[];
 }
 
-const CONFIG = SSOT_CONFIG as SsotConfig;
+/** The configuration of the bindings, as src/generated/behaviors/documents.js holds it (scripts/compile-behaviors.ts generates the Behaviors with the same file). */
+const CONFIG_FILE = "contracts/ssot.config.yaml";
+const CONFIG = documents[CONFIG_FILE] as SsotConfig;
 
 /** The Contract of the document as a whole, by kind. */
 export const DOCUMENT_CONTRACT: Readonly<Record<DocumentKind, string>> = {
@@ -77,8 +80,18 @@ interface DeclaredContract {
   "x-diagnostics"?: Record<string, unknown>;
 }
 
+/**
+ * The embedded files of the Contracts below their directory (contracts/), as the mount holds them: the documents
+ * (src/generated/behaviors/documents.js) and the TypeScript sources (src/generated/embedded-assets/index.ts).
+ */
+const CONTRACT_MOUNT_FILES: Readonly<Record<string, unknown>> = Object.fromEntries(
+  [...Object.entries(documents), ...Object.entries(CONTRACT_SOURCES)]
+    .filter(([path]) => path.startsWith("contracts/") && path !== CONFIG_FILE)
+    .map(([path, value]) => [path.slice("contracts/".length), value]),
+);
+
 const DECLARED_CONTRACTS: ReadonlyMap<string, DeclaredContract> = new Map(
-  Object.values(CONTRACT_DOCUMENTS).flatMap((doc) =>
+  Object.values(CONTRACT_MOUNT_FILES).flatMap((doc) =>
     typeof doc === "object" && doc !== null && typeof (doc as DeclaredContract).id === "string"
       ? [[(doc as DeclaredContract).id as string, doc as DeclaredContract] as const]
       : [],
@@ -138,11 +151,6 @@ export function selectsOf(kind: DocumentKind): string[] {
   return CONFIG.instances.filter((b) => belongsTo(kind, b) && b.select !== undefined).map((b) => b.select!);
 }
 
-/** The embedded Contract files below their directory (contracts/), as the mount holds them. */
-const CONTRACT_MOUNT_FILES: Readonly<Record<string, unknown>> = Object.fromEntries(
-  Object.entries(CONTRACT_DOCUMENTS).map(([path, value]) => [path.slice("contracts/".length), value]),
-);
-
 /** The root of every source: the root of the file system. */
 const ROOT = resolve("/");
 
@@ -171,7 +179,7 @@ interface Placed {
 
 /** The Renderer Contracts that the bindings of `generate` of a run name (TEMPLATE_RENDERER and that of the outputs of operations), by their file below RENDERERS_MOUNT. */
 const RENDERER_MOUNT_FILES: Readonly<Record<string, unknown>> = Object.fromEntries(
-  [JSON_RENDERER, TEMPLATE_RENDERER.slice(RENDERERS_MOUNT.length + 1)].map((name) => [name, RENDERER_CONTRACT_DOCUMENTS[`renderers/${name}`]!]),
+  [JSON_RENDERER, TEMPLATE_RENDERER.slice(RENDERERS_MOUNT.length + 1)].map((name) => [name, documents[`renderers/${name}`]!]),
 );
 
 /**
@@ -190,11 +198,13 @@ function sourceOf(placed: readonly Placed[], generate: readonly GenerateBinding[
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_MOUNT_FILES },
       // The Leaf modules at the paths that contracts/ssot.config.yaml names (relative to the root, as when the Behaviors are generated).
-      ...Object.fromEntries(Object.values(CONFIG.leaves ?? {}).map((path) => [path, { file: CONTRACT_DOCUMENTS[path] }])),
+      ...Object.fromEntries(Object.values(CONFIG.leaves ?? {}).map((path) => [path, { file: CONTRACT_SOURCES[path] }])),
       ...(generate.length === 0 ? {} : { [RENDERERS_MOUNT]: { files: RENDERER_MOUNT_FILES } }),
       ...Object.fromEntries(Object.entries(texts).map(([path, text]) => [path, { file: text }])),
       ...Object.fromEntries(mounted),
     },
+    // The resolutions of the Contracts recorded at build time: a Contract whose documents are the same is not resolved again.
+    resolutions,
   });
 }
 
@@ -208,12 +218,17 @@ function operationBindings(outputs: readonly OperationOutput[]): GenerateBinding
 }
 
 /**
- * The `compose` of a document that is checked: the old names of its members read as the new ones (the `rename` of the
- * declared `compose`) and the `default` of the Schemas applied. The rest of the declared `compose` is that of a file
- * (fileSource).
+ * The `compose` of a document that is checked: the members of the declared `compose` that apply to the composed
+ * document (`rename`: the old names of its members read as the new ones; `defaults`: the `default` of the Schemas
+ * applied). The rest of the declared `compose` is that of a file (fileCompose).
  */
-function checkCompose({ rename }: Compose): Compose {
-  return { ...(rename === undefined ? {} : { rename }), defaults: true };
+function checkCompose({ rename, defaults }: Compose): Compose {
+  return { ...(rename === undefined ? {} : { rename }), ...(defaults === undefined ? {} : { defaults }) };
+}
+
+/** The `compose` of a file that is composed and then checked as a value (documentSource): the declared one without the members of checkCompose. */
+function fileCompose({ rename: _rename, defaults: _defaults, ...declared }: Compose): Compose {
+  return declared;
 }
 
 /** The path of the document of `documentSource`: the file DOCUMENT_FILE of the working directory, relative to the root. */
@@ -324,22 +339,22 @@ export function renderSource(
   texts: Readonly<Record<string, string>>,
   options: { configuration?: ConfigurationDocuments; navigationIndex?: unknown },
 ): SpecSource {
-  const documents = options.configuration === undefined ? [dslPlaced(dsl)] : configurationPlaced(options.configuration);
+  const placed = options.configuration === undefined ? [dslPlaced(dsl)] : configurationPlaced(options.configuration);
   const index: Placed[] = options.navigationIndex === undefined ? [] : [{ bound: (b) => contractOf(b) === NAVIGATION_INDEX.contract, file: NAVIGATION_INDEX.file, composeOf: (declared) => declared, document: { value: options.navigationIndex } }];
-  return sourceOf([...documents, ...index], generate, texts);
+  return sourceOf([...placed, ...index], generate, texts);
 }
 
 /**
  * A source with the embedded Contracts and the file `path` (absolute, or relative to the working directory) of the
  * disk, bound as the document of `kind` as a whole (the binding that composes the file; the elements are bound when
  * the composed value is checked, documentSource) and composed as its `compose` declares, with the values of the run
- * (`run`: the `vars` of a DSL, the `overlay` of its artifact registry) added. The `rename` of the `compose` and the
- * `default` of the Schemas are not applied (checkCompose applies them when the composed value is checked): the value
+ * (`run`: the `vars` of a DSL, the `overlay` of its artifact registry) added. The `rename` and the `defaults` of the
+ * `compose` are not applied (fileCompose; checkCompose applies them when the composed value is checked): the value
  * is the document as it is composed. `file` is the path of the file relative to the root of the source.
  */
 export function fileSource(kind: DocumentKind, path: string, run: Compose = {}): { source: SpecSource; file: string } {
   const file = fromRoot(path);
-  return { source: sourceOf([{ bound: (b) => contractOf(b) === DOCUMENT_CONTRACT[kind], file, composeOf: ({ rename: _rename, ...declared }) => ({ ...declared, ...run }) }]), file };
+  return { source: sourceOf([{ bound: (b) => contractOf(b) === DOCUMENT_CONTRACT[kind], file, composeOf: (declared) => ({ ...fileCompose(declared), ...run }) }]), file };
 }
 
 /** The path of `path` (absolute, or relative to the working directory) relative to the root of a source, as a `compose` names a file. */
