@@ -90,8 +90,8 @@ const type$12 = { "arr": { "obj": { "action": "string", "guardrail": "string", "
 const type$13 = { "obj": { "action": "string", "guardrail": "string", "tasks": { "arr": "string" } } };
 const type$14 = { "opt": { "obj": { "description": { "opt": "string" }, "enforcement": { "arr": { "obj": { "action": "value", "allow_override": "bool", "description": "string", "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail_id": "string", "override_requires": { "arr": "string" }, "scoped_agents": { "arr": "string" }, "scoped_artifacts": { "arr": "string" }, "scoped_tasks": { "arr": "string" }, "scoped_tools": { "arr": "string" }, "scoped_workflows": { "arr": "string" }, "severity": "string" } } }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": { "opt": "string" } } } };
 const type$15 = { "arr": { "name": "BindingGuardrails", "obj": { "guardrail_impl": { "opt": { "map": { "obj": { "checks": { "arr": { "obj": { "matcher": { "opt": { "obj": { "assignments_file": { "opt": "string" }, "exclude_glob": { "opt": "string" }, "file_glob": { "opt": "string" }, "op": { "opt": "string" }, "pattern": { "opt": "string" }, "repositories_file": { "opt": "string" }, "type": "string" } } }, "message": { "opt": "string" }, "script": { "opt": "string" } } } } } } } } } } };
-const type$16 = { "opt": { "obj": { "agents": { "opt": { "map": { "name": "Agent", "obj": { "anti_patterns": { "opt": { "arr": "string" } }, "can_execute_tools": { "opt": { "arr": "string" } }, "can_invoke_agents": { "opt": { "arr": "string" } }, "can_perform_validations": { "opt": { "arr": "string" } }, "can_read_artifacts": { "opt": { "arr": "string" } }, "can_return_handoffs": { "opt": { "arr": "string" } }, "can_write_artifacts": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "dispatch_only": { "opt": "bool" }, "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "name": "EscalationCriterion", "obj": { "action": "string", "condition": "string" } } } }, "guardrails": { "opt": { "arr": "string" } }, "memory": { "opt": { "obj": { "emits_memory_ref": { "opt": "bool" }, "ref_required": { "opt": "bool" }, "resumable": { "opt": "bool" } } } }, "mode": { "opt": "string" }, "own_artifacts": { "opt": { "arr": "string" } }, "prerequisites": { "opt": { "arr": { "name": "Prerequisite", "obj": { "action": "string", "required": "bool", "target": "string", "x-ssot-agent": { "opt": "string" } } } } }, "purpose": "string", "responsibilities": { "opt": { "arr": "string" } }, "role_name": "string", "rules": { "opt": { "arr": { "name": "Rule", "obj": { "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "x-ssot-id": { "opt": "string" } } } } }, "artifacts": { "opt": { "map": { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": { "opt": "string" } } } } }, "components": { "opt": { "obj": { "schemas": { "opt": { "map": "value" } } } } }, "extends": { "opt": "string" }, "extensions": { "opt": "value" }, "extensions_strict": { "opt": "bool" }, "guardrail_policies": { "opt": { "map": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": { "opt": "string" } } } } }, "guardrails": { "opt": { "map": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": { "opt": "string" } } } } }, "handoff_types": { "opt": { "map": { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": { "opt": "string" } } } } }, "imports": { "opt": { "map": { "name": "TeamImport", "obj": { "interface": "string", "version": { "opt": "string" } } } } }, "policies": { "opt": { "map": { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } }, "x-ssot-id": { "opt": "string" } } } } }, "rule_documents": { "opt": { "map": { "name": "RuleDocument", "obj": { "title": "string", "x-ssot-id": { "opt": "string" } } } } }, "rules": { "opt": { "map": { "name": "TeamRule", "obj": { "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": { "opt": "string" }, "name": "string", "paragraphs": { "opt": { "map": { "name": "RuleParagraph", "obj": { "order": "float", "target": "string", "text": "string", "x-ssot-id": { "opt": "string" }, "x-ssot-rule": { "opt": "string" } } } } }, "ref": { "opt": "string" }, "severity": "string", "x-ssot-id": { "opt": "string" } } } } }, "system": { "name": "System", "obj": { "context_loading": { "opt": { "map": { "arr": "string" } } }, "default_workflow_order": { "arr": "string" }, "id": "string", "name": "string", "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "states": { "opt": { "arr": "string" } } } }, "taskIds": { "arr": "string" }, "tasks": { "opt": { "map": { "name": "Task", "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "name": "EscalationCriterion", "obj": { "action": "string", "condition": "string" } } } }, "execution_steps": { "opt": { "arr": { "name": "ExecutionStep", "obj": { "abort_on_failure": { "opt": "bool" }, "action": "string", "depends_on": { "opt": { "arr": "string" } }, "description": { "opt": "string" }, "id": "string", "produces_artifact": { "opt": "string" }, "reads_artifact": { "opt": "string" }, "required": { "opt": "bool" }, "skip_condition": { "opt": "string" }, "uses_tool": { "opt": "string" }, "validates_artifact": { "opt": "string" }, "validation_kind": { "opt": "string" }, "wait_for_approval": { "opt": "bool" }, "x-ssot-task": { "opt": "string" } } } } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": { "name": "Rule", "obj": { "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": { "opt": "string" } } } } }, "team_interface": { "opt": { "obj": { "accepts": { "opt": { "obj": { "workflows": { "map": { "name": "TeamInterfaceAcceptWorkflow", "obj": { "description": { "opt": "string" }, "input_handoff": "string", "internal_workflow": { "opt": "string" }, "output_handoff": "string" } } } } } }, "constraints": { "opt": { "arr": "string" } }, "description": { "opt": "string" }, "exposes": { "opt": { "obj": { "artifacts": { "arr": "string" }, "rules": { "opt": { "arr": "string" } } } } }, "version": "float" } } }, "tools": { "opt": { "map": { "name": "Tool", "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": { "name": "Command", "obj": { "category": "string", "command": "string", "purpose": { "opt": "string" }, "reads": { "opt": { "arr": "string" } }, "writes": { "opt": { "arr": "string" } }, "x-ssot-tool": { "opt": "string" } } } } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": { "opt": "string" } } } } }, "validations": { "opt": { "map": { "name": "Validation", "obj": { "blocking": "bool", "description": { "opt": "string" }, "executor": { "opt": "string" }, "executor_type": { "opt": "string" }, "kind": "string", "produces_evidence": { "opt": "string" }, "target_artifact": "string", "x-ssot-id": { "opt": "string" } } } } }, "version": "int", "workflow": { "opt": { "map": { "name": "Workflow", "obj": { "description": { "opt": "string" }, "entry_conditions": { "opt": { "arr": "string" } }, "external_participants": { "opt": { "arr": { "obj": { "description": { "opt": "string" }, "id": "string", "kind": "string", "label": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "steps": { "arr": { "name": "WorkflowStep", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": { "arr": "string" } }, "description": { "opt": "string" }, "evaluator_agent": { "opt": "string" }, "expects": { "opt": "string" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "string" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "string" }, "loop_to": { "opt": "string" }, "max_follow_ups": { "opt": "int" }, "max_iterations": { "opt": "int" }, "max_retries": { "opt": "int" }, "model_class": { "opt": "string" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "string" }, "retry": { "opt": { "obj": { "condition": "string", "fix_task": "string", "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "string" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "string" } } } }, "trigger": { "opt": "string" }, "x-ssot-id": { "opt": "string" } } } } } } } };
-const type$17 = { "name": "ConfigTeam", "obj": { "active_guardrail_policy": { "opt": "string" }, "artifact_binding": { "opt": "value" }, "bindings": { "opt": { "arr": "string" } }, "dsl": { "opt": "string" }, "interface_output": { "opt": "string" }, "paths": { "opt": { "map": "string" } }, "renders": { "opt": { "arr": { "obj": { "context": "string", "exclude": { "opt": { "arr": "string" } }, "include": { "opt": { "arr": "string" } }, "output": "string", "skip_empty": { "opt": "bool" }, "template": "string" } } } }, "vars": { "opt": { "map": "string" } } } };
+const type$16 = { "opt": { "obj": { "agents": { "opt": { "map": { "name": "Agent", "obj": { "anti_patterns": { "opt": { "arr": "string" } }, "can_execute_tools": { "opt": { "arr": "string" } }, "can_invoke_agents": { "opt": { "arr": "string" } }, "can_perform_validations": { "opt": { "arr": "string" } }, "can_read_artifacts": { "opt": { "arr": "string" } }, "can_return_handoffs": { "opt": { "arr": "string" } }, "can_write_artifacts": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "dispatch_only": { "opt": "bool" }, "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "name": "EscalationCriterion", "obj": { "action": "string", "condition": "string" } } } }, "guardrails": { "opt": { "arr": "string" } }, "memory": { "opt": { "obj": { "emits_memory_ref": { "opt": "bool" }, "ref_required": { "opt": "bool" }, "resumable": { "opt": "bool" } } } }, "mode": { "opt": "string" }, "own_artifacts": { "opt": { "arr": "string" } }, "prerequisites": { "opt": { "arr": { "name": "Prerequisite", "obj": { "action": "string", "required": "bool", "target": "string", "x-ssot-agent": { "opt": "string" } } } } }, "purpose": "string", "responsibilities": { "opt": { "arr": "string" } }, "role_name": "string", "rules": { "opt": { "arr": { "name": "Rule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "runtimes": { "opt": "value" }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "x-ssot-id": { "opt": "string" } } } } }, "artifacts": { "opt": { "map": { "name": "Artifact", "obj": { "authority": { "opt": "string" }, "change_control": { "opt": "string" }, "classification": { "opt": "string" }, "consumers": { "opt": { "arr": "string" } }, "derived_from": { "opt": "value" }, "description": { "opt": "string" }, "editors": { "opt": { "arr": "string" } }, "exclude_patterns": { "opt": { "arr": "string" } }, "guardrails": { "opt": { "arr": "string" } }, "manual_edit": { "opt": "string" }, "owner": { "opt": "string" }, "path_patterns": { "opt": { "arr": "string" } }, "producers": { "opt": { "arr": "string" } }, "required_validations": { "opt": { "arr": "string" } }, "states": { "opt": { "arr": "string" } }, "type": "string", "visibility": { "opt": "string" }, "x-ssot-id": { "opt": "string" } } } } }, "components": { "opt": { "obj": { "schemas": { "opt": { "map": "value" } } } } }, "extends": { "opt": "string" }, "extensions": { "opt": "value" }, "extensions_strict": { "opt": "bool" }, "guardrail_policies": { "opt": { "map": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": { "opt": "bool" }, "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": { "opt": "string" } } } } }, "guardrails": { "opt": { "map": { "name": "Guardrail", "obj": { "description": "string", "exemptions": { "opt": { "arr": "string" } }, "rationale": { "opt": "string" }, "scope": { "obj": { "agents": { "opt": { "arr": "string" } }, "artifacts": { "opt": { "arr": "string" } }, "tasks": { "opt": { "arr": "string" } }, "tools": { "opt": { "arr": "string" } }, "workflows": { "opt": { "arr": "string" } } } }, "tags": { "opt": { "arr": "string" } }, "x-ssot-id": { "opt": "string" } } } } }, "handoff_types": { "opt": { "map": { "name": "HandoffType", "obj": { "description": { "opt": "string" }, "example": { "opt": "value" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" }, "x-ssot-id": { "opt": "string" } } } } }, "imports": { "opt": { "map": { "name": "TeamImport", "obj": { "interface": "string", "version": { "opt": "string" } } } } }, "policies": { "opt": { "map": { "name": "Policy", "obj": { "requires": { "opt": { "arr": "string" } }, "requires_validations": { "opt": { "arr": "string" } }, "when": { "obj": { "artifact_type": { "opt": "string" }, "workflow": { "opt": "string" } } }, "x-ssot-id": { "opt": "string" } } } } }, "rule_documents": { "opt": { "map": { "name": "RuleDocument", "obj": { "applies_to": { "opt": "string" }, "names": { "opt": { "map": { "obj": { "name": "string", "title": { "opt": "string" } } } } }, "title": "string", "x-ssot-id": { "opt": "string" } } } } }, "rules": { "opt": { "map": { "name": "TeamRule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": { "opt": "string" }, "name": "string", "paragraphs": { "opt": { "map": { "name": "RuleParagraph", "obj": { "applies_to": { "opt": "string" }, "order": "float", "segments": { "opt": { "arr": { "obj": { "choice": { "opt": { "map": "string" } }, "document": { "opt": "string" }, "text": { "opt": "string" } } } } }, "target": "string", "text": { "opt": "string" }, "x-ssot-id": { "opt": "string" }, "x-ssot-rule": { "opt": "string" } } } } }, "ref": { "opt": "string" }, "severity": "string", "x-ssot-id": { "opt": "string" } } } } }, "runtimes": { "opt": { "arr": "string" } }, "system": { "name": "System", "obj": { "context_loading": { "opt": { "map": { "arr": "string" } } }, "default_workflow_order": { "arr": "string" }, "id": "string", "name": "string", "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "states": { "opt": { "arr": "string" } } } }, "taskIds": { "arr": "string" }, "tasks": { "opt": { "map": { "name": "Task", "obj": { "allowed_from_agents": { "opt": { "arr": "string" } }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "name": "EscalationCriterion", "obj": { "action": "string", "condition": "string" } } } }, "execution_steps": { "opt": { "arr": { "name": "ExecutionStep", "obj": { "abort_on_failure": { "opt": "bool" }, "action": "string", "depends_on": { "opt": { "arr": "string" } }, "description": { "opt": "string" }, "id": "string", "produces_artifact": { "opt": "string" }, "reads_artifact": { "opt": "string" }, "required": { "opt": "bool" }, "skip_condition": { "opt": "string" }, "uses_tool": { "opt": "string" }, "validates_artifact": { "opt": "string" }, "validation_kind": { "opt": "string" }, "wait_for_approval": { "opt": "bool" }, "x-ssot-task": { "opt": "string" } } } } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": { "name": "Rule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "target_agent": "string", "validations": { "opt": { "arr": "string" } }, "workflow": "string", "x-ssot-id": { "opt": "string" } } } } }, "team_interface": { "opt": { "obj": { "accepts": { "opt": { "obj": { "workflows": { "map": { "name": "TeamInterfaceAcceptWorkflow", "obj": { "description": { "opt": "string" }, "input_handoff": "string", "internal_workflow": { "opt": "string" }, "output_handoff": "string" } } } } } }, "constraints": { "opt": { "arr": "string" } }, "description": { "opt": "string" }, "exposes": { "opt": { "obj": { "artifacts": { "arr": "string" }, "rules": { "opt": { "arr": "string" } } } } }, "version": "float" } } }, "tools": { "opt": { "map": { "name": "Tool", "obj": { "artifact_bindings": { "opt": { "map": "string" } }, "cli_contract": { "opt": "string" }, "command": { "opt": "string" }, "commands": { "opt": { "arr": { "name": "Command", "obj": { "category": "string", "command": "string", "purpose": { "opt": "string" }, "reads": { "opt": { "arr": "string" } }, "writes": { "opt": { "arr": "string" } }, "x-ssot-tool": { "opt": "string" } } } } }, "component_contract": { "opt": "string" }, "description": { "opt": "string" }, "extends": { "opt": "string" }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "opt": { "arr": "string" } }, "invokable_by": { "opt": { "arr": "string" } }, "kind": { "opt": "string" }, "output_artifacts": { "opt": { "arr": "string" } }, "side_effects": { "opt": { "arr": "string" } }, "x-ssot-id": { "opt": "string" } } } } }, "validations": { "opt": { "map": { "name": "Validation", "obj": { "blocking": "bool", "description": { "opt": "string" }, "executor": { "opt": "string" }, "executor_type": { "opt": "string" }, "kind": "string", "produces_evidence": { "opt": "string" }, "target_artifact": "string", "x-ssot-id": { "opt": "string" } } } } }, "version": "int", "workflow": { "opt": { "map": { "name": "Workflow", "obj": { "description": { "opt": "string" }, "entry_conditions": { "opt": { "arr": "string" } }, "external_participants": { "opt": { "arr": { "obj": { "description": { "opt": "string" }, "id": "string", "kind": "string", "label": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "steps": { "arr": { "name": "WorkflowStep", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": { "arr": "string" } }, "description": { "opt": "string" }, "evaluator_agent": { "opt": "string" }, "expects": { "opt": "string" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "string" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "string" }, "loop_to": { "opt": "string" }, "max_follow_ups": { "opt": "int" }, "max_iterations": { "opt": "int" }, "max_retries": { "opt": "int" }, "model_class": { "opt": "string" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "string" }, "retry": { "opt": { "obj": { "condition": "string", "fix_task": "string", "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "string" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "string" } } } }, "trigger": { "opt": "string" }, "x-ssot-id": { "opt": "string" } } } } } } } };
+const type$17 = { "name": "ConfigTeam", "obj": { "active_guardrail_policy": { "opt": "string" }, "artifact_binding": { "opt": "value" }, "bindings": { "opt": { "arr": "string" } }, "dsl": { "opt": "string" }, "interface_output": { "opt": "string" }, "paths": { "opt": { "map": "string" } }, "renders": { "opt": { "arr": { "obj": { "context": "string", "exclude": { "opt": { "arr": "string" } }, "include": { "opt": { "arr": "string" } }, "output": "string", "runtime": { "opt": "string" }, "skip_empty": { "opt": "bool" }, "template": "string" } } } }, "vars": { "opt": { "map": "string" } } } };
 function cf$0(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$0, v);
@@ -796,23 +796,25 @@ function wj$26(v) {
     const e11 = o["rule_documents"];
     const m11 = wj$54(e11);
     const e12 = o["rules"];
-    const m12 = wj$56(e12);
-    const e13 = o["system"];
-    const m13 = wj$60(e13);
-    const e14 = o["taskIds"];
-    const m14 = wj$16(e14);
-    const e15 = o["tasks"];
-    const m15 = wj$62(e15);
-    const e16 = o["team_interface"];
-    const m16 = wj$66(e16);
-    const e17 = o["tools"];
+    const m12 = wj$58(e12);
+    const e13 = o["runtimes"];
+    const m13 = wj$16(e13);
+    const e14 = o["system"];
+    const m14 = wj$65(e14);
+    const e15 = o["taskIds"];
+    const m15 = wj$16(e15);
+    const e16 = o["tasks"];
+    const m16 = wj$67(e16);
+    const e17 = o["team_interface"];
     const m17 = wj$71(e17);
-    const e18 = o["validations"];
+    const e18 = o["tools"];
     const m18 = wj$76(e18);
-    const e19 = o["version"];
-    const m19 = cgp.intOfJson(e19);
-    const e20 = o["workflow"];
-    const m20 = wj$78(e20);
+    const e19 = o["validations"];
+    const m19 = wj$80(e19);
+    const e20 = o["version"];
+    const m20 = cgp.intOfJson(e20);
+    const e21 = o["workflow"];
+    const m21 = wj$82(e21);
     for (const k of Object.keys(o)) {
         switch (k) {
             case "agents":
@@ -854,29 +856,32 @@ function wj$26(v) {
             case "rules":
                 out["rules"] = m12;
                 break;
+            case "runtimes":
+                out["runtimes"] = m13;
+                break;
             case "system":
-                out["system"] = m13;
+                out["system"] = m14;
                 break;
             case "taskIds":
-                out["taskIds"] = m14;
+                out["taskIds"] = m15;
                 break;
             case "tasks":
-                out["tasks"] = m15;
+                out["tasks"] = m16;
                 break;
             case "team_interface":
-                out["team_interface"] = m16;
+                out["team_interface"] = m17;
                 break;
             case "tools":
-                out["tools"] = m17;
+                out["tools"] = m18;
                 break;
             case "validations":
-                out["validations"] = m18;
+                out["validations"] = m19;
                 break;
             case "version":
-                out["version"] = m19;
+                out["version"] = m20;
                 break;
             case "workflow":
-                out["workflow"] = m20;
+                out["workflow"] = m21;
                 break;
         }
     }
@@ -906,22 +911,24 @@ function wj$26(v) {
         out["rule_documents"] = m11;
     if (!Object.prototype.hasOwnProperty.call(o, "rules"))
         out["rules"] = m12;
+    if (!Object.prototype.hasOwnProperty.call(o, "runtimes"))
+        out["runtimes"] = m13;
     if (!Object.prototype.hasOwnProperty.call(o, "system"))
-        out["system"] = m13;
+        out["system"] = m14;
     if (!Object.prototype.hasOwnProperty.call(o, "taskIds"))
-        out["taskIds"] = m14;
+        out["taskIds"] = m15;
     if (!Object.prototype.hasOwnProperty.call(o, "tasks"))
-        out["tasks"] = m15;
+        out["tasks"] = m16;
     if (!Object.prototype.hasOwnProperty.call(o, "team_interface"))
-        out["team_interface"] = m16;
+        out["team_interface"] = m17;
     if (!Object.prototype.hasOwnProperty.call(o, "tools"))
-        out["tools"] = m17;
+        out["tools"] = m18;
     if (!Object.prototype.hasOwnProperty.call(o, "validations"))
-        out["validations"] = m18;
+        out["validations"] = m19;
     if (!Object.prototype.hasOwnProperty.call(o, "version"))
-        out["version"] = m19;
+        out["version"] = m20;
     if (!Object.prototype.hasOwnProperty.call(o, "workflow"))
-        out["workflow"] = m20;
+        out["workflow"] = m21;
     return out;
 }
 function wj$27(v) {
@@ -988,10 +995,12 @@ function wj$28(v) {
     const m18 = (e18 === undefined ? null : e18);
     const e19 = o["rules"];
     const m19 = wj$34(e19);
-    const e20 = o["sections"];
-    const m20 = wj$36(e20);
-    const e21 = o["x-ssot-id"];
-    const m21 = (e21 === undefined ? null : e21);
+    const e20 = o["runtimes"];
+    const m20 = (e20 === undefined ? null : e20);
+    const e21 = o["sections"];
+    const m21 = wj$36(e21);
+    const e22 = o["x-ssot-id"];
+    const m22 = (e22 === undefined ? null : e22);
     for (const k of Object.keys(o)) {
         switch (k) {
             case "anti_patterns":
@@ -1054,11 +1063,14 @@ function wj$28(v) {
             case "rules":
                 out["rules"] = m19;
                 break;
+            case "runtimes":
+                out["runtimes"] = m20;
+                break;
             case "sections":
-                out["sections"] = m20;
+                out["sections"] = m21;
                 break;
             case "x-ssot-id":
-                out["x-ssot-id"] = m21;
+                out["x-ssot-id"] = m22;
                 break;
         }
     }
@@ -1102,10 +1114,12 @@ function wj$28(v) {
         out["role_name"] = m18;
     if (!Object.prototype.hasOwnProperty.call(o, "rules"))
         out["rules"] = m19;
+    if (!Object.prototype.hasOwnProperty.call(o, "runtimes"))
+        out["runtimes"] = m20;
     if (!Object.prototype.hasOwnProperty.call(o, "sections"))
-        out["sections"] = m20;
+        out["sections"] = m21;
     if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
-        out["x-ssot-id"] = m21;
+        out["x-ssot-id"] = m22;
     return out;
 }
 function wj$29(v) {
@@ -1232,59 +1246,66 @@ function wj$35(v) {
         return v;
     const o = v;
     const out = {};
-    const e0 = o["description"];
+    const e0 = o["applies_to"];
     const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["detection_method"];
+    const e1 = o["description"];
     const m1 = (e1 === undefined ? null : e1);
-    const e2 = o["escalation"];
+    const e2 = o["detection_method"];
     const m2 = (e2 === undefined ? null : e2);
-    const e3 = o["id"];
+    const e3 = o["escalation"];
     const m3 = (e3 === undefined ? null : e3);
-    const e4 = o["name"];
+    const e4 = o["id"];
     const m4 = (e4 === undefined ? null : e4);
-    const e5 = o["ref"];
+    const e5 = o["name"];
     const m5 = (e5 === undefined ? null : e5);
-    const e6 = o["severity"];
+    const e6 = o["ref"];
     const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["severity"];
+    const m7 = (e7 === undefined ? null : e7);
     for (const k of Object.keys(o)) {
         switch (k) {
+            case "applies_to":
+                out["applies_to"] = m0;
+                break;
             case "description":
-                out["description"] = m0;
+                out["description"] = m1;
                 break;
             case "detection_method":
-                out["detection_method"] = m1;
+                out["detection_method"] = m2;
                 break;
             case "escalation":
-                out["escalation"] = m2;
+                out["escalation"] = m3;
                 break;
             case "id":
-                out["id"] = m3;
+                out["id"] = m4;
                 break;
             case "name":
-                out["name"] = m4;
+                out["name"] = m5;
                 break;
             case "ref":
-                out["ref"] = m5;
+                out["ref"] = m6;
                 break;
             case "severity":
-                out["severity"] = m6;
+                out["severity"] = m7;
                 break;
         }
     }
+    if (!Object.prototype.hasOwnProperty.call(o, "applies_to"))
+        out["applies_to"] = m0;
     if (!Object.prototype.hasOwnProperty.call(o, "description"))
-        out["description"] = m0;
+        out["description"] = m1;
     if (!Object.prototype.hasOwnProperty.call(o, "detection_method"))
-        out["detection_method"] = m1;
+        out["detection_method"] = m2;
     if (!Object.prototype.hasOwnProperty.call(o, "escalation"))
-        out["escalation"] = m2;
+        out["escalation"] = m3;
     if (!Object.prototype.hasOwnProperty.call(o, "id"))
-        out["id"] = m3;
+        out["id"] = m4;
     if (!Object.prototype.hasOwnProperty.call(o, "name"))
-        out["name"] = m4;
+        out["name"] = m5;
     if (!Object.prototype.hasOwnProperty.call(o, "ref"))
-        out["ref"] = m5;
+        out["ref"] = m6;
     if (!Object.prototype.hasOwnProperty.call(o, "severity"))
-        out["severity"] = m6;
+        out["severity"] = m7;
     return out;
 }
 function wj$36(v) {
@@ -1922,24 +1943,38 @@ function wj$55(v) {
         return v;
     const o = v;
     const out = {};
-    const e0 = o["title"];
+    const e0 = o["applies_to"];
     const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["x-ssot-id"];
-    const m1 = (e1 === undefined ? null : e1);
+    const e1 = o["names"];
+    const m1 = wj$56(e1);
+    const e2 = o["title"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["x-ssot-id"];
+    const m3 = (e3 === undefined ? null : e3);
     for (const k of Object.keys(o)) {
         switch (k) {
+            case "applies_to":
+                out["applies_to"] = m0;
+                break;
+            case "names":
+                out["names"] = m1;
+                break;
             case "title":
-                out["title"] = m0;
+                out["title"] = m2;
                 break;
             case "x-ssot-id":
-                out["x-ssot-id"] = m1;
+                out["x-ssot-id"] = m3;
                 break;
         }
     }
+    if (!Object.prototype.hasOwnProperty.call(o, "applies_to"))
+        out["applies_to"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "names"))
+        out["names"] = m1;
     if (!Object.prototype.hasOwnProperty.call(o, "title"))
-        out["title"] = m0;
+        out["title"] = m2;
     if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
-        out["x-ssot-id"] = m1;
+        out["x-ssot-id"] = m3;
     return out;
 }
 function wj$56(v) {
@@ -1966,73 +2001,24 @@ function wj$57(v) {
         return v;
     const o = v;
     const out = {};
-    const e0 = o["description"];
+    const e0 = o["name"];
     const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["detection_method"];
+    const e1 = o["title"];
     const m1 = (e1 === undefined ? null : e1);
-    const e2 = o["escalation"];
-    const m2 = (e2 === undefined ? null : e2);
-    const e3 = o["id"];
-    const m3 = (e3 === undefined ? null : e3);
-    const e4 = o["name"];
-    const m4 = (e4 === undefined ? null : e4);
-    const e5 = o["paragraphs"];
-    const m5 = wj$58(e5);
-    const e6 = o["ref"];
-    const m6 = (e6 === undefined ? null : e6);
-    const e7 = o["severity"];
-    const m7 = (e7 === undefined ? null : e7);
-    const e8 = o["x-ssot-id"];
-    const m8 = (e8 === undefined ? null : e8);
     for (const k of Object.keys(o)) {
         switch (k) {
-            case "description":
-                out["description"] = m0;
-                break;
-            case "detection_method":
-                out["detection_method"] = m1;
-                break;
-            case "escalation":
-                out["escalation"] = m2;
-                break;
-            case "id":
-                out["id"] = m3;
-                break;
             case "name":
-                out["name"] = m4;
+                out["name"] = m0;
                 break;
-            case "paragraphs":
-                out["paragraphs"] = m5;
-                break;
-            case "ref":
-                out["ref"] = m6;
-                break;
-            case "severity":
-                out["severity"] = m7;
-                break;
-            case "x-ssot-id":
-                out["x-ssot-id"] = m8;
+            case "title":
+                out["title"] = m1;
                 break;
         }
     }
-    if (!Object.prototype.hasOwnProperty.call(o, "description"))
-        out["description"] = m0;
-    if (!Object.prototype.hasOwnProperty.call(o, "detection_method"))
-        out["detection_method"] = m1;
-    if (!Object.prototype.hasOwnProperty.call(o, "escalation"))
-        out["escalation"] = m2;
-    if (!Object.prototype.hasOwnProperty.call(o, "id"))
-        out["id"] = m3;
     if (!Object.prototype.hasOwnProperty.call(o, "name"))
-        out["name"] = m4;
-    if (!Object.prototype.hasOwnProperty.call(o, "paragraphs"))
-        out["paragraphs"] = m5;
-    if (!Object.prototype.hasOwnProperty.call(o, "ref"))
-        out["ref"] = m6;
-    if (!Object.prototype.hasOwnProperty.call(o, "severity"))
-        out["severity"] = m7;
-    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
-        out["x-ssot-id"] = m8;
+        out["name"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "title"))
+        out["title"] = m1;
     return out;
 }
 function wj$58(v) {
@@ -2059,45 +2045,80 @@ function wj$59(v) {
         return v;
     const o = v;
     const out = {};
-    const e0 = o["order"];
+    const e0 = o["applies_to"];
     const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["target"];
+    const e1 = o["description"];
     const m1 = (e1 === undefined ? null : e1);
-    const e2 = o["text"];
+    const e2 = o["detection_method"];
     const m2 = (e2 === undefined ? null : e2);
-    const e3 = o["x-ssot-id"];
+    const e3 = o["escalation"];
     const m3 = (e3 === undefined ? null : e3);
-    const e4 = o["x-ssot-rule"];
+    const e4 = o["id"];
     const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["name"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["paragraphs"];
+    const m6 = wj$60(e6);
+    const e7 = o["ref"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["severity"];
+    const m8 = (e8 === undefined ? null : e8);
+    const e9 = o["x-ssot-id"];
+    const m9 = (e9 === undefined ? null : e9);
     for (const k of Object.keys(o)) {
         switch (k) {
-            case "order":
-                out["order"] = m0;
+            case "applies_to":
+                out["applies_to"] = m0;
                 break;
-            case "target":
-                out["target"] = m1;
+            case "description":
+                out["description"] = m1;
                 break;
-            case "text":
-                out["text"] = m2;
+            case "detection_method":
+                out["detection_method"] = m2;
+                break;
+            case "escalation":
+                out["escalation"] = m3;
+                break;
+            case "id":
+                out["id"] = m4;
+                break;
+            case "name":
+                out["name"] = m5;
+                break;
+            case "paragraphs":
+                out["paragraphs"] = m6;
+                break;
+            case "ref":
+                out["ref"] = m7;
+                break;
+            case "severity":
+                out["severity"] = m8;
                 break;
             case "x-ssot-id":
-                out["x-ssot-id"] = m3;
-                break;
-            case "x-ssot-rule":
-                out["x-ssot-rule"] = m4;
+                out["x-ssot-id"] = m9;
                 break;
         }
     }
-    if (!Object.prototype.hasOwnProperty.call(o, "order"))
-        out["order"] = m0;
-    if (!Object.prototype.hasOwnProperty.call(o, "target"))
-        out["target"] = m1;
-    if (!Object.prototype.hasOwnProperty.call(o, "text"))
-        out["text"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "applies_to"))
+        out["applies_to"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "detection_method"))
+        out["detection_method"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "escalation"))
+        out["escalation"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "id"))
+        out["id"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "name"))
+        out["name"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "paragraphs"))
+        out["paragraphs"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "ref"))
+        out["ref"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "severity"))
+        out["severity"] = m8;
     if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
-        out["x-ssot-id"] = m3;
-    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-rule"))
-        out["x-ssot-rule"] = m4;
+        out["x-ssot-id"] = m9;
     return out;
 }
 function wj$60(v) {
@@ -2107,8 +2128,143 @@ function wj$60(v) {
         return v;
     const o = v;
     const out = {};
+    for (const k of Object.keys(o)) {
+        const e = o[k];
+        const x = wj$61(e);
+        if (k === "__proto__")
+            Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+        else
+            out[k] = x;
+    }
+    return out;
+}
+function wj$61(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["applies_to"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["order"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["segments"];
+    const m2 = wj$62(e2);
+    const e3 = o["target"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["text"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["x-ssot-id"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["x-ssot-rule"];
+    const m6 = (e6 === undefined ? null : e6);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "applies_to":
+                out["applies_to"] = m0;
+                break;
+            case "order":
+                out["order"] = m1;
+                break;
+            case "segments":
+                out["segments"] = m2;
+                break;
+            case "target":
+                out["target"] = m3;
+                break;
+            case "text":
+                out["text"] = m4;
+                break;
+            case "x-ssot-id":
+                out["x-ssot-id"] = m5;
+                break;
+            case "x-ssot-rule":
+                out["x-ssot-rule"] = m6;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "applies_to"))
+        out["applies_to"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "order"))
+        out["order"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "segments"))
+        out["segments"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "target"))
+        out["target"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "text"))
+        out["text"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-id"))
+        out["x-ssot-id"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-ssot-rule"))
+        out["x-ssot-rule"] = m6;
+    return out;
+}
+function wj$62(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$63(e)) : v;
+}
+function wj$63(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["choice"];
+    const m0 = wj$64(e0);
+    const e1 = o["document"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["text"];
+    const m2 = (e2 === undefined ? null : e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "choice":
+                out["choice"] = m0;
+                break;
+            case "document":
+                out["document"] = m1;
+                break;
+            case "text":
+                out["text"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "choice"))
+        out["choice"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "document"))
+        out["document"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "text"))
+        out["text"] = m2;
+    return out;
+}
+function wj$64(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    for (const k of Object.keys(o)) {
+        const e = o[k];
+        const x = (e === undefined ? null : e);
+        if (k === "__proto__")
+            Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+        else
+            out[k] = x;
+    }
+    return out;
+}
+function wj$65(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
     const e0 = o["context_loading"];
-    const m0 = wj$61(e0);
+    const m0 = wj$66(e0);
     const e1 = o["default_workflow_order"];
     const m1 = wj$16(e1);
     const e2 = o["id"];
@@ -2155,7 +2311,7 @@ function wj$60(v) {
         out["states"] = m5;
     return out;
 }
-function wj$61(v) {
+function wj$66(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2172,7 +2328,7 @@ function wj$61(v) {
     }
     return out;
 }
-function wj$62(v) {
+function wj$67(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2181,7 +2337,7 @@ function wj$62(v) {
     const out = {};
     for (const k of Object.keys(o)) {
         const e = o[k];
-        const x = wj$63(e);
+        const x = wj$68(e);
         if (k === "__proto__")
             Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
         else
@@ -2189,7 +2345,7 @@ function wj$62(v) {
     }
     return out;
 }
-function wj$63(v) {
+function wj$68(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2213,7 +2369,7 @@ function wj$63(v) {
     const e7 = o["escalation_criteria"];
     const m7 = wj$29(e7);
     const e8 = o["execution_steps"];
-    const m8 = wj$64(e8);
+    const m8 = wj$69(e8);
     const e9 = o["guardrails"];
     const m9 = wj$16(e9);
     const e10 = o["input_artifacts"];
@@ -2349,12 +2505,12 @@ function wj$63(v) {
         out["x-ssot-id"] = m20;
     return out;
 }
-function wj$64(v) {
+function wj$69(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$65(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$70(e)) : v;
 }
-function wj$65(v) {
+function wj$70(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2465,7 +2621,7 @@ function wj$65(v) {
         out["x-ssot-task"] = m13;
     return out;
 }
-function wj$66(v) {
+function wj$71(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2473,13 +2629,13 @@ function wj$66(v) {
     const o = v;
     const out = {};
     const e0 = o["accepts"];
-    const m0 = wj$67(e0);
+    const m0 = wj$72(e0);
     const e1 = o["constraints"];
     const m1 = wj$16(e1);
     const e2 = o["description"];
     const m2 = (e2 === undefined ? null : e2);
     const e3 = o["exposes"];
-    const m3 = wj$70(e3);
+    const m3 = wj$75(e3);
     const e4 = o["version"];
     const m4 = (e4 === undefined ? null : e4);
     for (const k of Object.keys(o)) {
@@ -2513,7 +2669,7 @@ function wj$66(v) {
         out["version"] = m4;
     return out;
 }
-function wj$67(v) {
+function wj$72(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2521,7 +2677,7 @@ function wj$67(v) {
     const o = v;
     const out = {};
     const e0 = o["workflows"];
-    const m0 = wj$68(e0);
+    const m0 = wj$73(e0);
     for (const k of Object.keys(o)) {
         switch (k) {
             case "workflows":
@@ -2533,7 +2689,7 @@ function wj$67(v) {
         out["workflows"] = m0;
     return out;
 }
-function wj$68(v) {
+function wj$73(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2542,7 +2698,7 @@ function wj$68(v) {
     const out = {};
     for (const k of Object.keys(o)) {
         const e = o[k];
-        const x = wj$69(e);
+        const x = wj$74(e);
         if (k === "__proto__")
             Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
         else
@@ -2550,7 +2706,7 @@ function wj$68(v) {
     }
     return out;
 }
-function wj$69(v) {
+function wj$74(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2591,7 +2747,7 @@ function wj$69(v) {
         out["output_handoff"] = m3;
     return out;
 }
-function wj$70(v) {
+function wj$75(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2618,7 +2774,7 @@ function wj$70(v) {
         out["rules"] = m1;
     return out;
 }
-function wj$71(v) {
+function wj$76(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2627,7 +2783,7 @@ function wj$71(v) {
     const out = {};
     for (const k of Object.keys(o)) {
         const e = o[k];
-        const x = wj$72(e);
+        const x = wj$77(e);
         if (k === "__proto__")
             Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
         else
@@ -2635,7 +2791,7 @@ function wj$71(v) {
     }
     return out;
 }
-function wj$72(v) {
+function wj$77(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2643,13 +2799,13 @@ function wj$72(v) {
     const o = v;
     const out = {};
     const e0 = o["artifact_bindings"];
-    const m0 = wj$73(e0);
+    const m0 = wj$64(e0);
     const e1 = o["cli_contract"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["command"];
     const m2 = (e2 === undefined ? null : e2);
     const e3 = o["commands"];
-    const m3 = wj$74(e3);
+    const m3 = wj$78(e3);
     const e4 = o["component_contract"];
     const m4 = (e4 === undefined ? null : e4);
     const e5 = o["description"];
@@ -2746,29 +2902,12 @@ function wj$72(v) {
         out["x-ssot-id"] = m13;
     return out;
 }
-function wj$73(v) {
+function wj$78(v) {
     if (v === null || v === undefined)
         return null;
-    if (typeof v !== "object" || Array.isArray(v))
-        return v;
-    const o = v;
-    const out = {};
-    for (const k of Object.keys(o)) {
-        const e = o[k];
-        const x = (e === undefined ? null : e);
-        if (k === "__proto__")
-            Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
-        else
-            out[k] = x;
-    }
-    return out;
+    return Array.isArray(v) ? v.map((e) => wj$79(e)) : v;
 }
-function wj$74(v) {
-    if (v === null || v === undefined)
-        return null;
-    return Array.isArray(v) ? v.map((e) => wj$75(e)) : v;
-}
-function wj$75(v) {
+function wj$79(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2823,7 +2962,7 @@ function wj$75(v) {
         out["x-ssot-tool"] = m5;
     return out;
 }
-function wj$76(v) {
+function wj$80(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2832,7 +2971,7 @@ function wj$76(v) {
     const out = {};
     for (const k of Object.keys(o)) {
         const e = o[k];
-        const x = wj$77(e);
+        const x = wj$81(e);
         if (k === "__proto__")
             Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
         else
@@ -2840,7 +2979,7 @@ function wj$76(v) {
     }
     return out;
 }
-function wj$77(v) {
+function wj$81(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2909,7 +3048,7 @@ function wj$77(v) {
         out["x-ssot-id"] = m7;
     return out;
 }
-function wj$78(v) {
+function wj$82(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2918,7 +3057,7 @@ function wj$78(v) {
     const out = {};
     for (const k of Object.keys(o)) {
         const e = o[k];
-        const x = wj$79(e);
+        const x = wj$83(e);
         if (k === "__proto__")
             Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
         else
@@ -2926,7 +3065,7 @@ function wj$78(v) {
     }
     return out;
 }
-function wj$79(v) {
+function wj$83(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2938,11 +3077,11 @@ function wj$79(v) {
     const e1 = o["entry_conditions"];
     const m1 = wj$16(e1);
     const e2 = o["external_participants"];
-    const m2 = wj$80(e2);
+    const m2 = wj$84(e2);
     const e3 = o["sections"];
     const m3 = wj$36(e3);
     const e4 = o["steps"];
-    const m4 = wj$82(e4);
+    const m4 = wj$86(e4);
     const e5 = o["trigger"];
     const m5 = (e5 === undefined ? null : e5);
     const e6 = o["x-ssot-id"];
@@ -2988,12 +3127,12 @@ function wj$79(v) {
         out["x-ssot-id"] = m6;
     return out;
 }
-function wj$80(v) {
+function wj$84(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$81(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$85(e)) : v;
 }
-function wj$81(v) {
+function wj$85(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3034,12 +3173,12 @@ function wj$81(v) {
         out["label"] = m3;
     return out;
 }
-function wj$82(v) {
+function wj$86(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$83(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$87(e)) : v;
 }
-function wj$83(v) {
+function wj$87(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3047,7 +3186,7 @@ function wj$83(v) {
     const o = v;
     const out = {};
     const e0 = o["branches"];
-    const m0 = wj$61(e0);
+    const m0 = wj$66(e0);
     const e1 = o["depends_on"];
     const m1 = wj$16(e1);
     const e2 = o["description"];
@@ -3083,7 +3222,7 @@ function wj$83(v) {
     const e17 = o["on_exhausted"];
     const m17 = (e17 === undefined ? null : e17);
     const e18 = o["retry"];
-    const m18 = wj$84(e18);
+    const m18 = wj$88(e18);
     const e19 = o["routing_key"];
     const m19 = (e19 === undefined ? null : e19);
     const e20 = o["task"];
@@ -3227,7 +3366,7 @@ function wj$83(v) {
         out["workflow"] = m24;
     return out;
 }
-function wj$84(v) {
+function wj$88(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3261,7 +3400,7 @@ function wj$84(v) {
         out["revalidate_task"] = m2;
     return out;
 }
-function wj$85(v) {
+function wj$89(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3279,11 +3418,11 @@ function wj$85(v) {
     const e4 = o["interface_output"];
     const m4 = (e4 === undefined ? null : e4);
     const e5 = o["paths"];
-    const m5 = wj$73(e5);
+    const m5 = wj$64(e5);
     const e6 = o["renders"];
-    const m6 = wj$86(e6);
+    const m6 = wj$90(e6);
     const e7 = o["vars"];
-    const m7 = wj$73(e7);
+    const m7 = wj$64(e7);
     for (const k of Object.keys(o)) {
         switch (k) {
             case "active_guardrail_policy":
@@ -3330,12 +3469,12 @@ function wj$85(v) {
         out["vars"] = m7;
     return out;
 }
-function wj$86(v) {
+function wj$90(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$87(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$91(e)) : v;
 }
-function wj$87(v) {
+function wj$91(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3350,10 +3489,12 @@ function wj$87(v) {
     const m2 = wj$16(e2);
     const e3 = o["output"];
     const m3 = (e3 === undefined ? null : e3);
-    const e4 = o["skip_empty"];
+    const e4 = o["runtime"];
     const m4 = (e4 === undefined ? null : e4);
-    const e5 = o["template"];
+    const e5 = o["skip_empty"];
     const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["template"];
+    const m6 = (e6 === undefined ? null : e6);
     for (const k of Object.keys(o)) {
         switch (k) {
             case "context":
@@ -3368,11 +3509,14 @@ function wj$87(v) {
             case "output":
                 out["output"] = m3;
                 break;
+            case "runtime":
+                out["runtime"] = m4;
+                break;
             case "skip_empty":
-                out["skip_empty"] = m4;
+                out["skip_empty"] = m5;
                 break;
             case "template":
-                out["template"] = m5;
+                out["template"] = m6;
                 break;
         }
     }
@@ -3384,10 +3528,12 @@ function wj$87(v) {
         out["include"] = m2;
     if (!Object.prototype.hasOwnProperty.call(o, "output"))
         out["output"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "runtime"))
+        out["runtime"] = m4;
     if (!Object.prototype.hasOwnProperty.call(o, "skip_empty"))
-        out["skip_empty"] = m4;
+        out["skip_empty"] = m5;
     if (!Object.prototype.hasOwnProperty.call(o, "template"))
-        out["template"] = m5;
+        out["template"] = m6;
     return out;
 }
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
@@ -3779,7 +3925,7 @@ function inJson_systemContext(json) {
                 input["dslDocument"] = wj$26(v);
                 break;
             case "self":
-                input["self"] = wj$85(v);
+                input["self"] = wj$89(v);
                 break;
             default:
                 if (k === "__proto__")
@@ -3870,10 +4016,10 @@ export function typedView_systemContext(_scope) {
     return __out;
 }
 
-export const digest = "sha256:15cd1088edde1a5b35a99529fc082d93e13f0077051b1712bad0ce13a1df5e31";
+export const digest = "sha256:f09fc208d6f8281784be288b9cbd0c2600d1f81050ec65ccb4f8a52073850270";
 export const className = "ConfigTeam";
 export const methods = [{"method":"systemContext","behavior":"systemContext","kind":"operation","effective":true,"definedIn":{"id":"agent.team","version":"1.0.0","digest":"sha256:f7bc32e15f7d991fb8a8321b2f691bf987e7031c15225b96472ef242d91e0aca"},"relations":["dslDocument","bindingFiles","activePolicy"],"path":"contracts/team.contract.yaml#/behaviors/systemContext"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Agent",{"kind":"object","members":[["role_name",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["own_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_read_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_write_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_execute_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_perform_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_invoke_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_return_handoffs",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["dispatch_only",{"shape":{"kind":"value"},"optional":true}],["mode",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["prerequisites",{"shape":{"kind":"array","element":{"kind":"ref","name":"Prerequisite"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["memory",{"shape":{"kind":"object","members":[["resumable",{"shape":{"kind":"value"},"optional":true}],["ref_required",{"shape":{"kind":"value"},"optional":true}],["emits_memory_ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Artifact",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["owner",{"shape":{"kind":"value"},"optional":true}],["producers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["editors",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["consumers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["required_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["visibility",{"shape":{"kind":"value"},"optional":true}],["classification",{"shape":{"kind":"value"},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["authority",{"shape":{"kind":"value"},"optional":true}],["path_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["manual_edit",{"shape":{"kind":"value"},"optional":true}],["change_control",{"shape":{"kind":"value"},"optional":true}],["derived_from",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["BindingGuardrails",{"kind":"object","members":[["guardrail_impl",{"shape":{"kind":"record","value":{"kind":"object","members":[["checks",{"shape":{"kind":"array","element":{"kind":"object","members":[["matcher",{"shape":{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["pattern",{"shape":{"kind":"value"},"optional":true}],["file_glob",{"shape":{"kind":"value"},"optional":true}],["exclude_glob",{"shape":{"kind":"value"},"optional":true}],["op",{"shape":{"kind":"value"},"optional":true}],["assignments_file",{"shape":{"kind":"value"},"optional":true}],["repositories_file",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["script",{"shape":{"kind":"value"},"optional":true}],["message",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":true}]],"extends":[]}],["Command",{"kind":"object","members":[["command",{"shape":{"kind":"value"},"optional":false}],["category",{"shape":{"kind":"value"},"optional":false}],["reads",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["writes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["purpose",{"shape":{"kind":"value"},"optional":true}],["x-ssot-tool",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["ConfigTeam",{"kind":"object","members":[["dsl",{"shape":{"kind":"value"},"optional":true}],["bindings",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["renders",{"shape":{"kind":"array","element":{"kind":"object","members":[["template",{"shape":{"kind":"value"},"optional":false}],["context",{"shape":{"kind":"value"},"optional":false}],["output",{"shape":{"kind":"value"},"optional":false}],["include",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["skip_empty",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["vars",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["paths",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["active_guardrail_policy",{"shape":{"kind":"value"},"optional":true}],["interface_output",{"shape":{"kind":"value"},"optional":true}],["artifact_binding",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["Dsl",{"kind":"object","members":[["version",{"shape":{"kind":"int"},"optional":false}],["extends",{"shape":{"kind":"value"},"optional":true}],["system",{"shape":{"kind":"ref","name":"System"},"optional":false}],["agents",{"shape":{"kind":"record","value":{"kind":"ref","name":"Agent"}},"optional":true}],["tasks",{"shape":{"kind":"record","value":{"kind":"ref","name":"Task"}},"optional":true}],["artifacts",{"shape":{"kind":"record","value":{"kind":"ref","name":"Artifact"}},"optional":true}],["tools",{"shape":{"kind":"record","value":{"kind":"ref","name":"Tool"}},"optional":true}],["validations",{"shape":{"kind":"record","value":{"kind":"ref","name":"Validation"}},"optional":true}],["handoff_types",{"shape":{"kind":"record","value":{"kind":"ref","name":"HandoffType"}},"optional":true}],["team_interface",{"shape":{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["accepts",{"shape":{"kind":"object","members":[["workflows",{"shape":{"kind":"record","value":{"kind":"ref","name":"TeamInterfaceAcceptWorkflow"}},"optional":false}]],"extends":[]},"optional":true}],["exposes",{"shape":{"kind":"object","members":[["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["rules",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["imports",{"shape":{"kind":"record","value":{"kind":"ref","name":"TeamImport"}},"optional":true}],["rules",{"shape":{"kind":"record","value":{"kind":"ref","name":"TeamRule"}},"optional":true}],["rule_documents",{"shape":{"kind":"record","value":{"kind":"ref","name":"RuleDocument"}},"optional":true}],["workflow",{"shape":{"kind":"record","value":{"kind":"ref","name":"Workflow"}},"optional":true}],["policies",{"shape":{"kind":"record","value":{"kind":"ref","name":"Policy"}},"optional":true}],["guardrails",{"shape":{"kind":"record","value":{"kind":"ref","name":"Guardrail"}},"optional":true}],["guardrail_policies",{"shape":{"kind":"record","value":{"kind":"ref","name":"GuardrailPolicy"}},"optional":true}],["components",{"shape":{"kind":"object","members":[["schemas",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}]],"extends":[]},"optional":true}],["extensions",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["extensions_strict",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["EscalationCriterion",{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ExecutionStep",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["abort_on_failure",{"shape":{"kind":"value"},"optional":true}],["uses_tool",{"shape":{"kind":"value"},"optional":true}],["produces_artifact",{"shape":{"kind":"value"},"optional":true}],["reads_artifact",{"shape":{"kind":"value"},"optional":true}],["validates_artifact",{"shape":{"kind":"value"},"optional":true}],["validation_kind",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["skip_condition",{"shape":{"kind":"value"},"optional":true}],["wait_for_approval",{"shape":{"kind":"value"},"optional":true}],["x-ssot-task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Guardrail",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["scope",{"shape":{"kind":"object","members":[["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exemptions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["HandoffType",{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Policy",{"kind":"object","members":[["when",{"shape":{"kind":"object","members":[["artifact_type",{"shape":{"kind":"value"},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}],["requires_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Prerequisite",{"kind":"object","members":[["action",{"shape":{"kind":"value"},"optional":false}],["target",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-agent",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Rule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["RuleDocument",{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["RuleParagraph",{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["order",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["text",{"shape":{"kind":"value"},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}],["x-ssot-rule",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["System",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["default_workflow_order",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["context_loading",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"ExecutionStep"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["TeamImport",{"kind":"object","members":[["interface",{"shape":{"kind":"value"},"optional":false}],["version",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["TeamInterfaceAcceptWorkflow",{"kind":"object","members":[["internal_workflow",{"shape":{"kind":"value"},"optional":true}],["input_handoff",{"shape":{"kind":"value"},"optional":false}],["output_handoff",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["TeamRule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":true}],["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}],["paragraphs",{"shape":{"kind":"record","value":{"kind":"ref","name":"RuleParagraph"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Tool",{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":true}],["extends",{"shape":{"kind":"value"},"optional":true}],["command",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["output_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["invokable_by",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["cli_contract",{"shape":{"kind":"value"},"optional":true}],["component_contract",{"shape":{"kind":"value"},"optional":true}],["artifact_bindings",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["side_effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["commands",{"shape":{"kind":"array","element":{"kind":"ref","name":"Command"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Validation",{"kind":"object","members":[["target_artifact",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["executor",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Workflow",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["entry_conditions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["trigger",{"shape":{"kind":"value"},"optional":true}],["steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"WorkflowStep"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["external_participants",{"shape":{"kind":"array","element":{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["label",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["WorkflowStep",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["task",{"shape":{"kind":"value"},"optional":true}],["from_agent",{"shape":{"kind":"value"},"optional":true}],["group",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["max_retries",{"shape":{"kind":"int"},"optional":true}],["max_follow_ups",{"shape":{"kind":"int"},"optional":true}],["retry",{"shape":{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":false}],["fix_task",{"shape":{"kind":"value"},"optional":false}],["revalidate_task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["gate_kind",{"shape":{"kind":"value"},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["handoff_kind",{"shape":{"kind":"value"},"optional":true}],["validation",{"shape":{"kind":"value"},"optional":true}],["on",{"shape":{"kind":"value"},"optional":true}],["routing_key",{"shape":{"kind":"value"},"optional":true}],["branches",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["to_team",{"shape":{"kind":"value"},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":true}],["handoff",{"shape":{"kind":"value"},"optional":true}],["expects",{"shape":{"kind":"value"},"optional":true}],["evaluator_agent",{"shape":{"kind":"value"},"optional":true}],["loop_to",{"shape":{"kind":"value"},"optional":true}],["max_iterations",{"shape":{"kind":"int"},"optional":true}],["inject_as",{"shape":{"kind":"value"},"optional":true}],["on_exhausted",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Dsl$taskIds",{"kind":"object","members":[["taskIds",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":["Dsl"]}],["GuardrailPolicy$enforcement",{"kind":"object","members":[["enforcement",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["scoped_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":false}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}]],"extends":[]}},"optional":false}]],"extends":["GuardrailPolicy"]}],["Self",{"kind":"ref","name":"ConfigTeam"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["ConfigTeam.systemContext",{"params":[["self",{"kind":"ref","name":"Self"}],["dslDocument",{"kind":"ref","name":"Dsl$taskIds"}],["bindingFiles",{"kind":"array","element":{"kind":"ref","name":"BindingGuardrails"}}],["activePolicy",{"kind":"ref","name":"GuardrailPolicy$enforcement"}]],"result":{"kind":"object","members":[["system",{"shape":{"kind":"value"},"optional":true}],["dsl",{"shape":{"kind":"value"},"optional":true}],["bindings",{"shape":{"kind":"value"},"optional":true}],["guardrailEnforcement",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["scoped_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":false}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["trigger",{"shape":{"kind":"value"},"optional":false}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}]],"extends":[]}},"optional":true}],["guardrailCoverageMatrix",{"shape":{"kind":"value"},"optional":true}],["taskGuardrailMatrix",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}}]]};
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Agent",{"kind":"object","members":[["role_name",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["own_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_read_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_write_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_execute_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_perform_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_invoke_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["can_return_handoffs",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["dispatch_only",{"shape":{"kind":"value"},"optional":true}],["mode",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["prerequisites",{"shape":{"kind":"array","element":{"kind":"ref","name":"Prerequisite"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["memory",{"shape":{"kind":"object","members":[["resumable",{"shape":{"kind":"value"},"optional":true}],["ref_required",{"shape":{"kind":"value"},"optional":true}],["emits_memory_ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["runtimes",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Artifact",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["owner",{"shape":{"kind":"value"},"optional":true}],["producers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["editors",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["consumers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["required_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["visibility",{"shape":{"kind":"value"},"optional":true}],["classification",{"shape":{"kind":"value"},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["authority",{"shape":{"kind":"value"},"optional":true}],["path_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["manual_edit",{"shape":{"kind":"value"},"optional":true}],["change_control",{"shape":{"kind":"value"},"optional":true}],["derived_from",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["BindingGuardrails",{"kind":"object","members":[["guardrail_impl",{"shape":{"kind":"record","value":{"kind":"object","members":[["checks",{"shape":{"kind":"array","element":{"kind":"object","members":[["matcher",{"shape":{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["pattern",{"shape":{"kind":"value"},"optional":true}],["file_glob",{"shape":{"kind":"value"},"optional":true}],["exclude_glob",{"shape":{"kind":"value"},"optional":true}],["op",{"shape":{"kind":"value"},"optional":true}],["assignments_file",{"shape":{"kind":"value"},"optional":true}],["repositories_file",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["script",{"shape":{"kind":"value"},"optional":true}],["message",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":true}]],"extends":[]}],["Command",{"kind":"object","members":[["command",{"shape":{"kind":"value"},"optional":false}],["category",{"shape":{"kind":"value"},"optional":false}],["reads",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["writes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["purpose",{"shape":{"kind":"value"},"optional":true}],["x-ssot-tool",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["ConfigTeam",{"kind":"object","members":[["dsl",{"shape":{"kind":"value"},"optional":true}],["bindings",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["renders",{"shape":{"kind":"array","element":{"kind":"object","members":[["template",{"shape":{"kind":"value"},"optional":false}],["context",{"shape":{"kind":"value"},"optional":false}],["output",{"shape":{"kind":"value"},"optional":false}],["include",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["skip_empty",{"shape":{"kind":"value"},"optional":true}],["runtime",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["vars",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["paths",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["active_guardrail_policy",{"shape":{"kind":"value"},"optional":true}],["interface_output",{"shape":{"kind":"value"},"optional":true}],["artifact_binding",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["Dsl",{"kind":"object","members":[["version",{"shape":{"kind":"int"},"optional":false}],["extends",{"shape":{"kind":"value"},"optional":true}],["system",{"shape":{"kind":"ref","name":"System"},"optional":false}],["agents",{"shape":{"kind":"record","value":{"kind":"ref","name":"Agent"}},"optional":true}],["tasks",{"shape":{"kind":"record","value":{"kind":"ref","name":"Task"}},"optional":true}],["artifacts",{"shape":{"kind":"record","value":{"kind":"ref","name":"Artifact"}},"optional":true}],["tools",{"shape":{"kind":"record","value":{"kind":"ref","name":"Tool"}},"optional":true}],["validations",{"shape":{"kind":"record","value":{"kind":"ref","name":"Validation"}},"optional":true}],["handoff_types",{"shape":{"kind":"record","value":{"kind":"ref","name":"HandoffType"}},"optional":true}],["team_interface",{"shape":{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["accepts",{"shape":{"kind":"object","members":[["workflows",{"shape":{"kind":"record","value":{"kind":"ref","name":"TeamInterfaceAcceptWorkflow"}},"optional":false}]],"extends":[]},"optional":true}],["exposes",{"shape":{"kind":"object","members":[["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["rules",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["imports",{"shape":{"kind":"record","value":{"kind":"ref","name":"TeamImport"}},"optional":true}],["rules",{"shape":{"kind":"record","value":{"kind":"ref","name":"TeamRule"}},"optional":true}],["rule_documents",{"shape":{"kind":"record","value":{"kind":"ref","name":"RuleDocument"}},"optional":true}],["runtimes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflow",{"shape":{"kind":"record","value":{"kind":"ref","name":"Workflow"}},"optional":true}],["policies",{"shape":{"kind":"record","value":{"kind":"ref","name":"Policy"}},"optional":true}],["guardrails",{"shape":{"kind":"record","value":{"kind":"ref","name":"Guardrail"}},"optional":true}],["guardrail_policies",{"shape":{"kind":"record","value":{"kind":"ref","name":"GuardrailPolicy"}},"optional":true}],["components",{"shape":{"kind":"object","members":[["schemas",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}]],"extends":[]},"optional":true}],["extensions",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["extensions_strict",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["EscalationCriterion",{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ExecutionStep",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["abort_on_failure",{"shape":{"kind":"value"},"optional":true}],["uses_tool",{"shape":{"kind":"value"},"optional":true}],["produces_artifact",{"shape":{"kind":"value"},"optional":true}],["reads_artifact",{"shape":{"kind":"value"},"optional":true}],["validates_artifact",{"shape":{"kind":"value"},"optional":true}],["validation_kind",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["skip_condition",{"shape":{"kind":"value"},"optional":true}],["wait_for_approval",{"shape":{"kind":"value"},"optional":true}],["x-ssot-task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Guardrail",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["scope",{"shape":{"kind":"object","members":[["agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}],["rationale",{"shape":{"kind":"value"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exemptions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":true}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["HandoffType",{"kind":"object","members":[["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Policy",{"kind":"object","members":[["when",{"shape":{"kind":"object","members":[["artifact_type",{"shape":{"kind":"value"},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}],["requires_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Prerequisite",{"kind":"object","members":[["action",{"shape":{"kind":"value"},"optional":false}],["target",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-agent",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Rule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}],["applies_to",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["RuleDocument",{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["applies_to",{"shape":{"kind":"value"},"optional":true}],["names",{"shape":{"kind":"record","value":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["title",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["RuleParagraph",{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["order",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["text",{"shape":{"kind":"value"},"optional":true}],["applies_to",{"shape":{"kind":"value"},"optional":true}],["segments",{"shape":{"kind":"array","element":{"kind":"object","members":[["text",{"shape":{"kind":"value"},"optional":true}],["document",{"shape":{"kind":"value"},"optional":true}],["choice",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}]],"extends":[]}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}],["x-ssot-rule",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["System",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["default_workflow_order",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["context_loading",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"ExecutionStep"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["TeamImport",{"kind":"object","members":[["interface",{"shape":{"kind":"value"},"optional":false}],["version",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["TeamInterfaceAcceptWorkflow",{"kind":"object","members":[["internal_workflow",{"shape":{"kind":"value"},"optional":true}],["input_handoff",{"shape":{"kind":"value"},"optional":false}],["output_handoff",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["TeamRule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":true}],["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}],["applies_to",{"shape":{"kind":"value"},"optional":true}],["paragraphs",{"shape":{"kind":"record","value":{"kind":"ref","name":"RuleParagraph"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Tool",{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":true}],["extends",{"shape":{"kind":"value"},"optional":true}],["command",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["output_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["invokable_by",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["cli_contract",{"shape":{"kind":"value"},"optional":true}],["component_contract",{"shape":{"kind":"value"},"optional":true}],["artifact_bindings",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}],["side_effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["commands",{"shape":{"kind":"array","element":{"kind":"ref","name":"Command"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Validation",{"kind":"object","members":[["target_artifact",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["executor",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Workflow",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["entry_conditions",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["trigger",{"shape":{"kind":"value"},"optional":true}],["steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"WorkflowStep"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["external_participants",{"shape":{"kind":"array","element":{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["label",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["WorkflowStep",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["task",{"shape":{"kind":"value"},"optional":true}],["from_agent",{"shape":{"kind":"value"},"optional":true}],["group",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["max_retries",{"shape":{"kind":"int"},"optional":true}],["max_follow_ups",{"shape":{"kind":"int"},"optional":true}],["retry",{"shape":{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":false}],["fix_task",{"shape":{"kind":"value"},"optional":false}],["revalidate_task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["gate_kind",{"shape":{"kind":"value"},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["handoff_kind",{"shape":{"kind":"value"},"optional":true}],["validation",{"shape":{"kind":"value"},"optional":true}],["on",{"shape":{"kind":"value"},"optional":true}],["routing_key",{"shape":{"kind":"value"},"optional":true}],["branches",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["to_team",{"shape":{"kind":"value"},"optional":true}],["workflow",{"shape":{"kind":"value"},"optional":true}],["handoff",{"shape":{"kind":"value"},"optional":true}],["expects",{"shape":{"kind":"value"},"optional":true}],["evaluator_agent",{"shape":{"kind":"value"},"optional":true}],["loop_to",{"shape":{"kind":"value"},"optional":true}],["max_iterations",{"shape":{"kind":"int"},"optional":true}],["inject_as",{"shape":{"kind":"value"},"optional":true}],["on_exhausted",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Dsl$taskIds",{"kind":"object","members":[["taskIds",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":["Dsl"]}],["GuardrailPolicy$enforcement",{"kind":"object","members":[["enforcement",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["scoped_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":false}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}]],"extends":[]}},"optional":false}]],"extends":["GuardrailPolicy"]}],["Self",{"kind":"ref","name":"ConfigTeam"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["ConfigTeam.systemContext",{"params":[["self",{"kind":"ref","name":"Self"}],["dslDocument",{"kind":"ref","name":"Dsl$taskIds"}],["bindingFiles",{"kind":"array","element":{"kind":"ref","name":"BindingGuardrails"}}],["activePolicy",{"kind":"ref","name":"GuardrailPolicy$enforcement"}]],"result":{"kind":"object","members":[["system",{"shape":{"kind":"value"},"optional":true}],["dsl",{"shape":{"kind":"value"},"optional":true}],["bindings",{"shape":{"kind":"value"},"optional":true}],["guardrailEnforcement",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail_id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["scoped_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tasks",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_workflows",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["scoped_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":false}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["trigger",{"shape":{"kind":"value"},"optional":false}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}]],"extends":[]}},"optional":true}],["guardrailCoverageMatrix",{"shape":{"kind":"value"},"optional":true}],["taskGuardrailMatrix",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}}]]};
 export const leafMethods = [{"className":"Std","method":"findCycle","params":["edges"]},{"className":"Std","method":"cycleClosingEdges","params":["edges"]},{"className":"Std","method":"matches","params":["value","pattern"]},{"className":"Std","method":"anyMatches","params":["values","pattern"]},{"className":"Std","method":"schemaProblems","params":["schema","value"]},{"className":"Std","method":"metaSchemaProblems","params":["schema","defaultDialect"]},{"className":"Std","method":"flattenAllOf","params":["schema"]},{"className":"Std","method":"schemaLint","params":["schema"]},{"className":"Std","method":"schemaProperties","params":["schema"]},{"className":"Std","method":"memberNames","params":["value"]},{"className":"Std","method":"jsonText","params":["value"]},{"className":"Std","method":"urlPathname","params":["url"]}];
 export const leafClasses = (() => {
   const classes = {};

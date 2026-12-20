@@ -153,7 +153,7 @@ describe("team rules: the members of a rule have one definition", () => {
 
   it("common.yaml defines the members of a rule once (RuleFields), and no other definition declares them", () => {
     const defs = (parse(CONTRACTS["contracts/common.yaml"]!) as { $defs: Record<string, Json> }).$defs;
-    expect(Object.keys(at(defs, "RuleFields", "properties"))).toEqual(["id", "name", "description", "severity", "detection_method", "escalation", "ref"]);
+    expect(Object.keys(at(defs, "RuleFields", "properties"))).toEqual(["id", "name", "description", "severity", "detection_method", "escalation", "ref", "applies_to"]);
     expect(at(defs, "RuleFields")).not.toHaveProperty("required");
     const declaring = Object.entries(CONTRACTS).filter(([, text]) => /^\s+detection_method:/m.test(text)).map(([path]) => path);
     expect(declaring).toEqual(["contracts/common.yaml"]);

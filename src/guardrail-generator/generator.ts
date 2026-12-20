@@ -594,6 +594,8 @@ export async function generateGuardrails(
         ...(renderTarget.exclude === undefined ? {} : { exclude: renderTarget.exclude }),
         ...(renderTarget.skip_empty === true ? { skip_empty: true } : {}),
         ...(renderTarget.executable === true ? { executable: true } : {}),
+        // The renders of a binding write no rule document: they render for no runtime (src/ssot/config.ts generateBindingsOf).
+        runtime: "none",
         values: { vars, paths, binding, resolved_checks: checkResult.resolved },
       });
     }
