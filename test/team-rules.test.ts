@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "yaml";
-import { CONTRACTS } from "../src/generated/embedded-assets/index.js";
+import { contractTexts } from "../scripts/generate-embedded-assets.js";
 import { applyDefaults, checkDocument } from "../src/ssot/index.js";
 import { templateRenderer } from "../src/render-runtime/index.js";
 import type { Dsl } from "../src/types.js";
 import { contextOf, dslOf } from "./support/dsl.js";
+
+const CONTRACTS = contractTexts();
 
 /**
  * The rules of the team (the top-level `rules` of a DSL, agent.team-rule) and the documents their paragraphs are written

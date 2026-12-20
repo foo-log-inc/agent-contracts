@@ -3,8 +3,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { compileBehaviors, directorySource } from "ssot-contracts";
-import { CONTRACTS } from "../src/generated/embedded-assets/index.js";
+import { contractTexts } from "../scripts/generate-embedded-assets.js";
 import { SCOPE_NODE_TYPES } from "../src/context-types.js";
+
+const CONTRACTS = contractTexts();
 
 /**
  * The Behaviors of the Contracts (the invariants and the operations in contracts/) run from the modules that
