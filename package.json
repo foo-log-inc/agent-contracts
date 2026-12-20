@@ -77,7 +77,7 @@
   },
   "dependencies": {
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.12"
+    "ssot-contracts": "0.21.13"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -67,10 +67,11 @@ function slField(op, cur, seg) {
 }
 const i64$0 = BigInt("0");
 const type$0 = { "arr": "string" };
-const type$1 = { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } };
-const type$2 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
-const type$3 = "string";
-const type$4 = { "name": "System", "obj": { "context_loading": { "opt": { "map": { "arr": "string" } } }, "default_workflow_order": { "arr": "string" }, "id": "string", "name": "string", "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "states": { "opt": { "arr": "string" } } } };
+const type$1 = { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": "bool", "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } };
+const type$2 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": "bool", "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+const type$3 = "bool";
+const type$4 = "string";
+const type$5 = { "name": "System", "obj": { "context_loading": { "opt": { "map": { "arr": "string" } } }, "default_workflow_order": { "arr": "string" }, "id": "string", "name": "string", "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "states": { "arr": "string" } } };
 function cf$0(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$0, v);
@@ -100,10 +101,10 @@ function cf$2(n, v, f) {
         m1 = null;
     if (Object.prototype.hasOwnProperty.call(o, "required")) {
         const e = o["required"];
-        m2 = (e === null ? null : (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "required", true)));
+        m2 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "required", true));
     }
     else
-        m2 = null;
+        return cgp.conformMissingProp(n, f, "required", type$3);
     if (Object.prototype.hasOwnProperty.call(o, "schema")) {
         const e = o["schema"];
         m3 = e;
@@ -121,13 +122,13 @@ function cf$2(n, v, f) {
         m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "type", true));
     }
     else
-        return cgp.conformMissingProp(n, f, "type", type$3);
+        return cgp.conformMissingProp(n, f, "type", type$4);
     if (Object.prototype.hasOwnProperty.call(o, "x-ssot-id")) {
         const e = o["x-ssot-id"];
         m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-ssot-id", true));
     }
     else
-        return cgp.conformMissingProp(n, f, "x-ssot-id", type$3);
+        return cgp.conformMissingProp(n, f, "x-ssot-id", type$4);
     return { "description": m0, "items": m1, "required": m2, "schema": m3, "scope": m4, "type": m5, "x-ssot-id": m6 };
 }
 function cf$3(n, v, f) {
@@ -397,7 +398,7 @@ async function run_requiredExtensionsPresent_async(input) {
 function in_promptContext(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$4) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$5) };
     return input;
 }
 function inJson_promptContext(json) {
@@ -433,7 +434,7 @@ function bindJsonAsync_promptContext(_handlers) {
 function in_nodeType(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$4) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$5) };
     return input;
 }
 function inJson_nodeType(json) {
@@ -471,7 +472,7 @@ function in_requiredExtensionsPresent(input) {
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
         input = { ...input, "allExtensions": materializeAbsentOpt(input["allExtensions"], type$1) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$4) };
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$5) };
     if (Object.prototype.hasOwnProperty.call(input, "usedExtensions"))
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], type$1) };
     return input;
@@ -591,10 +592,10 @@ export function typedView_requiredExtensionsPresent(_scope) {
     return __out;
 }
 
-export const digest = "sha256:bb2cc26000f51aa439ed8e4e14f734b555ca332a28562379886bbf74c24f7ed7";
+export const digest = "sha256:9d61854f7f7bfe9a3eace544771c737ea6c0d2471d188bb1e38953005cc152c7";
 export const className = "System";
 export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.system","version":"1.0.0","digest":"sha256:e720f7d23c8a1de613554588e7df7538410d94ca6b08206ff6adad339215ac33"},"relations":[],"path":"contracts/system.contract.yaml#/behaviors/promptContext"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.system","version":"1.0.0","digest":"sha256:e720f7d23c8a1de613554588e7df7538410d94ca6b08206ff6adad339215ac33"},"relations":[],"path":"contracts/system.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.system","version":"1.0.0","digest":"sha256:e720f7d23c8a1de613554588e7df7538410d94ca6b08206ff6adad339215ac33"},"relations":["usedExtensions","allExtensions"],"path":"contracts/system.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["System",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["default_workflow_order",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["context_loading",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"System"}]],"methods":[["System.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["system",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["System.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["System.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["System.nodeType__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}]]};
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["System",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["default_workflow_order",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["context_loading",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"System"}]],"methods":[["System.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["system",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["System.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["System.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["System.nodeType__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
   const classes = {};

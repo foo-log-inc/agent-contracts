@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { compileBehaviors, directorySource } from "ssot-contracts";
-import { contractTexts } from "../scripts/generate-embedded-assets.js";
+import { compileContracts } from "../scripts/compile-behaviors.js";
+import { contractTexts } from "./support/contract-texts.js";
 import { SCOPE_NODE_TYPES } from "../src/context-types.js";
 
 const CONTRACTS = contractTexts();
@@ -53,12 +53,10 @@ function behaviorsOf(contract: ContractFile): Record<string, Behavior> {
 
 describe("behaviors: the generated modules are those of the Contracts", () => {
   it("src/generated/behaviors/ is what compile-behaviors generates from contracts/ (npm run behaviors:check)", async () => {
-    // The bindings of contracts/ssot.config.yaml, as scripts/compile-behaviors.ts: the members they add are members of the types of the Behaviors.
-    const source = directorySource(ROOT, { config: parse(CONTRACTS["contracts/ssot.config.yaml"]) as never });
-    const { files } = await compileBehaviors(source, { out: "src/generated/behaviors", check: true });
+    const { files } = await compileContracts(true);
     expect(files.filter((f) => f.status !== "unchanged")).toEqual([]);
     // One module for each Contract that has an invariant or an operation to run, and the index.
-    const generated = readdirSync(join(ROOT, "src", "generated", "behaviors")).filter((f) => f.endsWith(".js") && f !== "index.js");
+    const generated = readdirSync(join(ROOT, "src", "generated", "behaviors")).filter((f) => f.endsWith(".js") && f !== "index.js" && f !== "documents.js");
     expect(generated.length).toBeGreaterThanOrEqual(36);
     expect(readFileSync(join(ROOT, "src", "generated", "behaviors", "index.js"), "utf8")).toContain("compiledBehaviors");
   }, 120_000);

@@ -1,5 +1,5 @@
 import { loadInstances, memorySource, parseYaml, validate } from "ssot-contracts";
-import { contractTexts } from "../../scripts/generate-embedded-assets.js";
+import { contractTexts } from "./contract-texts.js";
 
 const CONTRACTS = contractTexts();
 

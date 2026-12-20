@@ -3,10 +3,11 @@
 # The files named here are the default names; a run replaces `files` by the document it validates.
 # Paths are relative to the root of a run (the repository root holds contracts/).
 # A run reads a document in two steps (src/ssot/source.ts): the file is composed as `compose` declares, without its
-# `rename`, with the values of the run added (`vars`, the vars of the configuration, and the `overlay` of the artifact
-# registry of the configuration, src/ssot/index.ts); the composed document is then checked with the `rename` of
-# `compose` and `defaults`. The bindings of one file have one `compose` (the file is composed once), so the bindings of
-# a DSL document name the `compose` of its first binding.
+# `rename` and `defaults`, with the values of the run added (`vars`, the vars of the configuration, and the `overlay` of
+# the artifact registry of the configuration, src/ssot/index.ts); the composed document is then checked with the
+# `rename` and the `defaults` of `compose`. The Behaviors are generated with this file (scripts/compile-behaviors.ts).
+# The bindings of one file have one `compose` (the file is composed once), so the bindings of a DSL document name the
+# `compose` of its first binding.
 contracts: [contracts]
 # The Leaves that the Behaviors call (what the BC vocabulary cannot express). A run of src/ssot/source.ts mounts the module at
 # the same path, so that the summary of the inputs of the generated Behaviors (the path and the source of each Leaf) is the same.
@@ -48,6 +49,8 @@ instances:
       rename:
         - { from: /x-extensions, to: /extensions, severity: warning, code: deprecated-property }
         - { from: /x-extensions-strict, to: /extensions_strict, severity: warning, code: deprecated-property }
+      # The `default` of the Schemas of the bindings is applied to the composed document that is checked, after `rename`.
+      defaults: true
   - { files: [agent-contracts.yaml], contract: agent.system@1.0.0, select: /system, id: system, scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.workflow-ref@1.0.0, select: /system/default_workflow_order/*, id: "{value}", scope: document, compose: *dsl }
   - { files: [agent-contracts.yaml], contract: agent.state@1.0.0, select: /system/states/*, id: "{value}", scope: document, compose: *dsl }
@@ -116,6 +119,9 @@ instances:
             active_guardrail_policy: absent
             artifact_binding: absent
           default: replace
+      # The `default` of the Schemas of the bindings is applied to the configuration as it is checked (agent.config), and to
+      # the configuration of the run of the render of the context of the system (agent.team).
+      defaults: true
   # The bindings of the run of the render of the context of the system only (src/ssot/source.ts configurationSource):
   # the configuration as a whole and each of its teams (with the members it takes from _defaults, the same
   # composition) as what names the DSL, the binding files and the active guardrail policy, and each binding file as
@@ -133,7 +139,14 @@ instances:
       packages: true
       # The renders of the binding follow those of the binding it extends.
       merge: { /renders: concat }
-  - { files: [binding.yaml], contract: agent.binding-guardrails@1.0.0, id: "{file}", scope: global, compose: *binding }
+      # The `default` of the Schemas of the bindings is applied to the composed binding that is checked.
+      defaults: true
+  # A binding file of the run of the render of the context of the system is the value that its check read (composed, with
+  # the `default` of agent.binding applied, src/ssot/config.ts loadBindings), so this binding composes nothing and applies
+  # no `default` (the Schema of agent.binding-guardrails declares none): a run with binding files and a run without them
+  # bind agent.binding-guardrails as the Behaviors are generated (the summary of their inputs holds the `defaults` of
+  # the bindings of each Contract that a Behavior reads).
+  - { files: [binding.yaml], contract: agent.binding-guardrails@1.0.0, id: "{file}", scope: global }
   # The binding of the run of a render of the context navigation_index only (src/ssot/source.ts renderSource): the
   # navigation index of the DSL, which src/navigation-index/ builds, as the input of its templates.
   - { files: [navigation-index.json], contract: agent.navigation-index@1.0.0, id: navigation_index, scope: global }

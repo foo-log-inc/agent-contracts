@@ -66,7 +66,7 @@ function slField(op, cur, seg) {
     return cur[seg];
 }
 const i64$0 = BigInt("0");
-const type$0 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": { "opt": "bool" }, "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+const type$0 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": "bool", "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
 function wj$0(v) {
     if (v === null || v === undefined)
         return null;
@@ -249,10 +249,10 @@ export function typedView_isUsed(_scope) {
     return __out;
 }
 
-export const digest = "sha256:c2bee56a357a543222f2bd69c94a7337d0df49e0ec07a7bc8dbf286f0c878188";
+export const digest = "sha256:b689efdfc0a61b542418170cc23dd3ae5cec66691de7a09d19fc703c6d01475f";
 export const className = "XExtensionDecl";
 export const methods = [{"method":"isUsed","behavior":"isUsed","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.extension","version":"1.0.0","digest":"sha256:7478ccd9d5b3954cb6c451a42a42784e2c655d2cca23cda95de54f1b0af80c0e"},"relations":["usages"],"path":"contracts/extension.contract.yaml#/behaviors/isUsed"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ExtensionUsage",{"kind":"ref","name":"WireValue"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"XExtensionDecl"}]],"methods":[["XExtensionDecl.isUsed",{"params":[["self",{"kind":"ref","name":"Self"}],["usages",{"kind":"array","element":{"kind":"ref","name":"ExtensionUsage"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ExtensionUsage",{"kind":"ref","name":"WireValue"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"XExtensionDecl"}]],"methods":[["XExtensionDecl.isUsed",{"params":[["self",{"kind":"ref","name":"Self"}],["usages",{"kind":"array","element":{"kind":"ref","name":"ExtensionUsage"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
   const classes = {};

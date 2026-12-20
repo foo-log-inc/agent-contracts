@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "yaml";
-import { contractTexts } from "../scripts/generate-embedded-assets.js";
+import { contractTexts } from "./support/contract-texts.js";
 import { applyDefaults, checkDocument } from "../src/ssot/index.js";
 import { templateRenderer } from "../src/render-runtime/index.js";
 import type { Dsl } from "../src/types.js";

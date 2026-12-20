@@ -4,7 +4,7 @@ import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { AgentContractsConfigSchema } from "../support/contract-schemas.js";
 import { loadConfig } from "../../src/ssot/config.js";
-import { contractTexts } from "../../scripts/generate-embedded-assets.js";
+import { contractTexts } from "../support/contract-texts.js";
 import { parse } from "yaml";
 
 const CONTRACTS = contractTexts();
