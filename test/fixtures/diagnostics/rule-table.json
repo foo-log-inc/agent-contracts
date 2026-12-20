@@ -28,7 +28,15 @@
     "prerequisite-not-readable",
     "schema-required-not-in-properties",
     "schema-empty-enum",
-    "invalid-handoff-schema"
+    "invalid-handoff-schema",
+    "runtime-undeclared",
+    "runtime-missing",
+    "runtime-unknown",
+    "runtime-scope-widened",
+    "runtime-choice-missing",
+    "runtime-choice-duplicate",
+    "runtime-choice-mixed",
+    "runtime-reference-out-of-scope"
   ],
   "lint": [
     "artifact-dataflow",

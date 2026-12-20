@@ -27,6 +27,7 @@ export interface Agent {
     [key: `x-${string}`]: unknown;
   };
   effects?: string[];
+  runtimes?: string[] | "none";
   [key: `x-${string}`]: unknown;
 }
 
@@ -44,6 +45,7 @@ export interface AgentRule {
   detection_method?: string;
   escalation?: string;
   ref?: string;
+  applies_to?: string;
   [key: `x-${string}`]: unknown;
 }
 
@@ -214,6 +216,7 @@ export interface Dsl {
   rule_documents?: {
     [key: string]: RuleDocument;
   };
+  runtimes?: ("claude" | "codex")[];
   workflow: {
     [key: string]: Workflow;
   };
@@ -395,18 +398,34 @@ export interface Rule {
   detection_method?: string;
   escalation?: string;
   ref?: string;
+  applies_to?: string;
   [key: `x-${string}`]: unknown;
 }
 
 export interface RuleDocument {
   title: string;
+  applies_to?: string;
+  names?: {
+    [key: string]: {
+      name: string;
+      title?: string;
+    };
+  };
   [key: `x-${string}`]: unknown;
 }
 
 export interface RuleParagraph {
   target: string;
   order: number;
-  text: string;
+  text?: string;
+  applies_to?: string;
+  segments?: {
+    text?: string;
+    document?: string;
+    choice?: {
+      [key: string]: string;
+    };
+  }[];
   [key: `x-${string}`]: unknown;
 }
 
@@ -464,6 +483,7 @@ export interface TeamRule {
   detection_method?: string;
   escalation?: string;
   ref?: string;
+  applies_to?: string;
   paragraphs?: {
     [key: string]: RuleParagraph;
   };
@@ -733,6 +753,7 @@ export interface RenderTarget {
   include?: string[];
   exclude?: string[];
   skip_empty?: boolean;
+  runtime?: string;
 }
 
 export interface Retry {
@@ -750,6 +771,7 @@ export interface RuleFields {
   detection_method?: string;
   escalation?: string;
   ref?: string;
+  applies_to?: string;
   [key: `x-${string}`]: unknown;
 }
 

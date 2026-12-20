@@ -1,0 +1,54 @@
+# A team that extends the base (its runtimes, documents and rules of the team), with its agents and tasks.
+version: 1
+extends: ../base
+system:
+  id: runtimes-team
+  name: Runtimes team
+  default_workflow_order: [build]
+
+agents:
+  worker:
+    role_name: Worker
+    purpose: Builds.
+    runtimes: [claude, codex]
+    can_read_artifacts: [codebase]
+    can_write_artifacts: [codebase]
+    can_return_handoffs: [request]
+    rules:
+      - { id: R-A1, description: Common rule of the agent, severity: mandatory, applies_to: common }
+      - { id: R-A2, description: Claude rule of the agent, severity: mandatory, applies_to: claude }
+      - { id: R-A3, description: Codex rule of the agent, severity: mandatory, applies_to: codex }
+  relay:
+    role_name: Relay
+    purpose: Sends and receives.
+    runtimes: none
+    dispatch_only: true
+    can_invoke_agents: [worker]
+    rules:
+      - { id: R-R1, description: Rule of the relay, severity: mandatory, applies_to: common }
+
+tasks:
+  build:
+    description: Build.
+    target_agent: worker
+    allowed_from_agents: [relay]
+    workflow: build
+    input_artifacts: [codebase]
+    invocation_handoff: request
+    result_handoff: request
+    rules:
+      - { id: R-A2, description: Claude rule of the task, severity: mandatory, applies_to: claude }
+      - { id: R-T1, description: Codex rule of the task, severity: mandatory, applies_to: codex }
+
+artifacts:
+  codebase:
+    type: code
+    owner: worker
+    producers: [worker]
+    consumers: [worker]
+    states: [draft]
+
+handoff_types:
+  request:
+    version: 1
+    schema: {}
