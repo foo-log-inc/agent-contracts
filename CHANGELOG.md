@@ -2,6 +2,7 @@
 
 ## 0.37.4
 
+- CLI の通常コマンド実行後に V8 の compile cache を保存し、次の起動で再利用します。`NODE_DISABLE_COMPILE_CACHE=1` を指定した場合、Windows、保存先を利用できない環境では単独の ESM で起動します。
 - CLI の合成、検査、operation、描画に生成コードを使うようにしました。
 - `contracts/ssot.config.yaml` から個別の Leaf 宣言を削除し、変数と artifact registry の overlay を生成時に定義しました。ファイル合成用と検査用の binding は生成時に分離されます。チームの DSL の合成には [公開 API の resolveDsl](docs/compose-team.md) を利用できます。
 - handoff の例生成を標準の処理に、ワークフロー図の色計算を Behavior に移しました。
