@@ -44,7 +44,6 @@ export async function compileContracts(check: boolean, out = OUT): ReturnType<ty
     bundle: true, platform: "node", format: "esm", external: ["yaml"], write: false, legalComments: "none",
   });
 
-  outputs.set("check-support.d.ts", header + 'export { flattenAllOf } from "ssot-contracts/schema-leaves";\n');
   const report = [
     syncRendered(source, join(dirname(out), "yaml.js"), header + parser.outputFiles[0].text, { check }),
     syncRendered(source, join(dirname(out), "yaml.d.ts"), header + 'export { parseYaml } from "ssot-contracts/check";\n', { check }),
