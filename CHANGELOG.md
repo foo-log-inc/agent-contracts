@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 0.37.5
+
+- ssot-contracts 0.21.23 と behavior-contracts 0.13.28 で検査コードを再生成しました。共通の型変換と標準処理を共有し、圧縮後の CLI bundle を 4,212,718 B から 3,663,447 B に縮小しました。
+
 ## 0.37.4
 
 - CLI の通常コマンド実行後に V8 の compile cache を保存し、次の起動で再利用します。`NODE_DISABLE_COMPILE_CACHE=1` を指定した場合、Windows、保存先を利用できない環境では単独の ESM で起動します。
