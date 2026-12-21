@@ -9,10 +9,6 @@
 # The bindings of one file have one `compose` (the file is composed once), so the bindings of a DSL document name the
 # `compose` of its first binding.
 contracts: [contracts]
-# The Leaves that the Behaviors call (what the BC vocabulary cannot express). A run of src/ssot/source.ts mounts the module at
-# the same path, so that the summary of the inputs of the generated Behaviors (the path and the source of each Leaf) is the same.
-leaves:
-  AgentContracts: contracts/leaves.ts
 instances:
   # The document as a whole has the ID of its system (the identity /system/id of agent.dsl), which the helpers of the
   # templates name (renderers/template.yaml).
@@ -26,6 +22,15 @@ instances:
       packages: true
       # $ref and $refs: files, fragments of files and directories of files.
       refs: true
+      vars: {}
+      overlay:
+        - select: /artifacts/*
+          file: artifacts.yaml
+          from: /artifacts
+          check: [type, authority]
+          substitute: { at: /path_patterns/*, values: {} }
+          severity: warning
+          codes: { unmatched: unbound-artifact, unused: orphan-binding, conflict: type-mismatch }
       # A tool takes the values of the tool its `extends` names, member by member.
       inherit:
         - select: /tools/*

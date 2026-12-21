@@ -3,17 +3,13 @@ import { access } from "node:fs/promises";
 import { basename, dirname, join, resolve as pathResolve } from "node:path";
 import { stringify } from "yaml";
 import type { CommandHandlers, LintHandlerOptions, ValidateHandlerOptions } from "../generated/cli-contract/program.js";
-import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderTargets, madeFiles, driftFiles } from "../ssot/config.js";
+import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderChecked, madeFiles, driftFiles } from "../ssot/config.js";
 import type { ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
-import { deriveDsl, expandDefaults, resolveDsl, type ConfigurationRun } from "../ssot/index.js";
-import { validateSchema, type SchemaValidationResult } from "../ssot/validate.js";
-import { score } from "../scorer/index.js";
-import { generateGuardrails } from "../guardrail-generator/index.js";
-import { defaultInterfaceOutput, interfaceDiffers } from "../interface-generator/index.js";
+import { checkDocument, deriveDsl, expandDefaults, resolveDsl, type ConfigurationRun } from "../ssot/index.js";
+import { schemaResult, validateSchema, type SchemaValidationResult } from "../ssot/validate.js";
 import type { AuditConfig, AuditType, OutputFormat as AuditOutputFormat } from "../auditor/index.js";
 import { formatDiagnostics, formatScoreText, type CliDiagnostic, type OutputFormat } from "./format.js";
 import { teamsOf, writeTeamHeader, type TeamRun } from "./multi-team.js";
-import { runGenerateInterfaceCli } from "./commands/generate-interface.js";
 import { buildNavigationIndex, selectArtifact, type ProjectNavigationIndex } from "../navigation-index/index.js";
 
 // ─── shared wiring ──────────────────────────────────────────────
@@ -43,8 +39,9 @@ async function requireConfig(path: string | undefined): Promise<ResolvedConfig |
 }
 
 /** The result of the checks of the DSL of a team (resolved with the team's variables). */
-function checkTeam(team: ResolvedTeamConfig): Promise<SchemaValidationResult> {
-  return validateSchema(resolveDsl(team.dsl, team.vars).data);
+async function checkTeam(team: ResolvedTeamConfig) {
+  const checked = await checkDocument("dsl", resolveDsl(team.dsl, team.vars).data);
+  return { ...schemaResult(checked), prepared: checked.prepared };
 }
 
 function writeDiagnostics(diagnostics: CliDiagnostic[], opts: { format?: string; quiet?: boolean }): void {
@@ -161,12 +158,12 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
     if (!config) return;
     const teams = teamsOf(config, opts.team);
     let failed = false;
-    const checked: SchemaValidationResult[] = [];
+    const checked: SchemaValidationResult["data"][] = [];
     for (const run of teams) {
       const { id, team } = run;
       if (!opts.quiet) writeTeamHeader(process.stderr, id);
       const result = await checkTeam(team);
-      checked.push(result);
+      checked.push(result.data);
       if (!result.success) {
         writeDiagnostics(result.diagnostics, opts);
         failed = true;
@@ -184,7 +181,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
         if (opts.strict && result.lint.some((d) => d.severity === "warning")) failed = true;
       }
 
-      const drift = driftFiles(await renderTargets(result.data!, team.renders, { configuration: await configurationOf(opts.config, run), check: true }));
+      const drift = driftFiles(await renderChecked(result.data!, team.renders, { configuration: await configurationOf(opts.config, run), check: true }, result.prepared));
       if (drift.length > 0) {
         process.stderr.write(`Drift detected${id === undefined ? "" : ` for team ${id}`} in:\n`);
         for (const f of drift) process.stderr.write(`  ${f}\n`);
@@ -193,6 +190,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
 
       // The team interface file of the DSL: the one its team's interface_output names, else the configuration's directory's.
       if (result.data!.team_interface) {
+        const { defaultInterfaceOutput, interfaceDiffers } = await import("../interface-generator/index.js");
         const interfacePath = team.interfaceOutput ?? join(config.configDir, defaultInterfaceOutput("yaml"));
         if (existsSync(interfacePath) && interfaceDiffers(result.data!, readFileSync(interfacePath, "utf8"))) {
           process.stderr.write(`Drift detected${id === undefined ? "" : ` for team ${id}`} in ${basename(interfacePath)}\n`);
@@ -204,7 +202,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
     // The interface file each import of a DSL names exists.
     if (!failed) {
       for (const [i, { id, team }] of teams.entries()) {
-        for (const [importName, importDef] of Object.entries(checked[i].data!.imports ?? {})) {
+        for (const [importName, importDef] of Object.entries(checked[i]!.imports ?? {})) {
           const interfacePathRel = importDef?.interface;
           if (typeof interfacePathRel !== "string") continue;
           const interfacePath = pathResolve(dirname(team.dsl), interfacePathRel);
@@ -246,6 +244,7 @@ const handleScore: CommandHandlers["score"] = async (dir, opts) => {
         failed = true;
         continue;
       }
+      const { score } = await import("../scorer/index.js");
       const scored = score(result.data!);
       process.stdout.write((opts.format === "json" ? JSON.stringify(scored, null, 2) : formatScoreText(scored)) + "\n");
       if (threshold !== undefined && scored.overall < threshold) {
@@ -364,7 +363,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       if (targets.templates) {
         const configuration = await configurationOf(opts.config, run);
         if (opts.check) {
-          const drift = driftFiles(await renderTargets(result.data!, team.renders, { configuration, check: true }));
+          const drift = driftFiles(await renderChecked(result.data!, team.renders, { configuration, check: true }, result.prepared));
           if (drift.length > 0) {
             process.stderr.write(`Drift detected${id ? ` for team ${id}` : ""} in the following files:\n`);
             for (const f of drift) process.stderr.write(`  ${f}\n`);
@@ -373,7 +372,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
             process.stdout.write("No drift detected.\n");
           }
         } else {
-          const files = madeFiles(await renderTargets(result.data!, team.renders, { configuration, dryRun: !!opts.dryRun }));
+          const files = madeFiles(await renderChecked(result.data!, team.renders, { configuration, dryRun: !!opts.dryRun }, result.prepared));
           if (!opts.quiet) {
             const action = opts.dryRun ? "Would render" : "Rendered";
             process.stdout.write(`${action} ${files.length} file(s):\n`);
@@ -384,6 +383,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
 
       if (targets.interface) {
         if (result.data!.team_interface) {
+          const { runGenerateInterfaceCli } = await import("./commands/generate-interface.js");
           runGenerateInterfaceCli({
             dsl: result.data!,
             output: team.interfaceOutput ?? opts.output,
@@ -398,6 +398,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       }
 
       if (targets.guardrails) {
+        const { generateGuardrails } = await import("../guardrail-generator/index.js");
         const generated = await generateGuardrails({
           dsl: result.data!,
           config: id ? resolvedConfigForTeam(config, team) : config,

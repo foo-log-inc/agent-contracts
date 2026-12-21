@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtemp, writeFile, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ResolveError } from "ssot-contracts";
+import { ResolveError } from "../../src/ssot/source.js";
 import { ConfigLoadError, loadBindings } from "../../src/ssot/config.js";
 
 let tempDir: string;

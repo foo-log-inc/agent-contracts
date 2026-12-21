@@ -3,7 +3,7 @@
  * Single-file bundle builder for agent-contracts CLI.
  *
  * Produces dist/agent-contracts.bundle.mjs — a self-contained CLI that only
- * requires Node.js 20+ and agent-contracts-runtime (which handles LLM SDK
+ * requires Node.js 22.5+ and agent-contracts-runtime (which handles LLM SDK
  * adapter loading internally via its own dynamic imports).
  *
  * Usage:
@@ -12,7 +12,9 @@
  */
 
 import { build } from "esbuild";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { buildCli } from "cli-contracts/bundle";
+import ts from "typescript";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const minify = process.argv.includes("--minify");
@@ -25,14 +27,6 @@ const externalSdks = [
   "@google/adk",
   "@google/genai",
 ];
-
-/**
- * Plugin: no-op (formerly resolved RUNTIME_PKG obfuscation, no longer needed).
- */
-const resolveRuntimeDynamicImports = {
-  name: "resolve-runtime-dynamic-imports",
-  setup(_build) {},
-};
 
 /**
  * Plugin: inline package version at build time.
@@ -60,12 +54,10 @@ const inlinePackageVersion = {
   },
 };
 
-const result = await build({
+await buildCli({
+  build, ts, bin: pkg.bin["agent-contracts"],
   entryPoints: ["src/cli/cli.ts"],
-  bundle: true,
-  format: "esm",
-  platform: "node",
-  target: "node20",
+  target: "node22",
   outfile: "dist/agent-contracts.bundle.mjs",
   minify,
   sourcemap: true,
@@ -73,46 +65,18 @@ const result = await build({
   // Keep LLM SDK packages external — user installs only what they use
   external: externalSdks,
 
-  // agent-contracts-runtime imports agent-contracts: resolve it to this
-  // package's own source, so the CLI carries a single agent-contracts.
-  alias: { "agent-contracts": "./src/index.ts" },
+  // agent-contracts-runtime が使う DSL の処理だけを解決し、公開 API 経由の汎用処理を含めない。
+  alias: { "agent-contracts": "./src/ssot/index.ts" },
 
   // Prefer ESM entry points to avoid CJS relative-require issues in the bundle
   mainFields: ["module", "main"],
   conditions: ["import", "node"],
 
-  banner: {
-    js: [
-      "#!/usr/bin/env node",
-      "import { createRequire as __banner_createRequire } from 'module';",
-      "const require = __banner_createRequire(import.meta.url);",
-    ].join("\n"),
-  },
-
-  plugins: [resolveRuntimeDynamicImports, inlinePackageVersion],
+  plugins: [inlinePackageVersion],
 
   // Deduplicate logs
   logLevel: "info",
 });
-
-if (result.errors.length > 0) {
-  process.exit(1);
-}
-
-// The command of the package (bin): it starts the bundle with the compile cache of Node.js, so that V8 compiles the
-// bundle once and reuses the code while the bundle is unchanged (module.enableCompileCache; the directory is that of
-// NODE_COMPILE_CACHE, else one below the temporary directory of the OS; NODE_DISABLE_COMPILE_CACHE turns it off).
-writeFileSync(
-  "dist/agent-contracts.mjs",
-  [
-    "#!/usr/bin/env node",
-    'import { enableCompileCache } from "node:module";',
-    "enableCompileCache();",
-    'await import("./agent-contracts.bundle.mjs");',
-    "",
-  ].join("\n"),
-  { mode: 0o755 },
-);
 
 // Report sizes
 const { statSync } = await import("node:fs");

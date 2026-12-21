@@ -20,10 +20,36 @@
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
 import { SPEC_VERSIONS, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
+
 /** Component names exposed by bind(), in IR declaration order. */
 export const COMPONENT_NAMES = ["isReferenced"];
+export function bind(handlers) { return (behavior ??= makeBehavior()).bind(handlers); }
+export function bindAsync(handlers) { return (behavior ??= makeBehavior()).bindAsync(handlers); }
+export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJson(handlers); }
+export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
+export function typedView_isReferenced(_scope) { return (behavior ??= makeBehavior()).typedView_isReferenced(_scope); }
+
+
+export const digest = "sha256:9ae7addac8ee2d8041ed4149f7f82af4ad169659299c0b5c6dc82a96c0c9597f";
+
+export const className = "State";
+
+export const methods = [{"method":"isReferenced","behavior":"isReferenced","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"agent.state","version":"1.0.0","digest":"sha256:5122769841ede1dd62f5eee7495e1858551ddb67e40bbad60392055fa5f8d631"},"relations":["usedBy"],"path":"contracts/state.contract.yaml#/behaviors/isReferenced"}];
+
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":false}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"value"}]],"methods":[["State.isReferenced",{"params":[["self",{"kind":"ref","name":"Self"}],["usedBy",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
+
+export const leafMethods = [];
+
+export const leafClasses = (() => {
+  const classes = {};
+  return classes;
+})();
+let behavior;
+function makeBehavior() {
+
 // ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
 // IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
 for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
@@ -31,6 +57,7 @@ for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
     if (got !== want)
         throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
 }
+
 // ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
 // These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
 // statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
@@ -45,20 +72,26 @@ function slTypeName(v) {
         return "arr";
     return typeof v;
 }
+
 void slTypeName;
+
 // slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
 function slBind(scope, head) {
     if (!Object.prototype.hasOwnProperty.call(scope, head))
         throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
     return scope[head];
 }
+
 const i64$0 = BigInt("0");
+
 const type$0 = { "arr": { "name": "GuardrailPolicy", "obj": { "description": { "opt": "string" }, "rules": { "arr": { "obj": { "action": "value", "allow_override": "bool", "escalation": { "opt": { "obj": { "condition": { "opt": "string" }, "target": "string" } } }, "guardrail": "string", "override_requires": { "opt": { "arr": "string" } }, "severity": "string" } } }, "x-ssot-id": "string" } } };
+
 function wj$0(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$1(e)) : v;
 }
+
 function wj$1(v) {
     if (v === null || v === undefined)
         return null;
@@ -93,11 +126,13 @@ function wj$1(v) {
         out["x-ssot-id"] = m2;
     return out;
 }
+
 function wj$2(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$3(e)) : v;
 }
+
 function wj$3(v) {
     if (v === null || v === undefined)
         return null;
@@ -153,6 +188,7 @@ function wj$3(v) {
         out["severity"] = m5;
     return out;
 }
+
 function wj$4(v) {
     if (v === null || v === undefined)
         return null;
@@ -180,24 +216,29 @@ function wj$4(v) {
         out["target"] = m1;
     return out;
 }
+
 function wj$5(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
 }
+
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_isReferenced(input) {
     return ((cgp.len(slBind(input, "usedBy")) > i64$0) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["State \"", slBind(input, "self"), "\" is declared in system.states but not referenced by any policy rule action.when"]), "valid": false }));
 }
+
 async function run_isReferenced_async(input) {
     return run_isReferenced(input);
 }
+
 function in_isReferenced(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "usedBy"))
         input = { ...input, "usedBy": materializeAbsentOpt(input["usedBy"], type$0) };
     return input;
 }
+
 function inJson_isReferenced(json) {
     const input = {};
     for (const k of Object.keys(json)) {
@@ -215,60 +256,44 @@ function inJson_isReferenced(json) {
     }
     return input;
 }
+
 function bind_isReferenced(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_isReferenced(in_isReferenced({ ...input }));
 }
+
 function bindAsync_isReferenced(_handlers) {
     return (input = {}) => run_isReferenced_async(in_isReferenced({ ...input }));
 }
+
 function bindJson_isReferenced(_handlers) {
     return (input = {}) => run_isReferenced(inJson_isReferenced(input));
 }
+
 function bindJsonAsync_isReferenced(_handlers) {
     return (input = {}) => run_isReferenced_async(inJson_isReferenced(input));
 }
-/**
- * bind — inject handlers (boundary injection; catalog name → implementation) and get one
- * callable per component. Handler resolution happens HERE, once; each callable runs the
- * static straight-line function for that component through the resolved references — NOT
- * the runBehavior tree-walk. Observationally equivalent to the runBehavior path:
- * same values, same emitted op sequence, same Failure code/message.
- */
-export function bind(handlers) {
+function bind(handlers) {
     return {
         "isReferenced": bind_isReferenced(handlers),
     };
 }
-/**
- * bindAsync — as bind, but async handlers are awaited. Components with a real-concurrency
- * plan drive the runPlanAsync bounded-parallel primitive (same in-flight behavior as the
- * async ir path); strictly-sequential components run as awaited straight statements.
- */
-export function bindAsync(handlers) {
+function bindAsync(handlers) {
     return {
         "isReferenced": bindAsync_isReferenced(handlers),
     };
 }
-/**
- * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
- * absent): each input port is converted ONCE by a function generated for its declared type (an int position
- * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
- * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
- * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
- * Wire conversion of the JSON values gives.
- */
-export function bindJson(handlers) {
+function bindJson(handlers) {
     return {
         "isReferenced": bindJson_isReferenced(handlers),
     };
 }
-/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
-export function bindJsonAsync(handlers) {
+function bindJsonAsync(handlers) {
     return {
         "isReferenced": bindJsonAsync_isReferenced(handlers),
     };
 }
+
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
 // TS は型消去のため runtime の脱box は無い: 上の bind/bindAsync（straight-line 本体）が唯一の
 // 実行経路であり、その runtime 挙動は typescript-straightline と byte-identical。以下の interface は
@@ -285,18 +310,59 @@ export function bindJsonAsync(handlers) {
 function typedOracle(..._operands) {
     return undefined;
 }
+
 void typedOracle;
-export function typedView_isReferenced(_scope) {
+function typedView_isReferenced(_scope) {
     const __out = typedOracle();
     return __out;
 }
+return { bind, bindAsync, bindJson, bindJsonAsync, typedView_isReferenced };
+}
+// Generated by ssot-contracts. Do not edit.
+import { checked, failsSchema, finish, fromWire, intNumber, invariantThrew, invariantVerdict, typeName, under, violationsOf } from "./check-support.js";
+let checks;
+export function contractChecks() { return checks ??= makeChecks(); }
+const makeChecks = (function makeChecks() {
+function W0(v) {
+  if (typeof v === "bigint") return intNumber(v);
+  if (Array.isArray(v)) return v.map(fromWire);
+  if (typeof v !== "object" || v === null) return v;
+  const e = [];
+  if (Object.hasOwn(v, "valid")) e.push(["valid", fromWire(v["valid"])]);
+  if (Object.hasOwn(v, "reason")) e.push(["reason", fromWire(v["reason"])]);
+  for (const k of Object.keys(v)) if (!(k === "valid" || k === "reason")) e.push([k, fromWire(v[k])]);
+  return Object.fromEntries(e);
+}
+const s0 = (function s0(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!(typeof v0 === "string")) K0(e, v0, "", null);
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+function judge(value, original, removed) {
+  const e = [];
+  s0(value, "", e, null);
+  return e.length === 0 ? e : finish(e, value, original, removed);
+}
+const leafHandlers = {  };
+let bound;
+function runAvailableInvariants(value, found, relations) {
+  if (Object.hasOwn(relations, "usedBy")) {
+    try { invariantVerdict(found, "isReferenced", "info", "system-states-unused", W0((bound ??= bindJson(leafHandlers))["isReferenced"]({ self: value, "usedBy": relations["usedBy"] }))); }
+    catch (e) { invariantThrew(found, "isReferenced", "system-states-unused", e); }
+  }
+}
+function checkValue(value, relations) {
+  const result = checked(judge, value);
+  if (relations !== undefined && !failsSchema(result.violations)) runAvailableInvariants(result.value, result.violations, relations);
+  return result;
+}
+function validate(value, relations) {
+  return violationsOf(checkValue(value, relations));
+}
+const K0 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"string\".", d });
+return { validate, checkValue };
+});
+export function validate(value, relations) { return contractChecks().validate(value, relations); }
+export function checkValue(value, relations) { return contractChecks().checkValue(value, relations); }
 
-export const digest = "sha256:ddeed095267b911870e8ca9ecf5dee98f2d8cd6f3a99b31ac48524c982bdfc03";
-export const className = "State";
-export const methods = [{"method":"isReferenced","behavior":"isReferenced","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"agent.state","version":"1.0.0","digest":"sha256:5122769841ede1dd62f5eee7495e1858551ddb67e40bbad60392055fa5f8d631"},"relations":["usedBy"],"path":"contracts/state.contract.yaml#/behaviors/isReferenced"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":false}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"value"}]],"methods":[["State.isReferenced",{"params":[["self",{"kind":"ref","name":"Self"}],["usedBy",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
-export const leafMethods = [];
-export const leafClasses = (() => {
-  const classes = {};
-  return classes;
-})();
+export const codes = {"isReferenced":"system-states-unused"};

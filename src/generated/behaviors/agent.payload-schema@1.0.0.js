@@ -20,492 +20,29 @@
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
 import { SPEC_VERSIONS, BehaviorFailure, PlanFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
+
 /** Component names exposed by bind(), in IR declaration order. */
 export const COMPONENT_NAMES = ["payloadFields"];
-// ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
-// IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
-for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
-    const got = SPEC_VERSIONS[k];
-    if (got !== want)
-        throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
-}
-// ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
-// These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
-// statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
-function slTypeName(v) {
-    if (v === null)
-        return "null";
-    if (typeof v === "bigint")
-        return "int";
-    if (typeof v === "number")
-        return "float";
-    if (Array.isArray(v))
-        return "arr";
-    return typeof v;
-}
-void slTypeName;
-// slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
-function slBind(scope, head) {
-    if (!Object.prototype.hasOwnProperty.call(scope, head))
-        throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
-    return scope[head];
-}
-// slField — 静的 path の 1 段の field walk（NULL_REF / MISSING_PROP / TYPE_MISMATCH / refOpt null 伝播）。path は段ごとの入れ子の呼び出し（refOpt の null はそのまま次の段へ伝播する）。
-function slField(op, cur, seg) {
-    if (cur === null) {
-        if (op === "refOpt")
-            return null;
-        throw new ExprFailure("NULL_REF", `null intermediate at .${seg}（?. を使う）`);
-    }
-    if (typeof cur !== "object" || Array.isArray(cur))
-        throw new ExprFailure("TYPE_MISMATCH", `cannot access .${seg} on ${slTypeName(cur)}`);
-    if (!Object.prototype.hasOwnProperty.call(cur, seg))
-        throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
-    return cur[seg];
-}
-const type$0 = { "arr": { "name": "SchemaProperty", "obj": { "enum": { "opt": { "arr": "value" } }, "name": "string", "required": "bool", "type": "value" } } };
-const type$1 = { "name": "SchemaProperty", "obj": { "enum": { "opt": { "arr": "value" } }, "name": "string", "required": "bool", "type": "value" } };
-const type$2 = { "arr": "value" };
-const type$3 = "string";
-const type$4 = "bool";
-const type$5 = "value";
-const type$6 = { "arr": { "arr": { "obj": { "prop": "string", "value": "value" } } } };
-const type$7 = { "arr": { "obj": { "prop": "string", "value": "value" } } };
-const type$8 = { "obj": { "prop": "string", "value": "value" } };
-const type$9 = { "arr": { "obj": { "prop": "string", "text": { "opt": "string" }, "value": "value" } } };
-const type$10 = { "obj": { "prop": "string", "text": { "opt": "string" }, "value": "value" } };
-const type$11 = { "name": "PayloadSchema", "obj": { "schema": "value" } };
-function cf$0(n, v, f) {
-    if (!Array.isArray(v))
-        return cgp.conformShapeFail(n, f, type$0, v);
-    return v.map((e, i) => cf$1(n, e, f + "[" + i + "]"));
-}
-function cf$1(n, v, f) {
-    if (v === null || typeof v !== "object" || Array.isArray(v))
-        return cgp.conformShapeFail(n, f, type$1, v);
-    const o = v;
-    let m0, m1, m2, m3;
-    if (Object.prototype.hasOwnProperty.call(o, "enum")) {
-        const e = o["enum"];
-        m0 = (e === null ? null : cf$2(n, e, f + "." + "enum"));
-    }
-    else
-        m0 = null;
-    if (Object.prototype.hasOwnProperty.call(o, "name")) {
-        const e = o["name"];
-        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "name", true));
-    }
-    else
-        return cgp.conformMissingProp(n, f, "name", type$3);
-    if (Object.prototype.hasOwnProperty.call(o, "required")) {
-        const e = o["required"];
-        m2 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "required", true));
-    }
-    else
-        return cgp.conformMissingProp(n, f, "required", type$4);
-    if (Object.prototype.hasOwnProperty.call(o, "type")) {
-        const e = o["type"];
-        m3 = e;
-    }
-    else
-        return cgp.conformMissingProp(n, f, "type", type$5);
-    return { "enum": m0, "name": m1, "required": m2, "type": m3 };
-}
-function cf$2(n, v, f) {
-    if (!Array.isArray(v))
-        return cgp.conformShapeFail(n, f, type$2, v);
-    return v.map((e) => e);
-}
-function cf$3(n, v, f) {
-    if (!Array.isArray(v))
-        return cgp.conformShapeFail(n, f, type$6, v);
-    return v.map((e, i) => cf$4(n, e, f + "[" + i + "]"));
-}
-function cf$4(n, v, f) {
-    if (!Array.isArray(v))
-        return cgp.conformShapeFail(n, f, type$7, v);
-    return v.map((e, i) => cf$5(n, e, f + "[" + i + "]"));
-}
-function cf$5(n, v, f) {
-    if (v === null || typeof v !== "object" || Array.isArray(v))
-        return cgp.conformShapeFail(n, f, type$8, v);
-    const o = v;
-    let m0, m1;
-    if (Object.prototype.hasOwnProperty.call(o, "prop")) {
-        const e = o["prop"];
-        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "prop", true));
-    }
-    else
-        return cgp.conformMissingProp(n, f, "prop", type$3);
-    if (Object.prototype.hasOwnProperty.call(o, "value")) {
-        const e = o["value"];
-        m1 = e;
-    }
-    else
-        return cgp.conformMissingProp(n, f, "value", type$5);
-    return { "prop": m0, "value": m1 };
-}
-function cf$6(n, v, f) {
-    if (!Array.isArray(v))
-        return cgp.conformShapeFail(n, f, type$9, v);
-    return v.map((e, i) => cf$7(n, e, f + "[" + i + "]"));
-}
-function cf$7(n, v, f) {
-    if (v === null || typeof v !== "object" || Array.isArray(v))
-        return cgp.conformShapeFail(n, f, type$10, v);
-    const o = v;
-    let m0, m1, m2;
-    if (Object.prototype.hasOwnProperty.call(o, "prop")) {
-        const e = o["prop"];
-        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "prop", true));
-    }
-    else
-        return cgp.conformMissingProp(n, f, "prop", type$3);
-    if (Object.prototype.hasOwnProperty.call(o, "text")) {
-        const e = o["text"];
-        m1 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "text", true)));
-    }
-    else
-        m1 = null;
-    if (Object.prototype.hasOwnProperty.call(o, "value")) {
-        const e = o["value"];
-        m2 = e;
-    }
-    else
-        return cgp.conformMissingProp(n, f, "value", type$5);
-    return { "prop": m0, "text": m1, "value": m2 };
-}
-function wj$8(v) {
-    if (v === null || v === undefined)
-        return null;
-    if (typeof v !== "object" || Array.isArray(v))
-        return v;
-    const o = v;
-    const out = {};
-    const e0 = o["schema"];
-    const m0 = (e0 === undefined ? null : e0);
-    for (const k of Object.keys(o)) {
-        switch (k) {
-            case "schema":
-                out["schema"] = m0;
-                break;
-        }
-    }
-    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
-        out["schema"] = m0;
-    return out;
-}
-// ── straight-line component functions (no runBehavior tree-walk) ───────────────────
-function run_payloadFields(h$flattenAllOf, h$schemaProperties, h$jsonText, input) {
-    let co$0, co$1, co$2, co$3;
-    // ── op 'n0' (flattenAllOf) ──
-    if (!h$flattenAllOf)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
-    const ports_n0 = {
-        "schema": slField("ref", slBind(input, "self"), "schema"),
-    };
-    const o_n0 = h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
-    if ("error" in o_n0)
-        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = o_n0.ok;
-    // ── op 'n1' (schemaProperties) ──
-    if (!h$schemaProperties)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'schemaProperties' has no handler (fail-closed)");
-    const ports_n1 = {
-        "schema": r_n0,
-    };
-    const o_n1 = h$schemaProperties(ports_n1, { nodeId: "n1", component: "schemaProperties" });
-    if ("error" in o_n1)
-        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = cf$0("n1", o_n1.ok, "result");
-    // ── op 'n2' (map undefined) ──
-    const over_n2 = r_n1;
-    if (!Array.isArray(over_n2))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n2': 'over' did not evaluate to an array");
-    const collected_n2 = [];
-    for (let mi_n2 = 0; mi_n2 < over_n2.length; mi_n2++) {
-        const el_n2 = over_n2[mi_n2];
-        collected_n2.push(cgp.foldAppend([], ((co$0 = slField("ref", el_n2, "enum")) === null ? [] : co$0), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "prop": slField("ref", el_n2, "name"), "value": __fe0 })]]); }));
-    }
-    const r_n2 = cf$3("n2", collected_n2, "result");
-    // ── op 'n3' (map jsonText) ──
-    const over_n3 = cgp.flat(r_n2);
-    if (!Array.isArray(over_n3))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n3': 'over' did not evaluate to an array");
-    const kept_n3 = [];
-    const collected_n3 = [];
-    if (!h$jsonText)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'jsonText' has no handler (fail-closed)");
-    for (let mi_n3 = 0; mi_n3 < over_n3.length; mi_n3++) {
-        const el_n3 = over_n3[mi_n3];
-        const ports_n3 = {
-            "value": slField("ref", el_n3, "value"),
-        };
-        const mo_n3 = h$jsonText(ports_n3, { nodeId: "n3", component: "jsonText", bound: el_n3 });
-        if ("error" in mo_n3)
-            throw new PlanFailure("OP_FAILED", `operation 'n3' failed under 'fail' policy: ${mo_n3.error}`);
-        collected_n3.push(mo_n3.ok);
-        kept_n3.push(mi_n3);
-    }
-    // map.into zip-attach (behavior.ts applyInto): over と同じ長さ・順序で guard 通過要素へ
-    // "text" を書き戻す（skip 要素は未生成値）。
-    const aug_n3 = [];
-    let mk_n3 = 0;
-    for (let mj_n3 = 0; mj_n3 < over_n3.length; mj_n3++) {
-        const oel_n3 = over_n3[mj_n3];
-        if (mk_n3 < kept_n3.length && kept_n3[mk_n3] === mj_n3) {
-            if (oel_n3 === null || typeof oel_n3 !== "object" || Array.isArray(oel_n3))
-                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n3': 'into' requires object elements (element ${mj_n3} is not an object)`);
-            aug_n3.push({ ...oel_n3, ["text"]: collected_n3[mk_n3] });
-            mk_n3++;
-        }
-        else {
-            if (oel_n3 === null || typeof oel_n3 !== "object" || Array.isArray(oel_n3))
-                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n3': 'into' requires object elements (element ${mj_n3} is not an object)`);
-            aug_n3.push({ ...oel_n3, ["text"]: null });
-        }
-    }
-    const r_n3 = cf$6("n3", aug_n3, "result");
-    // ── op 'n4' (map undefined) ──
-    const over_n4 = r_n1;
-    if (!Array.isArray(over_n4))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n4': 'over' did not evaluate to an array");
-    const collected_n4 = [];
-    for (let mi_n4 = 0; mi_n4 < over_n4.length; mi_n4++) {
-        const el_n4 = over_n4[mi_n4];
-        collected_n4.push(({ "hasEnum": (slField("ref", el_n4, "enum") !== null), "name": slField("ref", el_n4, "name"), "required": slField("ref", el_n4, "required"), "text": cgp.join(cgp.foldAppend([], cgp.foldAppend([], r_n3, (__fa1, __fe1) => { if ((slField("ref", __fe1, "prop") === slField("ref", el_n4, "name")) === true) {
-                cgp.arrAppend(__fa1, [[__fe1]]);
-            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[((cgp.wireType(slField("ref", __fe0, "value")) === "string") ? ((co$1 = cgp.wireStr(slField("ref", __fe0, "value"))) === null ? "" : co$1) : ((cgp.wireType(slField("ref", __fe0, "value")) === "null") ? "" : ((co$2 = slField("ref", __fe0, "text")) === null ? "" : co$2)))]]); }), " | "), "type": ((cgp.wireType(slField("ref", el_n4, "type")) === "string") ? ((co$3 = cgp.wireStr(slField("ref", el_n4, "type"))) === null ? "any" : co$3) : "any") }));
-    }
-    const r_n4 = collected_n4;
-    // ── op 'n5' (map undefined) ──
-    const over_n5 = r_n4;
-    if (!Array.isArray(over_n5))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n5': 'over' did not evaluate to an array");
-    const collected_n5 = [];
-    for (let mi_n5 = 0; mi_n5 < over_n5.length; mi_n5++) {
-        const el_n5 = over_n5[mi_n5];
-        collected_n5.push(({ "enum": (slField("ref", el_n5, "hasEnum") ? slField("ref", el_n5, "text") : null), "name": slField("ref", el_n5, "name"), "required": slField("ref", el_n5, "required"), "type": slField("ref", el_n5, "type") }));
-    }
-    const r_n5 = collected_n5;
-    return r_n5;
-}
-async function run_payloadFields_async(h$flattenAllOf, h$schemaProperties, h$jsonText, input) {
-    let co$0, co$1, co$2, co$3;
-    // ── op 'n0' (flattenAllOf) ──
-    if (!h$flattenAllOf)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
-    const ports_n0 = {
-        "schema": slField("ref", slBind(input, "self"), "schema"),
-    };
-    const o_n0 = await h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
-    if ("error" in o_n0)
-        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = o_n0.ok;
-    // ── op 'n1' (schemaProperties) ──
-    if (!h$schemaProperties)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'schemaProperties' has no handler (fail-closed)");
-    const ports_n1 = {
-        "schema": r_n0,
-    };
-    const o_n1 = await h$schemaProperties(ports_n1, { nodeId: "n1", component: "schemaProperties" });
-    if ("error" in o_n1)
-        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = cf$0("n1", o_n1.ok, "result");
-    // ── op 'n2' (map undefined) ──
-    const over_n2 = r_n1;
-    if (!Array.isArray(over_n2))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n2': 'over' did not evaluate to an array");
-    const collected_n2 = [];
-    for (let mi_n2 = 0; mi_n2 < over_n2.length; mi_n2++) {
-        const el_n2 = over_n2[mi_n2];
-        collected_n2.push(cgp.foldAppend([], ((co$0 = slField("ref", el_n2, "enum")) === null ? [] : co$0), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "prop": slField("ref", el_n2, "name"), "value": __fe0 })]]); }));
-    }
-    const r_n2 = cf$3("n2", collected_n2, "result");
-    // ── op 'n3' (map jsonText) ──
-    const over_n3 = cgp.flat(r_n2);
-    if (!Array.isArray(over_n3))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n3': 'over' did not evaluate to an array");
-    const kept_n3 = [];
-    const collected_n3 = [];
-    if (!h$jsonText)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'jsonText' has no handler (fail-closed)");
-    for (let mi_n3 = 0; mi_n3 < over_n3.length; mi_n3++) {
-        const el_n3 = over_n3[mi_n3];
-        const ports_n3 = {
-            "value": slField("ref", el_n3, "value"),
-        };
-        const mo_n3 = await h$jsonText(ports_n3, { nodeId: "n3", component: "jsonText", bound: el_n3 });
-        if ("error" in mo_n3)
-            throw new PlanFailure("OP_FAILED", `operation 'n3' failed under 'fail' policy: ${mo_n3.error}`);
-        collected_n3.push(mo_n3.ok);
-        kept_n3.push(mi_n3);
-    }
-    // map.into zip-attach (behavior.ts applyInto): over と同じ長さ・順序で guard 通過要素へ
-    // "text" を書き戻す（skip 要素は未生成値）。
-    const aug_n3 = [];
-    let mk_n3 = 0;
-    for (let mj_n3 = 0; mj_n3 < over_n3.length; mj_n3++) {
-        const oel_n3 = over_n3[mj_n3];
-        if (mk_n3 < kept_n3.length && kept_n3[mk_n3] === mj_n3) {
-            if (oel_n3 === null || typeof oel_n3 !== "object" || Array.isArray(oel_n3))
-                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n3': 'into' requires object elements (element ${mj_n3} is not an object)`);
-            aug_n3.push({ ...oel_n3, ["text"]: collected_n3[mk_n3] });
-            mk_n3++;
-        }
-        else {
-            if (oel_n3 === null || typeof oel_n3 !== "object" || Array.isArray(oel_n3))
-                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n3': 'into' requires object elements (element ${mj_n3} is not an object)`);
-            aug_n3.push({ ...oel_n3, ["text"]: null });
-        }
-    }
-    const r_n3 = cf$6("n3", aug_n3, "result");
-    // ── op 'n4' (map undefined) ──
-    const over_n4 = r_n1;
-    if (!Array.isArray(over_n4))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n4': 'over' did not evaluate to an array");
-    const collected_n4 = [];
-    for (let mi_n4 = 0; mi_n4 < over_n4.length; mi_n4++) {
-        const el_n4 = over_n4[mi_n4];
-        collected_n4.push(({ "hasEnum": (slField("ref", el_n4, "enum") !== null), "name": slField("ref", el_n4, "name"), "required": slField("ref", el_n4, "required"), "text": cgp.join(cgp.foldAppend([], cgp.foldAppend([], r_n3, (__fa1, __fe1) => { if ((slField("ref", __fe1, "prop") === slField("ref", el_n4, "name")) === true) {
-                cgp.arrAppend(__fa1, [[__fe1]]);
-            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[((cgp.wireType(slField("ref", __fe0, "value")) === "string") ? ((co$1 = cgp.wireStr(slField("ref", __fe0, "value"))) === null ? "" : co$1) : ((cgp.wireType(slField("ref", __fe0, "value")) === "null") ? "" : ((co$2 = slField("ref", __fe0, "text")) === null ? "" : co$2)))]]); }), " | "), "type": ((cgp.wireType(slField("ref", el_n4, "type")) === "string") ? ((co$3 = cgp.wireStr(slField("ref", el_n4, "type"))) === null ? "any" : co$3) : "any") }));
-    }
-    const r_n4 = collected_n4;
-    // ── op 'n5' (map undefined) ──
-    const over_n5 = r_n4;
-    if (!Array.isArray(over_n5))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n5': 'over' did not evaluate to an array");
-    const collected_n5 = [];
-    for (let mi_n5 = 0; mi_n5 < over_n5.length; mi_n5++) {
-        const el_n5 = over_n5[mi_n5];
-        collected_n5.push(({ "enum": (slField("ref", el_n5, "hasEnum") ? slField("ref", el_n5, "text") : null), "name": slField("ref", el_n5, "name"), "required": slField("ref", el_n5, "required"), "type": slField("ref", el_n5, "type") }));
-    }
-    const r_n5 = collected_n5;
-    return r_n5;
-}
-function in_payloadFields(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$11) };
-    return input;
-}
-function inJson_payloadFields(json) {
-    const input = {};
-    for (const k of Object.keys(json)) {
-        const v = json[k];
-        switch (k) {
-            case "self":
-                input["self"] = wj$8(v);
-                break;
-            default:
-                if (k === "__proto__")
-                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
-                else
-                    input[k] = v === undefined ? null : v;
-        }
-    }
-    return input;
-}
-function bind_payloadFields(handlers) {
-    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$schemaProperties = handlers["schemaProperties"];
-    const h$jsonText = handlers["jsonText"];
-    return (input = {}) => run_payloadFields(h$flattenAllOf, h$schemaProperties, h$jsonText, in_payloadFields({ ...input }));
-}
-function bindAsync_payloadFields(handlers) {
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$schemaProperties = handlers["schemaProperties"];
-    const h$jsonText = handlers["jsonText"];
-    return (input = {}) => run_payloadFields_async(h$flattenAllOf, h$schemaProperties, h$jsonText, in_payloadFields({ ...input }));
-}
-function bindJson_payloadFields(handlers) {
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$schemaProperties = handlers["schemaProperties"];
-    const h$jsonText = handlers["jsonText"];
-    return (input = {}) => run_payloadFields(h$flattenAllOf, h$schemaProperties, h$jsonText, inJson_payloadFields(input));
-}
-function bindJsonAsync_payloadFields(handlers) {
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$schemaProperties = handlers["schemaProperties"];
-    const h$jsonText = handlers["jsonText"];
-    return (input = {}) => run_payloadFields_async(h$flattenAllOf, h$schemaProperties, h$jsonText, inJson_payloadFields(input));
-}
-/**
- * bind — inject handlers (boundary injection; catalog name → implementation) and get one
- * callable per component. Handler resolution happens HERE, once; each callable runs the
- * static straight-line function for that component through the resolved references — NOT
- * the runBehavior tree-walk. Observationally equivalent to the runBehavior path:
- * same values, same emitted op sequence, same Failure code/message.
- */
-export function bind(handlers) {
-    return {
-        "payloadFields": bind_payloadFields(handlers),
-    };
-}
-/**
- * bindAsync — as bind, but async handlers are awaited. Components with a real-concurrency
- * plan drive the runPlanAsync bounded-parallel primitive (same in-flight behavior as the
- * async ir path); strictly-sequential components run as awaited straight statements.
- */
-export function bindAsync(handlers) {
-    return {
-        "payloadFields": bindAsync_payloadFields(handlers),
-    };
-}
-/**
- * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
- * absent): each input port is converted ONCE by a function generated for its declared type (an int position
- * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
- * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
- * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
- * Wire conversion of the JSON values gives.
- */
-export function bindJson(handlers) {
-    return {
-        "payloadFields": bindJson_payloadFields(handlers),
-    };
-}
-/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
-export function bindJsonAsync(handlers) {
-    return {
-        "payloadFields": bindJsonAsync_payloadFields(handlers),
-    };
-}
-// ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
-// TS は型消去のため runtime の脱box は無い: 上の bind/bindAsync（straight-line 本体）が唯一の
-// 実行経路であり、その runtime 挙動は typescript-straightline と byte-identical。以下の interface は
-// portable 型記法（outType/outputType）から導出した型で、typedView_* が「node 結果を outType に
-// materialize でき、outputType 型の値を実際に **組み立てられる**」ことを tsc に型検査させる oracle である
-// （const __out: <outputType> = {…}: 導出 interface に対して output assembly の shape 過不足・型・
-// typed field access を検査）。interface の field 集合が outType/outputType と食い違えば tsc が fail する
-// （構造 pin・非空虚）。typedView_* は runtime の bind 経路からは呼ばれない（型検査専用）。
-/**
- * typedOracle — 演算子（concat/add/eq/…）値の型検査用 oracle。被演算子（typed field access を含む）を
- * 受けて leaf の型検査を効かせつつ、結果型を呼び出し位置の期待型 T に固定する。演算子意味論は再実装しない
- * （runtime SSoT は straight-line 本体）。型検査専用なので実装は型消去 no-op。
- */
-function typedOracle(..._operands) {
-    return undefined;
-}
-void typedOracle;
-export function typedView_payloadFields(scope) {
-    const t_n0 = scope["n0"];
-    const t_n1 = scope["n1"];
-    void t_n0;
-    void t_n1;
-    const __out = scope["n5"];
-    return __out;
-}
+export function bind(handlers) { return (behavior ??= makeBehavior()).bind(handlers); }
+export function bindAsync(handlers) { return (behavior ??= makeBehavior()).bindAsync(handlers); }
+export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJson(handlers); }
+export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
+export function typedView_payloadFields(scope) { return (behavior ??= makeBehavior()).typedView_payloadFields(scope); }
 
-export const digest = "sha256:d1fc0be097c08492c7ba112c4bdc2d799355a9917c1200d8c2c41c034e8e09fc";
+
+export const digest = "sha256:15530b91f861e235ec78fd3653b7ba759c654a2136322c3b62d308540b6e9656";
+
 export const className = "PayloadSchema";
+
 export const methods = [{"method":"payloadFields","behavior":"payloadFields","kind":"operation","effective":true,"definedIn":{"id":"agent.payload-schema","version":"1.0.0","digest":"sha256:a797e2cfe495a00b9894f786bebf0b772ed747c19767b204bde7032ae8496ac3"},"relations":[],"path":"contracts/payload-schema.contract.yaml#/behaviors/payloadFields"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["PayloadSchema",{"kind":"object","members":[["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"PayloadSchema"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["PayloadSchema.payloadFields",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["enum",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}}}]]};
-export const leafMethods = [{"className":"Std","method":"findCycle","params":["edges"]},{"className":"Std","method":"cycleClosingEdges","params":["edges"]},{"className":"Std","method":"matches","params":["value","pattern"]},{"className":"Std","method":"anyMatches","params":["values","pattern"]},{"className":"Std","method":"schemaProblems","params":["schema","value"]},{"className":"Std","method":"metaSchemaProblems","params":["schema","defaultDialect"]},{"className":"Std","method":"flattenAllOf","params":["schema"]},{"className":"Std","method":"schemaLint","params":["schema"]},{"className":"Std","method":"schemaProperties","params":["schema"]},{"className":"Std","method":"memberNames","params":["value"]},{"className":"Std","method":"jsonText","params":["value"]},{"className":"Std","method":"urlPathname","params":["url"]}];
+
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["PayloadSchema",{"kind":"object","members":[["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"PayloadSchema"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}],["SchemaVisit",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["parent",{"shape":{"kind":"int"},"optional":false}],["keyword",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["ref",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}]],"methods":[["Std.walkSchema",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaVisit"}}}],["Std.exampleFromSchema",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.reachable",{"params":[["nodes",{"kind":"array","element":{"kind":"value"}}],["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}],["start",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.topologicalOrder",{"params":[["nodes",{"kind":"array","element":{"kind":"value"}}],["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.deepMerge",{"params":[["base",{"kind":"ref","name":"WireValue"}],["overlay",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["PayloadSchema.payloadFields",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["enum",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}}}]]};
+
+export const leafMethods = [{"className":"Std","method":"walkSchema","params":["schema"]},{"className":"Std","method":"exampleFromSchema","params":["schema"]},{"className":"Std","method":"reachable","params":["nodes","edges","start"]},{"className":"Std","method":"topologicalOrder","params":["nodes","edges"]},{"className":"Std","method":"deepMerge","params":["base","overlay"]},{"className":"Std","method":"findCycle","params":["edges"]},{"className":"Std","method":"cycleClosingEdges","params":["edges"]},{"className":"Std","method":"matches","params":["value","pattern"]},{"className":"Std","method":"anyMatches","params":["values","pattern"]},{"className":"Std","method":"schemaProblems","params":["schema","value"]},{"className":"Std","method":"metaSchemaProblems","params":["schema","defaultDialect"]},{"className":"Std","method":"flattenAllOf","params":["schema"]},{"className":"Std","method":"schemaLint","params":["schema"]},{"className":"Std","method":"schemaProperties","params":["schema"]},{"className":"Std","method":"memberNames","params":["value"]},{"className":"Std","method":"jsonText","params":["value"]},{"className":"Std","method":"urlPathname","params":["url"]}];
+
 export const leafClasses = (() => {
   const classes = {};
   ((exports, leaf) => {
@@ -520,6 +57,22 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Std = void 0;
 const IMPLEMENTED_BY_THE_PACKAGE = "this Leaf is implemented by ssot-contracts and bound when the compiled Behaviors are loaded";
 class Std {
+    static walkSchema(schema) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    /** 合成済みの Schema の required 項目から例を作る。 */
+    static exampleFromSchema(schema) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    static reachable(nodes, edges, start) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    static topologicalOrder(nodes, edges) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    static deepMerge(base, overlay) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
     /** The nodes of one cycle in the directed graph of `edges`, in the order of the edges (empty when the graph has no cycle). A self-referencing edge is a cycle of one node. */
     static findCycle(edges) {
         const next = new Map();
@@ -634,6 +187,21 @@ class Std {
 exports.Std = Std;
 __decorate([
     leaf
+], Std, "walkSchema", null);
+__decorate([
+    leaf
+], Std, "exampleFromSchema", null);
+__decorate([
+    leaf
+], Std, "reachable", null);
+__decorate([
+    leaf
+], Std, "topologicalOrder", null);
+__decorate([
+    leaf
+], Std, "deepMerge", null);
+__decorate([
+    leaf
 ], Std, "findCycle", null);
 __decorate([
     leaf
@@ -672,3 +240,570 @@ __decorate([
   })(classes, () => undefined);
   return classes;
 })();
+let behavior;
+function makeBehavior() {
+
+// ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
+// IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
+for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
+    const got = SPEC_VERSIONS[k];
+    if (got !== want)
+        throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
+}
+
+// ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
+// These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
+// statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
+function slTypeName(v) {
+    if (v === null)
+        return "null";
+    if (typeof v === "bigint")
+        return "int";
+    if (typeof v === "number")
+        return "float";
+    if (Array.isArray(v))
+        return "arr";
+    return typeof v;
+}
+
+void slTypeName;
+
+// slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
+function slBind(scope, head) {
+    if (!Object.prototype.hasOwnProperty.call(scope, head))
+        throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
+    return scope[head];
+}
+
+// slField — 静的 path の 1 段の field walk（NULL_REF / MISSING_PROP / TYPE_MISMATCH / refOpt null 伝播）。path は段ごとの入れ子の呼び出し（refOpt の null はそのまま次の段へ伝播する）。
+function slField(op, cur, seg) {
+    if (cur === null) {
+        if (op === "refOpt")
+            return null;
+        throw new ExprFailure("NULL_REF", `null intermediate at .${seg}（?. を使う）`);
+    }
+    if (typeof cur !== "object" || Array.isArray(cur))
+        throw new ExprFailure("TYPE_MISMATCH", `cannot access .${seg} on ${slTypeName(cur)}`);
+    if (!Object.prototype.hasOwnProperty.call(cur, seg))
+        throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
+    return cur[seg];
+}
+
+const type$0 = { "arr": { "name": "SchemaProperty", "obj": { "enum": { "opt": { "arr": "value" } }, "name": "string", "required": "bool", "type": "value" } } };
+
+const type$1 = { "name": "SchemaProperty", "obj": { "enum": { "opt": { "arr": "value" } }, "name": "string", "required": "bool", "type": "value" } };
+
+const type$2 = { "arr": "value" };
+
+const type$3 = "string";
+
+const type$4 = "bool";
+
+const type$5 = "value";
+
+const type$6 = { "arr": { "arr": { "obj": { "prop": "string", "value": "value" } } } };
+
+const type$7 = { "arr": { "obj": { "prop": "string", "value": "value" } } };
+
+const type$8 = { "obj": { "prop": "string", "value": "value" } };
+
+const type$9 = { "arr": { "obj": { "prop": "string", "text": { "opt": "string" }, "value": "value" } } };
+
+const type$10 = { "obj": { "prop": "string", "text": { "opt": "string" }, "value": "value" } };
+
+const type$11 = { "name": "PayloadSchema", "obj": { "schema": "value" } };
+
+function cf$0(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$0, v);
+    return v.map((e, i) => cf$1(n, e, f + "[" + i + "]"));
+}
+
+function cf$1(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$1, v);
+    const o = v;
+    let m0, m1, m2, m3;
+    if (Object.prototype.hasOwnProperty.call(o, "enum")) {
+        const e = o["enum"];
+        m0 = (e === null ? null : cf$2(n, e, f + "." + "enum"));
+    }
+    else
+        m0 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "name")) {
+        const e = o["name"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "name", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "name", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "required")) {
+        const e = o["required"];
+        m2 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "required", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "required", type$4);
+    if (Object.prototype.hasOwnProperty.call(o, "type")) {
+        const e = o["type"];
+        m3 = e;
+    }
+    else
+        return cgp.conformMissingProp(n, f, "type", type$5);
+    return { "enum": m0, "name": m1, "required": m2, "type": m3 };
+}
+
+function cf$2(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$2, v);
+    return v.map((e) => e);
+}
+
+function cf$3(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$6, v);
+    return v.map((e, i) => cf$4(n, e, f + "[" + i + "]"));
+}
+
+function cf$4(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$7, v);
+    return v.map((e, i) => cf$5(n, e, f + "[" + i + "]"));
+}
+
+function cf$5(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$8, v);
+    const o = v;
+    let m0, m1;
+    if (Object.prototype.hasOwnProperty.call(o, "prop")) {
+        const e = o["prop"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "prop", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "prop", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "value")) {
+        const e = o["value"];
+        m1 = e;
+    }
+    else
+        return cgp.conformMissingProp(n, f, "value", type$5);
+    return { "prop": m0, "value": m1 };
+}
+
+function cf$6(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$9, v);
+    return v.map((e, i) => cf$7(n, e, f + "[" + i + "]"));
+}
+
+function cf$7(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$10, v);
+    const o = v;
+    let m0, m1, m2;
+    if (Object.prototype.hasOwnProperty.call(o, "prop")) {
+        const e = o["prop"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "prop", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "prop", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "text")) {
+        const e = o["text"];
+        m1 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "text", true)));
+    }
+    else
+        m1 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "value")) {
+        const e = o["value"];
+        m2 = e;
+    }
+    else
+        return cgp.conformMissingProp(n, f, "value", type$5);
+    return { "prop": m0, "text": m1, "value": m2 };
+}
+
+function wj$8(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["schema"];
+    const m0 = (e0 === undefined ? null : e0);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "schema":
+                out["schema"] = m0;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m0;
+    return out;
+}
+
+// ── straight-line component functions (no runBehavior tree-walk) ───────────────────
+function fold$0(init, over, el_n2) {
+    const xs = cgp.foldItems(over);
+    const __fa0 = Array.isArray(init) ? [...init] : init;
+    for (const __fe0 of xs) {
+        cgp.arrAppend(__fa0, [[({ "prop": slField("ref", el_n2, "name"), "value": __fe0 })]]);
+    }
+    return __fa0;
+}
+
+function fold$1(init, over, el_n4) {
+    const xs = cgp.foldItems(over);
+    const __fa0 = Array.isArray(init) ? [...init] : init;
+    for (const __fe0 of xs) {
+        if ((slField("ref", __fe0, "prop") === slField("ref", el_n4, "name")) === true) {
+            cgp.arrAppend(__fa0, [[__fe0]]);
+        }
+    }
+    return __fa0;
+}
+
+function fold$2(init, over) {
+    let co$1$0, co$1$1;
+    const xs = cgp.foldItems(over);
+    const __fa0 = Array.isArray(init) ? [...init] : init;
+    for (const __fe0 of xs) {
+        cgp.arrAppend(__fa0, [[((cgp.wireType(slField("ref", __fe0, "value")) === "string") ? ((co$1$0 = cgp.wireStr(slField("ref", __fe0, "value"))) === null ? "" : co$1$0) : ((cgp.wireType(slField("ref", __fe0, "value")) === "null") ? "" : ((co$1$1 = slField("ref", __fe0, "text")) === null ? "" : co$1$1)))]]);
+    }
+    return __fa0;
+}
+
+function run_payloadFields(h$flattenAllOf, h$schemaProperties, h$jsonText, input) {
+    let co$0, co$1;
+    // ── op 'n0' (flattenAllOf) ──
+    if (!h$flattenAllOf)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
+    const ports_n0 = {
+        "schema": slField("ref", slBind(input, "self"), "schema"),
+    };
+    const o_n0 = h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
+    if ("error" in o_n0)
+        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
+    const r_n0 = o_n0.ok;
+    // ── op 'n1' (schemaProperties) ──
+    if (!h$schemaProperties)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'schemaProperties' has no handler (fail-closed)");
+    const ports_n1 = {
+        "schema": r_n0,
+    };
+    const o_n1 = h$schemaProperties(ports_n1, { nodeId: "n1", component: "schemaProperties" });
+    if ("error" in o_n1)
+        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
+    const r_n1 = cf$0("n1", o_n1.ok, "result");
+    // ── op 'n2' (map undefined) ──
+    const over_n2 = r_n1;
+    if (!Array.isArray(over_n2))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n2': 'over' did not evaluate to an array");
+    const collected_n2 = [];
+    for (let mi_n2 = 0; mi_n2 < over_n2.length; mi_n2++) {
+        const el_n2 = over_n2[mi_n2];
+        collected_n2.push(fold$0([], ((co$0 = slField("ref", el_n2, "enum")) === null ? [] : co$0), el_n2));
+    }
+    const r_n2 = cf$3("n2", collected_n2, "result");
+    // ── op 'n3' (map jsonText) ──
+    const over_n3 = cgp.flat(r_n2);
+    if (!Array.isArray(over_n3))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n3': 'over' did not evaluate to an array");
+    const kept_n3 = [];
+    const collected_n3 = [];
+    if (!h$jsonText)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'jsonText' has no handler (fail-closed)");
+    for (let mi_n3 = 0; mi_n3 < over_n3.length; mi_n3++) {
+        const el_n3 = over_n3[mi_n3];
+        const ports_n3 = {
+            "value": slField("ref", el_n3, "value"),
+        };
+        const mo_n3 = h$jsonText(ports_n3, { nodeId: "n3", component: "jsonText", bound: el_n3 });
+        if ("error" in mo_n3)
+            throw new PlanFailure("OP_FAILED", `operation 'n3' failed under 'fail' policy: ${mo_n3.error}`);
+        collected_n3.push(mo_n3.ok);
+        kept_n3.push(mi_n3);
+    }
+    // map.into zip-attach (behavior.ts applyInto): over と同じ長さ・順序で guard 通過要素へ
+    // "text" を書き戻す（skip 要素は未生成値）。
+    const aug_n3 = [];
+    let mk_n3 = 0;
+    for (let mj_n3 = 0; mj_n3 < over_n3.length; mj_n3++) {
+        const oel_n3 = over_n3[mj_n3];
+        if (mk_n3 < kept_n3.length && kept_n3[mk_n3] === mj_n3) {
+            if (oel_n3 === null || typeof oel_n3 !== "object" || Array.isArray(oel_n3))
+                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n3': 'into' requires object elements (element ${mj_n3} is not an object)`);
+            aug_n3.push({ ...oel_n3, ["text"]: collected_n3[mk_n3] });
+            mk_n3++;
+        }
+        else {
+            if (oel_n3 === null || typeof oel_n3 !== "object" || Array.isArray(oel_n3))
+                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n3': 'into' requires object elements (element ${mj_n3} is not an object)`);
+            aug_n3.push({ ...oel_n3, ["text"]: null });
+        }
+    }
+    const r_n3 = cf$6("n3", aug_n3, "result");
+    // ── op 'n4' (map undefined) ──
+    const over_n4 = r_n1;
+    if (!Array.isArray(over_n4))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n4': 'over' did not evaluate to an array");
+    const collected_n4 = [];
+    for (let mi_n4 = 0; mi_n4 < over_n4.length; mi_n4++) {
+        const el_n4 = over_n4[mi_n4];
+        collected_n4.push(({ "hasEnum": (slField("ref", el_n4, "enum") !== null), "name": slField("ref", el_n4, "name"), "required": slField("ref", el_n4, "required"), "text": cgp.join(fold$2([], fold$1([], r_n3, el_n4)), " | "), "type": ((cgp.wireType(slField("ref", el_n4, "type")) === "string") ? ((co$1 = cgp.wireStr(slField("ref", el_n4, "type"))) === null ? "any" : co$1) : "any") }));
+    }
+    const r_n4 = collected_n4;
+    // ── op 'n5' (map undefined) ──
+    const over_n5 = r_n4;
+    if (!Array.isArray(over_n5))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n5': 'over' did not evaluate to an array");
+    const collected_n5 = [];
+    for (let mi_n5 = 0; mi_n5 < over_n5.length; mi_n5++) {
+        const el_n5 = over_n5[mi_n5];
+        collected_n5.push(({ "enum": (slField("ref", el_n5, "hasEnum") ? slField("ref", el_n5, "text") : null), "name": slField("ref", el_n5, "name"), "required": slField("ref", el_n5, "required"), "type": slField("ref", el_n5, "type") }));
+    }
+    const r_n5 = collected_n5;
+    return r_n5;
+}
+
+async function run_payloadFields_async(h$flattenAllOf, h$schemaProperties, h$jsonText, input) {
+    let co$0, co$1;
+    // ── op 'n0' (flattenAllOf) ──
+    if (!h$flattenAllOf)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
+    const ports_n0 = {
+        "schema": slField("ref", slBind(input, "self"), "schema"),
+    };
+    const o_n0 = await h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
+    if ("error" in o_n0)
+        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
+    const r_n0 = o_n0.ok;
+    // ── op 'n1' (schemaProperties) ──
+    if (!h$schemaProperties)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'schemaProperties' has no handler (fail-closed)");
+    const ports_n1 = {
+        "schema": r_n0,
+    };
+    const o_n1 = await h$schemaProperties(ports_n1, { nodeId: "n1", component: "schemaProperties" });
+    if ("error" in o_n1)
+        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
+    const r_n1 = cf$0("n1", o_n1.ok, "result");
+    // ── op 'n2' (map undefined) ──
+    const over_n2 = r_n1;
+    if (!Array.isArray(over_n2))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n2': 'over' did not evaluate to an array");
+    const collected_n2 = [];
+    for (let mi_n2 = 0; mi_n2 < over_n2.length; mi_n2++) {
+        const el_n2 = over_n2[mi_n2];
+        collected_n2.push(fold$0([], ((co$0 = slField("ref", el_n2, "enum")) === null ? [] : co$0), el_n2));
+    }
+    const r_n2 = cf$3("n2", collected_n2, "result");
+    // ── op 'n3' (map jsonText) ──
+    const over_n3 = cgp.flat(r_n2);
+    if (!Array.isArray(over_n3))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n3': 'over' did not evaluate to an array");
+    const kept_n3 = [];
+    const collected_n3 = [];
+    if (!h$jsonText)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'jsonText' has no handler (fail-closed)");
+    for (let mi_n3 = 0; mi_n3 < over_n3.length; mi_n3++) {
+        const el_n3 = over_n3[mi_n3];
+        const ports_n3 = {
+            "value": slField("ref", el_n3, "value"),
+        };
+        const mo_n3 = await h$jsonText(ports_n3, { nodeId: "n3", component: "jsonText", bound: el_n3 });
+        if ("error" in mo_n3)
+            throw new PlanFailure("OP_FAILED", `operation 'n3' failed under 'fail' policy: ${mo_n3.error}`);
+        collected_n3.push(mo_n3.ok);
+        kept_n3.push(mi_n3);
+    }
+    // map.into zip-attach (behavior.ts applyInto): over と同じ長さ・順序で guard 通過要素へ
+    // "text" を書き戻す（skip 要素は未生成値）。
+    const aug_n3 = [];
+    let mk_n3 = 0;
+    for (let mj_n3 = 0; mj_n3 < over_n3.length; mj_n3++) {
+        const oel_n3 = over_n3[mj_n3];
+        if (mk_n3 < kept_n3.length && kept_n3[mk_n3] === mj_n3) {
+            if (oel_n3 === null || typeof oel_n3 !== "object" || Array.isArray(oel_n3))
+                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n3': 'into' requires object elements (element ${mj_n3} is not an object)`);
+            aug_n3.push({ ...oel_n3, ["text"]: collected_n3[mk_n3] });
+            mk_n3++;
+        }
+        else {
+            if (oel_n3 === null || typeof oel_n3 !== "object" || Array.isArray(oel_n3))
+                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n3': 'into' requires object elements (element ${mj_n3} is not an object)`);
+            aug_n3.push({ ...oel_n3, ["text"]: null });
+        }
+    }
+    const r_n3 = cf$6("n3", aug_n3, "result");
+    // ── op 'n4' (map undefined) ──
+    const over_n4 = r_n1;
+    if (!Array.isArray(over_n4))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n4': 'over' did not evaluate to an array");
+    const collected_n4 = [];
+    for (let mi_n4 = 0; mi_n4 < over_n4.length; mi_n4++) {
+        const el_n4 = over_n4[mi_n4];
+        collected_n4.push(({ "hasEnum": (slField("ref", el_n4, "enum") !== null), "name": slField("ref", el_n4, "name"), "required": slField("ref", el_n4, "required"), "text": cgp.join(fold$2([], fold$1([], r_n3, el_n4)), " | "), "type": ((cgp.wireType(slField("ref", el_n4, "type")) === "string") ? ((co$1 = cgp.wireStr(slField("ref", el_n4, "type"))) === null ? "any" : co$1) : "any") }));
+    }
+    const r_n4 = collected_n4;
+    // ── op 'n5' (map undefined) ──
+    const over_n5 = r_n4;
+    if (!Array.isArray(over_n5))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n5': 'over' did not evaluate to an array");
+    const collected_n5 = [];
+    for (let mi_n5 = 0; mi_n5 < over_n5.length; mi_n5++) {
+        const el_n5 = over_n5[mi_n5];
+        collected_n5.push(({ "enum": (slField("ref", el_n5, "hasEnum") ? slField("ref", el_n5, "text") : null), "name": slField("ref", el_n5, "name"), "required": slField("ref", el_n5, "required"), "type": slField("ref", el_n5, "type") }));
+    }
+    const r_n5 = collected_n5;
+    return r_n5;
+}
+
+function in_payloadFields(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$11) };
+    return input;
+}
+
+function inJson_payloadFields(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$8(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
+
+function bind_payloadFields(handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$schemaProperties = handlers["schemaProperties"];
+    const h$jsonText = handlers["jsonText"];
+    return (input = {}) => run_payloadFields(h$flattenAllOf, h$schemaProperties, h$jsonText, in_payloadFields({ ...input }));
+}
+
+function bindAsync_payloadFields(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$schemaProperties = handlers["schemaProperties"];
+    const h$jsonText = handlers["jsonText"];
+    return (input = {}) => run_payloadFields_async(h$flattenAllOf, h$schemaProperties, h$jsonText, in_payloadFields({ ...input }));
+}
+
+function bindJson_payloadFields(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$schemaProperties = handlers["schemaProperties"];
+    const h$jsonText = handlers["jsonText"];
+    return (input = {}) => run_payloadFields(h$flattenAllOf, h$schemaProperties, h$jsonText, inJson_payloadFields(input));
+}
+
+function bindJsonAsync_payloadFields(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$schemaProperties = handlers["schemaProperties"];
+    const h$jsonText = handlers["jsonText"];
+    return (input = {}) => run_payloadFields_async(h$flattenAllOf, h$schemaProperties, h$jsonText, inJson_payloadFields(input));
+}
+function bind(handlers) {
+    return {
+        "payloadFields": bind_payloadFields(handlers),
+    };
+}
+function bindAsync(handlers) {
+    return {
+        "payloadFields": bindAsync_payloadFields(handlers),
+    };
+}
+function bindJson(handlers) {
+    return {
+        "payloadFields": bindJson_payloadFields(handlers),
+    };
+}
+function bindJsonAsync(handlers) {
+    return {
+        "payloadFields": bindJsonAsync_payloadFields(handlers),
+    };
+}
+
+// ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
+// TS は型消去のため runtime の脱box は無い: 上の bind/bindAsync（straight-line 本体）が唯一の
+// 実行経路であり、その runtime 挙動は typescript-straightline と byte-identical。以下の interface は
+// portable 型記法（outType/outputType）から導出した型で、typedView_* が「node 結果を outType に
+// materialize でき、outputType 型の値を実際に **組み立てられる**」ことを tsc に型検査させる oracle である
+// （const __out: <outputType> = {…}: 導出 interface に対して output assembly の shape 過不足・型・
+// typed field access を検査）。interface の field 集合が outType/outputType と食い違えば tsc が fail する
+// （構造 pin・非空虚）。typedView_* は runtime の bind 経路からは呼ばれない（型検査専用）。
+/**
+ * typedOracle — 演算子（concat/add/eq/…）値の型検査用 oracle。被演算子（typed field access を含む）を
+ * 受けて leaf の型検査を効かせつつ、結果型を呼び出し位置の期待型 T に固定する。演算子意味論は再実装しない
+ * （runtime SSoT は straight-line 本体）。型検査専用なので実装は型消去 no-op。
+ */
+function typedOracle(..._operands) {
+    return undefined;
+}
+
+void typedOracle;
+function typedView_payloadFields(scope) {
+    const t_n0 = scope["n0"];
+    const t_n1 = scope["n1"];
+    void t_n0;
+    void t_n1;
+    const __out = scope["n5"];
+    return __out;
+}
+return { bind, bindAsync, bindJson, bindJsonAsync, typedView_payloadFields };
+}
+// Generated by ssot-contracts. Do not edit.
+import { checked, finish, flattenAllOf, stdJsonText, stdSchemaProperties, typeName, under, violationsOf } from "./check-support.js";
+let checks;
+export function contractChecks() { return checks ??= makeChecks(); }
+const makeChecks = (function makeChecks() {
+const s0 = (function s0(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
+  if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
+    if (!Object.hasOwn(v0, "schema")) e.push({ p: "", k: "required", r: "Instance does not have required property \"schema\".", d: null });
+    if (Object.hasOwn(v0, "schema")) {
+      const v1 = v0["schema"];
+      if (!((typeof v1 === "object" && v1 !== null && !Array.isArray(v1)))) K0(e, v1, "/schema", null);
+    }
+    for (const k$2 in v0) {
+      if (k$2 === "schema") continue;
+      const n$3 = e.length;
+      const v3 = v0[k$2];
+      e.push({ p: "", k: "false", r: null, d: null });
+      if (e.length !== n$3) under(e, n$3, "", k$2);
+    }
+  }
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+function judge(value, original, removed) {
+  const e = [];
+  s0(value, "", e, null);
+  return e.length === 0 ? e : finish(e, value, original, removed);
+}
+function checkInputSchema(input) { return checked(judge, input).violations; }
+const operationLeaves = { "flattenAllOf": flattenAllOf, "schemaProperties": stdSchemaProperties, "jsonText": stdJsonText };
+function checkValue(value) {
+  return checked(judge, value);
+}
+function validate(value) {
+  return violationsOf(checkValue(value));
+}
+const K0 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"object\".", d });
+return { validate, checkValue, checkInputSchema, operationLeaves };
+});
+export function validate(value) { return contractChecks().validate(value); }
+export function checkValue(value) { return contractChecks().checkValue(value); }
+export function checkInputSchema(value) { return contractChecks().checkInputSchema(value); }
+export const operationLeaves = { get "flattenAllOf"() { return contractChecks().operationLeaves["flattenAllOf"]; }, get "schemaProperties"() { return contractChecks().operationLeaves["schemaProperties"]; }, get "jsonText"() { return contractChecks().operationLeaves["jsonText"]; } };
+
+export const codes = {};

@@ -20,10 +20,36 @@
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
 import { SPEC_VERSIONS, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
+
 /** Component names exposed by bind(), in IR declaration order. */
 export const COMPONENT_NAMES = ["isUsed"];
+export function bind(handlers) { return (behavior ??= makeBehavior()).bind(handlers); }
+export function bindAsync(handlers) { return (behavior ??= makeBehavior()).bindAsync(handlers); }
+export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJson(handlers); }
+export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
+export function typedView_isUsed(_scope) { return (behavior ??= makeBehavior()).typedView_isUsed(_scope); }
+
+
+export const digest = "sha256:8a2440277bdba449519eebadb5aa6e753504e4bd26d2226d34b578bb3261bfe6";
+
+export const className = "XExtensionDecl";
+
+export const methods = [{"method":"isUsed","behavior":"isUsed","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.extension","version":"1.0.0","digest":"sha256:7478ccd9d5b3954cb6c451a42a42784e2c655d2cca23cda95de54f1b0af80c0e"},"relations":["usages"],"path":"contracts/extension.contract.yaml#/behaviors/isUsed"}];
+
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ExtensionUsage",{"kind":"ref","name":"WireValue"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"XExtensionDecl"}]],"methods":[["XExtensionDecl.isUsed",{"params":[["self",{"kind":"ref","name":"Self"}],["usages",{"kind":"array","element":{"kind":"ref","name":"ExtensionUsage"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
+
+export const leafMethods = [];
+
+export const leafClasses = (() => {
+  const classes = {};
+  return classes;
+})();
+let behavior;
+function makeBehavior() {
+
 // ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
 // IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
 for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
@@ -31,6 +57,7 @@ for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
     if (got !== want)
         throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
 }
+
 // ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
 // These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
 // statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
@@ -45,13 +72,16 @@ function slTypeName(v) {
         return "arr";
     return typeof v;
 }
+
 void slTypeName;
+
 // slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
 function slBind(scope, head) {
     if (!Object.prototype.hasOwnProperty.call(scope, head))
         throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
     return scope[head];
 }
+
 // slField — 静的 path の 1 段の field walk（NULL_REF / MISSING_PROP / TYPE_MISMATCH / refOpt null 伝播）。path は段ごとの入れ子の呼び出し（refOpt の null はそのまま次の段へ伝播する）。
 function slField(op, cur, seg) {
     if (cur === null) {
@@ -65,8 +95,11 @@ function slField(op, cur, seg) {
         throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
     return cur[seg];
 }
+
 const i64$0 = BigInt("0");
+
 const type$0 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": "bool", "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+
 function wj$0(v) {
     if (v === null || v === undefined)
         return null;
@@ -129,30 +162,36 @@ function wj$0(v) {
         out["x-ssot-id"] = m6;
     return out;
 }
+
 function wj$1(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
 }
+
 function wj$2(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
 }
+
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_isUsed(input) {
     let co$0;
     return ((cgp.len(slBind(input, "usages")) > i64$0) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["Extension \"", ((co$0 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$0), "\" is declared but never used on any entity"]), "valid": false }));
 }
+
 async function run_isUsed_async(input) {
     return run_isUsed(input);
 }
+
 function in_isUsed(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     return input;
 }
+
 function inJson_isUsed(json) {
     const input = {};
     for (const k of Object.keys(json)) {
@@ -173,60 +212,44 @@ function inJson_isUsed(json) {
     }
     return input;
 }
+
 function bind_isUsed(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_isUsed(in_isUsed({ ...input }));
 }
+
 function bindAsync_isUsed(_handlers) {
     return (input = {}) => run_isUsed_async(in_isUsed({ ...input }));
 }
+
 function bindJson_isUsed(_handlers) {
     return (input = {}) => run_isUsed(inJson_isUsed(input));
 }
+
 function bindJsonAsync_isUsed(_handlers) {
     return (input = {}) => run_isUsed_async(inJson_isUsed(input));
 }
-/**
- * bind — inject handlers (boundary injection; catalog name → implementation) and get one
- * callable per component. Handler resolution happens HERE, once; each callable runs the
- * static straight-line function for that component through the resolved references — NOT
- * the runBehavior tree-walk. Observationally equivalent to the runBehavior path:
- * same values, same emitted op sequence, same Failure code/message.
- */
-export function bind(handlers) {
+function bind(handlers) {
     return {
         "isUsed": bind_isUsed(handlers),
     };
 }
-/**
- * bindAsync — as bind, but async handlers are awaited. Components with a real-concurrency
- * plan drive the runPlanAsync bounded-parallel primitive (same in-flight behavior as the
- * async ir path); strictly-sequential components run as awaited straight statements.
- */
-export function bindAsync(handlers) {
+function bindAsync(handlers) {
     return {
         "isUsed": bindAsync_isUsed(handlers),
     };
 }
-/**
- * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
- * absent): each input port is converted ONCE by a function generated for its declared type (an int position
- * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
- * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
- * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
- * Wire conversion of the JSON values gives.
- */
-export function bindJson(handlers) {
+function bindJson(handlers) {
     return {
         "isUsed": bindJson_isUsed(handlers),
     };
 }
-/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
-export function bindJsonAsync(handlers) {
+function bindJsonAsync(handlers) {
     return {
         "isUsed": bindJsonAsync_isUsed(handlers),
     };
 }
+
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
 // TS は型消去のため runtime の脱box は無い: 上の bind/bindAsync（straight-line 本体）が唯一の
 // 実行経路であり、その runtime 挙動は typescript-straightline と byte-identical。以下の interface は
@@ -243,18 +266,111 @@ export function bindJsonAsync(handlers) {
 function typedOracle(..._operands) {
     return undefined;
 }
+
 void typedOracle;
-export function typedView_isUsed(_scope) {
+function typedView_isUsed(_scope) {
     const __out = typedOracle();
     return __out;
 }
+return { bind, bindAsync, bindJson, bindJsonAsync, typedView_isUsed };
+}
+// Generated by ssot-contracts. Do not edit.
+import { checked, failsSchema, finish, fromWire, intNumber, invariantThrew, invariantVerdict, typeName, under, violationsOf } from "./check-support.js";
+let checks;
+export function contractChecks() { return checks ??= makeChecks(); }
+const makeChecks = (function makeChecks() {
+function W0(v) {
+  if (typeof v === "bigint") return intNumber(v);
+  if (Array.isArray(v)) return v.map(fromWire);
+  if (typeof v !== "object" || v === null) return v;
+  const e = [];
+  if (Object.hasOwn(v, "valid")) e.push(["valid", fromWire(v["valid"])]);
+  if (Object.hasOwn(v, "reason")) e.push(["reason", fromWire(v["reason"])]);
+  for (const k of Object.keys(v)) if (!(k === "valid" || k === "reason")) e.push([k, fromWire(v[k])]);
+  return Object.fromEntries(e);
+}
+function M0(key, value, path, reason, suggestion) {
+  return "Unknown property \"" + (key ?? "") + "\". Custom properties must use \"x-\" prefix.";
+}
+const D0 = { code: "unknown-property", severity: "error", message: M0 };
+const s0 = (function s0(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
+  if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
+    if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
+    if (Object.hasOwn(v0, "type")) s1(v0["type"], "/type", e, D0);
+    if (Object.hasOwn(v0, "items")) s1(v0["items"], "/items", e, D0);
+    if (Object.hasOwn(v0, "description")) s1(v0["description"], "/description", e, D0);
+    if (Object.hasOwn(v0, "scope")) {
+      const v7 = v0["scope"];
+      if (!(Array.isArray(v7))) K1(e, v7, "/scope", null);
+      if (Array.isArray(v7)) {
+        let i9 = 0;
+        for (; i9 < v7.length; i9++) {
+          const n$2 = e.length;
+          const v10 = v7[i9];
+          if (!(K2.has(v10))) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"root\",\"system\",\"agent\",\"task\",\"execution_step\",\"artifact\",\"tool\",\"tool_command\",\"validation\",\"handoff_type\",\"workflow\",\"workflow_step\",\"policy\",\"guardrail\",\"guardrail_policy\",\"rule\",\"escalation_criterion\",\"prerequisite\"].", d: null });
+          if (e.length !== n$2) under(e, n$2, "/scope", i9);
+        }
+      }
+    }
+    if (Object.hasOwn(v0, "schema")) {
+      const v12 = v0["schema"];
+      if (!((typeof v12 === "object" && v12 !== null && !Array.isArray(v12)))) K0(e, v12, "/schema", null);
+    }
+    if (Object.hasOwn(v0, "required")) {
+      const v14 = v0["required"];
+      if (!(typeof v14 === "boolean")) K3(e, v14, "/required", null);
+    }
+    for (const k$3 in v0) {
+      if (!k$3.startsWith("x-")) continue;
+      const v16 = v0[k$3];
+    }
+    for (const k$4 in v0) {
+      if (K4.has(k$4) || k$4.startsWith("x-")) continue;
+      const n$5 = e.length;
+      const v18 = v0[k$4];
+      e.push({ p: "", k: "false", r: null, d: D0 });
+      if (e.length !== n$5) under(e, n$5, "", k$4);
+    }
+  }
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+const s1 = (function s1(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!(typeof v0 === "string")) K5(e, v0, "", null);
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+function judge(value, original, removed) {
+  const e = [];
+  s0(value, "", e, null);
+  return e.length === 0 ? e : finish(e, value, original, removed);
+}
+const leafHandlers = {  };
+let bound;
+function runAvailableInvariants(value, found, relations) {
+  if (Object.hasOwn(relations, "usages")) {
+    try { invariantVerdict(found, "isUsed", "warning", "extension-declared-unused", W0((bound ??= bindJson(leafHandlers))["isUsed"]({ self: value, "usages": relations["usages"] }))); }
+    catch (e) { invariantThrew(found, "isUsed", "extension-declared-unused", e); }
+  }
+}
+function checkValue(value, relations) {
+  const result = checked(judge, value);
+  if (relations !== undefined && !failsSchema(result.violations)) runAvailableInvariants(result.value, result.violations, relations);
+  return result;
+}
+function validate(value, relations) {
+  return violationsOf(checkValue(value, relations));
+}
+const K0 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"object\".", d });
+const K1 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"array\".", d });
+const K2 = new Set(["root","system","agent","task","execution_step","artifact","tool","tool_command","validation","handoff_type","workflow","workflow_step","policy","guardrail","guardrail_policy","rule","escalation_criterion","prerequisite"]);
+const K3 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"boolean\".", d });
+const K4 = new Set(["type","items","description","scope","schema","required"]);
+const K5 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"string\".", d });
+return { validate, checkValue };
+});
+export function validate(value, relations) { return contractChecks().validate(value, relations); }
+export function checkValue(value, relations) { return contractChecks().checkValue(value, relations); }
 
-export const digest = "sha256:5d6d854112d61eb9bd7ad5f1e9dbfadfd6e79d987d3df968867d16bf6b142981";
-export const className = "XExtensionDecl";
-export const methods = [{"method":"isUsed","behavior":"isUsed","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.extension","version":"1.0.0","digest":"sha256:7478ccd9d5b3954cb6c451a42a42784e2c655d2cca23cda95de54f1b0af80c0e"},"relations":["usages"],"path":"contracts/extension.contract.yaml#/behaviors/isUsed"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ExtensionUsage",{"kind":"ref","name":"WireValue"}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"XExtensionDecl"}]],"methods":[["XExtensionDecl.isUsed",{"params":[["self",{"kind":"ref","name":"Self"}],["usages",{"kind":"array","element":{"kind":"ref","name":"ExtensionUsage"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
-export const leafMethods = [];
-export const leafClasses = (() => {
-  const classes = {};
-  return classes;
-})();
+export const codes = {"isUsed":"extension-declared-unused"};
