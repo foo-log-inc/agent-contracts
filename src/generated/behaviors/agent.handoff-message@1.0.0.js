@@ -20,374 +20,30 @@
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
 import { SPEC_VERSIONS, BehaviorFailure, PlanFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
+
 /** Component names exposed by bind(), in IR declaration order. */
 export const COMPONENT_NAMES = ["payload", "envelope"];
-// ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
-// IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
-for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
-    const got = SPEC_VERSIONS[k];
-    if (got !== want)
-        throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
-}
-// ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
-// These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
-// statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
-function slTypeName(v) {
-    if (v === null)
-        return "null";
-    if (typeof v === "bigint")
-        return "int";
-    if (typeof v === "number")
-        return "float";
-    if (Array.isArray(v))
-        return "arr";
-    return typeof v;
-}
-void slTypeName;
-// slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
-function slBind(scope, head) {
-    if (!Object.prototype.hasOwnProperty.call(scope, head))
-        throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
-    return scope[head];
-}
-// slField — 静的 path の 1 段の field walk（NULL_REF / MISSING_PROP / TYPE_MISMATCH / refOpt null 伝播）。path は段ごとの入れ子の呼び出し（refOpt の null はそのまま次の段へ伝播する）。
-function slField(op, cur, seg) {
-    if (cur === null) {
-        if (op === "refOpt")
-            return null;
-        throw new ExprFailure("NULL_REF", `null intermediate at .${seg}（?. を使う）`);
-    }
-    if (typeof cur !== "object" || Array.isArray(cur))
-        throw new ExprFailure("TYPE_MISMATCH", `cannot access .${seg} on ${slTypeName(cur)}`);
-    if (!Object.prototype.hasOwnProperty.call(cur, seg))
-        throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
-    return cur[seg];
-}
-const type$0 = { "name": "HandoffMessage", "obj": { "example": { "opt": "value" }, "id": { "opt": "string" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } };
-function wj$0(v) {
-    if (v === null || v === undefined)
-        return null;
-    if (typeof v !== "object" || Array.isArray(v))
-        return v;
-    const o = v;
-    const out = {};
-    const e0 = o["example"];
-    const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["id"];
-    const m1 = (e1 === undefined ? null : e1);
-    const e2 = o["schema"];
-    const m2 = (e2 === undefined ? null : e2);
-    const e3 = o["target_agent"];
-    const m3 = (e3 === undefined ? null : e3);
-    const e4 = o["version"];
-    const m4 = (e4 === undefined ? null : e4);
-    const e5 = o["workflow_phase"];
-    const m5 = (e5 === undefined ? null : e5);
-    for (const k of Object.keys(o)) {
-        switch (k) {
-            case "example":
-                out["example"] = m0;
-                break;
-            case "id":
-                out["id"] = m1;
-                break;
-            case "schema":
-                out["schema"] = m2;
-                break;
-            case "target_agent":
-                out["target_agent"] = m3;
-                break;
-            case "version":
-                out["version"] = m4;
-                break;
-            case "workflow_phase":
-                out["workflow_phase"] = m5;
-                break;
-        }
-    }
-    if (!Object.prototype.hasOwnProperty.call(o, "example"))
-        out["example"] = m0;
-    if (!Object.prototype.hasOwnProperty.call(o, "id"))
-        out["id"] = m1;
-    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
-        out["schema"] = m2;
-    if (!Object.prototype.hasOwnProperty.call(o, "target_agent"))
-        out["target_agent"] = m3;
-    if (!Object.prototype.hasOwnProperty.call(o, "version"))
-        out["version"] = m4;
-    if (!Object.prototype.hasOwnProperty.call(o, "workflow_phase"))
-        out["workflow_phase"] = m5;
-    return out;
-}
-// ── straight-line component functions (no runBehavior tree-walk) ───────────────────
-function run_payload(h$flattenAllOf, h$exampleFromSchema, input) {
-    let co$0;
-    // ── op 'n0' (flattenAllOf) ──
-    if (!h$flattenAllOf)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
-    const ports_n0 = {
-        "schema": slField("ref", slBind(input, "self"), "schema"),
-    };
-    const o_n0 = h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
-    if ("error" in o_n0)
-        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = o_n0.ok;
-    // ── op 'n1' (exampleFromSchema) ──
-    if (!h$exampleFromSchema)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
-    const ports_n1 = {
-        "schema": r_n0,
-    };
-    const o_n1 = h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
-    if ("error" in o_n1)
-        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = o_n1.ok;
-    return ((co$0 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$0);
-}
-async function run_payload_async(h$flattenAllOf, h$exampleFromSchema, input) {
-    let co$0;
-    // ── op 'n0' (flattenAllOf) ──
-    if (!h$flattenAllOf)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
-    const ports_n0 = {
-        "schema": slField("ref", slBind(input, "self"), "schema"),
-    };
-    const o_n0 = await h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
-    if ("error" in o_n0)
-        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = o_n0.ok;
-    // ── op 'n1' (exampleFromSchema) ──
-    if (!h$exampleFromSchema)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
-    const ports_n1 = {
-        "schema": r_n0,
-    };
-    const o_n1 = await h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
-    if ("error" in o_n1)
-        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = o_n1.ok;
-    return ((co$0 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$0);
-}
-function run_envelope(h$flattenAllOf, h$exampleFromSchema, input) {
-    let co$0, co$1, co$2, co$3, co$4, co$5, co$6;
-    // ── op 'n0' (flattenAllOf) ──
-    if (!h$flattenAllOf)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
-    const ports_n0 = {
-        "schema": slField("ref", slBind(input, "self"), "schema"),
-    };
-    const o_n0 = h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
-    if ("error" in o_n0)
-        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = o_n0.ok;
-    // ── op 'n1' (exampleFromSchema) ──
-    if (!h$exampleFromSchema)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
-    const ports_n1 = {
-        "schema": r_n0,
-    };
-    const o_n1 = h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
-    if ("error" in o_n1)
-        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = o_n1.ok;
-    return (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "id")) === null ? "" : co$0), (co$3 = ((co$2 = slField("ref", slBind(input, "self"), "target_agent")) === null ? "" : co$2), (co$5 = ((co$4 = slField("ref", slBind(input, "self"), "workflow_phase")) === null ? "" : co$4), ({ "$tags": ((cgp.eq(co$3, "") && cgp.eq(co$5, "")) ? null : ({ "target_agent": (cgp.eq(co$3, "") ? null : co$3), "workflow_phase": (cgp.eq(co$5, "") ? null : co$5) })), "payload": ((co$6 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$6), "type": (cgp.eq(co$1, "") ? null : co$1), "version": slField("ref", slBind(input, "self"), "version") }))));
-}
-async function run_envelope_async(h$flattenAllOf, h$exampleFromSchema, input) {
-    let co$0, co$1, co$2, co$3, co$4, co$5, co$6;
-    // ── op 'n0' (flattenAllOf) ──
-    if (!h$flattenAllOf)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
-    const ports_n0 = {
-        "schema": slField("ref", slBind(input, "self"), "schema"),
-    };
-    const o_n0 = await h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
-    if ("error" in o_n0)
-        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
-    const r_n0 = o_n0.ok;
-    // ── op 'n1' (exampleFromSchema) ──
-    if (!h$exampleFromSchema)
-        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
-    const ports_n1 = {
-        "schema": r_n0,
-    };
-    const o_n1 = await h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
-    if ("error" in o_n1)
-        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = o_n1.ok;
-    return (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "id")) === null ? "" : co$0), (co$3 = ((co$2 = slField("ref", slBind(input, "self"), "target_agent")) === null ? "" : co$2), (co$5 = ((co$4 = slField("ref", slBind(input, "self"), "workflow_phase")) === null ? "" : co$4), ({ "$tags": ((cgp.eq(co$3, "") && cgp.eq(co$5, "")) ? null : ({ "target_agent": (cgp.eq(co$3, "") ? null : co$3), "workflow_phase": (cgp.eq(co$5, "") ? null : co$5) })), "payload": ((co$6 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$6), "type": (cgp.eq(co$1, "") ? null : co$1), "version": slField("ref", slBind(input, "self"), "version") }))));
-}
-function in_payload(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
-    return input;
-}
-function inJson_payload(json) {
-    const input = {};
-    for (const k of Object.keys(json)) {
-        const v = json[k];
-        switch (k) {
-            case "self":
-                input["self"] = wj$0(v);
-                break;
-            default:
-                if (k === "__proto__")
-                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
-                else
-                    input[k] = v === undefined ? null : v;
-        }
-    }
-    return input;
-}
-function bind_payload(handlers) {
-    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_payload(h$flattenAllOf, h$exampleFromSchema, in_payload({ ...input }));
-}
-function bindAsync_payload(handlers) {
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_payload_async(h$flattenAllOf, h$exampleFromSchema, in_payload({ ...input }));
-}
-function bindJson_payload(handlers) {
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_payload(h$flattenAllOf, h$exampleFromSchema, inJson_payload(input));
-}
-function bindJsonAsync_payload(handlers) {
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_payload_async(h$flattenAllOf, h$exampleFromSchema, inJson_payload(input));
-}
-function in_envelope(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
-    return input;
-}
-function inJson_envelope(json) {
-    const input = {};
-    for (const k of Object.keys(json)) {
-        const v = json[k];
-        switch (k) {
-            case "self":
-                input["self"] = wj$0(v);
-                break;
-            default:
-                if (k === "__proto__")
-                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
-                else
-                    input[k] = v === undefined ? null : v;
-        }
-    }
-    return input;
-}
-function bind_envelope(handlers) {
-    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_envelope(h$flattenAllOf, h$exampleFromSchema, in_envelope({ ...input }));
-}
-function bindAsync_envelope(handlers) {
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_envelope_async(h$flattenAllOf, h$exampleFromSchema, in_envelope({ ...input }));
-}
-function bindJson_envelope(handlers) {
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_envelope(h$flattenAllOf, h$exampleFromSchema, inJson_envelope(input));
-}
-function bindJsonAsync_envelope(handlers) {
-    const h$flattenAllOf = handlers["flattenAllOf"];
-    const h$exampleFromSchema = handlers["exampleFromSchema"];
-    return (input = {}) => run_envelope_async(h$flattenAllOf, h$exampleFromSchema, inJson_envelope(input));
-}
-/**
- * bind — inject handlers (boundary injection; catalog name → implementation) and get one
- * callable per component. Handler resolution happens HERE, once; each callable runs the
- * static straight-line function for that component through the resolved references — NOT
- * the runBehavior tree-walk. Observationally equivalent to the runBehavior path:
- * same values, same emitted op sequence, same Failure code/message.
- */
-export function bind(handlers) {
-    return {
-        "payload": bind_payload(handlers),
-        "envelope": bind_envelope(handlers),
-    };
-}
-/**
- * bindAsync — as bind, but async handlers are awaited. Components with a real-concurrency
- * plan drive the runPlanAsync bounded-parallel primitive (same in-flight behavior as the
- * async ir path); strictly-sequential components run as awaited straight statements.
- */
-export function bindAsync(handlers) {
-    return {
-        "payload": bindAsync_payload(handlers),
-        "envelope": bindAsync_envelope(handlers),
-    };
-}
-/**
- * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
- * absent): each input port is converted ONCE by a function generated for its declared type (an int position
- * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
- * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
- * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
- * Wire conversion of the JSON values gives.
- */
-export function bindJson(handlers) {
-    return {
-        "payload": bindJson_payload(handlers),
-        "envelope": bindJson_envelope(handlers),
-    };
-}
-/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
-export function bindJsonAsync(handlers) {
-    return {
-        "payload": bindJsonAsync_payload(handlers),
-        "envelope": bindJsonAsync_envelope(handlers),
-    };
-}
-// ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
-// TS は型消去のため runtime の脱box は無い: 上の bind/bindAsync（straight-line 本体）が唯一の
-// 実行経路であり、その runtime 挙動は typescript-straightline と byte-identical。以下の interface は
-// portable 型記法（outType/outputType）から導出した型で、typedView_* が「node 結果を outType に
-// materialize でき、outputType 型の値を実際に **組み立てられる**」ことを tsc に型検査させる oracle である
-// （const __out: <outputType> = {…}: 導出 interface に対して output assembly の shape 過不足・型・
-// typed field access を検査）。interface の field 集合が outType/outputType と食い違えば tsc が fail する
-// （構造 pin・非空虚）。typedView_* は runtime の bind 経路からは呼ばれない（型検査専用）。
-/**
- * typedOracle — 演算子（concat/add/eq/…）値の型検査用 oracle。被演算子（typed field access を含む）を
- * 受けて leaf の型検査を効かせつつ、結果型を呼び出し位置の期待型 T に固定する。演算子意味論は再実装しない
- * （runtime SSoT は straight-line 本体）。型検査専用なので実装は型消去 no-op。
- */
-function typedOracle(..._operands) {
-    return undefined;
-}
-void typedOracle;
-export function typedView_payload(scope) {
-    const t_n0 = scope["n0"];
-    const t_n1 = scope["n1"];
-    void t_n0;
-    const __out = typedOracle(t_n1);
-    return __out;
-}
-export function typedView_envelope(scope) {
-    const t_n0 = scope["n0"];
-    const t_n1 = scope["n1"];
-    void t_n0;
-    const __out = typedOracle(t_n1);
-    return __out;
-}
+export function bind(handlers) { return (behavior ??= makeBehavior()).bind(handlers); }
+export function bindAsync(handlers) { return (behavior ??= makeBehavior()).bindAsync(handlers); }
+export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJson(handlers); }
+export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
+export function typedView_payload(scope) { return (behavior ??= makeBehavior()).typedView_payload(scope); }
+export function typedView_envelope(scope) { return (behavior ??= makeBehavior()).typedView_envelope(scope); }
 
-export const digest = "sha256:89df5afff2045420c28be1a98a445fc64c9a698f7f08fdd52d6aa026fd2832b3";
+
+export const digest = "sha256:2b4c482142e80b5ed5e35efc2287d65d727ecc1cd0ae1beff6da5ce79188ccd3";
+
 export const className = "HandoffMessage";
-export const methods = [{"method":"payload","behavior":"payload","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-message","version":"1.0.0","digest":"sha256:d67e026b5ea68e329a6f130bc35da3683f5133510d06823db280943910b5cd75"},"relations":[],"path":"contracts/handoff-message.contract.yaml#/behaviors/payload"},{"method":"envelope","behavior":"envelope","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-message","version":"1.0.0","digest":"sha256:d67e026b5ea68e329a6f130bc35da3683f5133510d06823db280943910b5cd75"},"relations":[],"path":"contracts/handoff-message.contract.yaml#/behaviors/envelope"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["HandoffMessage",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":true}],["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Self",{"kind":"ref","name":"HandoffMessage"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["AgentContracts.hashToColor",{"params":[["s",{"kind":"value"}],["saturation",{"kind":"ref","name":"Float"}],["lightness",{"kind":"ref","name":"Float"}]],"result":{"kind":"value"}}],["AgentContracts.exampleFromSchema",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["HandoffMessage.payload",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"WireValue"}}],["HandoffMessage.envelope",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":true}],["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["payload",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["$tags",{"shape":{"kind":"object","members":[["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}}],["HandoffMessage.payload__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"WireValue"}}]]};
-export const leafMethods = [{"className":"Std","method":"findCycle","params":["edges"]},{"className":"Std","method":"cycleClosingEdges","params":["edges"]},{"className":"Std","method":"matches","params":["value","pattern"]},{"className":"Std","method":"anyMatches","params":["values","pattern"]},{"className":"Std","method":"schemaProblems","params":["schema","value"]},{"className":"Std","method":"metaSchemaProblems","params":["schema","defaultDialect"]},{"className":"Std","method":"flattenAllOf","params":["schema"]},{"className":"Std","method":"schemaLint","params":["schema"]},{"className":"Std","method":"schemaProperties","params":["schema"]},{"className":"Std","method":"memberNames","params":["value"]},{"className":"Std","method":"jsonText","params":["value"]},{"className":"Std","method":"urlPathname","params":["url"]},{"className":"AgentContracts","method":"hashToColor","params":["s","saturation","lightness"]},{"className":"AgentContracts","method":"exampleFromSchema","params":["schema"]}];
+
+export const methods = [{"method":"payload","behavior":"payload","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-message","version":"1.0.0","digest":"sha256:6e29da428f646ea84c0d930597c44dc9cba5da350d4270e4e49121ed11e275cd"},"relations":[],"path":"contracts/handoff-message.contract.yaml#/behaviors/payload"},{"method":"envelope","behavior":"envelope","kind":"operation","effective":true,"definedIn":{"id":"agent.handoff-message","version":"1.0.0","digest":"sha256:6e29da428f646ea84c0d930597c44dc9cba5da350d4270e4e49121ed11e275cd"},"relations":[],"path":"contracts/handoff-message.contract.yaml#/behaviors/envelope"}];
+
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["HandoffMessage",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":true}],["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["example",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Self",{"kind":"ref","name":"HandoffMessage"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}],["SchemaVisit",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["parent",{"shape":{"kind":"int"},"optional":false}],["keyword",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["ref",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}]],"methods":[["Std.walkSchema",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaVisit"}}}],["Std.exampleFromSchema",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.reachable",{"params":[["nodes",{"kind":"array","element":{"kind":"value"}}],["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}],["start",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.topologicalOrder",{"params":[["nodes",{"kind":"array","element":{"kind":"value"}}],["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.deepMerge",{"params":[["base",{"kind":"ref","name":"WireValue"}],["overlay",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["HandoffMessage.payload",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"WireValue"}}],["HandoffMessage.envelope",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":true}],["version",{"shape":{"kind":"ref","name":"Float"},"optional":false}],["payload",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["$tags",{"shape":{"kind":"object","members":[["target_agent",{"shape":{"kind":"value"},"optional":true}],["workflow_phase",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}}],["HandoffMessage.payload__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"WireValue"}}]]};
+
+export const leafMethods = [{"className":"Std","method":"walkSchema","params":["schema"]},{"className":"Std","method":"exampleFromSchema","params":["schema"]},{"className":"Std","method":"reachable","params":["nodes","edges","start"]},{"className":"Std","method":"topologicalOrder","params":["nodes","edges"]},{"className":"Std","method":"deepMerge","params":["base","overlay"]},{"className":"Std","method":"findCycle","params":["edges"]},{"className":"Std","method":"cycleClosingEdges","params":["edges"]},{"className":"Std","method":"matches","params":["value","pattern"]},{"className":"Std","method":"anyMatches","params":["values","pattern"]},{"className":"Std","method":"schemaProblems","params":["schema","value"]},{"className":"Std","method":"metaSchemaProblems","params":["schema","defaultDialect"]},{"className":"Std","method":"flattenAllOf","params":["schema"]},{"className":"Std","method":"schemaLint","params":["schema"]},{"className":"Std","method":"schemaProperties","params":["schema"]},{"className":"Std","method":"memberNames","params":["value"]},{"className":"Std","method":"jsonText","params":["value"]},{"className":"Std","method":"urlPathname","params":["url"]}];
+
 export const leafClasses = (() => {
   const classes = {};
   ((exports, leaf) => {
@@ -402,6 +58,22 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Std = void 0;
 const IMPLEMENTED_BY_THE_PACKAGE = "this Leaf is implemented by ssot-contracts and bound when the compiled Behaviors are loaded";
 class Std {
+    static walkSchema(schema) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    /** 合成済みの Schema の required 項目から例を作る。 */
+    static exampleFromSchema(schema) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    static reachable(nodes, edges, start) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    static topologicalOrder(nodes, edges) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
+    static deepMerge(base, overlay) {
+        throw new Error(IMPLEMENTED_BY_THE_PACKAGE);
+    }
     /** The nodes of one cycle in the directed graph of `edges`, in the order of the edges (empty when the graph has no cycle). A self-referencing edge is a cycle of one node. */
     static findCycle(edges) {
         const next = new Map();
@@ -516,6 +188,21 @@ class Std {
 exports.Std = Std;
 __decorate([
     leaf
+], Std, "walkSchema", null);
+__decorate([
+    leaf
+], Std, "exampleFromSchema", null);
+__decorate([
+    leaf
+], Std, "reachable", null);
+__decorate([
+    leaf
+], Std, "topologicalOrder", null);
+__decorate([
+    leaf
+], Std, "deepMerge", null);
+__decorate([
+    leaf
 ], Std, "findCycle", null);
 __decorate([
     leaf
@@ -552,115 +239,428 @@ __decorate([
 ], Std, "urlPathname", null);
 
   })(classes, () => undefined);
-  ((exports, leaf) => {
-"use strict";
-var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.AgentContracts = void 0;
-class AgentContracts {
-    /**
-     * The colour of a text in a Mermaid diagram (`rgb(r,g,b)`): the hue is the 32-bit hash of the UTF-16 code units of `s`, with
-     * the saturation and the lightness given (0 to 1). The integer arithmetic that wraps at 32 bits, the code units and the
-     * rounding of floats are not in the BC vocabulary.
-     */
-    static hashToColor(s, saturation, lightness) {
-        let hash = 0;
-        for (const ch of s)
-            hash = ((hash << 5) - hash + ch.charCodeAt(0)) | 0;
-        const h = ((hash % 360) + 360) % 360;
-        const c = (1 - Math.abs(2 * lightness - 1)) * saturation;
-        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-        const m = lightness - c / 2;
-        let r = 0, g = 0, b = 0;
-        if (h < 60) {
-            r = c;
-            g = x;
-        }
-        else if (h < 120) {
-            r = x;
-            g = c;
-        }
-        else if (h < 180) {
-            g = c;
-            b = x;
-        }
-        else if (h < 240) {
-            g = x;
-            b = c;
-        }
-        else if (h < 300) {
-            r = x;
-            b = c;
-        }
-        else {
-            r = c;
-            b = x;
-        }
-        return `rgb(${Math.round((r + m) * 255)},${Math.round((g + m) * 255)},${Math.round((b + m) * 255)})`;
-    }
-    /**
-     * An example of a value of the Schema `schema` (the payload of a handoff type without an `example`), which the caller passes
-     * with its `allOf` combined (`Std.flattenAllOf`): an object Schema gives its required properties, each the `example`, the
-     * `const` or the first of the `enum` of its Schema, else `<name>` for a string (or a Schema with a `format` and no type), 0 for
-     * an integer or a number, false for a boolean, an array of the example of its items, the example of an object Schema, or null.
-     * Anything else, and a Schema that is only a `$ref`, gives an empty object. The value is built by recursion over the Schema.
-     */
-    static exampleFromSchema(schema) {
-        const isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-        const ofObject = (s) => {
-            const props = s["properties"];
-            if (!isRecord(props))
-                return {};
-            const required = new Set(Array.isArray(s["required"]) ? s["required"] : []);
-            const result = {};
-            for (const [key, sub] of Object.entries(props)) {
-                if (required.has(key))
-                    result[key] = ofProperty(isRecord(sub) ? sub : {}, key);
-            }
-            return result;
-        };
-        const ofProperty = (s, name) => {
-            if (s["example"] !== undefined)
-                return s["example"];
-            if (s["const"] !== undefined)
-                return s["const"];
-            const values = s["enum"];
-            if (Array.isArray(values) && values.length > 0)
-                return values[0];
-            const type = s["type"];
-            if (type === "string" || (!type && s["format"]))
-                return `<${name}>`;
-            if (type === "integer" || type === "number")
-                return 0;
-            if (type === "boolean")
-                return false;
-            const items = s["items"];
-            if (type === "array")
-                return typeof items === "object" && items !== null ? [ofProperty(items, "item")] : [];
-            if (type === "object" || s["properties"])
-                return ofObject(s);
-            return null;
-        };
-        if (!isRecord(schema))
-            return {};
-        if (schema["$ref"] && !schema["properties"] && !schema["type"])
-            return {};
-        return schema["type"] === "object" || schema["properties"] ? ofObject(schema) : {};
-    }
-}
-exports.AgentContracts = AgentContracts;
-__decorate([
-    leaf
-], AgentContracts, "hashToColor", null);
-__decorate([
-    leaf
-], AgentContracts, "exampleFromSchema", null);
-
-  })(classes, () => undefined);
   return classes;
 })();
+let behavior;
+function makeBehavior() {
+
+// ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
+// IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
+for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
+    const got = SPEC_VERSIONS[k];
+    if (got !== want)
+        throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
+}
+
+// ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
+// These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
+// statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
+function slTypeName(v) {
+    if (v === null)
+        return "null";
+    if (typeof v === "bigint")
+        return "int";
+    if (typeof v === "number")
+        return "float";
+    if (Array.isArray(v))
+        return "arr";
+    return typeof v;
+}
+
+void slTypeName;
+
+// slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
+function slBind(scope, head) {
+    if (!Object.prototype.hasOwnProperty.call(scope, head))
+        throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
+    return scope[head];
+}
+
+// slField — 静的 path の 1 段の field walk（NULL_REF / MISSING_PROP / TYPE_MISMATCH / refOpt null 伝播）。path は段ごとの入れ子の呼び出し（refOpt の null はそのまま次の段へ伝播する）。
+function slField(op, cur, seg) {
+    if (cur === null) {
+        if (op === "refOpt")
+            return null;
+        throw new ExprFailure("NULL_REF", `null intermediate at .${seg}（?. を使う）`);
+    }
+    if (typeof cur !== "object" || Array.isArray(cur))
+        throw new ExprFailure("TYPE_MISMATCH", `cannot access .${seg} on ${slTypeName(cur)}`);
+    if (!Object.prototype.hasOwnProperty.call(cur, seg))
+        throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
+    return cur[seg];
+}
+
+const type$0 = { "name": "HandoffMessage", "obj": { "example": { "opt": "value" }, "id": { "opt": "string" }, "schema": "value", "target_agent": { "opt": "string" }, "version": "float", "workflow_phase": { "opt": "string" } } };
+
+function wj$0(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["example"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["id"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["schema"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["target_agent"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["version"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["workflow_phase"];
+    const m5 = (e5 === undefined ? null : e5);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "example":
+                out["example"] = m0;
+                break;
+            case "id":
+                out["id"] = m1;
+                break;
+            case "schema":
+                out["schema"] = m2;
+                break;
+            case "target_agent":
+                out["target_agent"] = m3;
+                break;
+            case "version":
+                out["version"] = m4;
+                break;
+            case "workflow_phase":
+                out["workflow_phase"] = m5;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "example"))
+        out["example"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "id"))
+        out["id"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "target_agent"))
+        out["target_agent"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "version"))
+        out["version"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "workflow_phase"))
+        out["workflow_phase"] = m5;
+    return out;
+}
+
+// ── straight-line component functions (no runBehavior tree-walk) ───────────────────
+function run_payload(h$flattenAllOf, h$exampleFromSchema, input) {
+    let co$0;
+    // ── op 'n0' (flattenAllOf) ──
+    if (!h$flattenAllOf)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
+    const ports_n0 = {
+        "schema": slField("ref", slBind(input, "self"), "schema"),
+    };
+    const o_n0 = h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
+    if ("error" in o_n0)
+        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
+    const r_n0 = o_n0.ok;
+    // ── op 'n1' (exampleFromSchema) ──
+    if (!h$exampleFromSchema)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
+    const ports_n1 = {
+        "schema": r_n0,
+    };
+    const o_n1 = h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
+    if ("error" in o_n1)
+        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
+    const r_n1 = o_n1.ok;
+    return ((co$0 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$0);
+}
+
+async function run_payload_async(h$flattenAllOf, h$exampleFromSchema, input) {
+    let co$0;
+    // ── op 'n0' (flattenAllOf) ──
+    if (!h$flattenAllOf)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
+    const ports_n0 = {
+        "schema": slField("ref", slBind(input, "self"), "schema"),
+    };
+    const o_n0 = await h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
+    if ("error" in o_n0)
+        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
+    const r_n0 = o_n0.ok;
+    // ── op 'n1' (exampleFromSchema) ──
+    if (!h$exampleFromSchema)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
+    const ports_n1 = {
+        "schema": r_n0,
+    };
+    const o_n1 = await h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
+    if ("error" in o_n1)
+        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
+    const r_n1 = o_n1.ok;
+    return ((co$0 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$0);
+}
+
+function run_envelope(h$flattenAllOf, h$exampleFromSchema, input) {
+    let co$0, co$1, co$2, co$3, co$4, co$5, co$6;
+    // ── op 'n0' (flattenAllOf) ──
+    if (!h$flattenAllOf)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
+    const ports_n0 = {
+        "schema": slField("ref", slBind(input, "self"), "schema"),
+    };
+    const o_n0 = h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
+    if ("error" in o_n0)
+        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
+    const r_n0 = o_n0.ok;
+    // ── op 'n1' (exampleFromSchema) ──
+    if (!h$exampleFromSchema)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
+    const ports_n1 = {
+        "schema": r_n0,
+    };
+    const o_n1 = h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
+    if ("error" in o_n1)
+        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
+    const r_n1 = o_n1.ok;
+    return (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "id")) === null ? "" : co$0), (co$3 = ((co$2 = slField("ref", slBind(input, "self"), "target_agent")) === null ? "" : co$2), (co$5 = ((co$4 = slField("ref", slBind(input, "self"), "workflow_phase")) === null ? "" : co$4), ({ "$tags": ((cgp.eq(co$3, "") && cgp.eq(co$5, "")) ? null : ({ "target_agent": (cgp.eq(co$3, "") ? null : co$3), "workflow_phase": (cgp.eq(co$5, "") ? null : co$5) })), "payload": ((co$6 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$6), "type": (cgp.eq(co$1, "") ? null : co$1), "version": slField("ref", slBind(input, "self"), "version") }))));
+}
+
+async function run_envelope_async(h$flattenAllOf, h$exampleFromSchema, input) {
+    let co$0, co$1, co$2, co$3, co$4, co$5, co$6;
+    // ── op 'n0' (flattenAllOf) ──
+    if (!h$flattenAllOf)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'flattenAllOf' has no handler (fail-closed)");
+    const ports_n0 = {
+        "schema": slField("ref", slBind(input, "self"), "schema"),
+    };
+    const o_n0 = await h$flattenAllOf(ports_n0, { nodeId: "n0", component: "flattenAllOf" });
+    if ("error" in o_n0)
+        throw new PlanFailure("OP_FAILED", `operation 'n0' failed under 'fail' policy: ${o_n0.error}`);
+    const r_n0 = o_n0.ok;
+    // ── op 'n1' (exampleFromSchema) ──
+    if (!h$exampleFromSchema)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'exampleFromSchema' has no handler (fail-closed)");
+    const ports_n1 = {
+        "schema": r_n0,
+    };
+    const o_n1 = await h$exampleFromSchema(ports_n1, { nodeId: "n1", component: "exampleFromSchema" });
+    if ("error" in o_n1)
+        throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
+    const r_n1 = o_n1.ok;
+    return (co$1 = ((co$0 = slField("ref", slBind(input, "self"), "id")) === null ? "" : co$0), (co$3 = ((co$2 = slField("ref", slBind(input, "self"), "target_agent")) === null ? "" : co$2), (co$5 = ((co$4 = slField("ref", slBind(input, "self"), "workflow_phase")) === null ? "" : co$4), ({ "$tags": ((cgp.eq(co$3, "") && cgp.eq(co$5, "")) ? null : ({ "target_agent": (cgp.eq(co$3, "") ? null : co$3), "workflow_phase": (cgp.eq(co$5, "") ? null : co$5) })), "payload": ((co$6 = slField("ref", slBind(input, "self"), "example")) === null ? r_n1 : co$6), "type": (cgp.eq(co$1, "") ? null : co$1), "version": slField("ref", slBind(input, "self"), "version") }))));
+}
+
+function in_payload(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
+    return input;
+}
+
+function inJson_payload(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$0(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
+
+function bind_payload(handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_payload(h$flattenAllOf, h$exampleFromSchema, in_payload({ ...input }));
+}
+
+function bindAsync_payload(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_payload_async(h$flattenAllOf, h$exampleFromSchema, in_payload({ ...input }));
+}
+
+function bindJson_payload(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_payload(h$flattenAllOf, h$exampleFromSchema, inJson_payload(input));
+}
+
+function bindJsonAsync_payload(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_payload_async(h$flattenAllOf, h$exampleFromSchema, inJson_payload(input));
+}
+
+function in_envelope(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
+    return input;
+}
+
+function inJson_envelope(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$0(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
+
+function bind_envelope(handlers) {
+    // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_envelope(h$flattenAllOf, h$exampleFromSchema, in_envelope({ ...input }));
+}
+
+function bindAsync_envelope(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_envelope_async(h$flattenAllOf, h$exampleFromSchema, in_envelope({ ...input }));
+}
+
+function bindJson_envelope(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_envelope(h$flattenAllOf, h$exampleFromSchema, inJson_envelope(input));
+}
+
+function bindJsonAsync_envelope(handlers) {
+    const h$flattenAllOf = handlers["flattenAllOf"];
+    const h$exampleFromSchema = handlers["exampleFromSchema"];
+    return (input = {}) => run_envelope_async(h$flattenAllOf, h$exampleFromSchema, inJson_envelope(input));
+}
+function bind(handlers) {
+    return {
+        "payload": bind_payload(handlers),
+        "envelope": bind_envelope(handlers),
+    };
+}
+function bindAsync(handlers) {
+    return {
+        "payload": bindAsync_payload(handlers),
+        "envelope": bindAsync_envelope(handlers),
+    };
+}
+function bindJson(handlers) {
+    return {
+        "payload": bindJson_payload(handlers),
+        "envelope": bindJson_envelope(handlers),
+    };
+}
+function bindJsonAsync(handlers) {
+    return {
+        "payload": bindJsonAsync_payload(handlers),
+        "envelope": bindJsonAsync_envelope(handlers),
+    };
+}
+
+// ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
+// TS は型消去のため runtime の脱box は無い: 上の bind/bindAsync（straight-line 本体）が唯一の
+// 実行経路であり、その runtime 挙動は typescript-straightline と byte-identical。以下の interface は
+// portable 型記法（outType/outputType）から導出した型で、typedView_* が「node 結果を outType に
+// materialize でき、outputType 型の値を実際に **組み立てられる**」ことを tsc に型検査させる oracle である
+// （const __out: <outputType> = {…}: 導出 interface に対して output assembly の shape 過不足・型・
+// typed field access を検査）。interface の field 集合が outType/outputType と食い違えば tsc が fail する
+// （構造 pin・非空虚）。typedView_* は runtime の bind 経路からは呼ばれない（型検査専用）。
+/**
+ * typedOracle — 演算子（concat/add/eq/…）値の型検査用 oracle。被演算子（typed field access を含む）を
+ * 受けて leaf の型検査を効かせつつ、結果型を呼び出し位置の期待型 T に固定する。演算子意味論は再実装しない
+ * （runtime SSoT は straight-line 本体）。型検査専用なので実装は型消去 no-op。
+ */
+function typedOracle(..._operands) {
+    return undefined;
+}
+
+void typedOracle;
+function typedView_payload(scope) {
+    const t_n0 = scope["n0"];
+    const t_n1 = scope["n1"];
+    void t_n0;
+    const __out = typedOracle(t_n1);
+    return __out;
+}
+function typedView_envelope(scope) {
+    const t_n0 = scope["n0"];
+    const t_n1 = scope["n1"];
+    void t_n0;
+    const __out = typedOracle(t_n1);
+    return __out;
+}
+return { bind, bindAsync, bindJson, bindJsonAsync, typedView_payload, typedView_envelope };
+}
+// Generated by ssot-contracts. Do not edit.
+import { checked, finish, flattenAllOf, stdExampleFromSchema, typeName, under, violationsOf } from "./check-support.js";
+let checks;
+export function contractChecks() { return checks ??= makeChecks(); }
+const makeChecks = (function makeChecks() {
+const s0 = (function s0(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
+  if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
+    if (!Object.hasOwn(v0, "version")) e.push({ p: "", k: "required", r: "Instance does not have required property \"version\".", d: null });
+    if (!Object.hasOwn(v0, "schema")) e.push({ p: "", k: "required", r: "Instance does not have required property \"schema\".", d: null });
+    if (Object.hasOwn(v0, "id")) s1(v0["id"], "/id", e, null);
+    if (Object.hasOwn(v0, "version")) {
+      const v3 = v0["version"];
+      if (!(typeof v3 === "number")) K1(e, v3, "/version", null);
+    }
+    if (Object.hasOwn(v0, "schema")) s2(v0["schema"], "/schema", e, null);
+    if (Object.hasOwn(v0, "example")) s2(v0["example"], "/example", e, null);
+    if (Object.hasOwn(v0, "target_agent")) s1(v0["target_agent"], "/target_agent", e, null);
+    if (Object.hasOwn(v0, "workflow_phase")) s1(v0["workflow_phase"], "/workflow_phase", e, null);
+  }
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+const s1 = (function s1(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!(typeof v0 === "string")) K2(e, v0, "", null);
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+const s2 = (function s2(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+function judge(value, original, removed) {
+  const e = [];
+  s0(value, "", e, null);
+  return e.length === 0 ? e : finish(e, value, original, removed);
+}
+function checkInputSchema(input) { return checked(judge, input).violations; }
+const operationLeaves = { "flattenAllOf": flattenAllOf, "exampleFromSchema": stdExampleFromSchema };
+function checkValue(value) {
+  return checked(judge, value);
+}
+function validate(value) {
+  return violationsOf(checkValue(value));
+}
+const K0 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"object\".", d });
+const K1 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"number\".", d });
+const K2 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"string\".", d });
+return { validate, checkValue, checkInputSchema, operationLeaves };
+});
+export function validate(value) { return contractChecks().validate(value); }
+export function checkValue(value) { return contractChecks().checkValue(value); }
+export function checkInputSchema(value) { return contractChecks().checkInputSchema(value); }
+export const operationLeaves = { get "flattenAllOf"() { return contractChecks().operationLeaves["flattenAllOf"]; }, get "exampleFromSchema"() { return contractChecks().operationLeaves["exampleFromSchema"]; } };
+
+export const codes = {};

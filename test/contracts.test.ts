@@ -243,7 +243,7 @@ describe("contracts: the Contract accepts what zod accepts", () => {
   });
 
   it("documentSource binds the Instances of the kind of the document only", () => {
-    const bound = (documentSource("config", {}).config?.instances ?? []).map((b) => b.contract.split("@")[0]);
+    const bound = documentSource("config", {}).instances.map((b) => b.contract.id);
     expect(bound).toEqual(["agent.config"]);
   });
 });

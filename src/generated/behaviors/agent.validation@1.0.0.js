@@ -20,10 +20,42 @@
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
 import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
+
 /** Component names exposed by bind(), in IR declaration order. */
 export const COMPONENT_NAMES = ["executorToolIsExecutable", "blockingIsReferenced", "referencingWorkflows", "promptContext", "promptEntry", "nodeType", "requiredExtensionsPresent"];
+export function bind(handlers) { return (behavior ??= makeBehavior()).bind(handlers); }
+export function bindAsync(handlers) { return (behavior ??= makeBehavior()).bindAsync(handlers); }
+export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJson(handlers); }
+export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
+export function typedView_executorToolIsExecutable(_scope) { return (behavior ??= makeBehavior()).typedView_executorToolIsExecutable(_scope); }
+export function typedView_blockingIsReferenced(_scope) { return (behavior ??= makeBehavior()).typedView_blockingIsReferenced(_scope); }
+export function typedView_referencingWorkflows(_scope) { return (behavior ??= makeBehavior()).typedView_referencingWorkflows(_scope); }
+export function typedView_promptContext(_scope) { return (behavior ??= makeBehavior()).typedView_promptContext(_scope); }
+export function typedView_promptEntry(scope) { return (behavior ??= makeBehavior()).typedView_promptEntry(scope); }
+export function typedView_nodeType(_scope) { return (behavior ??= makeBehavior()).typedView_nodeType(_scope); }
+export function typedView_requiredExtensionsPresent(_scope) { return (behavior ??= makeBehavior()).typedView_requiredExtensionsPresent(_scope); }
+
+
+export const digest = "sha256:fab21470b94767e951c662a4573249779a42873405083ab4273f7f2856547667";
+
+export const className = "Validation";
+
+export const methods = [{"method":"executorToolIsExecutable","behavior":"executorToolIsExecutable","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":["allAgents"],"path":"contracts/validation.contract.yaml#/behaviors/executorToolIsExecutable"},{"method":"blockingIsReferenced","behavior":"blockingIsReferenced","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":["stepReferences","taskReferences"],"path":"contracts/validation.contract.yaml#/behaviors/blockingIsReferenced"},{"method":"referencingWorkflows","behavior":"referencingWorkflows","kind":"operation","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":["stepReferences","taskReferences"],"path":"contracts/validation.contract.yaml#/behaviors/referencingWorkflows"},{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":[],"path":"contracts/validation.contract.yaml#/behaviors/promptContext"},{"method":"promptEntry","behavior":"promptEntry","kind":"operation","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":[],"path":"contracts/validation.contract.yaml#/behaviors/promptEntry"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":[],"path":"contracts/validation.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":["usedExtensions","allExtensions"],"path":"contracts/validation.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Agent",{"kind":"object","members":[["role_name",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["own_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_read_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_write_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_execute_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_perform_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_invoke_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_return_handoffs",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["dispatch_only",{"shape":{"kind":"value"},"optional":true}],["mode",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["prerequisites",{"shape":{"kind":"array","element":{"kind":"ref","name":"Prerequisite"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["memory",{"shape":{"kind":"object","members":[["resumable",{"shape":{"kind":"value"},"optional":true}],["ref_required",{"shape":{"kind":"value"},"optional":true}],["emits_memory_ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["runtimes",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Artifact",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["owner",{"shape":{"kind":"value"},"optional":true}],["producers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["editors",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["consumers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["required_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["visibility",{"shape":{"kind":"value"},"optional":true}],["classification",{"shape":{"kind":"value"},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["authority",{"shape":{"kind":"value"},"optional":true}],["path_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["manual_edit",{"shape":{"kind":"value"},"optional":true}],["change_control",{"shape":{"kind":"value"},"optional":true}],["derived_from",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Command",{"kind":"object","members":[["command",{"shape":{"kind":"value"},"optional":false}],["category",{"shape":{"kind":"value"},"optional":false}],["reads",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["writes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["purpose",{"shape":{"kind":"value"},"optional":true}],["x-ssot-tool",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["EscalationCriterion",{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ExecutionStep",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["abort_on_failure",{"shape":{"kind":"value"},"optional":true}],["uses_tool",{"shape":{"kind":"value"},"optional":true}],["produces_artifact",{"shape":{"kind":"value"},"optional":true}],["reads_artifact",{"shape":{"kind":"value"},"optional":true}],["validates_artifact",{"shape":{"kind":"value"},"optional":true}],["validation_kind",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["skip_condition",{"shape":{"kind":"value"},"optional":true}],["wait_for_approval",{"shape":{"kind":"value"},"optional":true}],["x-ssot-task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Prerequisite",{"kind":"object","members":[["action",{"shape":{"kind":"value"},"optional":false}],["target",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-agent",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Rule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}],["applies_to",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"ExecutionStep"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Tool",{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":true}],["extends",{"shape":{"kind":"value"},"optional":true}],["command",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["output_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invokable_by",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["cli_contract",{"shape":{"kind":"value"},"optional":true}],["component_contract",{"shape":{"kind":"value"},"optional":true}],["artifact_bindings",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":false}],["side_effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["commands",{"shape":{"kind":"array","element":{"kind":"ref","name":"Command"}},"optional":false}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Validation",{"kind":"object","members":[["target_artifact",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["executor",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["WorkflowStepBase",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["on",{"shape":{"kind":"value"},"optional":true}],["routing_key",{"shape":{"kind":"value"},"optional":true}],["branches",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["description",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["gate_kind",{"shape":{"kind":"value"},"optional":true}],["model_class",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["handoff_kind",{"shape":{"kind":"value"},"optional":true}],["validation",{"shape":{"kind":"value"},"optional":true}],["to_team",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["workflow",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["handoff",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["expects",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["task",{"shape":{"kind":"value"},"optional":true}],["from_agent",{"shape":{"kind":"value"},"optional":true}],["evaluator_agent",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["loop_to",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["max_iterations",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["inject_as",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["on_exhausted",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["group",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["max_retries",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["max_follow_ups",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["retry",{"shape":{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":true}],["fix_task",{"shape":{"kind":"value"},"optional":true}],["revalidate_task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["x-ssot-workflow",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"Validation"}]],"methods":[["Validation.executorToolIsExecutable",{"params":[["self",{"kind":"ref","name":"Self"}],["allAgents",{"kind":"array","element":{"kind":"ref","name":"Agent"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Validation.blockingIsReferenced",{"params":[["self",{"kind":"ref","name":"Self"}],["stepReferences",{"kind":"array","element":{"kind":"ref","name":"WorkflowStepBase"}}],["taskReferences",{"kind":"array","element":{"kind":"ref","name":"Task"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Validation.referencingWorkflows",{"params":[["self",{"kind":"ref","name":"Self"}],["stepReferences",{"kind":"array","element":{"kind":"ref","name":"WorkflowStepBase"}}],["taskReferences",{"kind":"array","element":{"kind":"ref","name":"Task"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Validation.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["validation",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["Validation.promptEntry",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["validation_id",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["target_artifact",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}}],["Validation.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["Validation.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Validation.nodeType__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}]]};
+
+export const leafMethods = [];
+
+export const leafClasses = (() => {
+  const classes = {};
+  return classes;
+})();
+let behavior;
+function makeBehavior() {
+
 // ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
 // IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
 for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
@@ -31,6 +63,7 @@ for (const [k, want] of Object.entries(EXPECTED_SPEC_VERSIONS)) {
     if (got !== want)
         throw new Error(`behavior-contracts generated module: spec-version skew for '${k}' (generated=${want}, runtime=${got}) — regenerate against this runtime (fail-closed)`);
 }
+
 // ── native static-wiring helpers (bc#75) — no scope snapshots, no closures ─────────
 // These reproduce expr-eval's ref/refOpt/concat semantics (same Failure codes) for the
 // statically-wired inline path; the semantics SSoT stays the ExprFailure taxonomy.
@@ -45,13 +78,16 @@ function slTypeName(v) {
         return "arr";
     return typeof v;
 }
+
 void slTypeName;
+
 // slBind — scope 束縛 head の直読み（UNKNOWN_BINDING は evaluate と同一）。
 function slBind(scope, head) {
     if (!Object.prototype.hasOwnProperty.call(scope, head))
         throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
     return scope[head];
 }
+
 // slField — 静的 path の 1 段の field walk（NULL_REF / MISSING_PROP / TYPE_MISMATCH / refOpt null 伝播）。path は段ごとの入れ子の呼び出し（refOpt の null はそのまま次の段へ伝播する）。
 function slField(op, cur, seg) {
     if (cur === null) {
@@ -65,31 +101,53 @@ function slField(op, cur, seg) {
         throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
     return cur[seg];
 }
+
 const i64$0 = BigInt("0");
+
 const type$0 = { "arr": { "name": "Agent", "obj": { "anti_patterns": { "opt": { "arr": "string" } }, "can_execute_tools": { "arr": "string" }, "can_invoke_agents": { "arr": "string" }, "can_perform_validations": { "arr": "string" }, "can_read_artifacts": { "arr": "string" }, "can_return_handoffs": { "arr": "string" }, "can_write_artifacts": { "arr": "string" }, "constraints": { "opt": { "arr": "string" } }, "dispatch_only": { "opt": "bool" }, "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "name": "EscalationCriterion", "obj": { "action": "string", "condition": "string" } } } }, "guardrails": { "opt": { "arr": "string" } }, "memory": { "opt": { "obj": { "emits_memory_ref": { "opt": "bool" }, "ref_required": { "opt": "bool" }, "resumable": { "opt": "bool" } } } }, "mode": { "opt": "string" }, "own_artifacts": { "arr": "string" }, "prerequisites": { "opt": { "arr": { "name": "Prerequisite", "obj": { "action": "string", "required": "bool", "target": "string", "x-ssot-agent": { "opt": "string" } } } } }, "purpose": "string", "responsibilities": { "opt": { "arr": "string" } }, "role_name": "string", "rules": { "opt": { "arr": { "name": "Rule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "runtimes": { "opt": "value" }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "x-ssot-id": "string" } } };
+
 const type$1 = { "name": "Agent", "obj": { "anti_patterns": { "opt": { "arr": "string" } }, "can_execute_tools": { "arr": "string" }, "can_invoke_agents": { "arr": "string" }, "can_perform_validations": { "arr": "string" }, "can_read_artifacts": { "arr": "string" }, "can_return_handoffs": { "arr": "string" }, "can_write_artifacts": { "arr": "string" }, "constraints": { "opt": { "arr": "string" } }, "dispatch_only": { "opt": "bool" }, "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "name": "EscalationCriterion", "obj": { "action": "string", "condition": "string" } } } }, "guardrails": { "opt": { "arr": "string" } }, "memory": { "opt": { "obj": { "emits_memory_ref": { "opt": "bool" }, "ref_required": { "opt": "bool" }, "resumable": { "opt": "bool" } } } }, "mode": { "opt": "string" }, "own_artifacts": { "arr": "string" }, "prerequisites": { "opt": { "arr": { "name": "Prerequisite", "obj": { "action": "string", "required": "bool", "target": "string", "x-ssot-agent": { "opt": "string" } } } } }, "purpose": "string", "responsibilities": { "opt": { "arr": "string" } }, "role_name": "string", "rules": { "opt": { "arr": { "name": "Rule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "runtimes": { "opt": "value" }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "x-ssot-id": "string" } };
+
 const type$2 = { "arr": "string" };
+
 const type$3 = { "arr": { "name": "EscalationCriterion", "obj": { "action": "string", "condition": "string" } } };
+
 const type$4 = { "name": "EscalationCriterion", "obj": { "action": "string", "condition": "string" } };
+
 const type$5 = "string";
+
 const type$6 = { "obj": { "emits_memory_ref": { "opt": "bool" }, "ref_required": { "opt": "bool" }, "resumable": { "opt": "bool" } } };
+
 const type$7 = { "arr": { "name": "Prerequisite", "obj": { "action": "string", "required": "bool", "target": "string", "x-ssot-agent": { "opt": "string" } } } };
+
 const type$8 = { "name": "Prerequisite", "obj": { "action": "string", "required": "bool", "target": "string", "x-ssot-agent": { "opt": "string" } } };
+
 const type$9 = "bool";
+
 const type$10 = { "arr": { "name": "Rule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } };
+
 const type$11 = { "name": "Rule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } };
+
 const type$12 = { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } };
+
 const type$13 = { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } };
+
 const type$14 = { "arr": { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": "bool", "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } } };
+
 const type$15 = { "name": "XExtensionDecl", "obj": { "description": { "opt": "string" }, "items": { "opt": "string" }, "required": "bool", "schema": { "opt": "value" }, "scope": { "opt": { "arr": "string" } }, "type": "string", "x-ssot-id": "string" } };
+
 const type$16 = { "name": "Validation", "obj": { "blocking": "bool", "description": { "opt": "string" }, "executor": { "opt": "string" }, "executor_type": { "opt": "string" }, "kind": "string", "produces_evidence": { "opt": "string" }, "target_artifact": "string", "x-ssot-id": "string" } };
+
 const type$17 = { "arr": { "name": "WorkflowStepBase", "obj": { "branches": { "opt": { "map": { "arr": "string" } } }, "depends_on": { "opt": "value" }, "description": { "opt": "value" }, "evaluator_agent": { "opt": "value" }, "expects": { "opt": "value" }, "from_agent": { "opt": "string" }, "gate_kind": { "opt": "string" }, "group": { "opt": "string" }, "handoff": { "opt": "value" }, "handoff_kind": { "opt": "string" }, "inject_as": { "opt": "value" }, "loop_to": { "opt": "value" }, "max_follow_ups": { "opt": "value" }, "max_iterations": { "opt": "value" }, "max_retries": { "opt": "value" }, "model_class": { "opt": "value" }, "on": { "opt": "string" }, "on_exhausted": { "opt": "value" }, "retry": { "opt": { "obj": { "condition": { "opt": "string" }, "fix_task": { "opt": "string" }, "revalidate_task": { "opt": "string" } } } }, "routing_key": { "opt": "string" }, "task": { "opt": "string" }, "to_team": { "opt": "value" }, "type": "string", "validation": { "opt": "string" }, "workflow": { "opt": "value" }, "x-ssot-workflow": "string" } } };
+
 const type$18 = { "arr": { "name": "Task", "obj": { "allowed_from_agents": { "arr": "string" }, "anti_patterns": { "opt": { "arr": "string" } }, "completion_criteria": { "opt": { "arr": "string" } }, "constraints": { "opt": { "arr": "string" } }, "default_priority": { "opt": "string" }, "description": "string", "effects": { "opt": { "arr": "string" } }, "escalation_criteria": { "opt": { "arr": { "name": "EscalationCriterion", "obj": { "action": "string", "condition": "string" } } } }, "execution_steps": { "opt": { "arr": { "name": "ExecutionStep", "obj": { "abort_on_failure": { "opt": "bool" }, "action": "string", "depends_on": { "opt": { "arr": "string" } }, "description": { "opt": "string" }, "id": "string", "produces_artifact": { "opt": "string" }, "reads_artifact": { "opt": "string" }, "required": { "opt": "bool" }, "skip_condition": { "opt": "string" }, "uses_tool": { "opt": "string" }, "validates_artifact": { "opt": "string" }, "validation_kind": { "opt": "string" }, "wait_for_approval": { "opt": "bool" }, "x-ssot-task": { "opt": "string" } } } } }, "guardrails": { "opt": { "arr": "string" } }, "input_artifacts": { "arr": "string" }, "invocation_handoff": "string", "model_class": { "opt": "string" }, "responsibilities": { "opt": { "arr": "string" } }, "result_handoff": "string", "rules": { "opt": { "arr": { "name": "Rule", "obj": { "applies_to": { "opt": "string" }, "description": "string", "detection_method": { "opt": "string" }, "escalation": { "opt": "string" }, "id": "string", "name": { "opt": "string" }, "ref": { "opt": "string" }, "severity": "string" } } } }, "sections": { "opt": { "arr": { "obj": { "content": { "opt": "string" }, "list": { "opt": "string" }, "title": "string" } } } }, "target_agent": "string", "validations": { "arr": "string" }, "workflow": "string", "x-ssot-id": "string" } } };
+
 function cf$0(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$0, v);
     return v.map((e, i) => cf$1(n, e, f + "[" + i + "]"));
 }
+
 function cf$1(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$1, v);
@@ -235,16 +293,19 @@ function cf$1(n, v, f) {
         return cgp.conformMissingProp(n, f, "x-ssot-id", type$5);
     return { "anti_patterns": m0, "can_execute_tools": m1, "can_invoke_agents": m2, "can_perform_validations": m3, "can_read_artifacts": m4, "can_return_handoffs": m5, "can_write_artifacts": m6, "constraints": m7, "dispatch_only": m8, "effects": m9, "escalation_criteria": m10, "guardrails": m11, "memory": m12, "mode": m13, "own_artifacts": m14, "prerequisites": m15, "purpose": m16, "responsibilities": m17, "role_name": m18, "rules": m19, "runtimes": m20, "sections": m21, "x-ssot-id": m22 };
 }
+
 function cf$2(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$2, v);
     return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i, true)));
 }
+
 function cf$3(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$3, v);
     return v.map((e, i) => cf$4(n, e, f + "[" + i + "]"));
 }
+
 function cf$4(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$4, v);
@@ -264,6 +325,7 @@ function cf$4(n, v, f) {
         return cgp.conformMissingProp(n, f, "condition", type$5);
     return { "action": m0, "condition": m1 };
 }
+
 function cf$5(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$6, v);
@@ -289,11 +351,13 @@ function cf$5(n, v, f) {
         m2 = null;
     return { "emits_memory_ref": m0, "ref_required": m1, "resumable": m2 };
 }
+
 function cf$6(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$7, v);
     return v.map((e, i) => cf$7(n, e, f + "[" + i + "]"));
 }
+
 function cf$7(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$8, v);
@@ -325,11 +389,13 @@ function cf$7(n, v, f) {
         m3 = null;
     return { "action": m0, "required": m1, "target": m2, "x-ssot-agent": m3 };
 }
+
 function cf$8(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$10, v);
     return v.map((e, i) => cf$9(n, e, f + "[" + i + "]"));
 }
+
 function cf$9(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$11, v);
@@ -385,11 +451,13 @@ function cf$9(n, v, f) {
         return cgp.conformMissingProp(n, f, "severity", type$5);
     return { "applies_to": m0, "description": m1, "detection_method": m2, "escalation": m3, "id": m4, "name": m5, "ref": m6, "severity": m7 };
 }
+
 function cf$10(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$12, v);
     return v.map((e, i) => cf$11(n, e, f + "[" + i + "]"));
 }
+
 function cf$11(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$13, v);
@@ -415,16 +483,19 @@ function cf$11(n, v, f) {
         return cgp.conformMissingProp(n, f, "title", type$5);
     return { "content": m0, "list": m1, "title": m2 };
 }
+
 function cf$12(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$2, v);
     return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i)));
 }
+
 function cf$13(n, v, f) {
     if (!Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$14, v);
     return v.map((e, i) => cf$14(n, e, f + "[" + i + "]"));
 }
+
 function cf$14(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
         return cgp.conformShapeFail(n, f, type$15, v);
@@ -474,11 +545,13 @@ function cf$14(n, v, f) {
         return cgp.conformMissingProp(n, f, "x-ssot-id", type$5);
     return { "description": m0, "items": m1, "required": m2, "schema": m3, "scope": m4, "type": m5, "x-ssot-id": m6 };
 }
+
 function wj$15(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$16(e)) : v;
 }
+
 function wj$16(v) {
     if (v === null || v === undefined)
         return null;
@@ -653,16 +726,19 @@ function wj$16(v) {
         out["x-ssot-id"] = m22;
     return out;
 }
+
 function wj$17(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
 }
+
 function wj$18(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$19(e)) : v;
 }
+
 function wj$19(v) {
     if (v === null || v === undefined)
         return null;
@@ -690,6 +766,7 @@ function wj$19(v) {
         out["condition"] = m1;
     return out;
 }
+
 function wj$20(v) {
     if (v === null || v === undefined)
         return null;
@@ -724,11 +801,13 @@ function wj$20(v) {
         out["resumable"] = m2;
     return out;
 }
+
 function wj$21(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$22(e)) : v;
 }
+
 function wj$22(v) {
     if (v === null || v === undefined)
         return null;
@@ -770,11 +849,13 @@ function wj$22(v) {
         out["x-ssot-agent"] = m3;
     return out;
 }
+
 function wj$23(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$24(e)) : v;
 }
+
 function wj$24(v) {
     if (v === null || v === undefined)
         return null;
@@ -844,11 +925,13 @@ function wj$24(v) {
         out["severity"] = m7;
     return out;
 }
+
 function wj$25(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$26(e)) : v;
 }
+
 function wj$26(v) {
     if (v === null || v === undefined)
         return null;
@@ -883,6 +966,7 @@ function wj$26(v) {
         out["title"] = m2;
     return out;
 }
+
 function wj$27(v) {
     if (v === null || v === undefined)
         return null;
@@ -952,11 +1036,13 @@ function wj$27(v) {
         out["x-ssot-id"] = m7;
     return out;
 }
+
 function wj$28(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$29(e)) : v;
 }
+
 function wj$29(v) {
     if (v === null || v === undefined)
         return null;
@@ -1152,6 +1238,7 @@ function wj$29(v) {
         out["x-ssot-workflow"] = m25;
     return out;
 }
+
 function wj$30(v) {
     if (v === null || v === undefined)
         return null;
@@ -1169,6 +1256,7 @@ function wj$30(v) {
     }
     return out;
 }
+
 function wj$31(v) {
     if (v === null || v === undefined)
         return null;
@@ -1203,11 +1291,13 @@ function wj$31(v) {
         out["revalidate_task"] = m2;
     return out;
 }
+
 function wj$32(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$33(e)) : v;
 }
+
 function wj$33(v) {
     if (v === null || v === undefined)
         return null;
@@ -1368,11 +1458,13 @@ function wj$33(v) {
         out["x-ssot-id"] = m20;
     return out;
 }
+
 function wj$34(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$35(e)) : v;
 }
+
 function wj$35(v) {
     if (v === null || v === undefined)
         return null;
@@ -1484,11 +1576,13 @@ function wj$35(v) {
         out["x-ssot-task"] = m13;
     return out;
 }
+
 function wj$36(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$37(e)) : v;
 }
+
 function wj$37(v) {
     if (v === null || v === undefined)
         return null;
@@ -1551,7 +1645,17 @@ function wj$37(v) {
         out["x-ssot-id"] = m6;
     return out;
 }
+
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
+function fold$0(init, over) {
+    const xs = cgp.foldItems(over);
+    const __fa0 = Array.isArray(init) ? [...init] : init;
+    for (const __fe0 of xs) {
+        cgp.arrAppend(__fa0, [[((__fe0 === "/") ? "~1" : ((__fe0 === "~") ? "~0" : __fe0))]]);
+    }
+    return __fa0;
+}
+
 function run_executorToolIsExecutable(input) {
     let co$0, co$1, co$2, co$3, co$4, co$5;
     // ── op 'n0' (map undefined) ──
@@ -1568,16 +1672,20 @@ function run_executorToolIsExecutable(input) {
     const r_n0 = cf$0("n0", collected_n0, "result");
     return (co$4 = ((co$3 = slField("ref", slBind(input, "self"), "executor")) === null ? "" : co$3), (((cgp.ne(slField("ref", slBind(input, "self"), "executor_type"), "tool") || cgp.eq(co$4, "")) || (BigInt(r_n0.length) > i64$0)) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["Validation \"", ((co$5 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$5), "\" has executor_type=tool (executor: \"", co$4, "\") but no agent can execute this tool"]), "valid": false })));
 }
+
 async function run_executorToolIsExecutable_async(input) {
     return run_executorToolIsExecutable(input);
 }
+
 function run_blockingIsReferenced(input) {
     let co$0;
     return (((cgp.ne(slField("ref", slBind(input, "self"), "blocking"), true) || (cgp.len(slBind(input, "stepReferences")) > i64$0)) || (cgp.len(slBind(input, "taskReferences")) > i64$0)) ? ({ "reason": "", "valid": true }) : ({ "reason": cgp.concat(["Blocking validation \"", ((co$0 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$0), "\" is not referenced in any workflow step or task"]), "valid": false }));
 }
+
 async function run_blockingIsReferenced_async(input) {
     return run_blockingIsReferenced(input);
 }
+
 function run_referencingWorkflows(input) {
     let co$0;
     // ── op 'n0' (map undefined) ──
@@ -1602,29 +1710,37 @@ function run_referencingWorkflows(input) {
     const r_n1 = cf$12("n1", collected_n1, "result");
     return cgp.arrConcat([r_n0, r_n1]);
 }
+
 async function run_referencingWorkflows_async(input) {
     return run_referencingWorkflows(input);
 }
+
 function run_promptContext(input) {
     let co$0;
     return ({ "dsl": "", "validation": ((co$0 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$0) });
 }
+
 async function run_promptContext_async(input) {
     return run_promptContext(input);
 }
+
 function run_promptEntry(input) {
     let co$0;
     return ({ "blocking": slField("ref", slBind(input, "self"), "blocking"), "executor_type": slField("ref", slBind(input, "self"), "executor_type"), "kind": slField("ref", slBind(input, "self"), "kind"), "produces_evidence": slField("ref", slBind(input, "self"), "produces_evidence"), "target_artifact": slField("ref", slBind(input, "self"), "target_artifact"), "validation_id": ((co$0 = slField("ref", slBind(input, "self"), "x-ssot-id")) === null ? "" : co$0) });
 }
+
 async function run_promptEntry_async(input) {
     return run_promptEntry(input);
 }
+
 function run_nodeType(_input) {
     return "validation";
 }
+
 async function run_nodeType_async(input) {
     return run_nodeType(input);
 }
+
 function run_requiredExtensionsPresent(input) {
     let co$0, co$1, co$2, co$3, co$4, co$5;
     // ── op 'n0' (map undefined) ──
@@ -1680,14 +1796,16 @@ function run_requiredExtensionsPresent(input) {
     const collected_n4 = [];
     for (let mi_n4 = 0; mi_n4 < over_n4.length; mi_n4++) {
         const el_n4 = over_n4[mi_n4];
-        collected_n4.push(({ "path": cgp.concat(["/", cgp.join(cgp.foldAppend([], cgp.chars(((co$4 = slField("ref", el_n4, "x-ssot-id")) === null ? "" : co$4)), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[((__fe0 === "/") ? "~1" : ((__fe0 === "~") ? "~0" : __fe0))]]); }), "")]), "reason": cgp.concat(["Required extension \"", ((co$5 = slField("ref", el_n4, "x-ssot-id")) === null ? "" : co$5), "\" is missing on ", "validation", "."]) }));
+        collected_n4.push(({ "path": cgp.concat(["/", cgp.join(fold$0([], cgp.chars(((co$4 = slField("ref", el_n4, "x-ssot-id")) === null ? "" : co$4))), "")]), "reason": cgp.concat(["Required extension \"", ((co$5 = slField("ref", el_n4, "x-ssot-id")) === null ? "" : co$5), "\" is missing on ", "validation", "."]) }));
     }
     const r_n4 = collected_n4;
     return ((BigInt(r_n4.length) === i64$0) ? ({ "items": [], "reason": "", "valid": true }) : ({ "items": r_n4, "reason": "", "valid": false }));
 }
+
 async function run_requiredExtensionsPresent_async(input) {
     return run_requiredExtensionsPresent(input);
 }
+
 function in_executorToolIsExecutable(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "allAgents"))
@@ -1696,6 +1814,7 @@ function in_executorToolIsExecutable(input) {
         input = { ...input, "self": materializeAbsentOpt(input["self"], type$16) };
     return input;
 }
+
 function inJson_executorToolIsExecutable(json) {
     const input = {};
     for (const k of Object.keys(json)) {
@@ -1716,19 +1835,24 @@ function inJson_executorToolIsExecutable(json) {
     }
     return input;
 }
+
 function bind_executorToolIsExecutable(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_executorToolIsExecutable(in_executorToolIsExecutable({ ...input }));
 }
+
 function bindAsync_executorToolIsExecutable(_handlers) {
     return (input = {}) => run_executorToolIsExecutable_async(in_executorToolIsExecutable({ ...input }));
 }
+
 function bindJson_executorToolIsExecutable(_handlers) {
     return (input = {}) => run_executorToolIsExecutable(inJson_executorToolIsExecutable(input));
 }
+
 function bindJsonAsync_executorToolIsExecutable(_handlers) {
     return (input = {}) => run_executorToolIsExecutable_async(inJson_executorToolIsExecutable(input));
 }
+
 function in_blockingIsReferenced(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
@@ -1739,6 +1863,7 @@ function in_blockingIsReferenced(input) {
         input = { ...input, "taskReferences": materializeAbsentOpt(input["taskReferences"], type$18) };
     return input;
 }
+
 function inJson_blockingIsReferenced(json) {
     const input = {};
     for (const k of Object.keys(json)) {
@@ -1762,19 +1887,24 @@ function inJson_blockingIsReferenced(json) {
     }
     return input;
 }
+
 function bind_blockingIsReferenced(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_blockingIsReferenced(in_blockingIsReferenced({ ...input }));
 }
+
 function bindAsync_blockingIsReferenced(_handlers) {
     return (input = {}) => run_blockingIsReferenced_async(in_blockingIsReferenced({ ...input }));
 }
+
 function bindJson_blockingIsReferenced(_handlers) {
     return (input = {}) => run_blockingIsReferenced(inJson_blockingIsReferenced(input));
 }
+
 function bindJsonAsync_blockingIsReferenced(_handlers) {
     return (input = {}) => run_blockingIsReferenced_async(inJson_blockingIsReferenced(input));
 }
+
 function in_referencingWorkflows(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
@@ -1785,6 +1915,7 @@ function in_referencingWorkflows(input) {
         input = { ...input, "taskReferences": materializeAbsentOpt(input["taskReferences"], type$18) };
     return input;
 }
+
 function inJson_referencingWorkflows(json) {
     const input = {};
     for (const k of Object.keys(json)) {
@@ -1808,25 +1939,31 @@ function inJson_referencingWorkflows(json) {
     }
     return input;
 }
+
 function bind_referencingWorkflows(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_referencingWorkflows(in_referencingWorkflows({ ...input }));
 }
+
 function bindAsync_referencingWorkflows(_handlers) {
     return (input = {}) => run_referencingWorkflows_async(in_referencingWorkflows({ ...input }));
 }
+
 function bindJson_referencingWorkflows(_handlers) {
     return (input = {}) => run_referencingWorkflows(inJson_referencingWorkflows(input));
 }
+
 function bindJsonAsync_referencingWorkflows(_handlers) {
     return (input = {}) => run_referencingWorkflows_async(inJson_referencingWorkflows(input));
 }
+
 function in_promptContext(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], type$16) };
     return input;
 }
+
 function inJson_promptContext(json) {
     const input = {};
     for (const k of Object.keys(json)) {
@@ -1844,25 +1981,31 @@ function inJson_promptContext(json) {
     }
     return input;
 }
+
 function bind_promptContext(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_promptContext(in_promptContext({ ...input }));
 }
+
 function bindAsync_promptContext(_handlers) {
     return (input = {}) => run_promptContext_async(in_promptContext({ ...input }));
 }
+
 function bindJson_promptContext(_handlers) {
     return (input = {}) => run_promptContext(inJson_promptContext(input));
 }
+
 function bindJsonAsync_promptContext(_handlers) {
     return (input = {}) => run_promptContext_async(inJson_promptContext(input));
 }
+
 function in_promptEntry(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], type$16) };
     return input;
 }
+
 function inJson_promptEntry(json) {
     const input = {};
     for (const k of Object.keys(json)) {
@@ -1880,25 +2023,31 @@ function inJson_promptEntry(json) {
     }
     return input;
 }
+
 function bind_promptEntry(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_promptEntry(in_promptEntry({ ...input }));
 }
+
 function bindAsync_promptEntry(_handlers) {
     return (input = {}) => run_promptEntry_async(in_promptEntry({ ...input }));
 }
+
 function bindJson_promptEntry(_handlers) {
     return (input = {}) => run_promptEntry(inJson_promptEntry(input));
 }
+
 function bindJsonAsync_promptEntry(_handlers) {
     return (input = {}) => run_promptEntry_async(inJson_promptEntry(input));
 }
+
 function in_nodeType(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], type$16) };
     return input;
 }
+
 function inJson_nodeType(json) {
     const input = {};
     for (const k of Object.keys(json)) {
@@ -1916,19 +2065,24 @@ function inJson_nodeType(json) {
     }
     return input;
 }
+
 function bind_nodeType(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_nodeType(in_nodeType({ ...input }));
 }
+
 function bindAsync_nodeType(_handlers) {
     return (input = {}) => run_nodeType_async(in_nodeType({ ...input }));
 }
+
 function bindJson_nodeType(_handlers) {
     return (input = {}) => run_nodeType(inJson_nodeType(input));
 }
+
 function bindJsonAsync_nodeType(_handlers) {
     return (input = {}) => run_nodeType_async(inJson_nodeType(input));
 }
+
 function in_requiredExtensionsPresent(input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "allExtensions"))
@@ -1939,6 +2093,7 @@ function in_requiredExtensionsPresent(input) {
         input = { ...input, "usedExtensions": materializeAbsentOpt(input["usedExtensions"], type$14) };
     return input;
 }
+
 function inJson_requiredExtensionsPresent(json) {
     const input = {};
     for (const k of Object.keys(json)) {
@@ -1962,27 +2117,24 @@ function inJson_requiredExtensionsPresent(json) {
     }
     return input;
 }
+
 function bind_requiredExtensionsPresent(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     return (input = {}) => run_requiredExtensionsPresent(in_requiredExtensionsPresent({ ...input }));
 }
+
 function bindAsync_requiredExtensionsPresent(_handlers) {
     return (input = {}) => run_requiredExtensionsPresent_async(in_requiredExtensionsPresent({ ...input }));
 }
+
 function bindJson_requiredExtensionsPresent(_handlers) {
     return (input = {}) => run_requiredExtensionsPresent(inJson_requiredExtensionsPresent(input));
 }
+
 function bindJsonAsync_requiredExtensionsPresent(_handlers) {
     return (input = {}) => run_requiredExtensionsPresent_async(inJson_requiredExtensionsPresent(input));
 }
-/**
- * bind — inject handlers (boundary injection; catalog name → implementation) and get one
- * callable per component. Handler resolution happens HERE, once; each callable runs the
- * static straight-line function for that component through the resolved references — NOT
- * the runBehavior tree-walk. Observationally equivalent to the runBehavior path:
- * same values, same emitted op sequence, same Failure code/message.
- */
-export function bind(handlers) {
+function bind(handlers) {
     return {
         "executorToolIsExecutable": bind_executorToolIsExecutable(handlers),
         "blockingIsReferenced": bind_blockingIsReferenced(handlers),
@@ -1993,12 +2145,7 @@ export function bind(handlers) {
         "requiredExtensionsPresent": bind_requiredExtensionsPresent(handlers),
     };
 }
-/**
- * bindAsync — as bind, but async handlers are awaited. Components with a real-concurrency
- * plan drive the runPlanAsync bounded-parallel primitive (same in-flight behavior as the
- * async ir path); strictly-sequential components run as awaited straight statements.
- */
-export function bindAsync(handlers) {
+function bindAsync(handlers) {
     return {
         "executorToolIsExecutable": bindAsync_executorToolIsExecutable(handlers),
         "blockingIsReferenced": bindAsync_blockingIsReferenced(handlers),
@@ -2009,15 +2156,7 @@ export function bindAsync(handlers) {
         "requiredExtensionsPresent": bindAsync_requiredExtensionsPresent(handlers),
     };
 }
-/**
- * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
- * absent): each input port is converted ONCE by a function generated for its declared type (an int position
- * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
- * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
- * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
- * Wire conversion of the JSON values gives.
- */
-export function bindJson(handlers) {
+function bindJson(handlers) {
     return {
         "executorToolIsExecutable": bindJson_executorToolIsExecutable(handlers),
         "blockingIsReferenced": bindJson_blockingIsReferenced(handlers),
@@ -2028,8 +2167,7 @@ export function bindJson(handlers) {
         "requiredExtensionsPresent": bindJson_requiredExtensionsPresent(handlers),
     };
 }
-/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
-export function bindJsonAsync(handlers) {
+function bindJsonAsync(handlers) {
     return {
         "executorToolIsExecutable": bindJsonAsync_executorToolIsExecutable(handlers),
         "blockingIsReferenced": bindJsonAsync_blockingIsReferenced(handlers),
@@ -2040,6 +2178,7 @@ export function bindJsonAsync(handlers) {
         "requiredExtensionsPresent": bindJsonAsync_requiredExtensionsPresent(handlers),
     };
 }
+
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
 // TS は型消去のため runtime の脱box は無い: 上の bind/bindAsync（straight-line 本体）が唯一の
 // 実行経路であり、その runtime 挙動は typescript-straightline と byte-identical。以下の interface は
@@ -2056,42 +2195,167 @@ export function bindJsonAsync(handlers) {
 function typedOracle(..._operands) {
     return undefined;
 }
+
 void typedOracle;
-export function typedView_executorToolIsExecutable(_scope) {
+function typedView_executorToolIsExecutable(_scope) {
     const __out = typedOracle();
     return __out;
 }
-export function typedView_blockingIsReferenced(_scope) {
+function typedView_blockingIsReferenced(_scope) {
     const __out = typedOracle();
     return __out;
 }
-export function typedView_referencingWorkflows(_scope) {
+function typedView_referencingWorkflows(_scope) {
     const __out = typedOracle();
     return __out;
 }
-export function typedView_promptContext(_scope) {
+function typedView_promptContext(_scope) {
     const __out = { "dsl": "", "validation": typedOracle() };
     return __out;
 }
-export function typedView_promptEntry(scope) {
+function typedView_promptEntry(scope) {
     const __out = { "blocking": scope["self"]["blocking"], "executor_type": scope["self"]["executor_type"], "kind": scope["self"]["kind"], "produces_evidence": scope["self"]["produces_evidence"], "target_artifact": scope["self"]["target_artifact"], "validation_id": typedOracle() };
     return __out;
 }
-export function typedView_nodeType(_scope) {
+function typedView_nodeType(_scope) {
     const __out = "validation";
     return __out;
 }
-export function typedView_requiredExtensionsPresent(_scope) {
+function typedView_requiredExtensionsPresent(_scope) {
     const __out = typedOracle();
     return __out;
 }
+return { bind, bindAsync, bindJson, bindJsonAsync, typedView_executorToolIsExecutable, typedView_blockingIsReferenced, typedView_referencingWorkflows, typedView_promptContext, typedView_promptEntry, typedView_nodeType, typedView_requiredExtensionsPresent };
+}
+// Generated by ssot-contracts. Do not edit.
+import { checked, failsSchema, finish, fromWire, intNumber, invariantThrew, invariantVerdict, typeName, under, violationsOf } from "./check-support.js";
+let checks;
+export function contractChecks() { return checks ??= makeChecks(); }
+const makeChecks = (function makeChecks() {
+function W0(v) {
+  if (typeof v === "bigint") return intNumber(v);
+  if (Array.isArray(v)) return v.map(fromWire);
+  if (typeof v !== "object" || v === null) return v;
+  const e = [];
+  if (Object.hasOwn(v, "valid")) e.push(["valid", fromWire(v["valid"])]);
+  if (Object.hasOwn(v, "reason")) e.push(["reason", fromWire(v["reason"])]);
+  for (const k of Object.keys(v)) if (!(k === "valid" || k === "reason")) e.push([k, fromWire(v[k])]);
+  return Object.fromEntries(e);
+}
+function W3(v) {
+  if (typeof v === "bigint") return intNumber(v);
+  if (Array.isArray(v)) return v.map(fromWire);
+  if (typeof v !== "object" || v === null) return v;
+  const e = [];
+  if (Object.hasOwn(v, "path")) e.push(["path", fromWire(v["path"])]);
+  if (Object.hasOwn(v, "reason")) e.push(["reason", fromWire(v["reason"])]);
+  for (const k of Object.keys(v)) if (!(k === "path" || k === "reason")) e.push([k, fromWire(v[k])]);
+  return Object.fromEntries(e);
+}
+function W2(v) {
+  if (typeof v === "bigint") return intNumber(v);
+  if (Array.isArray(v)) return v.map(W3);
+  if (typeof v !== "object" || v === null) return v;
+  return fromWire(v);
+}
+function W1(v) {
+  if (typeof v === "bigint") return intNumber(v);
+  if (Array.isArray(v)) return v.map(fromWire);
+  if (typeof v !== "object" || v === null) return v;
+  const e = [];
+  if (Object.hasOwn(v, "valid")) e.push(["valid", fromWire(v["valid"])]);
+  if (Object.hasOwn(v, "reason")) e.push(["reason", fromWire(v["reason"])]);
+  if (Object.hasOwn(v, "items")) e.push(["items", W2(v["items"])]);
+  for (const k of Object.keys(v)) if (!(k === "valid" || k === "reason" || k === "items")) e.push([k, fromWire(v[k])]);
+  return Object.fromEntries(e);
+}
+function M0(key, value, path, reason, suggestion) {
+  return "Unknown property \"" + (key ?? "") + "\". Custom properties must use \"x-\" prefix.";
+}
+const D0 = { code: "unknown-property", severity: "error", message: M0 };
+const s0 = (function s0(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
+  if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
+    if (!Object.hasOwn(v0, "target_artifact")) e.push({ p: "", k: "required", r: "Instance does not have required property \"target_artifact\".", d: null });
+    if (!Object.hasOwn(v0, "kind")) e.push({ p: "", k: "required", r: "Instance does not have required property \"kind\".", d: null });
+    if (!Object.hasOwn(v0, "blocking")) e.push({ p: "", k: "required", r: "Instance does not have required property \"blocking\".", d: null });
+    if (Object.hasOwn(v0, "target_artifact")) s1(v0["target_artifact"], "/target_artifact", e, D0);
+    if (Object.hasOwn(v0, "kind")) {
+      const v3 = v0["kind"];
+      if (!(K1.has(v3))) e.push({ p: "/kind", k: "enum", r: "Instance does not match any of [\"schema\",\"mechanical\",\"semantic\",\"approval\",\"provenance\",\"traceability\",\"fidelity\"].", d: null });
+    }
+    if (Object.hasOwn(v0, "executor_type")) {
+      const v5 = v0["executor_type"];
+      if (!(v5 === "tool" || v5 === "agent")) e.push({ p: "/executor_type", k: "enum", r: "Instance does not match any of [\"tool\",\"agent\"].", d: null });
+    }
+    if (Object.hasOwn(v0, "executor")) s1(v0["executor"], "/executor", e, D0);
+    if (Object.hasOwn(v0, "blocking")) {
+      const v9 = v0["blocking"];
+      if (!(typeof v9 === "boolean")) K2(e, v9, "/blocking", null);
+    }
+    if (Object.hasOwn(v0, "produces_evidence")) s1(v0["produces_evidence"], "/produces_evidence", e, D0);
+    if (Object.hasOwn(v0, "description")) s1(v0["description"], "/description", e, D0);
+    for (const k$2 in v0) {
+      if (!k$2.startsWith("x-")) continue;
+      const v15 = v0[k$2];
+    }
+    for (const k$3 in v0) {
+      if (K3.has(k$3) || k$3.startsWith("x-")) continue;
+      const n$4 = e.length;
+      const v17 = v0[k$3];
+      e.push({ p: "", k: "false", r: null, d: D0 });
+      if (e.length !== n$4) under(e, n$4, "", k$3);
+    }
+  }
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+const s1 = (function s1(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!(typeof v0 === "string")) K4(e, v0, "", null);
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+function judge(value, original, removed) {
+  const e = [];
+  s0(value, "", e, null);
+  return e.length === 0 ? e : finish(e, value, original, removed);
+}
+function checkInputSchema(input) { return checked(judge, input).violations; }
+const operationLeaves = {  };
+const leafHandlers = {  };
+let bound;
+function runAvailableInvariants(value, found, relations) {
+  if (Object.hasOwn(relations, "allAgents")) {
+    try { invariantVerdict(found, "executorToolIsExecutable", "error", "tool-execution", W0((bound ??= bindJson(leafHandlers))["executorToolIsExecutable"]({ self: value, "allAgents": relations["allAgents"] }))); }
+    catch (e) { invariantThrew(found, "executorToolIsExecutable", "tool-execution", e); }
+  }
+  if (Object.hasOwn(relations, "stepReferences") && Object.hasOwn(relations, "taskReferences")) {
+    try { invariantVerdict(found, "blockingIsReferenced", "warning", "validation-coverage", W0((bound ??= bindJson(leafHandlers))["blockingIsReferenced"]({ self: value, "stepReferences": relations["stepReferences"], "taskReferences": relations["taskReferences"] }))); }
+    catch (e) { invariantThrew(found, "blockingIsReferenced", "validation-coverage", e); }
+  }
+  if (Object.hasOwn(relations, "usedExtensions") && Object.hasOwn(relations, "allExtensions")) {
+    try { invariantVerdict(found, "requiredExtensionsPresent", "error", "extension-required-missing", W1((bound ??= bindJson(leafHandlers))["requiredExtensionsPresent"]({ self: value, "usedExtensions": relations["usedExtensions"], "allExtensions": relations["allExtensions"] }))); }
+    catch (e) { invariantThrew(found, "requiredExtensionsPresent", "extension-required-missing", e); }
+  }
+}
+function checkValue(value, relations) {
+  const result = checked(judge, value);
+  if (relations !== undefined && !failsSchema(result.violations)) runAvailableInvariants(result.value, result.violations, relations);
+  return result;
+}
+function validate(value, relations) {
+  return violationsOf(checkValue(value, relations));
+}
+const K0 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"object\".", d });
+const K1 = new Set(["schema","mechanical","semantic","approval","provenance","traceability","fidelity"]);
+const K2 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"boolean\".", d });
+const K3 = new Set(["target_artifact","kind","executor_type","executor","blocking","produces_evidence","description"]);
+const K4 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"string\".", d });
+return { validate, checkValue, checkInputSchema, operationLeaves };
+});
+export function validate(value, relations) { return contractChecks().validate(value, relations); }
+export function checkValue(value, relations) { return contractChecks().checkValue(value, relations); }
+export function checkInputSchema(value) { return contractChecks().checkInputSchema(value); }
+export const operationLeaves = {  };
 
-export const digest = "sha256:bf678039e95a625d21604447a9d4624ea47a6e14134186a5a4f213f0681cd87e";
-export const className = "Validation";
-export const methods = [{"method":"executorToolIsExecutable","behavior":"executorToolIsExecutable","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":["allAgents"],"path":"contracts/validation.contract.yaml#/behaviors/executorToolIsExecutable"},{"method":"blockingIsReferenced","behavior":"blockingIsReferenced","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":["stepReferences","taskReferences"],"path":"contracts/validation.contract.yaml#/behaviors/blockingIsReferenced"},{"method":"referencingWorkflows","behavior":"referencingWorkflows","kind":"operation","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":["stepReferences","taskReferences"],"path":"contracts/validation.contract.yaml#/behaviors/referencingWorkflows"},{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":[],"path":"contracts/validation.contract.yaml#/behaviors/promptContext"},{"method":"promptEntry","behavior":"promptEntry","kind":"operation","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":[],"path":"contracts/validation.contract.yaml#/behaviors/promptEntry"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":[],"path":"contracts/validation.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"agent.validation","version":"1.0.0","digest":"sha256:bd4a26af839b6b6cef531cef55bfcc955917803e456ab76712042bb9979b6975"},"relations":["usedExtensions","allExtensions"],"path":"contracts/validation.contract.yaml#/behaviors/requiredExtensionsPresent"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Agent",{"kind":"object","members":[["role_name",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["own_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_read_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_write_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_execute_tools",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_perform_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_invoke_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["can_return_handoffs",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["dispatch_only",{"shape":{"kind":"value"},"optional":true}],["mode",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["prerequisites",{"shape":{"kind":"array","element":{"kind":"ref","name":"Prerequisite"}},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["memory",{"shape":{"kind":"object","members":[["resumable",{"shape":{"kind":"value"},"optional":true}],["ref_required",{"shape":{"kind":"value"},"optional":true}],["emits_memory_ref",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["runtimes",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Artifact",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["owner",{"shape":{"kind":"value"},"optional":true}],["producers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["editors",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["consumers",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["states",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["required_validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["visibility",{"shape":{"kind":"value"},"optional":true}],["classification",{"shape":{"kind":"value"},"optional":true}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["authority",{"shape":{"kind":"value"},"optional":true}],["path_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["exclude_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["manual_edit",{"shape":{"kind":"value"},"optional":true}],["change_control",{"shape":{"kind":"value"},"optional":true}],["derived_from",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Command",{"kind":"object","members":[["command",{"shape":{"kind":"value"},"optional":false}],["category",{"shape":{"kind":"value"},"optional":false}],["reads",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["writes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["purpose",{"shape":{"kind":"value"},"optional":true}],["x-ssot-tool",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["EscalationCriterion",{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ExecutionStep",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":true}],["abort_on_failure",{"shape":{"kind":"value"},"optional":true}],["uses_tool",{"shape":{"kind":"value"},"optional":true}],["produces_artifact",{"shape":{"kind":"value"},"optional":true}],["reads_artifact",{"shape":{"kind":"value"},"optional":true}],["validates_artifact",{"shape":{"kind":"value"},"optional":true}],["validation_kind",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["skip_condition",{"shape":{"kind":"value"},"optional":true}],["wait_for_approval",{"shape":{"kind":"value"},"optional":true}],["x-ssot-task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Prerequisite",{"kind":"object","members":[["action",{"shape":{"kind":"value"},"optional":false}],["target",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-agent",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Rule",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["detection_method",{"shape":{"kind":"value"},"optional":true}],["escalation",{"shape":{"kind":"value"},"optional":true}],["ref",{"shape":{"kind":"value"},"optional":true}],["applies_to",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Task",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":false}],["target_agent",{"shape":{"kind":"value"},"optional":false}],["allowed_from_agents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["workflow",{"shape":{"kind":"value"},"optional":false}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invocation_handoff",{"shape":{"kind":"value"},"optional":false}],["result_handoff",{"shape":{"kind":"value"},"optional":false}],["default_priority",{"shape":{"kind":"value"},"optional":true}],["responsibilities",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["constraints",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["execution_steps",{"shape":{"kind":"array","element":{"kind":"ref","name":"ExecutionStep"}},"optional":true}],["completion_criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"ref","name":"Rule"}},"optional":true}],["anti_patterns",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation_criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"EscalationCriterion"}},"optional":true}],["sections",{"shape":{"kind":"array","element":{"kind":"object","members":[["title",{"shape":{"kind":"value"},"optional":false}],["content",{"shape":{"kind":"value"},"optional":true}],["list",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":true}],["validations",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["model_class",{"shape":{"kind":"value"},"optional":true}],["effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Tool",{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":true}],["extends",{"shape":{"kind":"value"},"optional":true}],["command",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["input_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["output_artifacts",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["invokable_by",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["cli_contract",{"shape":{"kind":"value"},"optional":true}],["component_contract",{"shape":{"kind":"value"},"optional":true}],["artifact_bindings",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":false}],["side_effects",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["commands",{"shape":{"kind":"array","element":{"kind":"ref","name":"Command"}},"optional":false}],["guardrails",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Validation",{"kind":"object","members":[["target_artifact",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["executor",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["WorkflowStepBase",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["on",{"shape":{"kind":"value"},"optional":true}],["routing_key",{"shape":{"kind":"value"},"optional":true}],["branches",{"shape":{"kind":"record","value":{"kind":"array","element":{"kind":"value"}}},"optional":true}],["description",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["gate_kind",{"shape":{"kind":"value"},"optional":true}],["model_class",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["handoff_kind",{"shape":{"kind":"value"},"optional":true}],["validation",{"shape":{"kind":"value"},"optional":true}],["to_team",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["workflow",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["handoff",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["expects",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["task",{"shape":{"kind":"value"},"optional":true}],["from_agent",{"shape":{"kind":"value"},"optional":true}],["evaluator_agent",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["loop_to",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["max_iterations",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["inject_as",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["on_exhausted",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["group",{"shape":{"kind":"value"},"optional":true}],["depends_on",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["max_retries",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["max_follow_ups",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["retry",{"shape":{"kind":"object","members":[["condition",{"shape":{"kind":"value"},"optional":true}],["fix_task",{"shape":{"kind":"value"},"optional":true}],["revalidate_task",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}],["x-ssot-workflow",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["XExtensionDecl",{"kind":"object","members":[["type",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["scope",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"ref","name":"Validation"}]],"methods":[["Validation.executorToolIsExecutable",{"params":[["self",{"kind":"ref","name":"Self"}],["allAgents",{"kind":"array","element":{"kind":"ref","name":"Agent"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Validation.blockingIsReferenced",{"params":[["self",{"kind":"ref","name":"Self"}],["stepReferences",{"kind":"array","element":{"kind":"ref","name":"WorkflowStepBase"}}],["taskReferences",{"kind":"array","element":{"kind":"ref","name":"Task"}}]],"result":{"kind":"ref","name":"Verdict"}}],["Validation.referencingWorkflows",{"params":[["self",{"kind":"ref","name":"Self"}],["stepReferences",{"kind":"array","element":{"kind":"ref","name":"WorkflowStepBase"}}],["taskReferences",{"kind":"array","element":{"kind":"ref","name":"Task"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Validation.promptContext",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["validation",{"shape":{"kind":"value"},"optional":false}],["dsl",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}],["Validation.promptEntry",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"object","members":[["validation_id",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["target_artifact",{"shape":{"kind":"value"},"optional":false}],["executor_type",{"shape":{"kind":"value"},"optional":true}],["blocking",{"shape":{"kind":"value"},"optional":false}],["produces_evidence",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}}],["Validation.nodeType",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}],["Validation.requiredExtensionsPresent",{"params":[["self",{"kind":"ref","name":"Self"}],["usedExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}],["allExtensions",{"kind":"array","element":{"kind":"ref","name":"XExtensionDecl"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Validation.nodeType__impl",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"value"}}]]};
-export const leafMethods = [];
-export const leafClasses = (() => {
-  const classes = {};
-  return classes;
-})();
+export const codes = {"executorToolIsExecutable":"tool-execution","blockingIsReferenced":"validation-coverage","requiredExtensionsPresent":"extension-required-missing"};

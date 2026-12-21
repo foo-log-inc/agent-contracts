@@ -1,5 +1,5 @@
 import type { Dsl } from "../types.js";
-import { checkDocument, type Command, type LintDiagnostic, type StructureDiagnostic } from "./index.js";
+import { checkDocument, type DocumentCheck, type Command, type LintDiagnostic, type StructureDiagnostic } from "./index.js";
 
 export type DiagnosticMessage = StructureDiagnostic;
 
@@ -27,7 +27,10 @@ export interface SchemaValidationResult {
  * (`compose.rename` of the DSL binding in contracts/ssot.config.yaml), each with a warning.
  */
 export async function validateSchema(data: Record<string, unknown>): Promise<SchemaValidationResult> {
-  const structure = await checkDocument("dsl", data);
+  return schemaResult(await checkDocument("dsl", data));
+}
+
+export function schemaResult(structure: DocumentCheck): SchemaValidationResult {
   const diagnostics = structure.diagnostics;
 
   if (structure.value === undefined) return { success: false, diagnostics, references: structure.references, lint: structure.lint };

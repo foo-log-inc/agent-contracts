@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import ts from "typescript";
+import { compiledBehaviors } from "../src/generated/behaviors/index.js";
 
 /**
  * A strict installation (pnpm, for one) gives a package only the packages it declares. The pre-generated Behaviors
@@ -48,7 +49,8 @@ describe("the generated modules import only entries of ssot-contracts", () => {
 
   it("the pre-generated Behaviors (src/generated/behaviors/) import, of the packages, entries of ssot-contracts only, and the runtime from ssot-contracts/bc-runtime", () => {
     const files = filesOf(join(ROOT, "src", "generated", "behaviors"));
-    const modules = files.filter((file) => /@[^\\/]+\.js$/.test(file));
+    // Behavior を持たない Contract の検査モジュールも、外部依存の照合には含める。
+    const modules = Object.keys(compiledBehaviors).map(key => join(ROOT, "src", "generated", "behaviors", key + ".js"));
     // At least the 36 modules that test/behaviors.test.ts counts.
     expect(modules.length).toBeGreaterThanOrEqual(36);
     expect(faultsOf(files, modules)).toEqual({ outside: [], withoutRuntime: [] });
