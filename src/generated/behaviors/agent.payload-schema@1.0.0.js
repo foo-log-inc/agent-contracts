@@ -33,7 +33,7 @@ export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).b
 export function typedView_payloadFields(scope) { return (behavior ??= makeBehavior()).typedView_payloadFields(scope); }
 
 
-export const digest = "sha256:ba707059837619dcdb47beaac671b3f6e082466d8b900b00de0af5667b43d867";
+export const digest = "sha256:15530b91f861e235ec78fd3653b7ba759c654a2136322c3b62d308540b6e9656";
 
 export const className = "PayloadSchema";
 

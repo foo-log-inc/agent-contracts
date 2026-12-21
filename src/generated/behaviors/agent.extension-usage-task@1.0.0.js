@@ -35,7 +35,7 @@ export function typedView_inScope(_scope) { return (behavior ??= makeBehavior())
 export function typedView_matchesDeclaredSchema(scope) { return (behavior ??= makeBehavior()).typedView_matchesDeclaredSchema(scope); }
 
 
-export const digest = "sha256:1e8845f8476bbb192b310e523ccc292e8d15928040b5a0aff1a400abd3ad48a5";
+export const digest = "sha256:19bd52c1f9137cab08ab7631f8f1fd928862d4f2f52232d351906d8b9d3f2dd5";
 
 export const className = "TaskExtensionUsage";
 

@@ -1,7 +1,7 @@
 import { chmodSync, globSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import type { Config, ErrorEntry, SpecSource } from "ssot-contracts";
-import { parseYaml } from "../generated/yaml.js";
+import { parseYaml, ResolveError } from "ssot-contracts/yaml";
 import { bindingTable, composeDocuments, type ComposedDocument, type OverlayValues } from "../generated/behaviors/bindings.js";
 import type { RelationInstance } from "../generated/behaviors/relations.js";
 import { contracts, groups } from "../generated/behaviors/layout.js";
@@ -14,12 +14,7 @@ export const inlineTemplateFile = (n: number) => `.agent-contracts-embedded/temp
 export const absolutePath = (file: string) => resolve("/", file);
 export const rootPath = (file: string) => relative("/", resolve(file));
 
-export class ResolveError extends Error {
-  constructor(readonly errors: ErrorEntry[]) {
-    super(errors.map(e => e.code + ": " + e.message).join("\n"));
-    this.name = "ResolveError";
-  }
-}
+export { ResolveError };
 
 function kindOf(stat: { isFile(): boolean; isDirectory(): boolean }) {
   return stat.isFile() ? "file" : stat.isDirectory() ? "directory" : "other";
@@ -28,14 +23,15 @@ function kindOf(stat: { isFile(): boolean; isDirectory(): boolean }) {
 export const io: SpecSource = {
   readText: path => readFileSync(absolutePath(path), "utf8"),
   readDocuments(path) {
-    try { return parseYaml(io.readText(path), path); }
+    let text: string;
+    try { text = io.readText(path); }
     catch (error) {
-      if (error instanceof Error && "errors" in error) throw new ResolveError(error.errors as ErrorEntry[]);
       if (["ENOENT", "ENOTDIR", "EISDIR"].includes((error as NodeJS.ErrnoException).code ?? "")) {
         throw new ResolveError([{ code: "instance-file-missing", message: `the path '${rootPath(path)}' is not a file`, path: "ssot.config.yaml#/instances/0/paths" }]);
       }
       throw new ResolveError([{ code: "file-unreadable", message: (error as Error).message, path }]);
     }
+    return parseYaml(text, path);
   },
   readBytes(path) {
     try { return readFileSync(absolutePath(path)); }

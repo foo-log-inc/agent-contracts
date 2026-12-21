@@ -35,7 +35,7 @@ export function typedView_inScope(_scope) { return (behavior ??= makeBehavior())
 export function typedView_matchesDeclaredSchema(scope) { return (behavior ??= makeBehavior()).typedView_matchesDeclaredSchema(scope); }
 
 
-export const digest = "sha256:3026a4d44241e049c713a6a2e4ebac49554cdb483b9409ca26b11aeadc96a155";
+export const digest = "sha256:4d0b02a8cd8597cc32d5074be43412a5060ad147fee9b07f3281802fa736448c";
 
 export const className = "WorkflowStepExtensionUsage";
 

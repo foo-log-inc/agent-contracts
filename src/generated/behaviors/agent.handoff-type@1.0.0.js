@@ -40,7 +40,7 @@ export function typedView_nodeType(_scope) { return (behavior ??= makeBehavior()
 export function typedView_requiredExtensionsPresent(_scope) { return (behavior ??= makeBehavior()).typedView_requiredExtensionsPresent(_scope); }
 
 
-export const digest = "sha256:1c2af9b630a3ba0f3af73f7cc0c9ffca12dae3388e3e845b4fd0da807cdf9245";
+export const digest = "sha256:e48e3a244619fe62a27a31c3660d80ad492231e9b44998e8a87c2b9509250967";
 
 export const className = "HandoffType";
 

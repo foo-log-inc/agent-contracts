@@ -35,7 +35,7 @@ export function typedView_inScope(_scope) { return (behavior ??= makeBehavior())
 export function typedView_matchesDeclaredSchema(scope) { return (behavior ??= makeBehavior()).typedView_matchesDeclaredSchema(scope); }
 
 
-export const digest = "sha256:44616eed696f10020048ff26912e684d447aa15fae0bb0226c51f1aa15d99df5";
+export const digest = "sha256:e8fa598c8f4278607ac58b8c6bb9560fbdc1317cdb5046bdc22ac8645a255b9d";
 
 export const className = "GuardrailExtensionUsage";
 

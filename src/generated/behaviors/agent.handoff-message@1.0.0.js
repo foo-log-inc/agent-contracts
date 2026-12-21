@@ -34,7 +34,7 @@ export function typedView_payload(scope) { return (behavior ??= makeBehavior()).
 export function typedView_envelope(scope) { return (behavior ??= makeBehavior()).typedView_envelope(scope); }
 
 
-export const digest = "sha256:2b4c482142e80b5ed5e35efc2287d65d727ecc1cd0ae1beff6da5ce79188ccd3";
+export const digest = "sha256:e92453577677e803c43f65aaed32b2ed68600cd981cc8da5a58e3b682f3ab428";
 
 export const className = "HandoffMessage";
 

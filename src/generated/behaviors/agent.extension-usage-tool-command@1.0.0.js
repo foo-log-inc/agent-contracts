@@ -35,7 +35,7 @@ export function typedView_inScope(_scope) { return (behavior ??= makeBehavior())
 export function typedView_matchesDeclaredSchema(scope) { return (behavior ??= makeBehavior()).typedView_matchesDeclaredSchema(scope); }
 
 
-export const digest = "sha256:30cb8811938b347a90ecc88f88c4747f089d4d801f453492e81b544b19a01eb8";
+export const digest = "sha256:439a9a9f42db85bdcd47e73842315a5fd2fd6dd81659a7be32c3936597f47518";
 
 export const className = "ToolCommandExtensionUsage";
 

@@ -88,6 +88,7 @@ export declare const binding56: BindingSplit;
 export declare const binding57: BindingSplit;
 export declare function bindingTable(): readonly BindingRow[];
 
+export { ResolveError } from "ssot-contracts/resolve-error";
 export interface CompositionSource {
   readDocuments(file: string): readonly unknown[];
   resolve(base: string, path: string): string | undefined;

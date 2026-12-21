@@ -35,7 +35,7 @@ export function typedView_inScope(_scope) { return (behavior ??= makeBehavior())
 export function typedView_matchesDeclaredSchema(scope) { return (behavior ??= makeBehavior()).typedView_matchesDeclaredSchema(scope); }
 
 
-export const digest = "sha256:557a1e63a7f11d3e2a5b506a689cfd8963c523d468a6ff4ee95ff3d6832a6b68";
+export const digest = "sha256:2a7f6270765c026167c53c6c137915d2033f6bfb0199b918fb6646dd3fc342f7";
 
 export const className = "ValidationExtensionUsage";
 

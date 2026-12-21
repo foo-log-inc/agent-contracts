@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { execSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -35,6 +35,26 @@ describe("bundle validate without node_modules", () => {
 
   it("has no node_modules next to it", () => {
     expect(existsSync(join(dir, "node_modules"))).toBe(false);
+  });
+
+  it.each([
+    ["extends", "extends: ./broken.yaml\n"],
+    ["$ref", "agents: { $ref: ./broken.yaml }\n"],
+    ["registry", "artifacts: { item: { type: text } }\n"],
+  ])("%s の参照先の YAML が壊れているときに 0.37.3 の診断と終了値を保つ", (kind, dsl) => {
+    const registry = kind === "registry";
+    writeFileSync(join(dir, "broken.yaml"), "bad: [\n");
+    writeFileSync(join(dir, "dsl.yaml"), dsl);
+    writeFileSync(join(dir, "config.yaml"), "dsl: ./dsl.yaml\n" +
+      (registry ? "artifact_binding:\n  source: ./broken.yaml\n" : ""));
+    const result = spawnSync(process.execPath, [
+      "--import", FORBID, "agent-contracts.bundle.mjs", registry ? "navigation-index" : "resolve", "-c", "config.yaml",
+    ], { cwd: dir, encoding: "utf8" });
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toBe(
+      "Error: yaml-error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n",
+    );
   });
 
   it("validates the sample", () => {

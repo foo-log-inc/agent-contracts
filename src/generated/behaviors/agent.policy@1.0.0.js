@@ -35,7 +35,7 @@ export function typedView_nodeType(_scope) { return (behavior ??= makeBehavior()
 export function typedView_requiredExtensionsPresent(_scope) { return (behavior ??= makeBehavior()).typedView_requiredExtensionsPresent(_scope); }
 
 
-export const digest = "sha256:9ada73f652608a6fd97f33d1f28b380d4fc41d2d10d6c3156cb9eaa8f5f58833";
+export const digest = "sha256:82d6ba98a96f002e4605d11dc853c394479de2bc7cfadec5abd865fbe70e2e40";
 
 export const className = "Policy";
 

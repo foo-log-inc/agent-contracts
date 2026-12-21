@@ -35,7 +35,7 @@ export function typedView_inScope(_scope) { return (behavior ??= makeBehavior())
 export function typedView_matchesDeclaredSchema(scope) { return (behavior ??= makeBehavior()).typedView_matchesDeclaredSchema(scope); }
 
 
-export const digest = "sha256:0add8aa3a4b5a754ca8e51f25448aea05e7f72f151b3614fd670d200beae3e40";
+export const digest = "sha256:8d9ac154b4e204edf0b779a07ccd12cf373b8d4728c32a3f3194ac912c6f4a56";
 
 export const className = "HandoffTypeExtensionUsage";
 

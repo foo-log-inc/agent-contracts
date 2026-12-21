@@ -35,7 +35,7 @@ export function typedView_nodeType(_scope) { return (behavior ??= makeBehavior()
 export function typedView_requiredExtensionsPresent(_scope) { return (behavior ??= makeBehavior()).typedView_requiredExtensionsPresent(_scope); }
 
 
-export const digest = "sha256:a92f2b3d5e762db7604547a551e4627f3a56d860ffd92407cae41b39eb8e34ab";
+export const digest = "sha256:4b029c9bcd00d08b7bfcfe580f633f6de972615cbb86bd588f1ca653eb94cda9";
 
 export const className = "Command";
 

@@ -45,7 +45,7 @@ export function typedView_nodeType(_scope) { return (behavior ??= makeBehavior()
 export function typedView_requiredExtensionsPresent(_scope) { return (behavior ??= makeBehavior()).typedView_requiredExtensionsPresent(_scope); }
 
 
-export const digest = "sha256:5aee2dcadcf5e71659ddd136ba3db6c91a4014703f21619d6a0005d5024b63d4";
+export const digest = "sha256:bb3a252ec7a92008257d19bf47ded27b6705e68af6b9d1661776ed3b8f9caf32";
 
 export const className = "Agent";
 

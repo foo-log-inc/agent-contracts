@@ -48,7 +48,7 @@ export function typedView_nodeType(_scope) { return (behavior ??= makeBehavior()
 export function typedView_requiredExtensionsPresent(_scope) { return (behavior ??= makeBehavior()).typedView_requiredExtensionsPresent(_scope); }
 
 
-export const digest = "sha256:595cd11d79b59b25debd6736b8f549e85b1c74ac2963d2b1792ced1511b75939";
+export const digest = "sha256:5bae20b2d46acbc78cb7eb2b89a2ed828836c0e1b47a110b06fdca8d588149a9";
 
 export const className = "Artifact";
 

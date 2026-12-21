@@ -24,7 +24,7 @@ const config7 = JSON.parse("{\"template\":{\"$ref\":\"template\"}}");
 import { validate as validate8 } from "./renderer-input-8.js";
 const config8 = JSON.parse("{\"indent\":2,\"lineWidth\":80}");
 import { checkInput } from "../../render-runtime/check.js";
-import { renderEngine, loadHandlebarsEngine, requireResources, jsonEngine, yamlEngine, checkHelpers, bindHelpers } from "ssot-contracts/render/compiled";
+import { renderEngine, createHandlebarsEngine, requireResources, jsonEngine, yamlEngine, checkHelpers, bindHelpers } from "ssot-contracts/render/compiled";
 
 function renderer(render) {
   return { render,
@@ -38,8 +38,8 @@ function renderer(render) {
   };
 }
 
-export async function createRenderers(options = {}) {
-  const handlebarsEngine = await loadHandlebarsEngine({ helpers: options.helpers });
+export function createRenderersSync(options = {}) {
+  const handlebarsEngine = createHandlebarsEngine({ helpers: options.helpers });
   function render0(value, request) {
     const input = renderContext(value, request?.values, "agent-contracts.audit-report-json", "agent-contracts.audit-report-json");
     checkInput(validate0(input));
@@ -125,4 +125,8 @@ export async function createRenderers(options = {}) {
     ["agent-contracts.template"]: renderer(render7),
     ["agent-contracts.yaml-document"]: renderer(render8),
   };
+}
+
+export async function createRenderers(options = {}) {
+  return createRenderersSync(options);
 }

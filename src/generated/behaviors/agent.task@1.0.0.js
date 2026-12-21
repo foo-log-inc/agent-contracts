@@ -51,7 +51,7 @@ export function typedView_nodeType(_scope) { return (behavior ??= makeBehavior()
 export function typedView_requiredExtensionsPresent(_scope) { return (behavior ??= makeBehavior()).typedView_requiredExtensionsPresent(_scope); }
 
 
-export const digest = "sha256:445537b7ae63ba73cd7f03ef6456312d06e8ee4e7dd4dff795df2751a980290f";
+export const digest = "sha256:9478a60ee2be4d69443bc8232c834a3d92ff96ba9f33dd9bf7d96b260a141b8e";
 
 export const className = "Task";
 

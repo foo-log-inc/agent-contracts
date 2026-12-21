@@ -38,7 +38,7 @@ export function typedView_nodeType(_scope) { return (behavior ??= makeBehavior()
 export function typedView_requiredExtensionsPresent(_scope) { return (behavior ??= makeBehavior()).typedView_requiredExtensionsPresent(_scope); }
 
 
-export const digest = "sha256:e1f02c5e3817119850e56fe3f0ab155c3071f25eec30c9feec631ce33b043744";
+export const digest = "sha256:93f07576afa68342207e599e4506a239d456b2b1e6f13812b09767b865498e97";
 
 export const className = "WorkflowStepBase";
 

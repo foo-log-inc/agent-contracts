@@ -33,7 +33,7 @@ export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).b
 export function typedView_isUsed(_scope) { return (behavior ??= makeBehavior()).typedView_isUsed(_scope); }
 
 
-export const digest = "sha256:d816eafc12968d9dd8ddc142bee9305a44329d3b5d39fbb5f5e44fc510f21857";
+export const digest = "sha256:8a2440277bdba449519eebadb5aa6e753504e4bd26d2226d34b578bb3261bfe6";
 
 export const className = "XExtensionDecl";
 

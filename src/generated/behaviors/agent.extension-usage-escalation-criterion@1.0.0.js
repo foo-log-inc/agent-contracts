@@ -35,7 +35,7 @@ export function typedView_inScope(_scope) { return (behavior ??= makeBehavior())
 export function typedView_matchesDeclaredSchema(scope) { return (behavior ??= makeBehavior()).typedView_matchesDeclaredSchema(scope); }
 
 
-export const digest = "sha256:71b78f2ccf5388fa8ff90e8d930fb85fd49894838878d8488bd57c61b488e60f";
+export const digest = "sha256:a7190118e4fa8d3f6c12847e5ea71dbdd7dafbb1985da50b906c9546fccd3f69";
 
 export const className = "EscalationCriterionExtensionUsage";
 

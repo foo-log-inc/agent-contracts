@@ -37,7 +37,7 @@ export function typedView_nodeType(_scope) { return (behavior ??= makeBehavior()
 export function typedView_requiredExtensionsPresent(_scope) { return (behavior ??= makeBehavior()).typedView_requiredExtensionsPresent(_scope); }
 
 
-export const digest = "sha256:684c6c4beba597a28edd22b019cb09f382e1f9dd1be49101f80deff4553d533b";
+export const digest = "sha256:ec6f89ce1f363c4a32a0fcc33171f13cb52f293ca1bbc575dfe2fc189d4ef3d8";
 
 export const className = "Guardrail";
 

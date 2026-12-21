@@ -33,7 +33,7 @@ export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).b
 export function typedView_isReferenced(_scope) { return (behavior ??= makeBehavior()).typedView_isReferenced(_scope); }
 
 
-export const digest = "sha256:23f5e670bbd5462673e769f4a0fef794cff294323cf09799b4536bb185c7ed3a";
+export const digest = "sha256:9ae7addac8ee2d8041ed4149f7f82af4ad169659299c0b5c6dc82a96c0c9597f";
 
 export const className = "State";
 

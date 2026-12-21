@@ -10,7 +10,8 @@ export interface Renderer {
   renderOperation(run: OperationRun, index: number, name: string, path: string, options?: RenderOptions): Promise<RenderResult>;
   sync(source: SpecSource, path: string, input: unknown, options?: RenderOutput & RenderOptions): ReturnType<typeof syncRendered>;
 }
-export declare function createRenderers(options?: { helpers?: Readonly<Record<string, Helper>>; operations?: RunOperation }): Promise<{
+type RendererOptions = { helpers?: Readonly<Record<string, Helper>>; operations?: RunOperation };
+type Renderers = {
   readonly "agent-contracts.audit-report-json": Renderer;
   readonly "agent-contracts.audit-report-markdown": Renderer;
   readonly "agent-contracts.audit-report-text": Renderer;
@@ -20,4 +21,6 @@ export declare function createRenderers(options?: { helpers?: Readonly<Record<st
   readonly "agent-contracts.team-interface-yaml": Renderer;
   readonly "agent-contracts.template": Renderer;
   readonly "agent-contracts.yaml-document": Renderer;
-}>;
+};
+export declare function createRenderersSync(options?: RendererOptions): Renderers;
+export declare function createRenderers(options?: RendererOptions): Promise<Renderers>;

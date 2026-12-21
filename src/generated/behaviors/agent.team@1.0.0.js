@@ -33,7 +33,7 @@ export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).b
 export function typedView_systemContext(_scope) { return (behavior ??= makeBehavior()).typedView_systemContext(_scope); }
 
 
-export const digest = "sha256:e2dc63408c4c02c999d16ce479336301af0b413d931260c45bf053ba230e2ea3";
+export const digest = "sha256:187ce7233b53bbbeceae95c082ea7d794a270b8e968c2495e26f9650e665440c";
 
 export const className = "ConfigTeam";
 

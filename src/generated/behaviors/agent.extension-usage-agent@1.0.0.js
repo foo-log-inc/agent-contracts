@@ -35,7 +35,7 @@ export function typedView_inScope(_scope) { return (behavior ??= makeBehavior())
 export function typedView_matchesDeclaredSchema(scope) { return (behavior ??= makeBehavior()).typedView_matchesDeclaredSchema(scope); }
 
 
-export const digest = "sha256:9ac42e43c0c94d64ccc3b063f188a031221f44be49d2bbf02125af750387f32e";
+export const digest = "sha256:bdcdf38efd84de8ed45f8195fe6468749db5406397f384caf453b47dae0ee28d";
 
 export const className = "AgentExtensionUsage";
 

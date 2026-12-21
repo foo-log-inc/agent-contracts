@@ -1,5 +1,5 @@
 import { TEMPLATES } from "../generated/embedded-assets/index.js";
-import { createRenderers, helperOperations } from "../generated/behaviors/renderers.js";
+import { createRenderersSync, helperOperations } from "../generated/behaviors/renderers.js";
 import { prepareOperations } from "../generated/behaviors/relations.js";
 import { io, operations } from "../ssot/source.js";
 import { templateHelpers } from "./helpers.js";
@@ -19,7 +19,7 @@ export const RENDERERS = {
 
 export type RendererId = (typeof RENDERERS)[keyof typeof RENDERERS];
 
-const runtime = await createRenderers({ helpers: templateHelpers });
+const runtime = createRenderersSync({ helpers: templateHelpers });
 
 export function renderText(id: RendererId, input: unknown, resources: Readonly<Record<string, string>> = {}): string {
   return runtime[id].render(input, { resources: { ...TEMPLATES, ...resources } }).content;
@@ -29,7 +29,7 @@ export type TemplateRenderer = (template: string, context: unknown) => string;
 
 export async function templateRenderer(dsl?: unknown): Promise<TemplateRenderer> {
   const helpers = await helperOperations(dsl === undefined ? prepareOperations([], io) : (await operations(dsl)).run);
-  const on = await createRenderers({ helpers: templateHelpers, operations: helpers });
+  const on = createRenderersSync({ helpers: templateHelpers, operations: helpers });
   return (template, input) => {
     // テンプレートの任意引数で省略された値は JSON のメンバーにしない。
     const context = input && typeof input === "object" && !Array.isArray(input)

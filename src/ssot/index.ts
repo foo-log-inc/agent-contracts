@@ -316,9 +316,9 @@ export async function generateFiles(dsl: unknown, bindings: readonly GenerateBin
   // 構成ファイルや索引の追加で scope が変わる場合だけ、描画用に別の参照関係を組む。
   const { instances, run } = options.prepared && !configuration && options.navigationIndex === undefined
     ? options.prepared : await operations(dsl, configuration, options.navigationIndex);
-  const { createRenderers, helperOperations } = await import("../generated/behaviors/renderers.js");
+  const { createRenderersSync, helperOperations } = await import("../generated/behaviors/renderers.js");
   const { templateHelpers } = await import("../render-runtime/helpers.js");
-  const renderers = await createRenderers({ helpers: templateHelpers, operations: await helperOperations(run) });
+  const renderers = createRenderersSync({ helpers: templateHelpers, operations: await helperOperations(run) });
   const renderer = renderers["agent-contracts.template"];
   const pending = new Map<string, { at: string; who: string; content: string; binding: GenerateBinding }>();
   const values = new Map<string, unknown>();
