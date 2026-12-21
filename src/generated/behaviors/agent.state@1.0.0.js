@@ -34,13 +34,13 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:eb5e1a9cbe55347a68ab14ee683c513b6e83f49ae0d8be71eccd812b6bfd6d1e";
+export const digest = "sha256:dab2c9e124797476aaf77904330517ef399b9acbc41f95b1dc3d471db67b8ac7";
 
 export const className = "State";
 
 export const methods = [{"method":"isReferenced","behavior":"isReferenced","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"agent.state","version":"1.0.0","digest":"sha256:5122769841ede1dd62f5eee7495e1858551ddb67e40bbad60392055fa5f8d631"},"relations":["usedBy"],"path":"contracts/state.contract.yaml#/behaviors/isReferenced"}];
 
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["GuardrailPolicy",{"kind":"object","members":[["description",{"shape":{"kind":"value"},"optional":true}],["rules",{"shape":{"kind":"array","element":{"kind":"object","members":[["guardrail",{"shape":{"kind":"value"},"optional":false}],["severity",{"shape":{"kind":"value"},"optional":false}],["action",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["allow_override",{"shape":{"kind":"value"},"optional":false}],["override_requires",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["escalation",{"shape":{"kind":"object","members":[["target",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["x-ssot-id",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Self",{"kind":"value"}]],"methods":[["State.isReferenced",{"params":[["self",{"kind":"ref","name":"Self"}],["usedBy",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
+export const wireTable = {"declared":[["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}]],"methods":[["State.isReferenced",{"params":[["self",{"kind":"ref","name":"Self"}],["usedBy",{"kind":"array","element":{"kind":"ref","name":"GuardrailPolicy"}}]],"result":{"kind":"ref","name":"Verdict"}}]]};
 
 export const leafMethods = [];
 

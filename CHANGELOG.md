@@ -1,5 +1,11 @@
 # 変更履歴
 
+## 0.37.7
+
+- ssot-contracts 0.21.25 と behavior-contracts 0.13.29 で検査コードを再生成しました。
+- YAML の読み込み時に、整数表記の値が −9,007,199,254,740,991 から 9,007,199,254,740,991 までの範囲を超えると、`not-json-compatible` で拒否します。
+- ssot-contracts の `stringifyYaml` と `renderYaml` は、この範囲を超える整数値を指数表記で出力します。例えば `100000000000000000000` は `1e+20` になります。`resolve` の YAML 出力形式は従来どおりです。
+
 ## 0.37.6
 
 - ssot-contracts 0.21.24 と behavior-contracts 0.13.29 で検査コードを再生成しました。
