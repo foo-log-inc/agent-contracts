@@ -64,6 +64,18 @@ describe("bundle validate without node_modules", () => {
     expect(result.stdout).toContain("Validation passed.");
   });
 
+  it("共通 bin の初回と次回の出力・診断・終了値が単独の ESM と一致する", () => {
+    const bin = join(dir, "agent-contracts.mjs");
+    cpSync(join(ROOT, "dist", "agent-contracts.mjs"), bin);
+    for (const file of ["sample.yaml", "reference-stage.yaml"]) {
+      const { status, stdout, stderr } = validate(file);
+      const result = spawnSync(process.execPath, ["--import", FORBID, bin, "validate", file], {
+        cwd: dir, encoding: "utf8", env: { ...process.env, XDG_CACHE_HOME: join(dir, "cache") },
+      });
+      expect(result).toMatchObject({ status, stdout, stderr });
+    }
+  });
+
   it("reports the faults of the structure that the invariants find (stage schema)", () => {
     const result = validate("schema-stage.yaml");
     expect(result.status).toBe(1);
