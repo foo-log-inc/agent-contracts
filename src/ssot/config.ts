@@ -24,6 +24,7 @@ import {
   TEMPLATE_RENDERER,
   type ConfigurationRun,
   type DocumentKind,
+  type DocumentCheck,
   type GenerateBinding,
   type GeneratedFile,
 } from "./index.js";
@@ -371,10 +372,15 @@ export interface RenderTargetsOptions {
  * Nothing is written when a target fails. The navigation index of the DSL is built when a target renders it.
  */
 export async function renderTargets(dsl: Dsl, targets: readonly RenderTargetRun[], options: RenderTargetsOptions = {}): Promise<GeneratedFile[]> {
+  return renderChecked(dsl, targets, options);
+}
+
+// 同じ CLI コマンドの直前の検査結果のみを使い、利用者が編集可能な公開 API の引数をキャッシュしない。
+export async function renderChecked(dsl: Dsl, targets: readonly RenderTargetRun[], options: RenderTargetsOptions, prepared?: DocumentCheck["prepared"]): Promise<GeneratedFile[]> {
   const { bindings, texts } = generateBindingsOf(targets, options.configuration, dsl.runtimes);
   const navigationIndex = targets.some((t) => t.context === "navigation_index") ? buildNavigationIndex(dsl, await deriveDsl(dsl)) : undefined;
   const mode = options.check === true ? "check" : options.dryRun === true ? "content" : "write";
-  return generateFiles(dsl, bindings, { configuration: options.configuration, navigationIndex, mode, texts });
+  return generateFiles(dsl, bindings, { prepared, configuration: options.configuration, navigationIndex, mode, texts });
 }
 
 /**

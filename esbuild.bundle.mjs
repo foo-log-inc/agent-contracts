@@ -73,9 +73,8 @@ const result = await build({
   // Keep LLM SDK packages external — user installs only what they use
   external: externalSdks,
 
-  // agent-contracts-runtime imports agent-contracts: resolve it to this
-  // package's own source, so the CLI carries a single agent-contracts.
-  alias: { "agent-contracts": "./src/index.ts" },
+  // agent-contracts-runtime が使う DSL の処理だけを解決し、公開 API 経由の汎用処理を含めない。
+  alias: { "agent-contracts": "./src/ssot/index.ts" },
 
   // Prefer ESM entry points to avoid CJS relative-require issues in the bundle
   mainFields: ["module", "main"],

@@ -11,8 +11,8 @@ function reportRecord(r: AuditRunResult): Record<string, unknown> {
     audit_type: r.auditType,
     task_id: r.taskId,
     status: r.status,
-    data: r.data,
-    error: r.errorMessage,
+    ...(r.data === undefined ? {} : { data: r.data }),
+    ...(r.errorMessage === undefined ? {} : { error: r.errorMessage }),
     follow_ups_used: r.followUpsUsed,
     retries_used: r.retriesUsed,
   };

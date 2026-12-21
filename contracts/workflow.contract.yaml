@@ -287,7 +287,21 @@ behaviors:
             ])
             .flat(),
         ];
-        const color: string = AgentContracts.hashToColor(id, 0.15, 0.95);
+        // 旧版の for-of と charCodeAt(0) に合わせ、補助平面では上位サロゲートだけを加算する。
+        const units: Int[] = [...id]
+          .map((ch) => ch.codePointAt(0) as Int)
+          .map((cp) => cp < 65536 ? cp : 55296 + Math.floor((cp - 65536) / 1024));
+        const hash: Int = units
+          .reduce<Int>((acc, unit) => (((acc * 31 + unit + 2147483648) % 4294967296 + 4294967296) % 4294967296) - 2147483648, 0);
+        const h: Int = ((hash % 360) + 360) % 360;
+        const c: Float = (1.0 - (2.0 * 0.95 - 1.0)) * 0.15;
+        const offset: Float = (h / 60) % 2.0 - 1.0;
+        const x: Float = c * (1.0 - (offset < 0.0 ? -offset : offset));
+        const m: Float = 0.95 - c / 2.0;
+        const r: Float = h < 60 || h >= 300 ? c : h < 120 || h >= 240 ? x : 0.0;
+        const g: Float = h < 60 ? x : h < 180 ? c : h < 240 ? x : 0.0;
+        const b: Float = h < 120 ? 0.0 : h < 180 ? x : h < 300 ? c : x;
+        const color: string = "rgb(" + String(Math.round((r + m) * 255.0) as Int) + "," + String(Math.round((g + m) * 255.0) as Int) + "," + String(Math.round((b + m) * 255.0) as Int) + ")";
         const description: string = self.description ?? "";
         const trigger: string = self.trigger ?? "";
         const firstAlias: string = participants[0]?.alias ?? "";
