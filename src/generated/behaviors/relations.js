@@ -141,206 +141,167 @@ const c1ss0 = (function c1ss0(v0, p0, e, h) {
               }
             }
             for (const k$9 in v37) {
-              if (!k$9.startsWith("x-")) continue;
+              if (k$9 === "workflows" || k$9.startsWith("x-")) continue;
               const n$10 = e.length;
               const v43 = v37[k$9];
-              c1ss2(v43, "", e, c1sD0);
-              if (e.length !== n$10) under(e, n$10, "/team_interface/accepts", k$9);
-            }
-            for (const k$11 in v37) {
-              if (k$11 === "workflows" || k$11.startsWith("x-")) continue;
-              const n$12 = e.length;
-              const v45 = v37[k$11];
               e.push({ p: "", k: "false", r: null, d: c1sD0 });
-              if (e.length !== n$12) under(e, n$12, "/team_interface/accepts", k$11);
+              if (e.length !== n$10) under(e, n$10, "/team_interface/accepts", k$9);
             }
           }
         }
         if (Object.hasOwn(v31, "exposes")) {
-          const v47 = v31["exposes"];
-          if (!((typeof v47 === "object" && v47 !== null && !Array.isArray(v47)))) K0(e, v47, "/team_interface/exposes", null);
-          if ((typeof v47 === "object" && v47 !== null && !Array.isArray(v47))) {
-            if (!Object.hasOwn(v47, "artifacts")) e.push({ p: "/team_interface/exposes", k: "required", r: "Instance does not have required property \"artifacts\".", d: null });
-            if (Object.hasOwn(v47, "artifacts")) c1ss3(v47["artifacts"], "/team_interface/exposes/artifacts", e, c1sD0);
-            if (Object.hasOwn(v47, "rules")) c1ss3(v47["rules"], "/team_interface/exposes/rules", e, c1sD0);
-            for (const k$13 in v47) {
-              if (!k$13.startsWith("x-")) continue;
-              const n$14 = e.length;
-              const v53 = v47[k$13];
-              c1ss2(v53, "", e, c1sD0);
-              if (e.length !== n$14) under(e, n$14, "/team_interface/exposes", k$13);
-            }
-            for (const k$15 in v47) {
-              if (k$15 === "artifacts" || k$15 === "rules" || k$15.startsWith("x-")) continue;
-              const n$16 = e.length;
-              const v55 = v47[k$15];
+          const v45 = v31["exposes"];
+          if (!((typeof v45 === "object" && v45 !== null && !Array.isArray(v45)))) K0(e, v45, "/team_interface/exposes", null);
+          if ((typeof v45 === "object" && v45 !== null && !Array.isArray(v45))) {
+            if (!Object.hasOwn(v45, "artifacts")) e.push({ p: "/team_interface/exposes", k: "required", r: "Instance does not have required property \"artifacts\".", d: null });
+            if (Object.hasOwn(v45, "artifacts")) c1ss2(v45["artifacts"], "/team_interface/exposes/artifacts", e, c1sD0);
+            if (Object.hasOwn(v45, "rules")) c1ss2(v45["rules"], "/team_interface/exposes/rules", e, c1sD0);
+            for (const k$11 in v45) {
+              if (k$11 === "artifacts" || k$11 === "rules" || k$11.startsWith("x-")) continue;
+              const n$12 = e.length;
+              const v51 = v45[k$11];
               e.push({ p: "", k: "false", r: null, d: c1sD0 });
-              if (e.length !== n$16) under(e, n$16, "/team_interface/exposes", k$15);
+              if (e.length !== n$12) under(e, n$12, "/team_interface/exposes", k$11);
             }
           }
         }
-        if (Object.hasOwn(v31, "constraints")) c1ss3(v31["constraints"], "/team_interface/constraints", e, c1sD0);
-        for (const k$17 in v31) {
-          if (!k$17.startsWith("x-")) continue;
-          const n$18 = e.length;
-          const v59 = v31[k$17];
-          c1ss2(v59, "", e, c1sD0);
-          if (e.length !== n$18) under(e, n$18, "/team_interface", k$17);
-        }
-        for (const k$19 in v31) {
-          if (K2.has(k$19) || k$19.startsWith("x-")) continue;
-          const n$20 = e.length;
-          const v61 = v31[k$19];
+        if (Object.hasOwn(v31, "constraints")) c1ss2(v31["constraints"], "/team_interface/constraints", e, c1sD0);
+        for (const k$13 in v31) {
+          if (K2.has(k$13) || k$13.startsWith("x-")) continue;
+          const n$14 = e.length;
+          const v55 = v31[k$13];
           e.push({ p: "", k: "false", r: null, d: c1sD0 });
-          if (e.length !== n$20) under(e, n$20, "/team_interface", k$19);
+          if (e.length !== n$14) under(e, n$14, "/team_interface", k$13);
         }
       }
     }
     if (Object.hasOwn(v0, "imports")) {
-      const v63 = v0["imports"];
-      if (!((typeof v63 === "object" && v63 !== null && !Array.isArray(v63)))) K0(e, v63, "/imports", null);
-      if ((typeof v63 === "object" && v63 !== null && !Array.isArray(v63))) {
-        for (const k$21 in v63) {
-          const v65 = v63[k$21];
+      const v57 = v0["imports"];
+      if (!((typeof v57 === "object" && v57 !== null && !Array.isArray(v57)))) K0(e, v57, "/imports", null);
+      if ((typeof v57 === "object" && v57 !== null && !Array.isArray(v57))) {
+        for (const k$15 in v57) {
+          const v59 = v57[k$15];
         }
       }
     }
     if (Object.hasOwn(v0, "rules")) {
-      const v67 = v0["rules"];
-      if (!((typeof v67 === "object" && v67 !== null && !Array.isArray(v67)))) K0(e, v67, "/rules", null);
-      if ((typeof v67 === "object" && v67 !== null && !Array.isArray(v67))) {
-        for (const k$22 in v67) {
-          const v69 = v67[k$22];
+      const v61 = v0["rules"];
+      if (!((typeof v61 === "object" && v61 !== null && !Array.isArray(v61)))) K0(e, v61, "/rules", null);
+      if ((typeof v61 === "object" && v61 !== null && !Array.isArray(v61))) {
+        for (const k$16 in v61) {
+          const v63 = v61[k$16];
         }
       }
     }
     if (Object.hasOwn(v0, "rule_documents")) {
-      const v71 = v0["rule_documents"];
-      if (!((typeof v71 === "object" && v71 !== null && !Array.isArray(v71)))) K0(e, v71, "/rule_documents", null);
-      if ((typeof v71 === "object" && v71 !== null && !Array.isArray(v71))) {
-        for (const k$23 in v71) {
-          const v73 = v71[k$23];
+      const v65 = v0["rule_documents"];
+      if (!((typeof v65 === "object" && v65 !== null && !Array.isArray(v65)))) K0(e, v65, "/rule_documents", null);
+      if ((typeof v65 === "object" && v65 !== null && !Array.isArray(v65))) {
+        for (const k$17 in v65) {
+          const v67 = v65[k$17];
         }
       }
     }
     if (Object.hasOwn(v0, "runtimes")) {
-      const v75 = v0["runtimes"];
-      if (!(Array.isArray(v75))) K3(e, v75, "/runtimes", null);
-      if (Array.isArray(v75)) {
-        let i77 = 0;
-        if (v75.length < 1) e.push({ p: "/runtimes", k: "minItems", r: "Array has too few items (" + String(v75.length) + " < 1).", d: null });
-        for (; i77 < v75.length; i77++) {
-          const n$24 = e.length;
-          const v78 = v75[i77];
-          if (!(v78 === "claude" || v78 === "codex")) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"claude\",\"codex\"].", d: null });
-          if (e.length !== n$24) under(e, n$24, "/runtimes", i77);
+      const v69 = v0["runtimes"];
+      if (!(Array.isArray(v69))) K3(e, v69, "/runtimes", null);
+      if (Array.isArray(v69)) {
+        let i71 = 0;
+        if (v69.length < 1) e.push({ p: "/runtimes", k: "minItems", r: "Array has too few items (" + String(v69.length) + " < 1).", d: null });
+        for (; i71 < v69.length; i71++) {
+          const n$18 = e.length;
+          const v72 = v69[i71];
+          if (!(v72 === "claude" || v72 === "codex")) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"claude\",\"codex\"].", d: null });
+          if (e.length !== n$18) under(e, n$18, "/runtimes", i71);
         }
-        const pair$25 = duplicateItems(v75);
-        if (pair$25 !== undefined) e.push({ p: "/runtimes", k: "uniqueItems", r: "Duplicate items at indexes " + String(pair$25[0]) + " and " + String(pair$25[1]) + ".", d: null });
+        const pair$19 = duplicateItems(v69);
+        if (pair$19 !== undefined) e.push({ p: "/runtimes", k: "uniqueItems", r: "Duplicate items at indexes " + String(pair$19[0]) + " and " + String(pair$19[1]) + ".", d: null });
       }
     }
     if (Object.hasOwn(v0, "workflow")) {
-      const v80 = v0["workflow"];
-      if (!((typeof v80 === "object" && v80 !== null && !Array.isArray(v80)))) K0(e, v80, "/workflow", null);
-      if ((typeof v80 === "object" && v80 !== null && !Array.isArray(v80))) {
-        for (const k$26 in v80) {
-          const v82 = v80[k$26];
+      const v74 = v0["workflow"];
+      if (!((typeof v74 === "object" && v74 !== null && !Array.isArray(v74)))) K0(e, v74, "/workflow", null);
+      if ((typeof v74 === "object" && v74 !== null && !Array.isArray(v74))) {
+        for (const k$20 in v74) {
+          const v76 = v74[k$20];
         }
       }
     }
     if (Object.hasOwn(v0, "policies")) {
-      const v84 = v0["policies"];
-      if (!((typeof v84 === "object" && v84 !== null && !Array.isArray(v84)))) K0(e, v84, "/policies", null);
-      if ((typeof v84 === "object" && v84 !== null && !Array.isArray(v84))) {
-        for (const k$27 in v84) {
-          const v86 = v84[k$27];
+      const v78 = v0["policies"];
+      if (!((typeof v78 === "object" && v78 !== null && !Array.isArray(v78)))) K0(e, v78, "/policies", null);
+      if ((typeof v78 === "object" && v78 !== null && !Array.isArray(v78))) {
+        for (const k$21 in v78) {
+          const v80 = v78[k$21];
         }
       }
     }
     if (Object.hasOwn(v0, "guardrails")) {
-      const v88 = v0["guardrails"];
-      if (!((typeof v88 === "object" && v88 !== null && !Array.isArray(v88)))) K0(e, v88, "/guardrails", null);
-      if ((typeof v88 === "object" && v88 !== null && !Array.isArray(v88))) {
-        for (const k$28 in v88) {
-          const v90 = v88[k$28];
+      const v82 = v0["guardrails"];
+      if (!((typeof v82 === "object" && v82 !== null && !Array.isArray(v82)))) K0(e, v82, "/guardrails", null);
+      if ((typeof v82 === "object" && v82 !== null && !Array.isArray(v82))) {
+        for (const k$22 in v82) {
+          const v84 = v82[k$22];
         }
       }
     }
     if (Object.hasOwn(v0, "guardrail_policies")) {
-      const v92 = v0["guardrail_policies"];
-      if (!((typeof v92 === "object" && v92 !== null && !Array.isArray(v92)))) K0(e, v92, "/guardrail_policies", null);
-      if ((typeof v92 === "object" && v92 !== null && !Array.isArray(v92))) {
-        for (const k$29 in v92) {
-          const v94 = v92[k$29];
+      const v86 = v0["guardrail_policies"];
+      if (!((typeof v86 === "object" && v86 !== null && !Array.isArray(v86)))) K0(e, v86, "/guardrail_policies", null);
+      if ((typeof v86 === "object" && v86 !== null && !Array.isArray(v86))) {
+        for (const k$23 in v86) {
+          const v88 = v86[k$23];
         }
       }
     }
     if (Object.hasOwn(v0, "components")) {
-      const v96 = v0["components"];
-      if (!((typeof v96 === "object" && v96 !== null && !Array.isArray(v96)))) K0(e, v96, "/components", null);
-      if ((typeof v96 === "object" && v96 !== null && !Array.isArray(v96))) {
-        if (Object.hasOwn(v96, "schemas")) {
-          const v98 = v96["schemas"];
-          if (!((typeof v98 === "object" && v98 !== null && !Array.isArray(v98)))) K0(e, v98, "/components/schemas", null);
-          if ((typeof v98 === "object" && v98 !== null && !Array.isArray(v98))) {
-            for (const k$30 in v98) {
-              const n$31 = e.length;
-              const v100 = v98[k$30];
-              if (!((typeof v100 === "object" && v100 !== null && !Array.isArray(v100)))) K0(e, v100, "", null);
-              if (e.length !== n$31) under(e, n$31, "/components/schemas", k$30);
+      const v90 = v0["components"];
+      if (!((typeof v90 === "object" && v90 !== null && !Array.isArray(v90)))) K0(e, v90, "/components", null);
+      if ((typeof v90 === "object" && v90 !== null && !Array.isArray(v90))) {
+        if (Object.hasOwn(v90, "schemas")) {
+          const v92 = v90["schemas"];
+          if (!((typeof v92 === "object" && v92 !== null && !Array.isArray(v92)))) K0(e, v92, "/components/schemas", null);
+          if ((typeof v92 === "object" && v92 !== null && !Array.isArray(v92))) {
+            for (const k$24 in v92) {
+              const n$25 = e.length;
+              const v94 = v92[k$24];
+              if (!((typeof v94 === "object" && v94 !== null && !Array.isArray(v94)))) K0(e, v94, "", null);
+              if (e.length !== n$25) under(e, n$25, "/components/schemas", k$24);
             }
           }
         }
-        for (const k$32 in v96) {
-          if (!k$32.startsWith("x-")) continue;
-          const n$33 = e.length;
-          const v102 = v96[k$32];
-          c1ss2(v102, "", e, c1sD0);
-          if (e.length !== n$33) under(e, n$33, "/components", k$32);
-        }
-        for (const k$34 in v96) {
-          if (k$34 === "schemas" || k$34.startsWith("x-")) continue;
-          const n$35 = e.length;
-          const v104 = v96[k$34];
+        for (const k$26 in v90) {
+          if (k$26 === "schemas" || k$26.startsWith("x-")) continue;
+          const n$27 = e.length;
+          const v96 = v90[k$26];
           e.push({ p: "", k: "false", r: null, d: c1sD0 });
-          if (e.length !== n$35) under(e, n$35, "/components", k$34);
+          if (e.length !== n$27) under(e, n$27, "/components", k$26);
         }
       }
     }
     if (Object.hasOwn(v0, "extensions")) {
-      const v106 = v0["extensions"];
-      if (!((typeof v106 === "object" && v106 !== null && !Array.isArray(v106)))) K0(e, v106, "/extensions", null);
-      if ((typeof v106 === "object" && v106 !== null && !Array.isArray(v106))) {
-        for (const k$36 in v106) {
-          if (!k$36.startsWith("x-")) continue;
-          const v108 = v106[k$36];
-        }
-        for (const k$37 in v106) {
-          if (k$37.startsWith("x-")) continue;
-          const n$38 = e.length;
-          const v110 = v106[k$37];
+      const v98 = v0["extensions"];
+      if (!((typeof v98 === "object" && v98 !== null && !Array.isArray(v98)))) K0(e, v98, "/extensions", null);
+      if ((typeof v98 === "object" && v98 !== null && !Array.isArray(v98))) {
+        for (const k$28 in v98) {
+          if (k$28.startsWith("x-")) continue;
+          const n$29 = e.length;
+          const v102 = v98[k$28];
           e.push({ p: "", k: "false", r: null, d: c1sD1 });
-          if (e.length !== n$38) under(e, n$38, "/extensions", k$37);
+          if (e.length !== n$29) under(e, n$29, "/extensions", k$28);
         }
       }
     }
     if (Object.hasOwn(v0, "extensions_strict")) {
-      const v112 = v0["extensions_strict"];
-      if (!(typeof v112 === "boolean")) K4(e, v112, "/extensions_strict", null);
+      const v104 = v0["extensions_strict"];
+      if (!(typeof v104 === "boolean")) K4(e, v104, "/extensions_strict", null);
     }
-    for (const k$39 in v0) {
-      if (!k$39.startsWith("x-")) continue;
-      const n$40 = e.length;
-      const v114 = v0[k$39];
-      c1ss2(v114, "", e, c1sD0);
-      if (e.length !== n$40) under(e, n$40, "", k$39);
-    }
-    for (const k$41 in v0) {
-      if (K5.has(k$41) || k$41.startsWith("x-")) continue;
-      const n$42 = e.length;
-      const v116 = v0[k$41];
+    for (const k$30 in v0) {
+      if (K5.has(k$30) || k$30.startsWith("x-")) continue;
+      const n$31 = e.length;
+      const v106 = v0[k$30];
       e.push({ p: "", k: "false", r: null, d: c1sD0 });
-      if (e.length !== n$42) under(e, n$42, "", k$41);
+      if (e.length !== n$31) under(e, n$31, "", k$30);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -351,8 +312,6 @@ const c1ss1 = (function c1ss1(v0, p0, e, h) {
   if (e.length !== n$1) under(e, n$1, p0);
 });
 const c1ss2 = (function c1ss2(v0, p0, e, h) {
-});
-const c1ss3 = (function c1ss3(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(Array.isArray(v0))) K3(e, v0, "", null);
   if (Array.isArray(v0)) {
@@ -532,12 +491,12 @@ const r0 = (function r0(g, n) {
    {
     const s = K11;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
-    for (const x$22 of g.nodes) if (x$22.scopeKey === n.scopeKey && x$22.chain.has("agent.rule-paragraph")) K8.relationGive(g.referrers, g.problems, s, t, n, x$22, x$22.name, undefined, g.W);
+    for (const x$22 of g.nodes) if (x$22.scopeKey === n.scopeKey && x$22.chain === K12) K8.relationGive(g.referrers, g.problems, s, t, n, x$22, x$22.name, undefined, g.W);
     (g.args[n.index] ??= {})["allRuleParagraphs"] = (t.values);
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K12;
+    const s = K13;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -586,7 +545,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -627,7 +586,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -676,7 +635,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K15;
+    const s = K16;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -719,7 +678,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K16;
+    const s = K17;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -768,7 +727,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K17;
+    const s = K18;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -817,7 +776,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K18;
+    const s = K19;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -866,7 +825,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K19;
+    const s = K20;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -915,7 +874,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K20;
+    const s = K21;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -964,7 +923,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K21;
+    const s = K22;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1012,7 +971,7 @@ const r0 = (function r0(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["referencingWorkflows"], targets: t.targets });
   }
    {
-    const s = K22;
+    const s = K23;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1088,18 +1047,11 @@ const c2ss0 = (function c2ss0(v0, p0, e, h) {
               if (!(v16 === "agents" || v16 === "workflow" || v16 === "validations" || v16 === "guardrails")) e.push({ p: "/list", k: "enum", r: "Instance does not match any of [\"agents\",\"workflow\",\"validations\",\"guardrails\"].", d: null });
             }
             for (const k$3 in v10) {
-              if (!k$3.startsWith("x-")) continue;
+              if (k$3 === "title" || k$3 === "content" || k$3 === "list" || k$3.startsWith("x-")) continue;
               const n$4 = e.length;
               const v18 = v10[k$3];
-              c2ss3(v18, "", e, c2sD0);
-              if (e.length !== n$4) under(e, n$4, "", k$3);
-            }
-            for (const k$5 in v10) {
-              if (k$5 === "title" || k$5 === "content" || k$5 === "list" || k$5.startsWith("x-")) continue;
-              const n$6 = e.length;
-              const v20 = v10[k$5];
               e.push({ p: "", k: "false", r: null, d: c2sD0 });
-              if (e.length !== n$6) under(e, n$6, "", k$5);
+              if (e.length !== n$4) under(e, n$4, "", k$3);
             }
           }
           if (e.length !== n$2) under(e, n$2, "/sections", i9);
@@ -1107,43 +1059,36 @@ const c2ss0 = (function c2ss0(v0, p0, e, h) {
       }
     }
     if (Object.hasOwn(v0, "context_loading")) {
-      const v22 = v0["context_loading"];
-      if (!((typeof v22 === "object" && v22 !== null && !Array.isArray(v22)))) K0(e, v22, "/context_loading", null);
-      if ((typeof v22 === "object" && v22 !== null && !Array.isArray(v22))) {
-        for (const k$7 in v22) {
-          const n$8 = e.length;
-          const v24 = v22[k$7];
-          c2ss2(v24, "", e, null);
-          if (e.length !== n$8) under(e, n$8, "/context_loading", k$7);
+      const v20 = v0["context_loading"];
+      if (!((typeof v20 === "object" && v20 !== null && !Array.isArray(v20)))) K0(e, v20, "/context_loading", null);
+      if ((typeof v20 === "object" && v20 !== null && !Array.isArray(v20))) {
+        for (const k$5 in v20) {
+          const n$6 = e.length;
+          const v22 = v20[k$5];
+          c2ss2(v22, "", e, null);
+          if (e.length !== n$6) under(e, n$6, "/context_loading", k$5);
         }
       }
     }
     if (Object.hasOwn(v0, "states")) {
-      const v26 = v0["states"];
-      if (!(Array.isArray(v26))) K3(e, v26, "/states", null);
-      if (Array.isArray(v26)) {
-        let i28 = 0;
-        for (; i28 < v26.length; i28++) {
-          const n$9 = e.length;
-          const v29 = v26[i28];
-          c2ss1(v29, "", e, null);
-          if (e.length !== n$9) under(e, n$9, "/states", i28);
+      const v24 = v0["states"];
+      if (!(Array.isArray(v24))) K3(e, v24, "/states", null);
+      if (Array.isArray(v24)) {
+        let i26 = 0;
+        for (; i26 < v24.length; i26++) {
+          const n$7 = e.length;
+          const v27 = v24[i26];
+          c2ss1(v27, "", e, null);
+          if (e.length !== n$7) under(e, n$7, "/states", i26);
         }
       }
     }
-    for (const k$10 in v0) {
-      if (!k$10.startsWith("x-")) continue;
-      const n$11 = e.length;
-      const v31 = v0[k$10];
-      c2ss3(v31, "", e, c2sD0);
-      if (e.length !== n$11) under(e, n$11, "", k$10);
-    }
-    for (const k$12 in v0) {
-      if (K23.has(k$12) || k$12.startsWith("x-")) continue;
-      const n$13 = e.length;
-      const v33 = v0[k$12];
+    for (const k$8 in v0) {
+      if (K24.has(k$8) || k$8.startsWith("x-")) continue;
+      const n$9 = e.length;
+      const v29 = v0[k$8];
       e.push({ p: "", k: "false", r: null, d: c2sD0 });
-      if (e.length !== n$13) under(e, n$13, "", k$12);
+      if (e.length !== n$9) under(e, n$9, "", k$8);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -1167,8 +1112,6 @@ const c2ss2 = (function c2ss2(v0, p0, e, h) {
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c2ss3 = (function c2ss3(v0, p0, e, h) {
-});
 const c2 = (function c2(value, original, removed) {
   const e = [];
   c2ss0(value, "", e, null);
@@ -1176,7 +1119,7 @@ const c2 = (function c2(value, original, removed) {
 });
 const r1 = (function r1(g, n) {
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1217,7 +1160,7 @@ const r1 = (function r1(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1281,7 +1224,7 @@ const rv3 = (function rv3(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "actionStates" || !r$2.source.chain.has("agent.guardrail-policy")) continue;
+      if (r$2.relation !== "actionStates" || !(r$2.source.chain === K25)) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -1353,18 +1296,11 @@ const c5ss0 = (function c5ss0(v0, p0, e, h) {
               if (!(v48 === "agents" || v48 === "workflow" || v48 === "validations" || v48 === "guardrails")) e.push({ p: "/list", k: "enum", r: "Instance does not match any of [\"agents\",\"workflow\",\"validations\",\"guardrails\"].", d: null });
             }
             for (const k$3 in v42) {
-              if (!k$3.startsWith("x-")) continue;
+              if (k$3 === "title" || k$3 === "content" || k$3 === "list" || k$3.startsWith("x-")) continue;
               const n$4 = e.length;
               const v50 = v42[k$3];
-              c5ss5(v50, "", e, c5sD0);
-              if (e.length !== n$4) under(e, n$4, "", k$3);
-            }
-            for (const k$5 in v42) {
-              if (k$5 === "title" || k$5 === "content" || k$5 === "list" || k$5.startsWith("x-")) continue;
-              const n$6 = e.length;
-              const v52 = v42[k$5];
               e.push({ p: "", k: "false", r: null, d: c5sD0 });
-              if (e.length !== n$6) under(e, n$6, "", k$5);
+              if (e.length !== n$4) under(e, n$4, "", k$3);
             }
           }
           if (e.length !== n$2) under(e, n$2, "/sections", i41);
@@ -1372,83 +1308,69 @@ const c5ss0 = (function c5ss0(v0, p0, e, h) {
       }
     }
     if (Object.hasOwn(v0, "prerequisites")) {
-      const v54 = v0["prerequisites"];
-      if (!(Array.isArray(v54))) K3(e, v54, "/prerequisites", null);
-      if (Array.isArray(v54)) {
-        let i56 = 0;
-        for (; i56 < v54.length; i56++) {
-          const v57 = v54[i56];
+      const v52 = v0["prerequisites"];
+      if (!(Array.isArray(v52))) K3(e, v52, "/prerequisites", null);
+      if (Array.isArray(v52)) {
+        let i54 = 0;
+        for (; i54 < v52.length; i54++) {
+          const v55 = v52[i54];
         }
       }
     }
     if (Object.hasOwn(v0, "guardrails")) c5ss4(v0["guardrails"], "/guardrails", e, c5sD0);
     if (Object.hasOwn(v0, "memory")) {
-      const v61 = v0["memory"];
-      if (!((typeof v61 === "object" && v61 !== null && !Array.isArray(v61)))) K0(e, v61, "/memory", null);
-      if ((typeof v61 === "object" && v61 !== null && !Array.isArray(v61))) {
-        if (Object.hasOwn(v61, "resumable")) c5ss3(v61["resumable"], "/memory/resumable", e, c5sD0);
-        if (Object.hasOwn(v61, "ref_required")) c5ss3(v61["ref_required"], "/memory/ref_required", e, c5sD0);
-        if (Object.hasOwn(v61, "emits_memory_ref")) c5ss3(v61["emits_memory_ref"], "/memory/emits_memory_ref", e, c5sD0);
-        for (const k$7 in v61) {
-          if (!k$7.startsWith("x-")) continue;
-          const n$8 = e.length;
-          const v69 = v61[k$7];
-          c5ss5(v69, "", e, c5sD0);
-          if (e.length !== n$8) under(e, n$8, "/memory", k$7);
-        }
-        for (const k$9 in v61) {
-          if (k$9 === "resumable" || k$9 === "ref_required" || k$9 === "emits_memory_ref" || k$9.startsWith("x-")) continue;
-          const n$10 = e.length;
-          const v71 = v61[k$9];
+      const v59 = v0["memory"];
+      if (!((typeof v59 === "object" && v59 !== null && !Array.isArray(v59)))) K0(e, v59, "/memory", null);
+      if ((typeof v59 === "object" && v59 !== null && !Array.isArray(v59))) {
+        if (Object.hasOwn(v59, "resumable")) c5ss3(v59["resumable"], "/memory/resumable", e, c5sD0);
+        if (Object.hasOwn(v59, "ref_required")) c5ss3(v59["ref_required"], "/memory/ref_required", e, c5sD0);
+        if (Object.hasOwn(v59, "emits_memory_ref")) c5ss3(v59["emits_memory_ref"], "/memory/emits_memory_ref", e, c5sD0);
+        for (const k$5 in v59) {
+          if (k$5 === "resumable" || k$5 === "ref_required" || k$5 === "emits_memory_ref" || k$5.startsWith("x-")) continue;
+          const n$6 = e.length;
+          const v67 = v59[k$5];
           e.push({ p: "", k: "false", r: null, d: c5sD0 });
-          if (e.length !== n$10) under(e, n$10, "/memory", k$9);
+          if (e.length !== n$6) under(e, n$6, "/memory", k$5);
         }
       }
     }
     if (Object.hasOwn(v0, "effects")) c5ss4(v0["effects"], "/effects", e, c5sD0);
     if (Object.hasOwn(v0, "runtimes")) {
-      const v75 = v0["runtimes"];
-      const n$11 = e.length;
-      let matches$12 = 0;
-      const n$13 = e.length;
+      const v71 = v0["runtimes"];
+      const n$7 = e.length;
+      let matches$8 = 0;
+      const n$9 = e.length;
        {
-        if (!(Array.isArray(v75))) K3(e, v75, "/runtimes", null);
-        if (Array.isArray(v75)) {
-          let i77 = 0;
-          if (v75.length < 1) e.push({ p: "/runtimes", k: "minItems", r: "Array has too few items (" + String(v75.length) + " < 1).", d: null });
-          for (; i77 < v75.length; i77++) {
-            const n$14 = e.length;
-            const v78 = v75[i77];
-            c5ss1(v78, "", e, null);
-            if (e.length !== n$14) under(e, n$14, "/runtimes", i77);
+        if (!(Array.isArray(v71))) K3(e, v71, "/runtimes", null);
+        if (Array.isArray(v71)) {
+          let i73 = 0;
+          if (v71.length < 1) e.push({ p: "/runtimes", k: "minItems", r: "Array has too few items (" + String(v71.length) + " < 1).", d: null });
+          for (; i73 < v71.length; i73++) {
+            const n$10 = e.length;
+            const v74 = v71[i73];
+            c5ss1(v74, "", e, null);
+            if (e.length !== n$10) under(e, n$10, "/runtimes", i73);
           }
-          const pair$15 = duplicateItems(v75);
-          if (pair$15 !== undefined) e.push({ p: "/runtimes", k: "uniqueItems", r: "Duplicate items at indexes " + String(pair$15[0]) + " and " + String(pair$15[1]) + ".", d: null });
+          const pair$11 = duplicateItems(v71);
+          if (pair$11 !== undefined) e.push({ p: "/runtimes", k: "uniqueItems", r: "Duplicate items at indexes " + String(pair$11[0]) + " and " + String(pair$11[1]) + ".", d: null });
         }
       }
-      if (e.length === n$13) matches$12++;
-      const n$16 = e.length;
+      if (e.length === n$9) matches$8++;
+      const n$12 = e.length;
        {
-        if (v75 !== "none") e.push({ p: "/runtimes", k: "const", r: "Instance does not match \"none\".", d: null });
+        if (v71 !== "none") e.push({ p: "/runtimes", k: "const", r: "Instance does not match \"none\".", d: null });
       }
-      if (e.length === n$16) matches$12++;
-      if (matches$12 === 1) e.length = n$11;
-      else e.splice(n$11, 0, { p: "/runtimes", k: "oneOf", r: "Instance does not match exactly one subschema (" + String(matches$12) + " matches).", d: null });
+      if (e.length === n$12) matches$8++;
+      if (matches$8 === 1) e.length = n$7;
+      else e.splice(n$7, 0, { p: "/runtimes", k: "oneOf", r: "Instance does not match exactly one subschema (" + String(matches$8) + " matches).", d: null });
     }
     if (Object.hasOwn(v0, "x-ssot-id")) c5ss1(v0["x-ssot-id"], "/x-ssot-id", e, c5sD0);
-    for (const k$17 in v0) {
-      if (!k$17.startsWith("x-")) continue;
-      const n$18 = e.length;
-      const v82 = v0[k$17];
-      c5ss5(v82, "", e, c5sD0);
-      if (e.length !== n$18) under(e, n$18, "", k$17);
-    }
-    for (const k$19 in v0) {
-      if (K24.has(k$19) || k$19.startsWith("x-")) continue;
-      const n$20 = e.length;
-      const v84 = v0[k$19];
+    for (const k$13 in v0) {
+      if (K26.has(k$13) || k$13.startsWith("x-")) continue;
+      const n$14 = e.length;
+      const v78 = v0[k$13];
       e.push({ p: "", k: "false", r: null, d: c5sD0 });
-      if (e.length !== n$20) under(e, n$20, "", k$19);
+      if (e.length !== n$14) under(e, n$14, "", k$13);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -1491,8 +1413,6 @@ const c5ss4 = (function c5ss4(v0, p0, e, h) {
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c5ss5 = (function c5ss5(v0, p0, e, h) {
-});
 const c5 = (function c5(value, original, removed) {
   const e = [];
   c5ss0(value, "", e, null);
@@ -1500,7 +1420,7 @@ const c5 = (function c5(value, original, removed) {
 });
 const r4 = (function r4(g, n) {
    {
-    const s = K25;
+    const s = K27;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1544,7 +1464,7 @@ const r4 = (function r4(g, n) {
     }
   }
    {
-    const s = K26;
+    const s = K28;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1588,7 +1508,7 @@ const r4 = (function r4(g, n) {
     }
   }
    {
-    const s = K27;
+    const s = K29;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1632,7 +1552,7 @@ const r4 = (function r4(g, n) {
     }
   }
    {
-    const s = K28;
+    const s = K30;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1676,7 +1596,7 @@ const r4 = (function r4(g, n) {
     }
   }
    {
-    const s = K29;
+    const s = K31;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1720,7 +1640,7 @@ const r4 = (function r4(g, n) {
     }
   }
    {
-    const s = K30;
+    const s = K32;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1764,7 +1684,7 @@ const r4 = (function r4(g, n) {
     }
   }
    {
-    const s = K31;
+    const s = K33;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1808,7 +1728,7 @@ const r4 = (function r4(g, n) {
     }
   }
    {
-    const s = K32;
+    const s = K34;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1852,7 +1772,7 @@ const r4 = (function r4(g, n) {
     }
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1893,7 +1813,7 @@ const r4 = (function r4(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1942,7 +1862,7 @@ const r4 = (function r4(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K33;
+    const s = K35;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -1990,7 +1910,7 @@ const r4 = (function r4(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["toolEffects"], targets: t.targets });
   }
    {
-    const s = K34;
+    const s = K36;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2038,7 +1958,7 @@ const r4 = (function r4(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["behaviorReferences"], targets: t.targets });
   }
    {
-    const s = K35;
+    const s = K37;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2087,7 +2007,7 @@ const r4 = (function r4(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K36;
+    const s = K38;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2136,7 +2056,7 @@ const r4 = (function r4(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K37;
+    const s = K39;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2184,7 +2104,7 @@ const r4 = (function r4(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["promptView"], targets: t.targets });
   }
    {
-    const s = K38;
+    const s = K40;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2225,7 +2145,7 @@ const r4 = (function r4(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["promptEntry"], targets: t.targets });
   }
    {
-    const s = K39;
+    const s = K41;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2274,7 +2194,7 @@ const r4 = (function r4(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K40;
+    const s = K42;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2328,7 +2248,7 @@ const rv4 = (function rv4(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "targetAgent" || !r$2.source.chain.has("agent.task")) continue;
+      if (r$2.relation !== "targetAgent" || !(r$2.source.chain === K43)) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -2341,7 +2261,7 @@ const rv4 = (function rv4(g, n) {
     const values$5 = [];
     let valid$7 = true;
     for (const r$6 of g.referrers[n.index] ?? []) {
-      if (r$6.relation !== "executorAgent" || !r$6.source.chain.has("agent.validation")) continue;
+      if (r$6.relation !== "executorAgent" || !(r$6.source.chain === K44)) continue;
       const x$8 = r$6.source;
       if (x$8.violatesSchema) {
         valid$7 = false;
@@ -2370,15 +2290,11 @@ const c6ss0 = (function c6ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "ref")) c6ss1(v0["ref"], "/ref", e, c6sD0);
     if (Object.hasOwn(v0, "applies_to")) c6ss1(v0["applies_to"], "/applies_to", e, c6sD0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (K45.has(k$2) || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v17 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (K41.has(k$3) || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v19 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: c6sD0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -2408,15 +2324,11 @@ const c7ss0 = (function c7ss0(v0, p0, e, h) {
       if (!(v3 === "stop_and_report" || v3 === "report_to_architect" || v3 === "wait_for_approval")) e.push({ p: "/action", k: "enum", r: "Instance does not match any of [\"stop_and_report\",\"report_to_architect\",\"wait_for_approval\"].", d: null });
     }
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (k$2 === "condition" || k$2 === "action" || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v5 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (k$3 === "condition" || k$3 === "action" || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v7 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: c7sD0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -2445,15 +2357,11 @@ const c8ss0 = (function c8ss0(v0, p0, e, h) {
     }
     if (Object.hasOwn(v0, "x-ssot-agent")) c8ss1(v0["x-ssot-agent"], "/x-ssot-agent", e, c8sD0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (k$2 === "action" || k$2 === "target" || k$2 === "required" || k$2 === "x-ssot-agent" || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v9 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (k$3 === "action" || k$3 === "target" || k$3 === "required" || k$3 === "x-ssot-agent" || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v11 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: c8sD0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -2470,7 +2378,7 @@ const c8 = (function c8(value, original, removed) {
 });
 const r7 = (function r7(g, n) {
    {
-    const s = K42;
+    const s = K46;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2513,7 +2421,7 @@ const r7 = (function r7(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2554,7 +2462,7 @@ const r7 = (function r7(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2674,18 +2582,11 @@ const c9ss0 = (function c9ss0(v0, p0, e, h) {
               if (!(v49 === "agents" || v49 === "workflow" || v49 === "validations" || v49 === "guardrails")) e.push({ p: "/list", k: "enum", r: "Instance does not match any of [\"agents\",\"workflow\",\"validations\",\"guardrails\"].", d: null });
             }
             for (const k$3 in v43) {
-              if (!k$3.startsWith("x-")) continue;
+              if (k$3 === "title" || k$3 === "content" || k$3 === "list" || k$3.startsWith("x-")) continue;
               const n$4 = e.length;
               const v51 = v43[k$3];
-              c9ss4(v51, "", e, c9sD0);
-              if (e.length !== n$4) under(e, n$4, "", k$3);
-            }
-            for (const k$5 in v43) {
-              if (k$5 === "title" || k$5 === "content" || k$5 === "list" || k$5.startsWith("x-")) continue;
-              const n$6 = e.length;
-              const v53 = v43[k$5];
               e.push({ p: "", k: "false", r: null, d: c9sD0 });
-              if (e.length !== n$6) under(e, n$6, "", k$5);
+              if (e.length !== n$4) under(e, n$4, "", k$3);
             }
           }
           if (e.length !== n$2) under(e, n$2, "/sections", i42);
@@ -2695,24 +2596,17 @@ const c9ss0 = (function c9ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "validations")) c9ss2(v0["validations"], "/validations", e, c9sD0);
     if (Object.hasOwn(v0, "guardrails")) c9ss3(v0["guardrails"], "/guardrails", e, c9sD0);
     if (Object.hasOwn(v0, "model_class")) {
-      const v59 = v0["model_class"];
-      if (!(v59 === "fast" || v59 === "standard" || v59 === "thinking")) e.push({ p: "/model_class", k: "enum", r: "Instance does not match any of [\"fast\",\"standard\",\"thinking\"].", d: null });
+      const v57 = v0["model_class"];
+      if (!(v57 === "fast" || v57 === "standard" || v57 === "thinking")) e.push({ p: "/model_class", k: "enum", r: "Instance does not match any of [\"fast\",\"standard\",\"thinking\"].", d: null });
     }
     if (Object.hasOwn(v0, "effects")) c9ss3(v0["effects"], "/effects", e, c9sD0);
     if (Object.hasOwn(v0, "x-ssot-id")) c9ss1(v0["x-ssot-id"], "/x-ssot-id", e, c9sD0);
-    for (const k$7 in v0) {
-      if (!k$7.startsWith("x-")) continue;
-      const n$8 = e.length;
-      const v65 = v0[k$7];
-      c9ss4(v65, "", e, c9sD0);
-      if (e.length !== n$8) under(e, n$8, "", k$7);
-    }
-    for (const k$9 in v0) {
-      if (K43.has(k$9) || k$9.startsWith("x-")) continue;
-      const n$10 = e.length;
-      const v67 = v0[k$9];
+    for (const k$5 in v0) {
+      if (K47.has(k$5) || k$5.startsWith("x-")) continue;
+      const n$6 = e.length;
+      const v63 = v0[k$5];
       e.push({ p: "", k: "false", r: null, d: c9sD0 });
-      if (e.length !== n$10) under(e, n$10, "", k$9);
+      if (e.length !== n$6) under(e, n$6, "", k$5);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -2750,8 +2644,6 @@ const c9ss3 = (function c9ss3(v0, p0, e, h) {
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c9ss4 = (function c9ss4(v0, p0, e, h) {
-});
 const c9 = (function c9(value, original, removed) {
   const e = [];
   c9ss0(value, "", e, null);
@@ -2759,7 +2651,7 @@ const c9 = (function c9(value, original, removed) {
 });
 const r8 = (function r8(g, n) {
    {
-    const s = K44;
+    const s = K48;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2804,7 +2696,7 @@ const r8 = (function r8(g, n) {
     }
   }
    {
-    const s = K45;
+    const s = K49;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2848,7 +2740,7 @@ const r8 = (function r8(g, n) {
     }
   }
    {
-    const s = K46;
+    const s = K50;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2893,7 +2785,7 @@ const r8 = (function r8(g, n) {
     }
   }
    {
-    const s = K47;
+    const s = K51;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2938,7 +2830,7 @@ const r8 = (function r8(g, n) {
     }
   }
    {
-    const s = K48;
+    const s = K52;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -2983,7 +2875,7 @@ const r8 = (function r8(g, n) {
     }
   }
    {
-    const s = K49;
+    const s = K53;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3027,7 +2919,7 @@ const r8 = (function r8(g, n) {
     }
   }
    {
-    const s = K50;
+    const s = K54;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3071,7 +2963,7 @@ const r8 = (function r8(g, n) {
     }
   }
    {
-    const s = K32;
+    const s = K34;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3115,7 +3007,7 @@ const r8 = (function r8(g, n) {
     }
   }
    {
-    const s = K51;
+    const s = K55;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3158,7 +3050,7 @@ const r8 = (function r8(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K35;
+    const s = K37;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3207,7 +3099,7 @@ const r8 = (function r8(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K36;
+    const s = K38;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3256,7 +3148,7 @@ const r8 = (function r8(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K52;
+    const s = K56;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3304,7 +3196,7 @@ const r8 = (function r8(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["effectiveEffects"], targets: t.targets });
   }
    {
-    const s = K33;
+    const s = K35;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3352,7 +3244,7 @@ const r8 = (function r8(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["toolEffects"], targets: t.targets });
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3393,7 +3285,7 @@ const r8 = (function r8(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3442,7 +3334,7 @@ const r8 = (function r8(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K39;
+    const s = K41;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3491,7 +3383,7 @@ const r8 = (function r8(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K40;
+    const s = K42;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3540,7 +3432,7 @@ const r8 = (function r8(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K53;
+    const s = K57;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3586,7 +3478,7 @@ const rv8 = (function rv8(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "task" || !r$2.source.chain.has("agent.execution-step")) continue;
+      if (r$2.relation !== "task" || !(r$2.source.chain === K58)) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -3614,7 +3506,7 @@ const c10ss0 = (function c10ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "validates_artifact")) c10ss1(v0["validates_artifact"], "/validates_artifact", e, c10sD0);
     if (Object.hasOwn(v0, "validation_kind")) {
       const v19 = v0["validation_kind"];
-      if (!(K54.has(v19))) e.push({ p: "/validation_kind", k: "enum", r: "Instance does not match any of [\"schema\",\"mechanical\",\"semantic\",\"approval\",\"provenance\",\"traceability\",\"fidelity\"].", d: null });
+      if (!(K59.has(v19))) e.push({ p: "/validation_kind", k: "enum", r: "Instance does not match any of [\"schema\",\"mechanical\",\"semantic\",\"approval\",\"provenance\",\"traceability\",\"fidelity\"].", d: null });
     }
     if (Object.hasOwn(v0, "depends_on")) {
       const v21 = v0["depends_on"];
@@ -3633,15 +3525,11 @@ const c10ss0 = (function c10ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "wait_for_approval")) c10ss2(v0["wait_for_approval"], "/wait_for_approval", e, c10sD0);
     if (Object.hasOwn(v0, "x-ssot-task")) c10ss1(v0["x-ssot-task"], "/x-ssot-task", e, c10sD0);
     for (const k$3 in v0) {
-      if (!k$3.startsWith("x-")) continue;
+      if (K60.has(k$3) || k$3.startsWith("x-")) continue;
+      const n$4 = e.length;
       const v32 = v0[k$3];
-    }
-    for (const k$4 in v0) {
-      if (K55.has(k$4) || k$4.startsWith("x-")) continue;
-      const n$5 = e.length;
-      const v34 = v0[k$4];
       e.push({ p: "", k: "false", r: null, d: c10sD0 });
-      if (e.length !== n$5) under(e, n$5, "", k$4);
+      if (e.length !== n$4) under(e, n$4, "", k$3);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -3663,7 +3551,7 @@ const c10 = (function c10(value, original, removed) {
 });
 const r9 = (function r9(g, n) {
    {
-    const s = K56;
+    const s = K61;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3706,7 +3594,7 @@ const r9 = (function r9(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3747,7 +3635,7 @@ const r9 = (function r9(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3846,15 +3734,11 @@ const c13ss0 = (function c13ss0(v0, p0, e, h) {
     }
     if (Object.hasOwn(v0, "x-ssot-id")) c13ss1(v0["x-ssot-id"], "/x-ssot-id", e, c13sD0);
     for (const k$6 in v0) {
-      if (!k$6.startsWith("x-")) continue;
+      if (K62.has(k$6) || k$6.startsWith("x-")) continue;
+      const n$7 = e.length;
       const v37 = v0[k$6];
-    }
-    for (const k$7 in v0) {
-      if (K57.has(k$7) || k$7.startsWith("x-")) continue;
-      const n$8 = e.length;
-      const v39 = v0[k$7];
       e.push({ p: "", k: "false", r: null, d: c13sD0 });
-      if (e.length !== n$8) under(e, n$8, "", k$7);
+      if (e.length !== n$7) under(e, n$7, "", k$6);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -3933,7 +3817,7 @@ const r12x7wis0 = (function r12x7wis0(v0, p0, e, h) {
 });
 const r12 = (function r12(g, n) {
    {
-    const s = K58;
+    const s = K63;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -3984,7 +3868,7 @@ const r12 = (function r12(g, n) {
     }
   }
    {
-    const s = K59;
+    const s = K64;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4028,7 +3912,7 @@ const r12 = (function r12(g, n) {
     }
   }
    {
-    const s = K60;
+    const s = K65;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4072,7 +3956,7 @@ const r12 = (function r12(g, n) {
     }
   }
    {
-    const s = K61;
+    const s = K66;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4116,7 +4000,7 @@ const r12 = (function r12(g, n) {
     }
   }
    {
-    const s = K62;
+    const s = K67;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4160,7 +4044,7 @@ const r12 = (function r12(g, n) {
     }
   }
    {
-    const s = K32;
+    const s = K34;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4204,7 +4088,7 @@ const r12 = (function r12(g, n) {
     }
   }
    {
-    const s = K63;
+    const s = K68;
     let applies$31 = true;
     if (applies$31) {
       const wv = n.instance.value;
@@ -4263,7 +4147,7 @@ const r12 = (function r12(g, n) {
     }
   }
    {
-    const s = K64;
+    const s = K69;
     let applies$36 = true;
     if (applies$36) {
       const wv = n.instance.value;
@@ -4321,7 +4205,7 @@ const r12 = (function r12(g, n) {
     }
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4362,7 +4246,7 @@ const r12 = (function r12(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4411,7 +4295,7 @@ const r12 = (function r12(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K36;
+    const s = K38;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4460,7 +4344,7 @@ const r12 = (function r12(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K65;
+    const s = K70;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4509,7 +4393,7 @@ const r12 = (function r12(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K66;
+    const s = K71;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4557,7 +4441,7 @@ const r12 = (function r12(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["stepArtifacts"], targets: t.targets });
   }
    {
-    const s = K67;
+    const s = K72;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4605,7 +4489,7 @@ const r12 = (function r12(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["cliSlots"], targets: t.targets });
   }
    {
-    const s = K68;
+    const s = K73;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4654,7 +4538,7 @@ const r12 = (function r12(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K39;
+    const s = K41;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4703,7 +4587,7 @@ const r12 = (function r12(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K40;
+    const s = K42;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -4757,7 +4641,7 @@ const rv12 = (function rv12(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "targetArtifact" || !r$2.source.chain.has("agent.validation")) continue;
+      if (r$2.relation !== "targetArtifact" || !(r$2.source.chain === K44)) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -4819,15 +4703,11 @@ const c14ss0 = (function c14ss0(v0, p0, e, h) {
     }
     if (Object.hasOwn(v0, "x-ssot-id")) c14ss1(v0["x-ssot-id"], "/x-ssot-id", e, c14sD0);
     for (const k$5 in v0) {
-      if (!k$5.startsWith("x-")) continue;
+      if (K74.has(k$5) || k$5.startsWith("x-")) continue;
+      const n$6 = e.length;
       const v37 = v0[k$5];
-    }
-    for (const k$6 in v0) {
-      if (K69.has(k$6) || k$6.startsWith("x-")) continue;
-      const n$7 = e.length;
-      const v39 = v0[k$6];
       e.push({ p: "", k: "false", r: null, d: c14sD0 });
-      if (e.length !== n$7) under(e, n$7, "", k$6);
+      if (e.length !== n$6) under(e, n$6, "", k$5);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -5058,7 +4938,7 @@ const v1 = (function v1(value, original, removed) {
 });
 const r13 = (function r13(g, n) {
    {
-    const s = K70;
+    const s = K75;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5109,7 +4989,7 @@ const r13 = (function r13(g, n) {
     }
   }
    {
-    const s = K71;
+    const s = K76;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5153,7 +5033,7 @@ const r13 = (function r13(g, n) {
     }
   }
    {
-    const s = K72;
+    const s = K77;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5204,7 +5084,7 @@ const r13 = (function r13(g, n) {
     }
   }
    {
-    const s = K32;
+    const s = K34;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5248,7 +5128,7 @@ const r13 = (function r13(g, n) {
     }
   }
    {
-    const s = K35;
+    const s = K37;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5297,7 +5177,7 @@ const r13 = (function r13(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5338,7 +5218,7 @@ const r13 = (function r13(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5387,7 +5267,7 @@ const r13 = (function r13(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K73;
+    const s = K78;
     const t = { unresolved: 0, values: [] };
      {
       const h = n;
@@ -5436,7 +5316,7 @@ const r13 = (function r13(g, n) {
     (g.args[n.index] ??= {})["componentSlots"] = ((t.values[0] ?? null));
   }
    {
-    const s = K74;
+    const s = K79;
     const t = { unresolved: 0, values: [] };
      {
       const h = n;
@@ -5485,7 +5365,7 @@ const r13 = (function r13(g, n) {
     (g.args[n.index] ??= {})["cliContract"] = ((t.values[0] ?? null));
   }
    {
-    const s = K65;
+    const s = K70;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5534,7 +5414,7 @@ const r13 = (function r13(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K75;
+    const s = K80;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5571,7 +5451,7 @@ const r13 = (function r13(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: false, operations: ["cliSlots"], targets: t.targets });
   }
    {
-    const s = K76;
+    const s = K81;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5619,7 +5499,7 @@ const r13 = (function r13(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["promptEntry"], targets: t.targets });
   }
    {
-    const s = K39;
+    const s = K41;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5668,7 +5548,7 @@ const r13 = (function r13(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K40;
+    const s = K42;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5722,7 +5602,7 @@ const rv13 = (function rv13(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "tool" || !r$2.source.chain.has("agent.tool-command")) continue;
+      if (r$2.relation !== "tool" || !(r$2.source.chain === K82)) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -5746,15 +5626,11 @@ const c15ss0 = (function c15ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "purpose")) c15ss1(v0["purpose"], "/purpose", e, c15sD0);
     if (Object.hasOwn(v0, "x-ssot-tool")) c15ss1(v0["x-ssot-tool"], "/x-ssot-tool", e, c15sD0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (K83.has(k$2) || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v13 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (K77.has(k$3) || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v15 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: c15sD0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -5785,7 +5661,7 @@ const c15 = (function c15(value, original, removed) {
 });
 const r14 = (function r14(g, n) {
    {
-    const s = K78;
+    const s = K84;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5828,7 +5704,7 @@ const r14 = (function r14(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K35;
+    const s = K37;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5877,7 +5753,7 @@ const r14 = (function r14(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K79;
+    const s = K85;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5921,7 +5797,7 @@ const r14 = (function r14(g, n) {
     }
   }
    {
-    const s = K80;
+    const s = K86;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -5965,7 +5841,7 @@ const r14 = (function r14(g, n) {
     }
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6006,7 +5882,7 @@ const r14 = (function r14(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6066,7 +5942,7 @@ const c16ss0 = (function c16ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "target_artifact")) c16ss1(v0["target_artifact"], "/target_artifact", e, c16sD0);
     if (Object.hasOwn(v0, "kind")) {
       const v3 = v0["kind"];
-      if (!(K54.has(v3))) e.push({ p: "/kind", k: "enum", r: "Instance does not match any of [\"schema\",\"mechanical\",\"semantic\",\"approval\",\"provenance\",\"traceability\",\"fidelity\"].", d: null });
+      if (!(K59.has(v3))) e.push({ p: "/kind", k: "enum", r: "Instance does not match any of [\"schema\",\"mechanical\",\"semantic\",\"approval\",\"provenance\",\"traceability\",\"fidelity\"].", d: null });
     }
     if (Object.hasOwn(v0, "executor_type")) {
       const v5 = v0["executor_type"];
@@ -6081,15 +5957,11 @@ const c16ss0 = (function c16ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "description")) c16ss1(v0["description"], "/description", e, c16sD0);
     if (Object.hasOwn(v0, "x-ssot-id")) c16ss1(v0["x-ssot-id"], "/x-ssot-id", e, c16sD0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (K87.has(k$2) || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v17 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (K81.has(k$3) || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v19 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: c16sD0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -6146,7 +6018,7 @@ const r15x2wis0 = (function r15x2wis0(v0, p0, e, h) {
 });
 const r15 = (function r15(g, n) {
    {
-    const s = K82;
+    const s = K88;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6191,7 +6063,7 @@ const r15 = (function r15(g, n) {
     }
   }
    {
-    const s = K83;
+    const s = K89;
     let applies$6 = true;
     if (applies$6) {
       const wv = n.instance.value;
@@ -6250,7 +6122,7 @@ const r15 = (function r15(g, n) {
     }
   }
    {
-    const s = K84;
+    const s = K90;
     let applies$11 = true;
     if (applies$11) {
       const wv = n.instance.value;
@@ -6309,7 +6181,7 @@ const r15 = (function r15(g, n) {
     }
   }
    {
-    const s = K85;
+    const s = K91;
     let applies$16 = true;
     if (applies$16) {
       const wv = n.instance.value;
@@ -6366,7 +6238,7 @@ const r15 = (function r15(g, n) {
     }
   }
    {
-    const s = K65;
+    const s = K70;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6415,7 +6287,7 @@ const r15 = (function r15(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6456,7 +6328,7 @@ const r15 = (function r15(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6510,7 +6382,7 @@ const rv15 = (function rv15(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "validation" || !r$2.source.chain.has("agent.workflow-step")) continue;
+      if (r$2.relation !== "validation" || !(r$2.source.chain === K92)) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -6523,7 +6395,7 @@ const rv15 = (function rv15(g, n) {
     const values$5 = [];
     let valid$7 = true;
     for (const r$6 of g.referrers[n.index] ?? []) {
-      if (r$6.relation !== "validations" || !r$6.source.chain.has("agent.task")) continue;
+      if (r$6.relation !== "validations" || !(r$6.source.chain === K43)) continue;
       const x$8 = r$6.source;
       if (x$8.violatesSchema) {
         valid$7 = false;
@@ -6551,15 +6423,11 @@ const c17ss0 = (function c17ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "workflow_phase")) c17ss1(v0["workflow_phase"], "/workflow_phase", e, c17sD0);
     if (Object.hasOwn(v0, "x-ssot-id")) c17ss1(v0["x-ssot-id"], "/x-ssot-id", e, c17sD0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (K93.has(k$2) || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v15 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (K86.has(k$3) || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v17 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: c17sD0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -6581,7 +6449,7 @@ const c17 = (function c17(value, original, removed) {
 });
 const r16 = (function r16(g, n) {
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6622,7 +6490,7 @@ const r16 = (function r16(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6671,7 +6539,7 @@ const r16 = (function r16(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K34;
+    const s = K36;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6769,18 +6637,11 @@ const c18ss0 = (function c18ss0(v0, p0, e, h) {
               if (!(v24 === "agents" || v24 === "workflow" || v24 === "validations" || v24 === "guardrails")) e.push({ p: "/list", k: "enum", r: "Instance does not match any of [\"agents\",\"workflow\",\"validations\",\"guardrails\"].", d: null });
             }
             for (const k$4 in v18) {
-              if (!k$4.startsWith("x-")) continue;
+              if (k$4 === "title" || k$4 === "content" || k$4 === "list" || k$4.startsWith("x-")) continue;
               const n$5 = e.length;
               const v26 = v18[k$4];
-              c18ss2(v26, "", e, c18sD0);
-              if (e.length !== n$5) under(e, n$5, "", k$4);
-            }
-            for (const k$6 in v18) {
-              if (k$6 === "title" || k$6 === "content" || k$6 === "list" || k$6.startsWith("x-")) continue;
-              const n$7 = e.length;
-              const v28 = v18[k$6];
               e.push({ p: "", k: "false", r: null, d: c18sD0 });
-              if (e.length !== n$7) under(e, n$7, "", k$6);
+              if (e.length !== n$5) under(e, n$5, "", k$4);
             }
           }
           if (e.length !== n$3) under(e, n$3, "/sections", i17);
@@ -6788,58 +6649,44 @@ const c18ss0 = (function c18ss0(v0, p0, e, h) {
       }
     }
     if (Object.hasOwn(v0, "external_participants")) {
-      const v30 = v0["external_participants"];
-      if (!(Array.isArray(v30))) K3(e, v30, "/external_participants", null);
-      if (Array.isArray(v30)) {
-        let i32 = 0;
-        for (; i32 < v30.length; i32++) {
-          const n$8 = e.length;
-          const v33 = v30[i32];
-          if (!((typeof v33 === "object" && v33 !== null && !Array.isArray(v33)))) K0(e, v33, "", null);
-          if ((typeof v33 === "object" && v33 !== null && !Array.isArray(v33))) {
-            if (!Object.hasOwn(v33, "id")) e.push({ p: "", k: "required", r: "Instance does not have required property \"id\".", d: null });
-            if (!Object.hasOwn(v33, "kind")) e.push({ p: "", k: "required", r: "Instance does not have required property \"kind\".", d: null });
-            if (!Object.hasOwn(v33, "label")) e.push({ p: "", k: "required", r: "Instance does not have required property \"label\".", d: null });
-            if (Object.hasOwn(v33, "id")) c18ss1(v33["id"], "/id", e, c18sD0);
-            if (Object.hasOwn(v33, "kind")) {
-              const v37 = v33["kind"];
-              if (!(v37 === "actor" || v37 === "participant")) e.push({ p: "/kind", k: "enum", r: "Instance does not match any of [\"actor\",\"participant\"].", d: null });
+      const v28 = v0["external_participants"];
+      if (!(Array.isArray(v28))) K3(e, v28, "/external_participants", null);
+      if (Array.isArray(v28)) {
+        let i30 = 0;
+        for (; i30 < v28.length; i30++) {
+          const n$6 = e.length;
+          const v31 = v28[i30];
+          if (!((typeof v31 === "object" && v31 !== null && !Array.isArray(v31)))) K0(e, v31, "", null);
+          if ((typeof v31 === "object" && v31 !== null && !Array.isArray(v31))) {
+            if (!Object.hasOwn(v31, "id")) e.push({ p: "", k: "required", r: "Instance does not have required property \"id\".", d: null });
+            if (!Object.hasOwn(v31, "kind")) e.push({ p: "", k: "required", r: "Instance does not have required property \"kind\".", d: null });
+            if (!Object.hasOwn(v31, "label")) e.push({ p: "", k: "required", r: "Instance does not have required property \"label\".", d: null });
+            if (Object.hasOwn(v31, "id")) c18ss1(v31["id"], "/id", e, c18sD0);
+            if (Object.hasOwn(v31, "kind")) {
+              const v35 = v31["kind"];
+              if (!(v35 === "actor" || v35 === "participant")) e.push({ p: "/kind", k: "enum", r: "Instance does not match any of [\"actor\",\"participant\"].", d: null });
             }
-            if (Object.hasOwn(v33, "label")) c18ss1(v33["label"], "/label", e, c18sD0);
-            if (Object.hasOwn(v33, "description")) c18ss1(v33["description"], "/description", e, c18sD0);
-            for (const k$9 in v33) {
-              if (!k$9.startsWith("x-")) continue;
-              const n$10 = e.length;
-              const v43 = v33[k$9];
-              c18ss2(v43, "", e, c18sD0);
-              if (e.length !== n$10) under(e, n$10, "", k$9);
-            }
-            for (const k$11 in v33) {
-              if (k$11 === "id" || k$11 === "kind" || k$11 === "label" || k$11 === "description" || k$11.startsWith("x-")) continue;
-              const n$12 = e.length;
-              const v45 = v33[k$11];
+            if (Object.hasOwn(v31, "label")) c18ss1(v31["label"], "/label", e, c18sD0);
+            if (Object.hasOwn(v31, "description")) c18ss1(v31["description"], "/description", e, c18sD0);
+            for (const k$7 in v31) {
+              if (k$7 === "id" || k$7 === "kind" || k$7 === "label" || k$7 === "description" || k$7.startsWith("x-")) continue;
+              const n$8 = e.length;
+              const v41 = v31[k$7];
               e.push({ p: "", k: "false", r: null, d: c18sD0 });
-              if (e.length !== n$12) under(e, n$12, "", k$11);
+              if (e.length !== n$8) under(e, n$8, "", k$7);
             }
           }
-          if (e.length !== n$8) under(e, n$8, "/external_participants", i32);
+          if (e.length !== n$6) under(e, n$6, "/external_participants", i30);
         }
       }
     }
     if (Object.hasOwn(v0, "x-ssot-id")) c18ss1(v0["x-ssot-id"], "/x-ssot-id", e, c18sD0);
-    for (const k$13 in v0) {
-      if (!k$13.startsWith("x-")) continue;
-      const n$14 = e.length;
-      const v49 = v0[k$13];
-      c18ss2(v49, "", e, c18sD0);
-      if (e.length !== n$14) under(e, n$14, "", k$13);
-    }
-    for (const k$15 in v0) {
-      if (K87.has(k$15) || k$15.startsWith("x-")) continue;
-      const n$16 = e.length;
-      const v51 = v0[k$15];
+    for (const k$9 in v0) {
+      if (K94.has(k$9) || k$9.startsWith("x-")) continue;
+      const n$10 = e.length;
+      const v45 = v0[k$9];
       e.push({ p: "", k: "false", r: null, d: c18sD0 });
-      if (e.length !== n$16) under(e, n$16, "", k$15);
+      if (e.length !== n$10) under(e, n$10, "", k$9);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -6849,8 +6696,6 @@ const c18ss1 = (function c18ss1(v0, p0, e, h) {
   if (!(typeof v0 === "string")) K6(e, v0, "", null);
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c18ss2 = (function c18ss2(v0, p0, e, h) {
-});
 const c18 = (function c18(value, original, removed) {
   const e = [];
   c18ss0(value, "", e, null);
@@ -6858,7 +6703,7 @@ const c18 = (function c18(value, original, removed) {
 });
 const r17 = (function r17(g, n) {
    {
-    const s = K88;
+    const s = K95;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6898,7 +6743,7 @@ const r17 = (function r17(g, n) {
     }
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6939,7 +6784,7 @@ const r17 = (function r17(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -6988,7 +6833,7 @@ const r17 = (function r17(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K34;
+    const s = K36;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -7036,7 +6881,7 @@ const r17 = (function r17(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["stepReferences","diagramSteps"], targets: t.targets });
   }
    {
-    const s = K65;
+    const s = K70;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -7085,7 +6930,7 @@ const r17 = (function r17(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K36;
+    const s = K38;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -7133,7 +6978,7 @@ const r17 = (function r17(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: true, operations: ["commandCategories"], targets: t.targets });
   }
    {
-    const s = K35;
+    const s = K37;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -7182,7 +7027,7 @@ const r17 = (function r17(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K68;
+    const s = K73;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -7236,7 +7081,7 @@ const rv17 = (function rv17(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "workflow" || !r$2.source.chain.has("agent.workflow-step")) continue;
+      if (r$2.relation !== "workflow" || !(r$2.source.chain === K92)) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -7277,87 +7122,73 @@ const c19ss0 = (function c19ss0(v0, p0, e, h) {
           if (Object.hasOwn(v0, "max_follow_ups")) c19ss4(v0["max_follow_ups"], "/max_follow_ups", e, c19sD0);
           if (Object.hasOwn(v0, "retry")) c19ss5(v0["retry"], "/retry", e, c19sD0);
           for (const k$5 in v0) {
-            if (!k$5.startsWith("x-")) continue;
+            if (K96.has(k$5) || k$5.startsWith("x-")) continue;
             const n$6 = e.length;
             const v21 = v0[k$5];
-            c19ss6(v21, "", e, c19sD0);
-            if (e.length !== n$6) under(e, n$6, "", k$5);
-          }
-          for (const k$7 in v0) {
-            if (K89.has(k$7) || k$7.startsWith("x-")) continue;
-            const n$8 = e.length;
-            const v23 = v0[k$7];
             e.push({ p: "", k: "false", r: null, d: c19sD0 });
-            if (e.length !== n$8) under(e, n$8, "", k$7);
+            if (e.length !== n$6) under(e, n$6, "", k$5);
           }
         }
       }
     }
   }
   if (e.length === n$2) {}
-  const n$9 = e.length;
+  const n$7 = e.length;
    {
      {
-      const n$10 = e.length;
+      const n$8 = e.length;
+       {
+        if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
+          if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
+          if (Object.hasOwn(v0, "type")) c19ss6(v0["type"], "/type", e, null);
+        }
+      }
+      const held$9 = e.length === n$8;
+      e.length = n$8;
+      if (held$9) {
+        if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
+        if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
+          if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
+          if (!Object.hasOwn(v0, "gate_kind")) e.push({ p: "", k: "required", r: "Instance does not have required property \"gate_kind\".", d: null });
+          if (Object.hasOwn(v0, "type")) c19ss6(v0["type"], "/type", e, c19sD0);
+          if (Object.hasOwn(v0, "description")) c19ss2(v0["description"], "/description", e, c19sD0);
+          if (Object.hasOwn(v0, "gate_kind")) c19ss2(v0["gate_kind"], "/gate_kind", e, c19sD0);
+          if (Object.hasOwn(v0, "model_class")) {
+            const v31 = v0["model_class"];
+            if (!(v31 === "fast" || v31 === "standard" || v31 === "thinking")) e.push({ p: "/model_class", k: "enum", r: "Instance does not match any of [\"fast\",\"standard\",\"thinking\"].", d: null });
+          }
+          if (Object.hasOwn(v0, "group")) c19ss2(v0["group"], "/group", e, c19sD0);
+          if (Object.hasOwn(v0, "depends_on")) c19ss3(v0["depends_on"], "/depends_on", e, c19sD0);
+          for (const k$10 in v0) {
+            if (K97.has(k$10) || k$10.startsWith("x-")) continue;
+            const n$11 = e.length;
+            const v37 = v0[k$10];
+            e.push({ p: "", k: "false", r: null, d: c19sD0 });
+            if (e.length !== n$11) under(e, n$11, "", k$10);
+          }
+        }
+      }
+    }
+  }
+  if (e.length === n$7) {}
+  const n$12 = e.length;
+   {
+     {
+      const n$13 = e.length;
        {
         if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
           if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
           if (Object.hasOwn(v0, "type")) c19ss7(v0["type"], "/type", e, null);
         }
       }
-      const held$11 = e.length === n$10;
-      e.length = n$10;
-      if (held$11) {
-        if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
-        if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
-          if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
-          if (!Object.hasOwn(v0, "gate_kind")) e.push({ p: "", k: "required", r: "Instance does not have required property \"gate_kind\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss7(v0["type"], "/type", e, c19sD0);
-          if (Object.hasOwn(v0, "description")) c19ss2(v0["description"], "/description", e, c19sD0);
-          if (Object.hasOwn(v0, "gate_kind")) c19ss2(v0["gate_kind"], "/gate_kind", e, c19sD0);
-          if (Object.hasOwn(v0, "model_class")) {
-            const v33 = v0["model_class"];
-            if (!(v33 === "fast" || v33 === "standard" || v33 === "thinking")) e.push({ p: "/model_class", k: "enum", r: "Instance does not match any of [\"fast\",\"standard\",\"thinking\"].", d: null });
-          }
-          if (Object.hasOwn(v0, "group")) c19ss2(v0["group"], "/group", e, c19sD0);
-          if (Object.hasOwn(v0, "depends_on")) c19ss3(v0["depends_on"], "/depends_on", e, c19sD0);
-          for (const k$12 in v0) {
-            if (!k$12.startsWith("x-")) continue;
-            const n$13 = e.length;
-            const v39 = v0[k$12];
-            c19ss6(v39, "", e, c19sD0);
-            if (e.length !== n$13) under(e, n$13, "", k$12);
-          }
-          for (const k$14 in v0) {
-            if (K90.has(k$14) || k$14.startsWith("x-")) continue;
-            const n$15 = e.length;
-            const v41 = v0[k$14];
-            e.push({ p: "", k: "false", r: null, d: c19sD0 });
-            if (e.length !== n$15) under(e, n$15, "", k$14);
-          }
-        }
-      }
-    }
-  }
-  if (e.length === n$9) {}
-  const n$16 = e.length;
-   {
-     {
-      const n$17 = e.length;
-       {
-        if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
-          if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss8(v0["type"], "/type", e, null);
-        }
-      }
-      const held$18 = e.length === n$17;
-      e.length = n$17;
-      if (held$18) {
+      const held$14 = e.length === n$13;
+      e.length = n$13;
+      if (held$14) {
         if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
         if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
           if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
           if (!Object.hasOwn(v0, "handoff_kind")) e.push({ p: "", k: "required", r: "Instance does not have required property \"handoff_kind\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss8(v0["type"], "/type", e, c19sD0);
+          if (Object.hasOwn(v0, "type")) c19ss7(v0["type"], "/type", e, c19sD0);
           if (Object.hasOwn(v0, "description")) c19ss2(v0["description"], "/description", e, c19sD0);
           if (Object.hasOwn(v0, "handoff_kind")) c19ss2(v0["handoff_kind"], "/handoff_kind", e, c19sD0);
           if (Object.hasOwn(v0, "task")) c19ss2(v0["task"], "/task", e, c19sD0);
@@ -7365,154 +7196,133 @@ const c19ss0 = (function c19ss0(v0, p0, e, h) {
           if (Object.hasOwn(v0, "group")) c19ss2(v0["group"], "/group", e, c19sD0);
           if (Object.hasOwn(v0, "depends_on")) c19ss3(v0["depends_on"], "/depends_on", e, c19sD0);
           if (Object.hasOwn(v0, "retry")) c19ss5(v0["retry"], "/retry", e, c19sD0);
-          for (const k$19 in v0) {
-            if (!k$19.startsWith("x-")) continue;
-            const n$20 = e.length;
-            const v61 = v0[k$19];
-            c19ss6(v61, "", e, c19sD0);
-            if (e.length !== n$20) under(e, n$20, "", k$19);
-          }
-          for (const k$21 in v0) {
-            if (K91.has(k$21) || k$21.startsWith("x-")) continue;
-            const n$22 = e.length;
-            const v63 = v0[k$21];
+          for (const k$15 in v0) {
+            if (K98.has(k$15) || k$15.startsWith("x-")) continue;
+            const n$16 = e.length;
+            const v57 = v0[k$15];
             e.push({ p: "", k: "false", r: null, d: c19sD0 });
-            if (e.length !== n$22) under(e, n$22, "", k$21);
+            if (e.length !== n$16) under(e, n$16, "", k$15);
           }
         }
       }
     }
   }
-  if (e.length === n$16) {}
-  const n$23 = e.length;
+  if (e.length === n$12) {}
+  const n$17 = e.length;
    {
      {
-      const n$24 = e.length;
+      const n$18 = e.length;
+       {
+        if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
+          if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
+          if (Object.hasOwn(v0, "type")) c19ss8(v0["type"], "/type", e, null);
+        }
+      }
+      const held$19 = e.length === n$18;
+      e.length = n$18;
+      if (held$19) {
+        if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
+        if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
+          if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
+          if (!Object.hasOwn(v0, "validation")) e.push({ p: "", k: "required", r: "Instance does not have required property \"validation\".", d: null });
+          if (Object.hasOwn(v0, "type")) c19ss8(v0["type"], "/type", e, c19sD0);
+          if (Object.hasOwn(v0, "description")) c19ss2(v0["description"], "/description", e, c19sD0);
+          if (Object.hasOwn(v0, "validation")) c19ss2(v0["validation"], "/validation", e, c19sD0);
+          if (Object.hasOwn(v0, "group")) c19ss2(v0["group"], "/group", e, c19sD0);
+          if (Object.hasOwn(v0, "depends_on")) c19ss3(v0["depends_on"], "/depends_on", e, c19sD0);
+          for (const k$20 in v0) {
+            if (K99.has(k$20) || k$20.startsWith("x-")) continue;
+            const n$21 = e.length;
+            const v71 = v0[k$20];
+            e.push({ p: "", k: "false", r: null, d: c19sD0 });
+            if (e.length !== n$21) under(e, n$21, "", k$20);
+          }
+        }
+      }
+    }
+  }
+  if (e.length === n$17) {}
+  const n$22 = e.length;
+   {
+     {
+      const n$23 = e.length;
        {
         if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
           if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
           if (Object.hasOwn(v0, "type")) c19ss9(v0["type"], "/type", e, null);
         }
       }
-      const held$25 = e.length === n$24;
-      e.length = n$24;
-      if (held$25) {
+      const held$24 = e.length === n$23;
+      e.length = n$23;
+      if (held$24) {
         if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
-        if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
-          if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
-          if (!Object.hasOwn(v0, "validation")) e.push({ p: "", k: "required", r: "Instance does not have required property \"validation\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss9(v0["type"], "/type", e, c19sD0);
-          if (Object.hasOwn(v0, "description")) c19ss2(v0["description"], "/description", e, c19sD0);
-          if (Object.hasOwn(v0, "validation")) c19ss2(v0["validation"], "/validation", e, c19sD0);
-          if (Object.hasOwn(v0, "group")) c19ss2(v0["group"], "/group", e, c19sD0);
-          if (Object.hasOwn(v0, "depends_on")) c19ss3(v0["depends_on"], "/depends_on", e, c19sD0);
-          for (const k$26 in v0) {
-            if (!k$26.startsWith("x-")) continue;
-            const n$27 = e.length;
-            const v77 = v0[k$26];
-            c19ss6(v77, "", e, c19sD0);
-            if (e.length !== n$27) under(e, n$27, "", k$26);
-          }
-          for (const k$28 in v0) {
-            if (K92.has(k$28) || k$28.startsWith("x-")) continue;
-            const n$29 = e.length;
-            const v79 = v0[k$28];
-            e.push({ p: "", k: "false", r: null, d: c19sD0 });
-            if (e.length !== n$29) under(e, n$29, "", k$28);
-          }
-        }
-      }
-    }
-  }
-  if (e.length === n$23) {}
-  const n$30 = e.length;
-   {
-     {
-      const n$31 = e.length;
-       {
-        if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
-          if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss10(v0["type"], "/type", e, null);
-        }
-      }
-      const held$32 = e.length === n$31;
-      e.length = n$31;
-      if (held$32) {
-        if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
-        const n$33 = e.length;
+        const n$25 = e.length;
          {
-          const n$34 = e.length;
+          const n$26 = e.length;
            {
-            const n$35 = e.length;
+            const n$27 = e.length;
              {
               if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
                 if (!Object.hasOwn(v0, "routing_key")) e.push({ p: "", k: "required", r: "Instance does not have required property \"routing_key\".", d: null });
               }
             }
-            const held$36 = e.length === n$35;
-            e.length = n$35;
-            if (held$36) e.push({ p: "", k: "not", r: "Instance matched \"not\" schema.", d: null });
+            const held$28 = e.length === n$27;
+            e.length = n$27;
+            if (held$28) e.push({ p: "", k: "not", r: "Instance matched \"not\" schema.", d: null });
           }
-          if (e.length === n$34) {}
-          const n$37 = e.length;
+          if (e.length === n$26) {}
+          const n$29 = e.length;
            {
-            const n$38 = e.length;
+            const n$30 = e.length;
              {
               if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
                 if (!Object.hasOwn(v0, "on")) e.push({ p: "", k: "required", r: "Instance does not have required property \"on\".", d: null });
               }
             }
-            const held$39 = e.length === n$38;
-            e.length = n$38;
-            if (held$39) e.push({ p: "", k: "not", r: "Instance matched \"not\" schema.", d: null });
+            const held$31 = e.length === n$30;
+            e.length = n$30;
+            if (held$31) e.push({ p: "", k: "not", r: "Instance matched \"not\" schema.", d: null });
           }
-          if (e.length === n$37) {}
+          if (e.length === n$29) {}
         }
-        const held$40 = e.length === n$33;
-        e.length = n$33;
-        if (held$40) e.push({ p: "", k: "not", r: "Instance matched \"not\" schema.", d: c19sD1 });
+        const held$32 = e.length === n$25;
+        e.length = n$25;
+        if (held$32) e.push({ p: "", k: "not", r: "Instance matched \"not\" schema.", d: c19sD1 });
         if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
           if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
           if (!Object.hasOwn(v0, "branches")) e.push({ p: "", k: "required", r: "Instance does not have required property \"branches\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss10(v0["type"], "/type", e, c19sD0);
+          if (Object.hasOwn(v0, "type")) c19ss9(v0["type"], "/type", e, c19sD0);
           if (Object.hasOwn(v0, "description")) c19ss2(v0["description"], "/description", e, c19sD0);
-          if (Object.hasOwn(v0, "on")) c19ss11(v0["on"], "/on", e, c19sD0);
+          if (Object.hasOwn(v0, "on")) c19ss10(v0["on"], "/on", e, c19sD0);
           if (Object.hasOwn(v0, "routing_key")) c19ss2(v0["routing_key"], "/routing_key", e, c19sD0);
-          if (Object.hasOwn(v0, "branches")) c19ss12(v0["branches"], "/branches", e, c19sD0);
+          if (Object.hasOwn(v0, "branches")) c19ss11(v0["branches"], "/branches", e, c19sD0);
           if (Object.hasOwn(v0, "group")) c19ss2(v0["group"], "/group", e, c19sD0);
           if (Object.hasOwn(v0, "depends_on")) c19ss3(v0["depends_on"], "/depends_on", e, c19sD0);
-          for (const k$41 in v0) {
-            if (!k$41.startsWith("x-")) continue;
-            const n$42 = e.length;
-            const v97 = v0[k$41];
-            c19ss6(v97, "", e, c19sD0);
-            if (e.length !== n$42) under(e, n$42, "", k$41);
-          }
-          for (const k$43 in v0) {
-            if (K93.has(k$43) || k$43.startsWith("x-")) continue;
-            const n$44 = e.length;
-            const v99 = v0[k$43];
+          for (const k$33 in v0) {
+            if (K100.has(k$33) || k$33.startsWith("x-")) continue;
+            const n$34 = e.length;
+            const v89 = v0[k$33];
             e.push({ p: "", k: "false", r: null, d: c19sD0 });
-            if (e.length !== n$44) under(e, n$44, "", k$43);
+            if (e.length !== n$34) under(e, n$34, "", k$33);
           }
         }
       }
     }
   }
-  if (e.length === n$30) {}
-  const n$45 = e.length;
+  if (e.length === n$22) {}
+  const n$35 = e.length;
    {
      {
-      const n$46 = e.length;
+      const n$36 = e.length;
        {
         if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
           if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss13(v0["type"], "/type", e, null);
+          if (Object.hasOwn(v0, "type")) c19ss12(v0["type"], "/type", e, null);
         }
       }
-      const held$47 = e.length === n$46;
-      e.length = n$46;
-      if (held$47) {
+      const held$37 = e.length === n$36;
+      e.length = n$36;
+      if (held$37) {
         if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
         if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
           if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
@@ -7520,7 +7330,7 @@ const c19ss0 = (function c19ss0(v0, p0, e, h) {
           if (!Object.hasOwn(v0, "workflow")) e.push({ p: "", k: "required", r: "Instance does not have required property \"workflow\".", d: null });
           if (!Object.hasOwn(v0, "handoff")) e.push({ p: "", k: "required", r: "Instance does not have required property \"handoff\".", d: null });
           if (!Object.hasOwn(v0, "expects")) e.push({ p: "", k: "required", r: "Instance does not have required property \"expects\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss13(v0["type"], "/type", e, c19sD0);
+          if (Object.hasOwn(v0, "type")) c19ss12(v0["type"], "/type", e, c19sD0);
           if (Object.hasOwn(v0, "description")) c19ss2(v0["description"], "/description", e, c19sD0);
           if (Object.hasOwn(v0, "to_team")) c19ss2(v0["to_team"], "/to_team", e, c19sD0);
           if (Object.hasOwn(v0, "workflow")) c19ss2(v0["workflow"], "/workflow", e, c19sD0);
@@ -7528,38 +7338,31 @@ const c19ss0 = (function c19ss0(v0, p0, e, h) {
           if (Object.hasOwn(v0, "expects")) c19ss2(v0["expects"], "/expects", e, c19sD0);
           if (Object.hasOwn(v0, "group")) c19ss2(v0["group"], "/group", e, c19sD0);
           if (Object.hasOwn(v0, "depends_on")) c19ss3(v0["depends_on"], "/depends_on", e, c19sD0);
-          for (const k$48 in v0) {
-            if (!k$48.startsWith("x-")) continue;
-            const n$49 = e.length;
-            const v119 = v0[k$48];
-            c19ss6(v119, "", e, c19sD0);
-            if (e.length !== n$49) under(e, n$49, "", k$48);
-          }
-          for (const k$50 in v0) {
-            if (K94.has(k$50) || k$50.startsWith("x-")) continue;
-            const n$51 = e.length;
-            const v121 = v0[k$50];
+          for (const k$38 in v0) {
+            if (K101.has(k$38) || k$38.startsWith("x-")) continue;
+            const n$39 = e.length;
+            const v109 = v0[k$38];
             e.push({ p: "", k: "false", r: null, d: c19sD0 });
-            if (e.length !== n$51) under(e, n$51, "", k$50);
+            if (e.length !== n$39) under(e, n$39, "", k$38);
           }
         }
       }
     }
   }
-  if (e.length === n$45) {}
-  const n$52 = e.length;
+  if (e.length === n$35) {}
+  const n$40 = e.length;
    {
      {
-      const n$53 = e.length;
+      const n$41 = e.length;
        {
         if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
           if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss14(v0["type"], "/type", e, null);
+          if (Object.hasOwn(v0, "type")) c19ss13(v0["type"], "/type", e, null);
         }
       }
-      const held$54 = e.length === n$53;
-      e.length = n$53;
-      if (held$54) {
+      const held$42 = e.length === n$41;
+      e.length = n$41;
+      if (held$42) {
         if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
         if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
           if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
@@ -7567,83 +7370,76 @@ const c19ss0 = (function c19ss0(v0, p0, e, h) {
           if (!Object.hasOwn(v0, "from_agent")) e.push({ p: "", k: "required", r: "Instance does not have required property \"from_agent\".", d: null });
           if (!Object.hasOwn(v0, "loop_to")) e.push({ p: "", k: "required", r: "Instance does not have required property \"loop_to\".", d: null });
           if (!Object.hasOwn(v0, "max_iterations")) e.push({ p: "", k: "required", r: "Instance does not have required property \"max_iterations\".", d: null });
-          if (Object.hasOwn(v0, "type")) c19ss14(v0["type"], "/type", e, c19sD0);
+          if (Object.hasOwn(v0, "type")) c19ss13(v0["type"], "/type", e, c19sD0);
           if (Object.hasOwn(v0, "description")) c19ss2(v0["description"], "/description", e, c19sD0);
           if (Object.hasOwn(v0, "task")) c19ss2(v0["task"], "/task", e, c19sD0);
           if (Object.hasOwn(v0, "from_agent")) c19ss2(v0["from_agent"], "/from_agent", e, c19sD0);
           if (Object.hasOwn(v0, "evaluator_agent")) c19ss2(v0["evaluator_agent"], "/evaluator_agent", e, c19sD0);
           if (Object.hasOwn(v0, "loop_to")) c19ss2(v0["loop_to"], "/loop_to", e, c19sD0);
           if (Object.hasOwn(v0, "max_iterations")) {
-            const v137 = v0["max_iterations"];
-            if (!(Number.isInteger(v137))) K95(e, v137, "/max_iterations", null);
-            if (typeof v137 === "number") {
-              if (v137 < 1) e.push({ p: "/max_iterations", k: "minimum", r: String(v137) + " is less than 1.", d: null });
-              if (v137 > 10) e.push({ p: "/max_iterations", k: "maximum", r: String(v137) + " is greater than 10.", d: null });
+            const v125 = v0["max_iterations"];
+            if (!(Number.isInteger(v125))) K102(e, v125, "/max_iterations", null);
+            if (typeof v125 === "number") {
+              if (v125 < 1) e.push({ p: "/max_iterations", k: "minimum", r: String(v125) + " is less than 1.", d: null });
+              if (v125 > 10) e.push({ p: "/max_iterations", k: "maximum", r: String(v125) + " is greater than 10.", d: null });
             }
           }
           if (Object.hasOwn(v0, "inject_as")) c19ss2(v0["inject_as"], "/inject_as", e, c19sD0);
           if (Object.hasOwn(v0, "on_exhausted")) {
-            const v141 = v0["on_exhausted"];
-            if (!(v141 === "fail_partial" || v141 === "escalate" || v141 === "abort")) e.push({ p: "/on_exhausted", k: "enum", r: "Instance does not match any of [\"fail_partial\",\"escalate\",\"abort\"].", d: null });
+            const v129 = v0["on_exhausted"];
+            if (!(v129 === "fail_partial" || v129 === "escalate" || v129 === "abort")) e.push({ p: "/on_exhausted", k: "enum", r: "Instance does not match any of [\"fail_partial\",\"escalate\",\"abort\"].", d: null });
           }
           if (Object.hasOwn(v0, "group")) c19ss2(v0["group"], "/group", e, c19sD0);
           if (Object.hasOwn(v0, "depends_on")) c19ss3(v0["depends_on"], "/depends_on", e, c19sD0);
-          for (const k$55 in v0) {
-            if (!k$55.startsWith("x-")) continue;
-            const n$56 = e.length;
-            const v147 = v0[k$55];
-            c19ss6(v147, "", e, c19sD0);
-            if (e.length !== n$56) under(e, n$56, "", k$55);
-          }
-          for (const k$57 in v0) {
-            if (K96.has(k$57) || k$57.startsWith("x-")) continue;
-            const n$58 = e.length;
-            const v149 = v0[k$57];
+          for (const k$43 in v0) {
+            if (K103.has(k$43) || k$43.startsWith("x-")) continue;
+            const n$44 = e.length;
+            const v135 = v0[k$43];
             e.push({ p: "", k: "false", r: null, d: c19sD0 });
-            if (e.length !== n$58) under(e, n$58, "", k$57);
+            if (e.length !== n$44) under(e, n$44, "", k$43);
           }
         }
       }
     }
   }
-  if (e.length === n$52) {}
+  if (e.length === n$40) {}
   if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
     if (!Object.hasOwn(v0, "type")) e.push({ p: "", k: "required", r: "Instance does not have required property \"type\".", d: null });
     if (!Object.hasOwn(v0, "x-ssot-workflow")) e.push({ p: "", k: "required", r: "Instance does not have required property \"x-ssot-workflow\".", d: null });
     if (Object.hasOwn(v0, "type")) {
-      const v151 = v0["type"];
-      if (!(K97.has(v151))) e.push({ p: "/type", k: "enum", r: "Instance does not match any of [\"delegate\",\"gate\",\"handoff\",\"validation\",\"decision\",\"team_task\",\"evaluate\"].", d: null });
+      const v137 = v0["type"];
+      if (!(K104.has(v137))) e.push({ p: "/type", k: "enum", r: "Instance does not match any of [\"delegate\",\"gate\",\"handoff\",\"validation\",\"decision\",\"team_task\",\"evaluate\"].", d: null });
     }
-    if (Object.hasOwn(v0, "on")) c19ss11(v0["on"], "/on", e, null);
+    if (Object.hasOwn(v0, "on")) c19ss10(v0["on"], "/on", e, null);
     if (Object.hasOwn(v0, "routing_key")) c19ss2(v0["routing_key"], "/routing_key", e, null);
-    if (Object.hasOwn(v0, "branches")) c19ss12(v0["branches"], "/branches", e, null);
-    if (Object.hasOwn(v0, "description")) c19ss6(v0["description"], "/description", e, null);
+    if (Object.hasOwn(v0, "branches")) c19ss11(v0["branches"], "/branches", e, null);
+    if (Object.hasOwn(v0, "description")) c19ss14(v0["description"], "/description", e, null);
     if (Object.hasOwn(v0, "gate_kind")) c19ss2(v0["gate_kind"], "/gate_kind", e, null);
-    if (Object.hasOwn(v0, "model_class")) c19ss6(v0["model_class"], "/model_class", e, null);
+    if (Object.hasOwn(v0, "model_class")) c19ss14(v0["model_class"], "/model_class", e, null);
     if (Object.hasOwn(v0, "handoff_kind")) c19ss2(v0["handoff_kind"], "/handoff_kind", e, null);
     if (Object.hasOwn(v0, "validation")) c19ss2(v0["validation"], "/validation", e, null);
-    if (Object.hasOwn(v0, "to_team")) c19ss6(v0["to_team"], "/to_team", e, null);
-    if (Object.hasOwn(v0, "workflow")) c19ss6(v0["workflow"], "/workflow", e, null);
-    if (Object.hasOwn(v0, "handoff")) c19ss6(v0["handoff"], "/handoff", e, null);
-    if (Object.hasOwn(v0, "expects")) c19ss6(v0["expects"], "/expects", e, null);
+    if (Object.hasOwn(v0, "to_team")) c19ss14(v0["to_team"], "/to_team", e, null);
+    if (Object.hasOwn(v0, "workflow")) c19ss14(v0["workflow"], "/workflow", e, null);
+    if (Object.hasOwn(v0, "handoff")) c19ss14(v0["handoff"], "/handoff", e, null);
+    if (Object.hasOwn(v0, "expects")) c19ss14(v0["expects"], "/expects", e, null);
     if (Object.hasOwn(v0, "task")) c19ss2(v0["task"], "/task", e, null);
     if (Object.hasOwn(v0, "from_agent")) c19ss2(v0["from_agent"], "/from_agent", e, null);
-    if (Object.hasOwn(v0, "evaluator_agent")) c19ss6(v0["evaluator_agent"], "/evaluator_agent", e, null);
-    if (Object.hasOwn(v0, "loop_to")) c19ss6(v0["loop_to"], "/loop_to", e, null);
-    if (Object.hasOwn(v0, "max_iterations")) c19ss6(v0["max_iterations"], "/max_iterations", e, null);
-    if (Object.hasOwn(v0, "inject_as")) c19ss6(v0["inject_as"], "/inject_as", e, null);
-    if (Object.hasOwn(v0, "on_exhausted")) c19ss6(v0["on_exhausted"], "/on_exhausted", e, null);
+    if (Object.hasOwn(v0, "evaluator_agent")) c19ss14(v0["evaluator_agent"], "/evaluator_agent", e, null);
+    if (Object.hasOwn(v0, "loop_to")) c19ss14(v0["loop_to"], "/loop_to", e, null);
+    if (Object.hasOwn(v0, "max_iterations")) c19ss14(v0["max_iterations"], "/max_iterations", e, null);
+    if (Object.hasOwn(v0, "inject_as")) c19ss14(v0["inject_as"], "/inject_as", e, null);
+    if (Object.hasOwn(v0, "on_exhausted")) c19ss14(v0["on_exhausted"], "/on_exhausted", e, null);
     if (Object.hasOwn(v0, "group")) c19ss2(v0["group"], "/group", e, null);
-    if (Object.hasOwn(v0, "depends_on")) c19ss6(v0["depends_on"], "/depends_on", e, null);
-    if (Object.hasOwn(v0, "max_retries")) c19ss6(v0["max_retries"], "/max_retries", e, null);
-    if (Object.hasOwn(v0, "max_follow_ups")) c19ss6(v0["max_follow_ups"], "/max_follow_ups", e, null);
+    if (Object.hasOwn(v0, "depends_on")) c19ss14(v0["depends_on"], "/depends_on", e, null);
+    if (Object.hasOwn(v0, "max_retries")) c19ss14(v0["max_retries"], "/max_retries", e, null);
+    if (Object.hasOwn(v0, "max_follow_ups")) c19ss14(v0["max_follow_ups"], "/max_follow_ups", e, null);
     if (Object.hasOwn(v0, "retry")) {
-      const v199 = v0["retry"];
-      if (!((typeof v199 === "object" && v199 !== null && !Array.isArray(v199)))) K0(e, v199, "/retry", null);
-      if ((typeof v199 === "object" && v199 !== null && !Array.isArray(v199))) {
-        if (Object.hasOwn(v199, "condition")) c19ss2(v199["condition"], "/retry/condition", e, null);
-        if (Object.hasOwn(v199, "fix_task")) c19ss2(v199["fix_task"], "/retry/fix_task", e, null);
-        if (Object.hasOwn(v199, "revalidate_task")) c19ss2(v199["revalidate_task"], "/retry/revalidate_task", e, null);
+      const v185 = v0["retry"];
+      if (!((typeof v185 === "object" && v185 !== null && !Array.isArray(v185)))) K0(e, v185, "/retry", null);
+      if ((typeof v185 === "object" && v185 !== null && !Array.isArray(v185))) {
+        if (Object.hasOwn(v185, "condition")) c19ss2(v185["condition"], "/retry/condition", e, null);
+        if (Object.hasOwn(v185, "fix_task")) c19ss2(v185["fix_task"], "/retry/fix_task", e, null);
+        if (Object.hasOwn(v185, "revalidate_task")) c19ss2(v185["revalidate_task"], "/retry/revalidate_task", e, null);
       }
     }
     if (Object.hasOwn(v0, "x-ssot-workflow")) c19ss2(v0["x-ssot-workflow"], "/x-ssot-workflow", e, null);
@@ -7676,7 +7472,7 @@ const c19ss3 = (function c19ss3(v0, p0, e, h) {
 });
 const c19ss4 = (function c19ss4(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(Number.isInteger(v0))) K95(e, v0, "", null);
+  if (!(Number.isInteger(v0))) K102(e, v0, "", null);
   if (typeof v0 === "number") {
     if (v0 < 0) e.push({ p: "", k: "minimum", r: String(v0) + " is less than 0.", d: null });
   }
@@ -7692,50 +7488,41 @@ const c19ss5 = (function c19ss5(v0, p0, e, h) {
     if (Object.hasOwn(v0, "fix_task")) c19ss2(v0["fix_task"], "/fix_task", e, c19sD0);
     if (Object.hasOwn(v0, "revalidate_task")) c19ss2(v0["revalidate_task"], "/revalidate_task", e, c19sD0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (k$2 === "condition" || k$2 === "fix_task" || k$2 === "revalidate_task" || k$2.startsWith("x-")) continue;
       const n$3 = e.length;
       const v7 = v0[k$2];
-      c19ss6(v7, "", e, c19sD0);
-      if (e.length !== n$3) under(e, n$3, "", k$2);
-    }
-    for (const k$4 in v0) {
-      if (k$4 === "condition" || k$4 === "fix_task" || k$4 === "revalidate_task" || k$4.startsWith("x-")) continue;
-      const n$5 = e.length;
-      const v9 = v0[k$4];
       e.push({ p: "", k: "false", r: null, d: c19sD0 });
-      if (e.length !== n$5) under(e, n$5, "", k$4);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
 const c19ss6 = (function c19ss6(v0, p0, e, h) {
-});
-const c19ss7 = (function c19ss7(v0, p0, e, h) {
   const n$1 = e.length;
   if (v0 !== "gate") e.push({ p: "", k: "const", r: "Instance does not match \"gate\".", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c19ss8 = (function c19ss8(v0, p0, e, h) {
+const c19ss7 = (function c19ss7(v0, p0, e, h) {
   const n$1 = e.length;
   if (v0 !== "handoff") e.push({ p: "", k: "const", r: "Instance does not match \"handoff\".", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c19ss9 = (function c19ss9(v0, p0, e, h) {
+const c19ss8 = (function c19ss8(v0, p0, e, h) {
   const n$1 = e.length;
   if (v0 !== "validation") e.push({ p: "", k: "const", r: "Instance does not match \"validation\".", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c19ss10 = (function c19ss10(v0, p0, e, h) {
+const c19ss9 = (function c19ss9(v0, p0, e, h) {
   const n$1 = e.length;
   if (v0 !== "decision") e.push({ p: "", k: "const", r: "Instance does not match \"decision\".", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c19ss11 = (function c19ss11(v0, p0, e, h) {
+const c19ss10 = (function c19ss10(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K6(e, v0, "", null);
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c19ss12 = (function c19ss12(v0, p0, e, h) {
+const c19ss11 = (function c19ss11(v0, p0, e, h) {
   const n$1 = e.length;
   if (!((typeof v0 === "object" && v0 !== null && !Array.isArray(v0)))) K0(e, v0, "", null);
   if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
@@ -7748,15 +7535,17 @@ const c19ss12 = (function c19ss12(v0, p0, e, h) {
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c19ss13 = (function c19ss13(v0, p0, e, h) {
+const c19ss12 = (function c19ss12(v0, p0, e, h) {
   const n$1 = e.length;
   if (v0 !== "team_task") e.push({ p: "", k: "const", r: "Instance does not match \"team_task\".", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c19ss14 = (function c19ss14(v0, p0, e, h) {
+const c19ss13 = (function c19ss13(v0, p0, e, h) {
   const n$1 = e.length;
   if (v0 !== "evaluate") e.push({ p: "", k: "const", r: "Instance does not match \"evaluate\".", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
+});
+const c19ss14 = (function c19ss14(v0, p0, e, h) {
 });
 const c19 = (function c19(value, original, removed) {
   const e = [];
@@ -7889,7 +7678,7 @@ const r18x15wis0 = (function r18x15wis0(v0, p0, e, h) {
 });
 const r18 = (function r18(g, n) {
    {
-    const s = K98;
+    const s = K105;
     let applies$1 = true;
     if (applies$1) {
       const wv = n.instance.value;
@@ -7948,7 +7737,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K99;
+    const s = K106;
     let applies$6 = true;
     if (applies$6) {
       const wv = n.instance.value;
@@ -8007,7 +7796,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K100;
+    const s = K107;
     let applies$11 = true;
     if (applies$11) {
       const wv = n.instance.value;
@@ -8066,7 +7855,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K101;
+    const s = K108;
     let applies$16 = true;
     if (applies$16) {
       const wv = n.instance.value;
@@ -8125,7 +7914,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K102;
+    const s = K109;
     let applies$21 = true;
     if (applies$21) {
       const wv = n.instance.value;
@@ -8190,7 +7979,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K103;
+    const s = K110;
     let applies$26 = true;
     if (applies$26) {
       const wv = n.instance.value;
@@ -8255,7 +8044,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K104;
+    const s = K111;
     let applies$31 = true;
     if (applies$31) {
       const wv = n.instance.value;
@@ -8314,7 +8103,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K105;
+    const s = K112;
     let applies$36 = true;
     if (applies$36) {
       const wv = n.instance.value;
@@ -8380,7 +8169,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K106;
+    const s = K113;
     let applies$41 = true;
     if (applies$41) {
       const wv = n.instance.value;
@@ -8446,7 +8235,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K107;
+    const s = K114;
     let applies$46 = true;
     if (applies$46) {
       const wv = n.instance.value;
@@ -8505,7 +8294,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K108;
+    const s = K115;
     let applies$51 = true;
     if (applies$51) {
       const wv = n.instance.value;
@@ -8564,7 +8353,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -8605,7 +8394,7 @@ const r18 = (function r18(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -8654,7 +8443,7 @@ const r18 = (function r18(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K109;
+    const s = K116;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -8697,7 +8486,7 @@ const r18 = (function r18(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K110;
+    const s = K117;
     let applies$77 = true;
     if (applies$77) {
       const wv = n.instance.value;
@@ -8754,7 +8543,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K111;
+    const s = K118;
     let applies$82 = true;
     if (applies$82) {
       const wv = n.instance.value;
@@ -8816,7 +8605,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K112;
+    const s = K119;
     let applies$87 = true;
     if (applies$87) {
       const wv = n.instance.value;
@@ -8878,7 +8667,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K113;
+    const s = K120;
     let applies$92 = true;
     if (applies$92) {
       const wv = n.instance.value;
@@ -8935,7 +8724,7 @@ const r18 = (function r18(g, n) {
     }
   }
    {
-    const s = K114;
+    const s = K121;
     let applies$97 = true;
     if (applies$97) {
       const wv = n.instance.value;
@@ -9005,37 +8794,23 @@ const c20ss0 = (function c20ss0(v0, p0, e, h) {
         if (Object.hasOwn(v1, "artifact_type")) c20ss1(v1["artifact_type"], "/when/artifact_type", e, c20sD0);
         if (Object.hasOwn(v1, "workflow")) c20ss1(v1["workflow"], "/when/workflow", e, c20sD0);
         for (const k$2 in v1) {
-          if (!k$2.startsWith("x-")) continue;
+          if (k$2 === "artifact_type" || k$2 === "workflow" || k$2.startsWith("x-")) continue;
           const n$3 = e.length;
           const v7 = v1[k$2];
-          c20ss2(v7, "", e, c20sD0);
-          if (e.length !== n$3) under(e, n$3, "/when", k$2);
-        }
-        for (const k$4 in v1) {
-          if (k$4 === "artifact_type" || k$4 === "workflow" || k$4.startsWith("x-")) continue;
-          const n$5 = e.length;
-          const v9 = v1[k$4];
           e.push({ p: "", k: "false", r: null, d: c20sD0 });
-          if (e.length !== n$5) under(e, n$5, "/when", k$4);
+          if (e.length !== n$3) under(e, n$3, "/when", k$2);
         }
       }
     }
-    if (Object.hasOwn(v0, "requires_validations")) c20ss3(v0["requires_validations"], "/requires_validations", e, c20sD0);
-    if (Object.hasOwn(v0, "requires")) c20ss3(v0["requires"], "/requires", e, c20sD0);
+    if (Object.hasOwn(v0, "requires_validations")) c20ss2(v0["requires_validations"], "/requires_validations", e, c20sD0);
+    if (Object.hasOwn(v0, "requires")) c20ss2(v0["requires"], "/requires", e, c20sD0);
     if (Object.hasOwn(v0, "x-ssot-id")) c20ss1(v0["x-ssot-id"], "/x-ssot-id", e, c20sD0);
-    for (const k$6 in v0) {
-      if (!k$6.startsWith("x-")) continue;
-      const n$7 = e.length;
-      const v17 = v0[k$6];
-      c20ss2(v17, "", e, c20sD0);
-      if (e.length !== n$7) under(e, n$7, "", k$6);
-    }
-    for (const k$8 in v0) {
-      if (k$8 === "when" || k$8 === "requires_validations" || k$8 === "requires" || k$8 === "x-ssot-id" || k$8.startsWith("x-")) continue;
-      const n$9 = e.length;
-      const v19 = v0[k$8];
+    for (const k$4 in v0) {
+      if (k$4 === "when" || k$4 === "requires_validations" || k$4 === "requires" || k$4 === "x-ssot-id" || k$4.startsWith("x-")) continue;
+      const n$5 = e.length;
+      const v15 = v0[k$4];
       e.push({ p: "", k: "false", r: null, d: c20sD0 });
-      if (e.length !== n$9) under(e, n$9, "", k$8);
+      if (e.length !== n$5) under(e, n$5, "", k$4);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -9046,8 +8821,6 @@ const c20ss1 = (function c20ss1(v0, p0, e, h) {
   if (e.length !== n$1) under(e, n$1, p0);
 });
 const c20ss2 = (function c20ss2(v0, p0, e, h) {
-});
-const c20ss3 = (function c20ss3(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(Array.isArray(v0))) K3(e, v0, "", null);
   if (Array.isArray(v0)) {
@@ -9084,50 +8857,36 @@ const c21ss0 = (function c21ss0(v0, p0, e, h) {
         if (Object.hasOwn(v3, "artifacts")) c21ss2(v3["artifacts"], "/scope/artifacts", e, c21sD0);
         if (Object.hasOwn(v3, "workflows")) c21ss2(v3["workflows"], "/scope/workflows", e, c21sD0);
         for (const k$2 in v3) {
-          if (!k$2.startsWith("x-")) continue;
+          if (K122.has(k$2) || k$2.startsWith("x-")) continue;
           const n$3 = e.length;
           const v15 = v3[k$2];
-          c21ss3(v15, "", e, c21sD0);
-          if (e.length !== n$3) under(e, n$3, "/scope", k$2);
-        }
-        for (const k$4 in v3) {
-          if (K115.has(k$4) || k$4.startsWith("x-")) continue;
-          const n$5 = e.length;
-          const v17 = v3[k$4];
           e.push({ p: "", k: "false", r: null, d: c21sD0 });
-          if (e.length !== n$5) under(e, n$5, "/scope", k$4);
+          if (e.length !== n$3) under(e, n$3, "/scope", k$2);
         }
       }
     }
     if (Object.hasOwn(v0, "rationale")) c21ss1(v0["rationale"], "/rationale", e, c21sD0);
     if (Object.hasOwn(v0, "tags")) {
-      const v21 = v0["tags"];
-      if (!(Array.isArray(v21))) K3(e, v21, "/tags", null);
-      if (Array.isArray(v21)) {
-        let i23 = 0;
-        for (; i23 < v21.length; i23++) {
-          const n$6 = e.length;
-          const v24 = v21[i23];
-          c21ss1(v24, "", e, null);
-          if (e.length !== n$6) under(e, n$6, "/tags", i23);
+      const v19 = v0["tags"];
+      if (!(Array.isArray(v19))) K3(e, v19, "/tags", null);
+      if (Array.isArray(v19)) {
+        let i21 = 0;
+        for (; i21 < v19.length; i21++) {
+          const n$4 = e.length;
+          const v22 = v19[i21];
+          c21ss1(v22, "", e, null);
+          if (e.length !== n$4) under(e, n$4, "/tags", i21);
         }
       }
     }
     if (Object.hasOwn(v0, "exemptions")) c21ss2(v0["exemptions"], "/exemptions", e, c21sD0);
     if (Object.hasOwn(v0, "x-ssot-id")) c21ss1(v0["x-ssot-id"], "/x-ssot-id", e, c21sD0);
-    for (const k$7 in v0) {
-      if (!k$7.startsWith("x-")) continue;
-      const n$8 = e.length;
-      const v30 = v0[k$7];
-      c21ss3(v30, "", e, c21sD0);
-      if (e.length !== n$8) under(e, n$8, "", k$7);
-    }
-    for (const k$9 in v0) {
-      if (K116.has(k$9) || k$9.startsWith("x-")) continue;
-      const n$10 = e.length;
-      const v32 = v0[k$9];
+    for (const k$5 in v0) {
+      if (K123.has(k$5) || k$5.startsWith("x-")) continue;
+      const n$6 = e.length;
+      const v28 = v0[k$5];
       e.push({ p: "", k: "false", r: null, d: c21sD0 });
-      if (e.length !== n$10) under(e, n$10, "", k$9);
+      if (e.length !== n$6) under(e, n$6, "", k$5);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -9151,8 +8910,6 @@ const c21ss2 = (function c21ss2(v0, p0, e, h) {
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c21ss3 = (function c21ss3(v0, p0, e, h) {
-});
 const c21 = (function c21(value, original, removed) {
   const e = [];
   c21ss0(value, "", e, null);
@@ -9160,7 +8917,7 @@ const c21 = (function c21(value, original, removed) {
 });
 const r20 = (function r20(g, n) {
    {
-    const s = K117;
+    const s = K124;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9209,7 +8966,7 @@ const r20 = (function r20(g, n) {
     }
   }
    {
-    const s = K118;
+    const s = K125;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9258,7 +9015,7 @@ const r20 = (function r20(g, n) {
     }
   }
    {
-    const s = K119;
+    const s = K126;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9307,7 +9064,7 @@ const r20 = (function r20(g, n) {
     }
   }
    {
-    const s = K120;
+    const s = K127;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9356,7 +9113,7 @@ const r20 = (function r20(g, n) {
     }
   }
    {
-    const s = K121;
+    const s = K128;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9405,7 +9162,7 @@ const r20 = (function r20(g, n) {
     }
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9446,7 +9203,7 @@ const r20 = (function r20(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9500,7 +9257,7 @@ const rv20 = (function rv20(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "guardrails" || !r$2.source.chain.has("agent.agent")) continue;
+      if (r$2.relation !== "guardrails" || !(r$2.source.chain === K129)) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -9513,7 +9270,7 @@ const rv20 = (function rv20(g, n) {
     const values$5 = [];
     let valid$7 = true;
     for (const r$6 of g.referrers[n.index] ?? []) {
-      if (r$6.relation !== "guardrails" || !r$6.source.chain.has("agent.task")) continue;
+      if (r$6.relation !== "guardrails" || !(r$6.source.chain === K43)) continue;
       const x$8 = r$6.source;
       if (x$8.violatesSchema) {
         valid$7 = false;
@@ -9526,7 +9283,7 @@ const rv20 = (function rv20(g, n) {
     const values$9 = [];
     let valid$11 = true;
     for (const r$10 of g.referrers[n.index] ?? []) {
-      if (r$10.relation !== "guardrails" || !r$10.source.chain.has("agent.tool")) continue;
+      if (r$10.relation !== "guardrails" || !(r$10.source.chain === K130)) continue;
       const x$12 = r$10.source;
       if (x$12.violatesSchema) {
         valid$11 = false;
@@ -9539,7 +9296,7 @@ const rv20 = (function rv20(g, n) {
     const values$13 = [];
     let valid$15 = true;
     for (const r$14 of g.referrers[n.index] ?? []) {
-      if (r$14.relation !== "guardrails" || !r$14.source.chain.has("agent.artifact")) continue;
+      if (r$14.relation !== "guardrails" || !(r$14.source.chain === K131)) continue;
       const x$16 = r$14.source;
       if (x$16.violatesSchema) {
         valid$15 = false;
@@ -9552,7 +9309,7 @@ const rv20 = (function rv20(g, n) {
     const values$17 = [];
     let valid$19 = true;
     for (const r$18 of g.referrers[n.index] ?? []) {
-      if (r$18.relation !== "ruleGuardrails" || !r$18.source.chain.has("agent.guardrail-policy")) continue;
+      if (r$18.relation !== "ruleGuardrails" || !(r$18.source.chain === K25)) continue;
       const x$20 = r$18.source;
       if (x$20.violatesSchema) {
         valid$19 = false;
@@ -9616,18 +9373,11 @@ const c22ss0 = (function c22ss0(v0, p0, e, h) {
                     }
                   }
                   for (const k$9 in v12) {
-                    if (!k$9.startsWith("x-")) continue;
+                    if (k$9 === "default" || k$9 === "when" || k$9.startsWith("x-")) continue;
                     const n$10 = e.length;
                     const v20 = v12[k$9];
-                    c22ss3(v20, "", e, c22sD0);
-                    if (e.length !== n$10) under(e, n$10, "/action", k$9);
-                  }
-                  for (const k$11 in v12) {
-                    if (k$11 === "default" || k$11 === "when" || k$11.startsWith("x-")) continue;
-                    const n$12 = e.length;
-                    const v22 = v12[k$11];
                     e.push({ p: "", k: "false", r: null, d: c22sD0 });
-                    if (e.length !== n$12) under(e, n$12, "/action", k$11);
+                    if (e.length !== n$10) under(e, n$10, "/action", k$9);
                   }
                 }
               }
@@ -9636,58 +9386,44 @@ const c22ss0 = (function c22ss0(v0, p0, e, h) {
               else e.splice(n$3, 0, { p: "/action", k: "oneOf", r: "Instance does not match exactly one subschema (" + String(matches$4) + " matches).", d: null });
             }
             if (Object.hasOwn(v6, "allow_override")) {
-              const v24 = v6["allow_override"];
-              if (!(typeof v24 === "boolean")) K4(e, v24, "/allow_override", null);
+              const v22 = v6["allow_override"];
+              if (!(typeof v22 === "boolean")) K4(e, v22, "/allow_override", null);
             }
             if (Object.hasOwn(v6, "override_requires")) {
-              const v26 = v6["override_requires"];
-              if (!(Array.isArray(v26))) K3(e, v26, "/override_requires", null);
-              if (Array.isArray(v26)) {
-                let i28 = 0;
-                for (; i28 < v26.length; i28++) {
-                  const n$13 = e.length;
-                  const v29 = v26[i28];
-                  c22ss1(v29, "", e, null);
-                  if (e.length !== n$13) under(e, n$13, "/override_requires", i28);
+              const v24 = v6["override_requires"];
+              if (!(Array.isArray(v24))) K3(e, v24, "/override_requires", null);
+              if (Array.isArray(v24)) {
+                let i26 = 0;
+                for (; i26 < v24.length; i26++) {
+                  const n$11 = e.length;
+                  const v27 = v24[i26];
+                  c22ss1(v27, "", e, null);
+                  if (e.length !== n$11) under(e, n$11, "/override_requires", i26);
                 }
               }
             }
             if (Object.hasOwn(v6, "escalation")) {
-              const v31 = v6["escalation"];
-              if (!((typeof v31 === "object" && v31 !== null && !Array.isArray(v31)))) K0(e, v31, "/escalation", null);
-              if ((typeof v31 === "object" && v31 !== null && !Array.isArray(v31))) {
-                if (!Object.hasOwn(v31, "target")) e.push({ p: "/escalation", k: "required", r: "Instance does not have required property \"target\".", d: null });
-                if (Object.hasOwn(v31, "target")) c22ss1(v31["target"], "/escalation/target", e, c22sD0);
-                if (Object.hasOwn(v31, "condition")) c22ss1(v31["condition"], "/escalation/condition", e, c22sD0);
-                for (const k$14 in v31) {
-                  if (!k$14.startsWith("x-")) continue;
-                  const n$15 = e.length;
-                  const v37 = v31[k$14];
-                  c22ss3(v37, "", e, c22sD0);
-                  if (e.length !== n$15) under(e, n$15, "/escalation", k$14);
-                }
-                for (const k$16 in v31) {
-                  if (k$16 === "target" || k$16 === "condition" || k$16.startsWith("x-")) continue;
-                  const n$17 = e.length;
-                  const v39 = v31[k$16];
+              const v29 = v6["escalation"];
+              if (!((typeof v29 === "object" && v29 !== null && !Array.isArray(v29)))) K0(e, v29, "/escalation", null);
+              if ((typeof v29 === "object" && v29 !== null && !Array.isArray(v29))) {
+                if (!Object.hasOwn(v29, "target")) e.push({ p: "/escalation", k: "required", r: "Instance does not have required property \"target\".", d: null });
+                if (Object.hasOwn(v29, "target")) c22ss1(v29["target"], "/escalation/target", e, c22sD0);
+                if (Object.hasOwn(v29, "condition")) c22ss1(v29["condition"], "/escalation/condition", e, c22sD0);
+                for (const k$12 in v29) {
+                  if (k$12 === "target" || k$12 === "condition" || k$12.startsWith("x-")) continue;
+                  const n$13 = e.length;
+                  const v35 = v29[k$12];
                   e.push({ p: "", k: "false", r: null, d: c22sD0 });
-                  if (e.length !== n$17) under(e, n$17, "/escalation", k$16);
+                  if (e.length !== n$13) under(e, n$13, "/escalation", k$12);
                 }
               }
             }
-            for (const k$18 in v6) {
-              if (!k$18.startsWith("x-")) continue;
-              const n$19 = e.length;
-              const v41 = v6[k$18];
-              c22ss3(v41, "", e, c22sD0);
-              if (e.length !== n$19) under(e, n$19, "", k$18);
-            }
-            for (const k$20 in v6) {
-              if (K122.has(k$20) || k$20.startsWith("x-")) continue;
-              const n$21 = e.length;
-              const v43 = v6[k$20];
+            for (const k$14 in v6) {
+              if (K132.has(k$14) || k$14.startsWith("x-")) continue;
+              const n$15 = e.length;
+              const v37 = v6[k$14];
               e.push({ p: "", k: "false", r: null, d: c22sD0 });
-              if (e.length !== n$21) under(e, n$21, "", k$20);
+              if (e.length !== n$15) under(e, n$15, "", k$14);
             }
           }
           if (e.length !== n$2) under(e, n$2, "/rules", i5);
@@ -9695,19 +9431,12 @@ const c22ss0 = (function c22ss0(v0, p0, e, h) {
       }
     }
     if (Object.hasOwn(v0, "x-ssot-id")) c22ss1(v0["x-ssot-id"], "/x-ssot-id", e, c22sD0);
-    for (const k$22 in v0) {
-      if (!k$22.startsWith("x-")) continue;
-      const n$23 = e.length;
-      const v47 = v0[k$22];
-      c22ss3(v47, "", e, c22sD0);
-      if (e.length !== n$23) under(e, n$23, "", k$22);
-    }
-    for (const k$24 in v0) {
-      if (k$24 === "description" || k$24 === "rules" || k$24 === "x-ssot-id" || k$24.startsWith("x-")) continue;
-      const n$25 = e.length;
-      const v49 = v0[k$24];
+    for (const k$16 in v0) {
+      if (k$16 === "description" || k$16 === "rules" || k$16 === "x-ssot-id" || k$16.startsWith("x-")) continue;
+      const n$17 = e.length;
+      const v41 = v0[k$16];
       e.push({ p: "", k: "false", r: null, d: c22sD0 });
-      if (e.length !== n$25) under(e, n$25, "", k$24);
+      if (e.length !== n$17) under(e, n$17, "", k$16);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -9722,8 +9451,6 @@ const c22ss2 = (function c22ss2(v0, p0, e, h) {
   if (!(v0 === "block" || v0 === "warn" || v0 === "shadow" || v0 === "info")) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"block\",\"warn\",\"shadow\",\"info\"].", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const c22ss3 = (function c22ss3(v0, p0, e, h) {
-});
 const c22 = (function c22(value, original, removed) {
   const e = [];
   c22ss0(value, "", e, null);
@@ -9731,7 +9458,7 @@ const c22 = (function c22(value, original, removed) {
 });
 const r21 = (function r21(g, n) {
    {
-    const s = K123;
+    const s = K133;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9787,7 +9514,7 @@ const r21 = (function r21(g, n) {
     }
   }
    {
-    const s = K124;
+    const s = K134;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9860,7 +9587,7 @@ const r21 = (function r21(g, n) {
     }
   }
    {
-    const s = K13;
+    const s = K14;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9901,7 +9628,7 @@ const r21 = (function r21(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K14;
+    const s = K15;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -9950,7 +9677,7 @@ const r21 = (function r21(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K125;
+    const s = K135;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -10034,15 +9761,11 @@ const c23ss0 = (function c23ss0(v0, p0, e, h) {
     }
     if (Object.hasOwn(v0, "x-ssot-id")) c23ss1(v0["x-ssot-id"], "/x-ssot-id", e, c23sD0);
     for (const k$3 in v0) {
-      if (!k$3.startsWith("x-")) continue;
+      if (K136.has(k$3) || k$3.startsWith("x-")) continue;
+      const n$4 = e.length;
       const v23 = v0[k$3];
-    }
-    for (const k$4 in v0) {
-      if (K126.has(k$4) || k$4.startsWith("x-")) continue;
-      const n$5 = e.length;
-      const v25 = v0[k$4];
       e.push({ p: "", k: "false", r: null, d: c23sD0 });
-      if (e.length !== n$5) under(e, n$5, "", k$4);
+      if (e.length !== n$4) under(e, n$4, "", k$3);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -10136,15 +9859,11 @@ const c24ss0 = (function c24ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "x-ssot-rule")) c24ss2(v0["x-ssot-rule"], "/x-ssot-rule", e, c24sD0);
     if (Object.hasOwn(v0, "x-ssot-id")) c24ss2(v0["x-ssot-id"], "/x-ssot-id", e, c24sD0);
     for (const k$11 in v0) {
-      if (!k$11.startsWith("x-")) continue;
+      if (K137.has(k$11) || k$11.startsWith("x-")) continue;
+      const n$12 = e.length;
       const v28 = v0[k$11];
-    }
-    for (const k$12 in v0) {
-      if (K127.has(k$12) || k$12.startsWith("x-")) continue;
-      const n$13 = e.length;
-      const v30 = v0[k$12];
       e.push({ p: "", k: "false", r: null, d: c24sD0 });
-      if (e.length !== n$13) under(e, n$13, "", k$12);
+      if (e.length !== n$12) under(e, n$12, "", k$11);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -10168,7 +9887,7 @@ const c24 = (function c24(value, original, removed) {
 });
 const r23 = (function r23(g, n) {
    {
-    const s = K128;
+    const s = K138;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -10247,15 +9966,11 @@ const c25ss0 = (function c25ss0(v0, p0, e, h) {
     }
     if (Object.hasOwn(v0, "x-ssot-id")) c25ss1(v0["x-ssot-id"], "/x-ssot-id", e, c25sD0);
     for (const k$6 in v0) {
-      if (!k$6.startsWith("x-")) continue;
+      if (k$6 === "title" || k$6 === "applies_to" || k$6 === "names" || k$6 === "x-ssot-id" || k$6.startsWith("x-")) continue;
+      const n$7 = e.length;
       const v17 = v0[k$6];
-    }
-    for (const k$7 in v0) {
-      if (k$7 === "title" || k$7 === "applies_to" || k$7 === "names" || k$7 === "x-ssot-id" || k$7.startsWith("x-")) continue;
-      const n$8 = e.length;
-      const v19 = v0[k$7];
       e.push({ p: "", k: "false", r: null, d: c25sD0 });
-      if (e.length !== n$8) under(e, n$8, "", k$7);
+      if (e.length !== n$7) under(e, n$7, "", k$6);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -10278,15 +9993,11 @@ const c26ss0 = (function c26ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "interface")) c26ss1(v0["interface"], "/interface", e, c26sD0);
     if (Object.hasOwn(v0, "version")) c26ss1(v0["version"], "/version", e, c26sD0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (k$2 === "interface" || k$2 === "version" || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v5 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (k$3 === "interface" || k$3 === "version" || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v7 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: c26sD0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -10312,15 +10023,11 @@ const c27ss0 = (function c27ss0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "output_handoff")) c27ss1(v0["output_handoff"], "/output_handoff", e, c27sD0);
     if (Object.hasOwn(v0, "description")) c27ss1(v0["description"], "/description", e, c27sD0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (k$2 === "internal_workflow" || k$2 === "input_handoff" || k$2 === "output_handoff" || k$2 === "description" || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v9 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (k$3 === "internal_workflow" || k$3 === "input_handoff" || k$3 === "output_handoff" || k$3 === "description" || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v11 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: c27sD0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -10350,7 +10057,7 @@ const r26x1wis0 = (function r26x1wis0(v0, p0, e, h) {
 });
 const r26 = (function r26(g, n) {
    {
-    const s = K129;
+    const s = K139;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -10395,7 +10102,7 @@ const r26 = (function r26(g, n) {
     }
   }
    {
-    const s = K130;
+    const s = K140;
     let applies$6 = true;
     if (applies$6) {
       const wv = n.instance.value;
@@ -10449,7 +10156,7 @@ const r26 = (function r26(g, n) {
     }
   }
    {
-    const s = K131;
+    const s = K141;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -10494,7 +10201,7 @@ const r26 = (function r26(g, n) {
     }
   }
    {
-    const s = K132;
+    const s = K142;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -10556,7 +10263,7 @@ const c28ss0 = (function c28ss0(v0, p0, e, h) {
         for (; i9 < v7.length; i9++) {
           const n$2 = e.length;
           const v10 = v7[i9];
-          if (!(K133.has(v10))) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"root\",\"system\",\"agent\",\"task\",\"execution_step\",\"artifact\",\"tool\",\"tool_command\",\"validation\",\"handoff_type\",\"workflow\",\"workflow_step\",\"policy\",\"guardrail\",\"guardrail_policy\",\"rule\",\"escalation_criterion\",\"prerequisite\"].", d: null });
+          if (!(K143.has(v10))) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"root\",\"system\",\"agent\",\"task\",\"execution_step\",\"artifact\",\"tool\",\"tool_command\",\"validation\",\"handoff_type\",\"workflow\",\"workflow_step\",\"policy\",\"guardrail\",\"guardrail_policy\",\"rule\",\"escalation_criterion\",\"prerequisite\"].", d: null });
           if (e.length !== n$2) under(e, n$2, "/scope", i9);
         }
       }
@@ -10571,15 +10278,11 @@ const c28ss0 = (function c28ss0(v0, p0, e, h) {
     }
     if (Object.hasOwn(v0, "x-ssot-id")) c28ss1(v0["x-ssot-id"], "/x-ssot-id", e, c28sD0);
     for (const k$3 in v0) {
-      if (!k$3.startsWith("x-")) continue;
+      if (K144.has(k$3) || k$3.startsWith("x-")) continue;
+      const n$4 = e.length;
       const v18 = v0[k$3];
-    }
-    for (const k$4 in v0) {
-      if (K134.has(k$4) || k$4.startsWith("x-")) continue;
-      const n$5 = e.length;
-      const v20 = v0[k$4];
       e.push({ p: "", k: "false", r: null, d: c28sD0 });
-      if (e.length !== n$5) under(e, n$5, "", k$4);
+      if (e.length !== n$4) under(e, n$4, "", k$3);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -10599,7 +10302,7 @@ const rv27 = (function rv27(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "decl" || !r$2.source.chain.has("agent.extension-usage")) continue;
+      if (r$2.relation !== "decl" || !(r$2.source.chain.has("agent.extension-usage"))) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -10678,7 +10381,7 @@ const r29x3wds0 = (function r29x3wds0(v0, p0, e, h) {
 });
 const r29 = (function r29(g, n) {
    {
-    const s = K135;
+    const s = K145;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -10722,7 +10425,7 @@ const r29 = (function r29(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K136;
+    const s = K146;
     let applies$6 = true;
     if (applies$6) {
       const wv = n.instance.document;
@@ -10782,7 +10485,7 @@ const r29 = (function r29(g, n) {
     }
   }
    {
-    const s = K137;
+    const s = K147;
     let applies$11 = true;
     if (applies$11) {
       const wv = n.instance.document;
@@ -10840,7 +10543,7 @@ const r29 = (function r29(g, n) {
     }
   }
    {
-    const s = K138;
+    const s = K148;
     let applies$16 = true;
     if (applies$16) {
       const wv = n.instance.document;
@@ -11130,7 +10833,7 @@ const c48ss9 = (function c48ss9(v0, p0, e, h) {
 });
 const c48ss10 = (function c48ss10(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(K139.has(v0))) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"agent\",\"task\",\"artifact\",\"tool\",\"validation\",\"handoff_type\",\"workflow\",\"policy\",\"guardrail\",\"guardrail_policy\",\"system\",\"navigation_index\"].", d: null });
+  if (!(K149.has(v0))) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"agent\",\"task\",\"artifact\",\"tool\",\"validation\",\"handoff_type\",\"workflow\",\"policy\",\"guardrail\",\"guardrail_policy\",\"system\",\"navigation_index\"].", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
 const c48ss11 = (function c48ss11(v0, p0, e, h) {
@@ -11302,7 +11005,7 @@ const c49ss0 = (function c49ss0(v0, p0, e, h) {
             if (Object.hasOwn(v11, "template")) c49ss1(v11["template"], "/template", e, null);
             if (Object.hasOwn(v11, "context")) {
               const v17 = v11["context"];
-              if (!(K139.has(v17))) e.push({ p: "/context", k: "enum", r: "Instance does not match any of [\"agent\",\"task\",\"artifact\",\"tool\",\"validation\",\"handoff_type\",\"workflow\",\"policy\",\"guardrail\",\"guardrail_policy\",\"system\",\"navigation_index\"].", d: null });
+              if (!(K149.has(v17))) e.push({ p: "/context", k: "enum", r: "Instance does not match any of [\"agent\",\"task\",\"artifact\",\"tool\",\"validation\",\"handoff_type\",\"workflow\",\"policy\",\"guardrail\",\"guardrail_policy\",\"system\",\"navigation_index\"].", d: null });
             }
             if (Object.hasOwn(v11, "output")) c49ss1(v11["output"], "/output", e, null);
             if (Object.hasOwn(v11, "include")) c49ss2(v11["include"], "/include", e, null);
@@ -11385,7 +11088,7 @@ const c49 = (function c49(value, original, removed) {
 });
 const r48 = (function r48(g, n) {
    {
-    const s = K140;
+    const s = K150;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -11427,7 +11130,7 @@ const r48 = (function r48(g, n) {
     if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: false, operations: ["taskIds"], targets: t.targets });
   }
    {
-    const s = K141;
+    const s = K151;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -11469,7 +11172,7 @@ const r48 = (function r48(g, n) {
     if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
   }
    {
-    const s = K142;
+    const s = K152;
     const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
      {
       const h = n;
@@ -11809,7 +11512,7 @@ const c50ss0 = (function c50ss0(v0, p0, e, h) {
             if (Object.hasOwn(v89, "inline_template")) c50ss1(v89["inline_template"], "/inline_template", e, null);
             if (Object.hasOwn(v89, "context")) {
               const v105 = v89["context"];
-              if (!(K139.has(v105))) e.push({ p: "/context", k: "enum", r: "Instance does not match any of [\"agent\",\"task\",\"artifact\",\"tool\",\"validation\",\"handoff_type\",\"workflow\",\"policy\",\"guardrail\",\"guardrail_policy\",\"system\",\"navigation_index\"].", d: null });
+              if (!(K149.has(v105))) e.push({ p: "/context", k: "enum", r: "Instance does not match any of [\"agent\",\"task\",\"artifact\",\"tool\",\"validation\",\"handoff_type\",\"workflow\",\"policy\",\"guardrail\",\"guardrail_policy\",\"system\",\"navigation_index\"].", d: null });
             }
             if (Object.hasOwn(v89, "output")) c50ss1(v89["output"], "/output", e, null);
             if (Object.hasOwn(v89, "include")) c50ss5(v89["include"], "/include", e, null);
@@ -12102,7 +11805,7 @@ const c52 = (function c52(value, original, removed) {
   return finish(e, value, original, removed);
 });
 const rt = (function rt() {
-  return K192;
+  return K244;
 });
 const rr = (function rr(instances, io, prepare) {
   const T$1 = rt();
@@ -12113,14 +11816,14 @@ const rr = (function rr(instances, io, prepare) {
     const key$6 = x$5.contract.id + "@" + x$5.contract.version;
     const row$7 = T$1.get(key$6);
     if (row$7 === undefined) throw new Error("the Contract " + key$6 + " of the Instance in " + x$5.location + " is not a Contract of the bindings of the generated Relations");
-    const judge$8 = row$7.checks.get(x$5.addedMembers.join("\n"));
+    const judge$8 = row$7.judge(x$5.addedMembers);
     if (judge$8 === undefined) throw new Error("no binding of the generated Relations adds the members " + JSON.stringify(x$5.addedMembers) + " to the Contract " + key$6 + " (the Instance in " + x$5.location + ")");
     const result$9 = checked(judge$8, x$5.value);
     nodes$2.push(K8.relationNode(x$5, i$4, result$9.value, failsSchema(result$9.violations), row$7.identity, row$7.chain));
     if (prepare) Object.assign(nodes$2[i$4], { contractKey: key$6, contract: row$7.outputContract });
     rows$3.push(row$7);
   }
-  const g$10 = K8.relationGraph(nodes$2, io, K193);
+  const g$10 = K8.relationGraph(nodes$2, io, K245);
   g$10.collect = prepare;
   for (let i$4 = 0; i$4 < nodes$2.length; i$4++) if (rows$3[i$4].resolve !== null) rows$3[i$4].resolve(g$10, nodes$2[i$4]);
   K8.relationSortReferrers(g$10.referrers);
@@ -12478,188 +12181,240 @@ return { relationValueAt, relationDirectory, relationNormalize, relationNode, re
 const K9 = { name: "exposedRules", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in rules" };
 const K10 = { name: "allRuleDocuments", severity: "none", inDocument: false };
 const K11 = { name: "allRuleParagraphs", severity: "none", inDocument: false };
-const K12 = { name: "allTeamRules", severity: "none", inDocument: false };
-const K13 = { name: "usedExtensions", severity: "none", inDocument: false };
-const K14 = { name: "allExtensions", severity: "none", inDocument: true };
-const K15 = { name: "system", severity: "none", inDocument: false };
-const K16 = { name: "allAgents", severity: "none", inDocument: false };
-const K17 = { name: "allTasks", severity: "none", inDocument: false };
-const K18 = { name: "allTools", severity: "none", inDocument: false };
-const K19 = { name: "allArtifacts", severity: "none", inDocument: false };
-const K20 = { name: "allGuardrails", severity: "none", inDocument: false };
-const K21 = { name: "allValidations", severity: "none", inDocument: false };
-const K22 = { name: "allWorkflows", severity: "none", inDocument: false };
-const K23 = new Set(["id","name","default_workflow_order","sections","context_loading","states"]);
-const K24 = new Set(["role_name","purpose","own_artifacts","can_read_artifacts","can_write_artifacts","can_execute_tools","can_perform_validations","can_invoke_agents","can_return_handoffs","dispatch_only","mode","responsibilities","constraints","rules","anti_patterns","escalation_criteria","sections","prerequisites","guardrails","memory","effects","runtimes","x-ssot-id"]);
-const K25 = { name: "ownArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
-const K26 = { name: "canReadArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
-const K27 = { name: "canWriteArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
-const K28 = { name: "canExecuteTools", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
-const K29 = { name: "canPerformValidations", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in validations" };
-const K30 = { name: "canInvokeAgents", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K31 = { name: "canReturnHandoffs", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
-const K32 = { name: "guardrails", severity: "error", inDocument: false, code: "entity-guardrail-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in guardrails" };
-const K33 = { name: "toolsWithEffects", severity: "none", inDocument: true };
-const K34 = { name: "allTasks", severity: "none", inDocument: true };
-const K35 = { name: "allArtifacts", severity: "none", inDocument: true };
-const K36 = { name: "allTools", severity: "none", inDocument: true };
-const K37 = { name: "allHandoffTypes", severity: "none", inDocument: true };
-const K38 = { name: "performedValidations", severity: "none", inDocument: false };
-const K39 = { name: "allGuardrails", severity: "none", inDocument: true };
-const K40 = { name: "allGuardrailPolicies", severity: "none", inDocument: true };
-const K41 = new Set(["id","name","description","severity","detection_method","escalation","ref","applies_to"]);
-const K42 = { name: "agent", severity: "none", inDocument: false };
-const K43 = new Set(["description","target_agent","allowed_from_agents","workflow","input_artifacts","invocation_handoff","result_handoff","default_priority","responsibilities","constraints","execution_steps","completion_criteria","rules","anti_patterns","escalation_criteria","sections","validations","guardrails","model_class","effects","x-ssot-id"]);
-const K44 = { name: "targetAgent", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K45 = { name: "allowedFromAgents", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K46 = { name: "workflow", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in system.default_workflow_order" };
-const K47 = { name: "invocationHandoff", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
-const K48 = { name: "resultHandoff", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
-const K49 = { name: "inputArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
-const K50 = { name: "validations", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in validations" };
-const K51 = { name: "targetAgentIfAny", severity: "none", inDocument: false };
-const K52 = { name: "agentsWithEffects", severity: "none", inDocument: true };
-const K53 = { name: "validationEntries", severity: "none", inDocument: false };
-const K54 = new Set(["schema","mechanical","semantic","approval","provenance","traceability","fidelity"]);
-const K55 = new Set(["id","action","description","required","abort_on_failure","uses_tool","produces_artifact","reads_artifact","validates_artifact","validation_kind","depends_on","skip_condition","wait_for_approval","x-ssot-task"]);
-const K56 = { name: "task", severity: "none", inDocument: false };
-const K57 = new Set(["type","description","owner","producers","editors","consumers","states","required_validations","visibility","classification","guardrails","authority","path_patterns","exclude_patterns","manual_edit","change_control","derived_from","x-ssot-id"]);
-const K58 = { name: "owner", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K59 = { name: "producers", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K60 = { name: "editors", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K61 = { name: "consumers", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K62 = { name: "requiredValidations", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in validations" };
-const K63 = { name: "derivedFromOne", severity: "error", inDocument: false, code: "artifact-dataflow", message: (v) => "derived_from references non-existent artifact \"" + (v["value"] ?? "") + "\"" };
-const K64 = { name: "derivedFromMany", severity: "error", inDocument: false, code: "artifact-dataflow", message: (v) => "derived_from references non-existent artifact \"" + (v["value"] ?? "") + "\"" };
-const K65 = { name: "allAgents", severity: "none", inDocument: true };
-const K66 = { name: "tasksWithSteps", severity: "none", inDocument: true };
-const K67 = { name: "toolsWithSlots", severity: "none", inDocument: true };
-const K68 = { name: "allValidations", severity: "none", inDocument: true };
-const K69 = new Set(["kind","extends","command","description","input_artifacts","output_artifacts","invokable_by","cli_contract","component_contract","artifact_bindings","side_effects","commands","guardrails","x-ssot-id"]);
-const K70 = { name: "extends", severity: "error", inDocument: false, code: "tool-extends-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
-const K71 = { name: "invokableBy", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K72 = { name: "artifactBindings", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
-const K73 = { name: "componentSlots", severity: "none", inDocument: false };
-const K74 = { name: "cliContract", severity: "none", inDocument: false };
-const K75 = { name: "withSlots", severity: "none", inDocument: false };
-const K76 = { name: "allValidationEntries", severity: "none", inDocument: true };
-const K77 = new Set(["command","category","reads","writes","purpose","x-ssot-tool"]);
-const K78 = { name: "tool", severity: "none", inDocument: false };
-const K79 = { name: "reads", severity: "error", inDocument: false, code: "tool-commands", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
-const K80 = { name: "writes", severity: "error", inDocument: false, code: "tool-commands", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
-const K81 = new Set(["target_artifact","kind","executor_type","executor","blocking","produces_evidence","description","x-ssot-id"]);
-const K82 = { name: "targetArtifact", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
-const K83 = { name: "executorTool", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
-const K84 = { name: "executorAgent", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K85 = { name: "executorToolDefined", severity: "warning", inDocument: false, code: "validation-executor-no-context", message: (v) => "Validation references tool executor \"" + (v["value"] ?? "") + "\" which is not defined in tools" };
-const K86 = new Set(["version","description","schema","example","target_agent","workflow_phase","x-ssot-id"]);
-const K87 = new Set(["description","entry_conditions","trigger","steps","sections","external_participants","x-ssot-id"]);
-const K88 = { name: "registered", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in system.default_workflow_order" };
-const K89 = new Set(["type","description","task","from_agent","group","depends_on","max_retries","max_follow_ups","retry"]);
-const K90 = new Set(["type","description","gate_kind","model_class","group","depends_on"]);
-const K91 = new Set(["type","description","handoff_kind","task","from_agent","group","depends_on","retry"]);
-const K92 = new Set(["type","description","validation","group","depends_on"]);
-const K93 = new Set(["type","description","on","routing_key","branches","group","depends_on"]);
-const K94 = new Set(["type","description","to_team","workflow","handoff","expects","group","depends_on"]);
-const K95 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"integer\".", d });
-const K96 = new Set(["type","description","task","from_agent","evaluator_agent","loop_to","max_iterations","inject_as","on_exhausted","group","depends_on"]);
-const K97 = new Set(["delegate","gate","handoff","validation","decision","team_task","evaluate"]);
-const K98 = { name: "delegateTask", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tasks" };
-const K99 = { name: "delegateFromAgent", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K100 = { name: "gateKind", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
-const K101 = { name: "handoffKind", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
-const K102 = { name: "handoffTask", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tasks" };
-const K103 = { name: "handoffFromAgent", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K104 = { name: "validation", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in validations" };
-const K105 = { name: "toTeam", severity: "error", inDocument: false, code: "team-import-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in imports" };
-const K106 = { name: "toTeamWithoutImports", severity: "error", inDocument: false, code: "team-task-missing-imports", message: (v) => "team_task step references team \"" + (v["value"] ?? "") + "\" but dsl.imports is not defined" };
-const K107 = { name: "teamTaskHandoff", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
-const K108 = { name: "teamTaskExpects", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
-const K109 = { name: "workflow", severity: "none", inDocument: false };
-const K110 = { name: "contextTask", severity: "none", inDocument: false };
-const K111 = { name: "contextFixTask", severity: "none", inDocument: false };
-const K112 = { name: "contextRevalidateTask", severity: "none", inDocument: false };
-const K113 = { name: "contextFromAgent", severity: "none", inDocument: false };
-const K114 = { name: "contextValidation", severity: "none", inDocument: false };
-const K115 = new Set(["agents","tasks","tools","artifacts","workflows"]);
-const K116 = new Set(["description","scope","rationale","tags","exemptions","x-ssot-id"]);
-const K117 = { name: "scopeAgents", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
-const K118 = { name: "scopeTasks", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tasks" };
-const K119 = { name: "scopeTools", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
-const K120 = { name: "scopeArtifacts", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
-const K121 = { name: "scopeWorkflows", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in system.default_workflow_order" };
-const K122 = new Set(["guardrail","severity","action","allow_override","override_requires","escalation"]);
-const K123 = { name: "ruleGuardrails", severity: "error", inDocument: false, code: "guardrail-policy-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in guardrails" };
-const K124 = { name: "actionStates", severity: "error", inDocument: false, code: "guardrail-policy-action-state-undefined", message: (v) => "Policy rule references state \"" + (v["value"] ?? "") + "\" in action.when, but it is not declared in system.states" };
-const K125 = { name: "ruleGuardrailsIfAny", severity: "none", inDocument: false };
-const K126 = new Set(["id","name","description","severity","detection_method","escalation","ref","applies_to","paragraphs","x-ssot-id"]);
-const K127 = new Set(["target","order","text","applies_to","segments","x-ssot-rule","x-ssot-id"]);
-const K128 = { name: "target", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in rule_documents" };
-const K129 = { name: "internalWorkflow", severity: "error", inDocument: false, code: "team-interface-workflow-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in workflow" };
-const K130 = { name: "workflowOfTheKey", severity: "error", inDocument: false, code: "team-interface-workflow-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in workflow" };
-const K131 = { name: "inputHandoff", severity: "error", inDocument: false, code: "team-interface-handoff-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
-const K132 = { name: "outputHandoff", severity: "error", inDocument: false, code: "team-interface-handoff-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
-const K133 = new Set(["root","system","agent","task","execution_step","artifact","tool","tool_command","validation","handoff_type","workflow","workflow_step","policy","guardrail","guardrail_policy","rule","escalation_criterion","prerequisite"]);
-const K134 = new Set(["type","items","description","scope","schema","required","x-ssot-id"]);
-const K135 = { name: "decl", severity: "none", inDocument: false };
-const K136 = { name: "undeclaredStrict", severity: "error", inDocument: false, code: "undeclared-extension", message: (v) => "Extension \"" + (v["value"] ?? "") + "\" is not declared in extensions." };
-const K137 = { name: "undeclaredLoose", severity: "warning", inDocument: false, code: "undeclared-extension", message: (v) => "Extension \"" + (v["value"] ?? "") + "\" is not declared in extensions." };
-const K138 = { name: "undeclaredInfo", severity: "info", inDocument: false, code: "extension-undeclared-usage", message: (v) => "Extension \"" + (v["value"] ?? "") + "\" is used but not declared in extensions — consider adding a declaration" };
-const K139 = new Set(["agent","task","artifact","tool","validation","handoff_type","workflow","policy","guardrail","guardrail_policy","system","navigation_index"]);
-const K140 = { name: "dslDocument", severity: "none", inDocument: false };
-const K141 = { name: "bindingFiles", severity: "none", inDocument: false };
-const K142 = { name: "activePolicy", severity: "none", inDocument: false };
-const K143 = {"relations":{"exposedArtifacts":{"target":"agent.artifact","cardinality":"many"},"exposedRules":{"target":"agent.team-rule","cardinality":"many"},"allRuleDocuments":{"target":"agent.rule-document","cardinality":"many"},"allRuleParagraphs":{"target":"agent.rule-paragraph","cardinality":"many"},"allTeamRules":{"target":"agent.team-rule","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"system":{"target":"agent.system","cardinality":"one"},"allAgents":{"target":"agent.agent","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allValidations":{"target":"agent.validation","cardinality":"many"},"allWorkflows":{"target":"agent.workflow","cardinality":"many"}}};
-const K144 = [{"name":"exposedArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"team-interface-artifact-not-found"},{"name":"exposedRules","target":"agent.team-rule","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"allRuleDocuments","target":"agent.rule-document","cardinality":"many","severity":"none"},{"name":"allRuleParagraphs","target":"agent.rule-paragraph","cardinality":"many","severity":"none"},{"name":"allTeamRules","target":"agent.team-rule","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"system","target":"agent.system","cardinality":"one","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allValidations","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allWorkflows","target":"agent.workflow","cardinality":"many","severity":"none"}];
-const K145 = [];
-const K146 = {"relations":{"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K147 = [{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K148 = {"relations":{}};
-const K149 = [{"name":"usedBy","source":"agent.guardrail-policy","relation":"actionStates"}];
-const K150 = {"relations":{"ownArtifacts":{"target":"agent.artifact","cardinality":"many"},"canReadArtifacts":{"target":"agent.artifact","cardinality":"many"},"canWriteArtifacts":{"target":"agent.artifact","cardinality":"many"},"canExecuteTools":{"target":"agent.tool","cardinality":"many"},"canPerformValidations":{"target":"agent.validation","cardinality":"many"},"canInvokeAgents":{"target":"agent.agent","cardinality":"many"},"canReturnHandoffs":{"target":"agent.handoff-type","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"toolsWithEffects":{"target":"agent.tool","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allHandoffTypes":{"target":"agent.handoff-type","cardinality":"many"},"performedValidations":{"target":"agent.validation","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"}}};
-const K151 = [{"name":"ownArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canReadArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canWriteArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canExecuteTools","target":"agent.tool","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canPerformValidations","target":"agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canInvokeAgents","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canReturnHandoffs","target":"agent.handoff-type","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"toolsWithEffects","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allHandoffTypes","target":"agent.handoff-type","cardinality":"many","severity":"none"},{"name":"performedValidations","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"}];
-const K152 = [{"name":"tasks","source":"agent.task","relation":"targetAgent"},{"name":"executedValidations","source":"agent.validation","relation":"executorAgent"}];
-const K153 = {"relations":{"agent":{"target":"agent.agent","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K154 = [{"name":"agent","target":"agent.agent","cardinality":"one","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K155 = {"relations":{"targetAgent":{"target":"agent.agent","cardinality":"one"},"allowedFromAgents":{"target":"agent.agent","cardinality":"many"},"workflow":{"target":"agent.workflow-ref","cardinality":"one"},"invocationHandoff":{"target":"agent.handoff-type","cardinality":"one"},"resultHandoff":{"target":"agent.handoff-type","cardinality":"one"},"inputArtifacts":{"target":"agent.artifact","cardinality":"many"},"validations":{"target":"agent.validation","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"targetAgentIfAny":{"target":"agent.agent","cardinality":"one"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"agentsWithEffects":{"target":"agent.agent","cardinality":"many"},"toolsWithEffects":{"target":"agent.tool","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"},"validationEntries":{"target":"agent.validation","cardinality":"many"}}};
-const K156 = [{"name":"targetAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"allowedFromAgents","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"workflow","target":"agent.workflow-ref","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"invocationHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"resultHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"inputArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"validations","target":"agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"targetAgentIfAny","target":"agent.agent","cardinality":"one","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"agentsWithEffects","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"toolsWithEffects","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"},{"name":"validationEntries","target":"agent.validation","cardinality":"many","severity":"none"}];
-const K157 = [{"name":"steps","source":"agent.execution-step","relation":"task"}];
-const K158 = {"relations":{"task":{"target":"agent.task","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K159 = [{"name":"task","target":"agent.task","cardinality":"one","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K160 = {"relations":{"owner":{"target":"agent.agent","cardinality":"one"},"producers":{"target":"agent.agent","cardinality":"many"},"editors":{"target":"agent.agent","cardinality":"many"},"consumers":{"target":"agent.agent","cardinality":"many"},"requiredValidations":{"target":"agent.validation","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"derivedFromOne":{"target":"agent.artifact","cardinality":"one"},"derivedFromMany":{"target":"agent.artifact","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allAgents":{"target":"agent.agent","cardinality":"many"},"tasksWithSteps":{"target":"agent.task","cardinality":"many"},"toolsWithSlots":{"target":"agent.tool","cardinality":"many"},"allValidations":{"target":"agent.validation","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"}}};
-const K161 = [{"name":"owner","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"producers","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"editors","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"consumers","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"requiredValidations","target":"agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"derivedFromOne","target":"agent.artifact","cardinality":"one","severity":"error","code":"artifact-dataflow"},{"name":"derivedFromMany","target":"agent.artifact","cardinality":"many","severity":"error","code":"artifact-dataflow"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"tasksWithSteps","target":"agent.task","cardinality":"many","severity":"none"},{"name":"toolsWithSlots","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allValidations","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"}];
-const K162 = [{"name":"validations","source":"agent.validation","relation":"targetArtifact"}];
-const K163 = {"relations":{"extends":{"target":"agent.tool","cardinality":"one"},"invokableBy":{"target":"agent.agent","cardinality":"many"},"artifactBindings":{"target":"agent.artifact","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"componentSlots":{"cardinality":"one"},"cliContract":{"cardinality":"one"},"allAgents":{"target":"agent.agent","cardinality":"many"},"withSlots":{"target":"agent.tool","cardinality":"one"},"allValidationEntries":{"target":"agent.validation","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"}}};
-const K164 = [{"name":"extends","target":"agent.tool","cardinality":"one","severity":"error","code":"tool-extends-not-found"},{"name":"invokableBy","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"artifactBindings","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"componentSlots","cardinality":"one","format":"pointer","severity":"none"},{"name":"cliContract","cardinality":"one","format":"pointer","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"withSlots","target":"agent.tool","cardinality":"one","severity":"none"},{"name":"allValidationEntries","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"}];
-const K165 = [{"name":"commandEntries","source":"agent.tool-command","relation":"tool"}];
-const K166 = {"relations":{"tool":{"target":"agent.tool","cardinality":"one"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"reads":{"target":"agent.artifact","cardinality":"many"},"writes":{"target":"agent.artifact","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K167 = [{"name":"tool","target":"agent.tool","cardinality":"one","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"reads","target":"agent.artifact","cardinality":"many","severity":"error","code":"tool-commands"},{"name":"writes","target":"agent.artifact","cardinality":"many","severity":"error","code":"tool-commands"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K168 = {"relations":{"targetArtifact":{"target":"agent.artifact","cardinality":"one"},"executorTool":{"target":"agent.tool","cardinality":"one"},"executorAgent":{"target":"agent.agent","cardinality":"one"},"executorToolDefined":{"target":"agent.tool","cardinality":"one"},"allAgents":{"target":"agent.agent","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K169 = [{"name":"targetArtifact","target":"agent.artifact","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorTool","target":"agent.tool","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorToolDefined","target":"agent.tool","cardinality":"one","severity":"warning","code":"validation-executor-no-context"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K170 = [{"name":"stepReferences","source":"agent.workflow-step","relation":"validation"},{"name":"taskReferences","source":"agent.task","relation":"validations"}];
-const K171 = {"relations":{"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"}}};
-const K172 = [{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"}];
-const K173 = {"relations":{"registered":{"target":"agent.workflow-ref","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"},"allAgents":{"target":"agent.agent","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allValidations":{"target":"agent.validation","cardinality":"many"}}};
-const K174 = [{"name":"registered","target":"agent.workflow-ref","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allValidations","target":"agent.validation","cardinality":"many","severity":"none"}];
-const K175 = [{"name":"steps","source":"agent.workflow-step","relation":"workflow"}];
-const K176 = {"relations":{"delegateTask":{"target":"agent.task","cardinality":"one"},"delegateFromAgent":{"target":"agent.agent","cardinality":"one"},"gateKind":{"target":"agent.handoff-type","cardinality":"one"},"handoffKind":{"target":"agent.handoff-type","cardinality":"one"},"handoffTask":{"target":"agent.task","cardinality":"one"},"handoffFromAgent":{"target":"agent.agent","cardinality":"one"},"validation":{"target":"agent.validation","cardinality":"one"},"toTeam":{"target":"agent.team-import","cardinality":"one"},"toTeamWithoutImports":{"target":"agent.team-import","cardinality":"one"},"teamTaskHandoff":{"target":"agent.handoff-type","cardinality":"one"},"teamTaskExpects":{"target":"agent.handoff-type","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"workflow":{"target":"agent.workflow","cardinality":"one"},"contextTask":{"target":"agent.task","cardinality":"one"},"contextFixTask":{"target":"agent.task","cardinality":"one"},"contextRevalidateTask":{"target":"agent.task","cardinality":"one"},"contextFromAgent":{"target":"agent.agent","cardinality":"one"},"contextValidation":{"target":"agent.validation","cardinality":"one"}}};
-const K177 = [{"name":"delegateTask","target":"agent.task","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"delegateFromAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"gateKind","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffKind","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffTask","target":"agent.task","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffFromAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"validation","target":"agent.validation","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"toTeam","target":"agent.team-import","cardinality":"one","severity":"error","code":"team-import-not-found"},{"name":"toTeamWithoutImports","target":"agent.team-import","cardinality":"one","severity":"error","code":"team-task-missing-imports"},{"name":"teamTaskHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"teamTaskExpects","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"workflow","target":"agent.workflow","cardinality":"one","severity":"none"},{"name":"contextTask","target":"agent.task","cardinality":"one","severity":"none"},{"name":"contextFixTask","target":"agent.task","cardinality":"one","severity":"none"},{"name":"contextRevalidateTask","target":"agent.task","cardinality":"one","severity":"none"},{"name":"contextFromAgent","target":"agent.agent","cardinality":"one","severity":"none"},{"name":"contextValidation","target":"agent.validation","cardinality":"one","severity":"none"}];
-const K178 = {"relations":{"scopeAgents":{"target":"agent.agent","cardinality":"many"},"scopeTasks":{"target":"agent.task","cardinality":"many"},"scopeTools":{"target":"agent.tool","cardinality":"many"},"scopeArtifacts":{"target":"agent.artifact","cardinality":"many"},"scopeWorkflows":{"target":"agent.workflow-ref","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K179 = [{"name":"scopeAgents","target":"agent.agent","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeTasks","target":"agent.task","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeTools","target":"agent.tool","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeWorkflows","target":"agent.workflow-ref","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K180 = [{"name":"referencedByAgents","source":"agent.agent","relation":"guardrails"},{"name":"referencedByTasks","source":"agent.task","relation":"guardrails"},{"name":"referencedByTools","source":"agent.tool","relation":"guardrails"},{"name":"referencedByArtifacts","source":"agent.artifact","relation":"guardrails"},{"name":"policies","source":"agent.guardrail-policy","relation":"ruleGuardrails"}];
-const K181 = {"relations":{"ruleGuardrails":{"target":"agent.guardrail","cardinality":"many"},"actionStates":{"target":"agent.state","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"ruleGuardrailsIfAny":{"target":"agent.guardrail","cardinality":"many"}}};
-const K182 = [{"name":"ruleGuardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"guardrail-policy-ref-not-found"},{"name":"actionStates","target":"agent.state","cardinality":"many","severity":"error","code":"guardrail-policy-action-state-undefined"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"ruleGuardrailsIfAny","target":"agent.guardrail","cardinality":"many","severity":"none"}];
-const K183 = {"relations":{"target":{"target":"agent.rule-document","cardinality":"one"}}};
-const K184 = [{"name":"target","target":"agent.rule-document","cardinality":"one","severity":"error","code":"reference-not-found"}];
-const K185 = {"relations":{"internalWorkflow":{"target":"agent.workflow","cardinality":"one"},"workflowOfTheKey":{"target":"agent.workflow","cardinality":"one"},"inputHandoff":{"target":"agent.handoff-type","cardinality":"one"},"outputHandoff":{"target":"agent.handoff-type","cardinality":"one"}}};
-const K186 = [{"name":"internalWorkflow","target":"agent.workflow","cardinality":"one","severity":"error","code":"team-interface-workflow-not-found"},{"name":"workflowOfTheKey","target":"agent.workflow","cardinality":"one","severity":"error","code":"team-interface-workflow-not-found"},{"name":"inputHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"team-interface-handoff-not-found"},{"name":"outputHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"team-interface-handoff-not-found"}];
-const K187 = [{"name":"usages","source":"agent.extension-usage","relation":"decl"}];
-const K188 = {"relations":{"decl":{"target":"agent.extension","cardinality":"one"},"undeclaredStrict":{"target":"agent.extension-name","cardinality":"one"},"undeclaredLoose":{"target":"agent.extension-name","cardinality":"one"},"undeclaredInfo":{"target":"agent.extension-name","cardinality":"one"}}};
-const K189 = [{"name":"decl","target":"agent.extension","cardinality":"one","severity":"none"},{"name":"undeclaredStrict","target":"agent.extension-name","cardinality":"one","severity":"error","code":"undeclared-extension"},{"name":"undeclaredLoose","target":"agent.extension-name","cardinality":"one","severity":"warning","code":"undeclared-extension"},{"name":"undeclaredInfo","target":"agent.extension-name","cardinality":"one","severity":"info","code":"extension-undeclared-usage"}];
-const K190 = {"relations":{"dslDocument":{"target":"agent.dsl","cardinality":"one"},"bindingFiles":{"target":"agent.binding-guardrails","cardinality":"many"},"activePolicy":{"target":"agent.guardrail-policy","cardinality":"one"}}};
-const K191 = [{"name":"dslDocument","target":"agent.dsl","cardinality":"one","severity":"none"},{"name":"bindingFiles","target":"agent.binding-guardrails","cardinality":"many","severity":"none"},{"name":"activePolicy","target":"agent.guardrail-policy","cardinality":"one","severity":"none"}];
-const K192 = new Map([["agent.dsl@1.0.0", { contract: {"id":"agent.dsl","version":"1.0.0"}, chain: new Set(["agent.dsl"]), identity: ["system","id"], outputContract: K143, checks: new Map([["", c1]]), relations: K144, inverseRelations: K145, resolve: r0, inverse: null }], ["agent.system@1.0.0", { contract: {"id":"agent.system","version":"1.0.0"}, chain: new Set(["agent.system"]), identity: ["id"], outputContract: K146, checks: new Map([["", c2]]), relations: K147, inverseRelations: K145, resolve: r1, inverse: null }], ["agent.workflow-ref@1.0.0", { contract: {"id":"agent.workflow-ref","version":"1.0.0"}, chain: new Set(["agent.workflow-ref"]), identity: ["id"], outputContract: K148, checks: new Map([["", c3]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.state@1.0.0", { contract: {"id":"agent.state","version":"1.0.0"}, chain: new Set(["agent.state"]), identity: ["id"], outputContract: K148, checks: new Map([["", c3]]), relations: K145, inverseRelations: K149, resolve: null, inverse: rv3 }], ["agent.agent@1.0.0", { contract: {"id":"agent.agent","version":"1.0.0"}, chain: new Set(["agent.agent"]), identity: ["id"], outputContract: K150, checks: new Map([["x-ssot-id", c5]]), relations: K151, inverseRelations: K152, resolve: r4, inverse: rv4 }], ["agent.agent-rule@1.0.0", { contract: {"id":"agent.agent-rule","version":"1.0.0"}, chain: new Set(["agent.agent-rule","agent.rule","agent.rule-fields"]), identity: ["id"], outputContract: K146, checks: new Map([["", c6]]), relations: K147, inverseRelations: K145, resolve: r1, inverse: null }], ["agent.agent-escalation-criterion@1.0.0", { contract: {"id":"agent.agent-escalation-criterion","version":"1.0.0"}, chain: new Set(["agent.agent-escalation-criterion","agent.escalation-criterion"]), identity: ["id"], outputContract: K146, checks: new Map([["", c7]]), relations: K147, inverseRelations: K145, resolve: r1, inverse: null }], ["agent.prerequisite@1.0.0", { contract: {"id":"agent.prerequisite","version":"1.0.0"}, chain: new Set(["agent.prerequisite"]), identity: ["id"], outputContract: K153, checks: new Map([["x-ssot-agent", c8]]), relations: K154, inverseRelations: K145, resolve: r7, inverse: null }], ["agent.task@1.0.0", { contract: {"id":"agent.task","version":"1.0.0"}, chain: new Set(["agent.task"]), identity: ["id"], outputContract: K155, checks: new Map([["x-ssot-id", c9]]), relations: K156, inverseRelations: K157, resolve: r8, inverse: rv8 }], ["agent.execution-step@1.0.0", { contract: {"id":"agent.execution-step","version":"1.0.0"}, chain: new Set(["agent.execution-step"]), identity: ["id"], outputContract: K158, checks: new Map([["x-ssot-task", c10]]), relations: K159, inverseRelations: K145, resolve: r9, inverse: null }], ["agent.rule@1.0.0", { contract: {"id":"agent.rule","version":"1.0.0"}, chain: new Set(["agent.rule","agent.rule-fields"]), identity: ["id"], outputContract: K148, checks: new Map([["", c6]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.escalation-criterion@1.0.0", { contract: {"id":"agent.escalation-criterion","version":"1.0.0"}, chain: new Set(["agent.escalation-criterion"]), identity: ["id"], outputContract: K148, checks: new Map([["", c7]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.artifact@1.0.0", { contract: {"id":"agent.artifact","version":"1.0.0"}, chain: new Set(["agent.artifact"]), identity: ["id"], outputContract: K160, checks: new Map([["x-ssot-id", c13]]), relations: K161, inverseRelations: K162, resolve: r12, inverse: rv12 }], ["agent.tool@1.0.0", { contract: {"id":"agent.tool","version":"1.0.0"}, chain: new Set(["agent.tool"]), identity: ["id"], outputContract: K163, checks: new Map([["x-ssot-id", c14]]), relations: K164, inverseRelations: K165, resolve: r13, inverse: rv13 }], ["agent.tool-command@1.0.0", { contract: {"id":"agent.tool-command","version":"1.0.0"}, chain: new Set(["agent.tool-command"]), identity: ["id"], outputContract: K166, checks: new Map([["x-ssot-tool", c15]]), relations: K167, inverseRelations: K145, resolve: r14, inverse: null }], ["agent.validation@1.0.0", { contract: {"id":"agent.validation","version":"1.0.0"}, chain: new Set(["agent.validation"]), identity: ["id"], outputContract: K168, checks: new Map([["x-ssot-id", c16]]), relations: K169, inverseRelations: K170, resolve: r15, inverse: rv15 }], ["agent.handoff-type@1.0.0", { contract: {"id":"agent.handoff-type","version":"1.0.0"}, chain: new Set(["agent.handoff-type"]), identity: ["id"], outputContract: K171, checks: new Map([["x-ssot-id", c17]]), relations: K172, inverseRelations: K145, resolve: r16, inverse: null }], ["agent.workflow@1.0.0", { contract: {"id":"agent.workflow","version":"1.0.0"}, chain: new Set(["agent.workflow"]), identity: ["id"], outputContract: K173, checks: new Map([["x-ssot-id", c18]]), relations: K174, inverseRelations: K175, resolve: r17, inverse: rv17 }], ["agent.workflow-step@1.0.0", { contract: {"id":"agent.workflow-step","version":"1.0.0"}, chain: new Set(["agent.workflow-step"]), identity: ["id"], outputContract: K176, checks: new Map([["x-ssot-workflow", c19]]), relations: K177, inverseRelations: K145, resolve: r18, inverse: null }], ["agent.policy@1.0.0", { contract: {"id":"agent.policy","version":"1.0.0"}, chain: new Set(["agent.policy"]), identity: ["id"], outputContract: K146, checks: new Map([["x-ssot-id", c20]]), relations: K147, inverseRelations: K145, resolve: r1, inverse: null }], ["agent.guardrail@1.0.0", { contract: {"id":"agent.guardrail","version":"1.0.0"}, chain: new Set(["agent.guardrail"]), identity: ["id"], outputContract: K178, checks: new Map([["x-ssot-id", c21]]), relations: K179, inverseRelations: K180, resolve: r20, inverse: rv20 }], ["agent.guardrail-policy@1.0.0", { contract: {"id":"agent.guardrail-policy","version":"1.0.0"}, chain: new Set(["agent.guardrail-policy"]), identity: ["id"], outputContract: K181, checks: new Map([["x-ssot-id", c22]]), relations: K182, inverseRelations: K145, resolve: r21, inverse: null }], ["agent.team-rule@1.0.0", { contract: {"id":"agent.team-rule","version":"1.0.0"}, chain: new Set(["agent.team-rule","agent.rule-fields"]), identity: ["id"], outputContract: K148, checks: new Map([["x-ssot-id", c23]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.rule-paragraph@1.0.0", { contract: {"id":"agent.rule-paragraph","version":"1.0.0"}, chain: new Set(["agent.rule-paragraph"]), identity: ["id"], outputContract: K183, checks: new Map([["x-ssot-rule\nx-ssot-id", c24]]), relations: K184, inverseRelations: K145, resolve: r23, inverse: null }], ["agent.rule-document@1.0.0", { contract: {"id":"agent.rule-document","version":"1.0.0"}, chain: new Set(["agent.rule-document"]), identity: ["id"], outputContract: K148, checks: new Map([["x-ssot-id", c25]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.team-import@1.0.0", { contract: {"id":"agent.team-import","version":"1.0.0"}, chain: new Set(["agent.team-import"]), identity: ["id"], outputContract: K148, checks: new Map([["", c26]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.team-workflow@1.0.0", { contract: {"id":"agent.team-workflow","version":"1.0.0"}, chain: new Set(["agent.team-workflow"]), identity: ["id"], outputContract: K185, checks: new Map([["", c27]]), relations: K186, inverseRelations: K145, resolve: r26, inverse: null }], ["agent.extension@1.0.0", { contract: {"id":"agent.extension","version":"1.0.0"}, chain: new Set(["agent.extension"]), identity: ["id"], outputContract: K148, checks: new Map([["x-ssot-id", c28]]), relations: K145, inverseRelations: K187, resolve: null, inverse: rv27 }], ["agent.extension-name@1.0.0", { contract: {"id":"agent.extension-name","version":"1.0.0"}, chain: new Set(["agent.extension-name"]), identity: ["id"], outputContract: K148, checks: new Map([["", c29]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.extension-usage-root@1.0.0", { contract: {"id":"agent.extension-usage-root","version":"1.0.0"}, chain: new Set(["agent.extension-usage-root","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-system@1.0.0", { contract: {"id":"agent.extension-usage-system","version":"1.0.0"}, chain: new Set(["agent.extension-usage-system","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-agent@1.0.0", { contract: {"id":"agent.extension-usage-agent","version":"1.0.0"}, chain: new Set(["agent.extension-usage-agent","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-rule@1.0.0", { contract: {"id":"agent.extension-usage-rule","version":"1.0.0"}, chain: new Set(["agent.extension-usage-rule","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-escalation-criterion@1.0.0", { contract: {"id":"agent.extension-usage-escalation-criterion","version":"1.0.0"}, chain: new Set(["agent.extension-usage-escalation-criterion","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-prerequisite@1.0.0", { contract: {"id":"agent.extension-usage-prerequisite","version":"1.0.0"}, chain: new Set(["agent.extension-usage-prerequisite","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-task@1.0.0", { contract: {"id":"agent.extension-usage-task","version":"1.0.0"}, chain: new Set(["agent.extension-usage-task","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-execution-step@1.0.0", { contract: {"id":"agent.extension-usage-execution-step","version":"1.0.0"}, chain: new Set(["agent.extension-usage-execution-step","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-artifact@1.0.0", { contract: {"id":"agent.extension-usage-artifact","version":"1.0.0"}, chain: new Set(["agent.extension-usage-artifact","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-tool@1.0.0", { contract: {"id":"agent.extension-usage-tool","version":"1.0.0"}, chain: new Set(["agent.extension-usage-tool","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-tool-command@1.0.0", { contract: {"id":"agent.extension-usage-tool-command","version":"1.0.0"}, chain: new Set(["agent.extension-usage-tool-command","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-validation@1.0.0", { contract: {"id":"agent.extension-usage-validation","version":"1.0.0"}, chain: new Set(["agent.extension-usage-validation","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-handoff-type@1.0.0", { contract: {"id":"agent.extension-usage-handoff-type","version":"1.0.0"}, chain: new Set(["agent.extension-usage-handoff-type","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-workflow@1.0.0", { contract: {"id":"agent.extension-usage-workflow","version":"1.0.0"}, chain: new Set(["agent.extension-usage-workflow","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-workflow-step@1.0.0", { contract: {"id":"agent.extension-usage-workflow-step","version":"1.0.0"}, chain: new Set(["agent.extension-usage-workflow-step","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-policy@1.0.0", { contract: {"id":"agent.extension-usage-policy","version":"1.0.0"}, chain: new Set(["agent.extension-usage-policy","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-guardrail@1.0.0", { contract: {"id":"agent.extension-usage-guardrail","version":"1.0.0"}, chain: new Set(["agent.extension-usage-guardrail","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.extension-usage-guardrail-policy@1.0.0", { contract: {"id":"agent.extension-usage-guardrail-policy","version":"1.0.0"}, chain: new Set(["agent.extension-usage-guardrail-policy","agent.extension-usage"]), identity: ["id"], outputContract: K188, checks: new Map([["", c29]]), relations: K189, inverseRelations: K145, resolve: r29, inverse: null }], ["agent.config@1.0.0", { contract: {"id":"agent.config","version":"1.0.0"}, chain: new Set(["agent.config"]), identity: ["id"], outputContract: K148, checks: new Map([["", c48]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.team@1.0.0", { contract: {"id":"agent.team","version":"1.0.0"}, chain: new Set(["agent.team"]), identity: ["id"], outputContract: K190, checks: new Map([["", c49]]), relations: K191, inverseRelations: K145, resolve: r48, inverse: null }], ["agent.binding@1.0.0", { contract: {"id":"agent.binding","version":"1.0.0"}, chain: new Set(["agent.binding"]), identity: ["software"], outputContract: K148, checks: new Map([["", c50]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.binding-guardrails@1.0.0", { contract: {"id":"agent.binding-guardrails","version":"1.0.0"}, chain: new Set(["agent.binding-guardrails"]), identity: ["id"], outputContract: K148, checks: new Map([["", c51]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }], ["agent.navigation-index@1.0.0", { contract: {"id":"agent.navigation-index","version":"1.0.0"}, chain: new Set(["agent.navigation-index"]), identity: ["id"], outputContract: K148, checks: new Map([["", c52]]), relations: K145, inverseRelations: K145, resolve: null, inverse: null }]]);
-const K193 = { notMember: (v) => "the value at '" + (v["path"] ?? "") + "' is not a member of an object, so it has no name to refer to", missing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds the ID of the referenced Instance", notArray: (v) => "the value at '" + (v["path"] ?? "") + "' is not an array; the Relation has cardinality many", whenValue: (v) => "the value at '" + (v["path"] ?? "") + "' does not satisfy 'when.value'; a Relation holds the ID of the referenced Instance", referenceMissing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds " + (v["holds"] ?? ""), referenceNotString: (v) => "the value at '" + (v["path"] ?? "") + "' is not a non-empty string; a Relation holds " + (v["holds"] ?? ""), atValue: (v) => "the value at '" + (v["path"] ?? "") + "': " + (v["reason"] ?? ""), valueViolates: (v) => "the value at '" + (v["reference"] ?? "") + "' violates " + (v["contract"] ?? "") + ": " + ((v["pointer"] !== undefined) === true ? (v["pointer"] ?? "") + ": " : "") + (v["reason"] ?? "") + " (" + (v["count"] ?? "") + " violation" + ((v["plural"] !== undefined) === true ? "s" : "") + ")", idMismatch: (v) => "the value '" + (v["reference"] ?? "") + "' at '" + (v["path"] ?? "") + "' does not match the pattern '" + (v["pattern"] ?? "") + "' of the id with a non-empty group " + (v["group"] ?? "") + "; the group is the ID of the referenced Instance", noInstance: (v) => "no Instance of '" + (v["target"] ?? "") + "' has the ID '" + (v["id"] ?? "") + "'", targetViolates: (v) => "the referenced Instance '" + (v["reference"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", inClosure: (v) => "in the Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " that the closure reaches: " + (v["reason"] ?? ""), referringViolates: (v) => "the referring Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", textUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by text is the path or a glob of files under the root directory", globOutside: (v) => "the glob '" + (v["reference"] ?? "") + "' leads outside the root directory", globLink: (v) => "the file '" + (v["file"] ?? "") + "' that the glob '" + (v["reference"] ?? "") + "' matches is a symbolic link to a file outside the root directory", globNone: (v) => "no file matches the glob '" + (v["pattern"] ?? "") + "'", outside: (v) => "'" + (v["reference"] ?? "") + "' leads outside the root directory", fileMissing: (v) => "the file '" + (v["file"] ?? "") + "' does not exist", notFile: (v) => "'" + (v["file"] ?? "") + "' is not a file", unreadable: (v) => "the file '" + (v["file"] ?? "") + "' cannot be read: " + (v["reason"] ?? ""), fileUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by file is the path of a file under the root directory", ambiguous: (v) => "the file '" + (v["file"] ?? "") + "' holds " + (v["count"] ?? "") + " documents that are Instances of '" + (v["target"] ?? "") + "' (" + (v["locations"] ?? "") + "), so '" + (v["reference"] ?? "") + "' does not name one", notWhole: (v) => "no Instance of '" + (v["target"] ?? "") + "' is the whole document of the file '" + (v["file"] ?? "") + "' in this run", pointerUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference is a position in this document or in a file under the root directory", notPointer: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a JSON Pointer", badFragment: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a valid URI fragment", pointerOutside: (v) => "'" + (v["file"] ?? "") + "' of '" + (v["reference"] ?? "") + "' leads outside the root directory", noDocument: (v) => "the file '" + (v["file"] ?? "") + "' holds no document", noValue: (v) => "'" + (v["reference"] ?? "") + "' has no value at its position" };
+const K12 = new Set(["agent.rule-paragraph"]);
+const K13 = { name: "allTeamRules", severity: "none", inDocument: false };
+const K14 = { name: "usedExtensions", severity: "none", inDocument: false };
+const K15 = { name: "allExtensions", severity: "none", inDocument: true };
+const K16 = { name: "system", severity: "none", inDocument: false };
+const K17 = { name: "allAgents", severity: "none", inDocument: false };
+const K18 = { name: "allTasks", severity: "none", inDocument: false };
+const K19 = { name: "allTools", severity: "none", inDocument: false };
+const K20 = { name: "allArtifacts", severity: "none", inDocument: false };
+const K21 = { name: "allGuardrails", severity: "none", inDocument: false };
+const K22 = { name: "allValidations", severity: "none", inDocument: false };
+const K23 = { name: "allWorkflows", severity: "none", inDocument: false };
+const K24 = new Set(["id","name","default_workflow_order","sections","context_loading","states"]);
+const K25 = new Set(["agent.guardrail-policy"]);
+const K26 = new Set(["role_name","purpose","own_artifacts","can_read_artifacts","can_write_artifacts","can_execute_tools","can_perform_validations","can_invoke_agents","can_return_handoffs","dispatch_only","mode","responsibilities","constraints","rules","anti_patterns","escalation_criteria","sections","prerequisites","guardrails","memory","effects","runtimes","x-ssot-id"]);
+const K27 = { name: "ownArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
+const K28 = { name: "canReadArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
+const K29 = { name: "canWriteArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
+const K30 = { name: "canExecuteTools", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
+const K31 = { name: "canPerformValidations", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in validations" };
+const K32 = { name: "canInvokeAgents", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K33 = { name: "canReturnHandoffs", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
+const K34 = { name: "guardrails", severity: "error", inDocument: false, code: "entity-guardrail-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in guardrails" };
+const K35 = { name: "toolsWithEffects", severity: "none", inDocument: true };
+const K36 = { name: "allTasks", severity: "none", inDocument: true };
+const K37 = { name: "allArtifacts", severity: "none", inDocument: true };
+const K38 = { name: "allTools", severity: "none", inDocument: true };
+const K39 = { name: "allHandoffTypes", severity: "none", inDocument: true };
+const K40 = { name: "performedValidations", severity: "none", inDocument: false };
+const K41 = { name: "allGuardrails", severity: "none", inDocument: true };
+const K42 = { name: "allGuardrailPolicies", severity: "none", inDocument: true };
+const K43 = new Set(["agent.task"]);
+const K44 = new Set(["agent.validation"]);
+const K45 = new Set(["id","name","description","severity","detection_method","escalation","ref","applies_to"]);
+const K46 = { name: "agent", severity: "none", inDocument: false };
+const K47 = new Set(["description","target_agent","allowed_from_agents","workflow","input_artifacts","invocation_handoff","result_handoff","default_priority","responsibilities","constraints","execution_steps","completion_criteria","rules","anti_patterns","escalation_criteria","sections","validations","guardrails","model_class","effects","x-ssot-id"]);
+const K48 = { name: "targetAgent", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K49 = { name: "allowedFromAgents", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K50 = { name: "workflow", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in system.default_workflow_order" };
+const K51 = { name: "invocationHandoff", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
+const K52 = { name: "resultHandoff", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
+const K53 = { name: "inputArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
+const K54 = { name: "validations", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in validations" };
+const K55 = { name: "targetAgentIfAny", severity: "none", inDocument: false };
+const K56 = { name: "agentsWithEffects", severity: "none", inDocument: true };
+const K57 = { name: "validationEntries", severity: "none", inDocument: false };
+const K58 = new Set(["agent.execution-step"]);
+const K59 = new Set(["schema","mechanical","semantic","approval","provenance","traceability","fidelity"]);
+const K60 = new Set(["id","action","description","required","abort_on_failure","uses_tool","produces_artifact","reads_artifact","validates_artifact","validation_kind","depends_on","skip_condition","wait_for_approval","x-ssot-task"]);
+const K61 = { name: "task", severity: "none", inDocument: false };
+const K62 = new Set(["type","description","owner","producers","editors","consumers","states","required_validations","visibility","classification","guardrails","authority","path_patterns","exclude_patterns","manual_edit","change_control","derived_from","x-ssot-id"]);
+const K63 = { name: "owner", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K64 = { name: "producers", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K65 = { name: "editors", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K66 = { name: "consumers", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K67 = { name: "requiredValidations", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in validations" };
+const K68 = { name: "derivedFromOne", severity: "error", inDocument: false, code: "artifact-dataflow", message: (v) => "derived_from references non-existent artifact \"" + (v["value"] ?? "") + "\"" };
+const K69 = { name: "derivedFromMany", severity: "error", inDocument: false, code: "artifact-dataflow", message: (v) => "derived_from references non-existent artifact \"" + (v["value"] ?? "") + "\"" };
+const K70 = { name: "allAgents", severity: "none", inDocument: true };
+const K71 = { name: "tasksWithSteps", severity: "none", inDocument: true };
+const K72 = { name: "toolsWithSlots", severity: "none", inDocument: true };
+const K73 = { name: "allValidations", severity: "none", inDocument: true };
+const K74 = new Set(["kind","extends","command","description","input_artifacts","output_artifacts","invokable_by","cli_contract","component_contract","artifact_bindings","side_effects","commands","guardrails","x-ssot-id"]);
+const K75 = { name: "extends", severity: "error", inDocument: false, code: "tool-extends-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
+const K76 = { name: "invokableBy", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K77 = { name: "artifactBindings", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
+const K78 = { name: "componentSlots", severity: "none", inDocument: false };
+const K79 = { name: "cliContract", severity: "none", inDocument: false };
+const K80 = { name: "withSlots", severity: "none", inDocument: false };
+const K81 = { name: "allValidationEntries", severity: "none", inDocument: true };
+const K82 = new Set(["agent.tool-command"]);
+const K83 = new Set(["command","category","reads","writes","purpose","x-ssot-tool"]);
+const K84 = { name: "tool", severity: "none", inDocument: false };
+const K85 = { name: "reads", severity: "error", inDocument: false, code: "tool-commands", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
+const K86 = { name: "writes", severity: "error", inDocument: false, code: "tool-commands", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
+const K87 = new Set(["target_artifact","kind","executor_type","executor","blocking","produces_evidence","description","x-ssot-id"]);
+const K88 = { name: "targetArtifact", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
+const K89 = { name: "executorTool", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
+const K90 = { name: "executorAgent", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K91 = { name: "executorToolDefined", severity: "warning", inDocument: false, code: "validation-executor-no-context", message: (v) => "Validation references tool executor \"" + (v["value"] ?? "") + "\" which is not defined in tools" };
+const K92 = new Set(["agent.workflow-step"]);
+const K93 = new Set(["version","description","schema","example","target_agent","workflow_phase","x-ssot-id"]);
+const K94 = new Set(["description","entry_conditions","trigger","steps","sections","external_participants","x-ssot-id"]);
+const K95 = { name: "registered", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in system.default_workflow_order" };
+const K96 = new Set(["type","description","task","from_agent","group","depends_on","max_retries","max_follow_ups","retry"]);
+const K97 = new Set(["type","description","gate_kind","model_class","group","depends_on"]);
+const K98 = new Set(["type","description","handoff_kind","task","from_agent","group","depends_on","retry"]);
+const K99 = new Set(["type","description","validation","group","depends_on"]);
+const K100 = new Set(["type","description","on","routing_key","branches","group","depends_on"]);
+const K101 = new Set(["type","description","to_team","workflow","handoff","expects","group","depends_on"]);
+const K102 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"integer\".", d });
+const K103 = new Set(["type","description","task","from_agent","evaluator_agent","loop_to","max_iterations","inject_as","on_exhausted","group","depends_on"]);
+const K104 = new Set(["delegate","gate","handoff","validation","decision","team_task","evaluate"]);
+const K105 = { name: "delegateTask", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tasks" };
+const K106 = { name: "delegateFromAgent", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K107 = { name: "gateKind", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
+const K108 = { name: "handoffKind", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
+const K109 = { name: "handoffTask", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tasks" };
+const K110 = { name: "handoffFromAgent", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K111 = { name: "validation", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in validations" };
+const K112 = { name: "toTeam", severity: "error", inDocument: false, code: "team-import-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in imports" };
+const K113 = { name: "toTeamWithoutImports", severity: "error", inDocument: false, code: "team-task-missing-imports", message: (v) => "team_task step references team \"" + (v["value"] ?? "") + "\" but dsl.imports is not defined" };
+const K114 = { name: "teamTaskHandoff", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
+const K115 = { name: "teamTaskExpects", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
+const K116 = { name: "workflow", severity: "none", inDocument: false };
+const K117 = { name: "contextTask", severity: "none", inDocument: false };
+const K118 = { name: "contextFixTask", severity: "none", inDocument: false };
+const K119 = { name: "contextRevalidateTask", severity: "none", inDocument: false };
+const K120 = { name: "contextFromAgent", severity: "none", inDocument: false };
+const K121 = { name: "contextValidation", severity: "none", inDocument: false };
+const K122 = new Set(["agents","tasks","tools","artifacts","workflows"]);
+const K123 = new Set(["description","scope","rationale","tags","exemptions","x-ssot-id"]);
+const K124 = { name: "scopeAgents", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
+const K125 = { name: "scopeTasks", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tasks" };
+const K126 = { name: "scopeTools", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
+const K127 = { name: "scopeArtifacts", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
+const K128 = { name: "scopeWorkflows", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in system.default_workflow_order" };
+const K129 = new Set(["agent.agent"]);
+const K130 = new Set(["agent.tool"]);
+const K131 = new Set(["agent.artifact"]);
+const K132 = new Set(["guardrail","severity","action","allow_override","override_requires","escalation"]);
+const K133 = { name: "ruleGuardrails", severity: "error", inDocument: false, code: "guardrail-policy-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in guardrails" };
+const K134 = { name: "actionStates", severity: "error", inDocument: false, code: "guardrail-policy-action-state-undefined", message: (v) => "Policy rule references state \"" + (v["value"] ?? "") + "\" in action.when, but it is not declared in system.states" };
+const K135 = { name: "ruleGuardrailsIfAny", severity: "none", inDocument: false };
+const K136 = new Set(["id","name","description","severity","detection_method","escalation","ref","applies_to","paragraphs","x-ssot-id"]);
+const K137 = new Set(["target","order","text","applies_to","segments","x-ssot-rule","x-ssot-id"]);
+const K138 = { name: "target", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in rule_documents" };
+const K139 = { name: "internalWorkflow", severity: "error", inDocument: false, code: "team-interface-workflow-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in workflow" };
+const K140 = { name: "workflowOfTheKey", severity: "error", inDocument: false, code: "team-interface-workflow-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in workflow" };
+const K141 = { name: "inputHandoff", severity: "error", inDocument: false, code: "team-interface-handoff-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
+const K142 = { name: "outputHandoff", severity: "error", inDocument: false, code: "team-interface-handoff-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in handoff_types" };
+const K143 = new Set(["root","system","agent","task","execution_step","artifact","tool","tool_command","validation","handoff_type","workflow","workflow_step","policy","guardrail","guardrail_policy","rule","escalation_criterion","prerequisite"]);
+const K144 = new Set(["type","items","description","scope","schema","required","x-ssot-id"]);
+const K145 = { name: "decl", severity: "none", inDocument: false };
+const K146 = { name: "undeclaredStrict", severity: "error", inDocument: false, code: "undeclared-extension", message: (v) => "Extension \"" + (v["value"] ?? "") + "\" is not declared in extensions." };
+const K147 = { name: "undeclaredLoose", severity: "warning", inDocument: false, code: "undeclared-extension", message: (v) => "Extension \"" + (v["value"] ?? "") + "\" is not declared in extensions." };
+const K148 = { name: "undeclaredInfo", severity: "info", inDocument: false, code: "extension-undeclared-usage", message: (v) => "Extension \"" + (v["value"] ?? "") + "\" is used but not declared in extensions — consider adding a declaration" };
+const K149 = new Set(["agent","task","artifact","tool","validation","handoff_type","workflow","policy","guardrail","guardrail_policy","system","navigation_index"]);
+const K150 = { name: "dslDocument", severity: "none", inDocument: false };
+const K151 = { name: "bindingFiles", severity: "none", inDocument: false };
+const K152 = { name: "activePolicy", severity: "none", inDocument: false };
+const K153 = new Set(["agent.dsl"]);
+const K154 = {"relations":{"exposedArtifacts":{"target":"agent.artifact","cardinality":"many"},"exposedRules":{"target":"agent.team-rule","cardinality":"many"},"allRuleDocuments":{"target":"agent.rule-document","cardinality":"many"},"allRuleParagraphs":{"target":"agent.rule-paragraph","cardinality":"many"},"allTeamRules":{"target":"agent.team-rule","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"system":{"target":"agent.system","cardinality":"one"},"allAgents":{"target":"agent.agent","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allValidations":{"target":"agent.validation","cardinality":"many"},"allWorkflows":{"target":"agent.workflow","cardinality":"many"}}};
+const K155 = [{"name":"exposedArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"team-interface-artifact-not-found"},{"name":"exposedRules","target":"agent.team-rule","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"allRuleDocuments","target":"agent.rule-document","cardinality":"many","severity":"none"},{"name":"allRuleParagraphs","target":"agent.rule-paragraph","cardinality":"many","severity":"none"},{"name":"allTeamRules","target":"agent.team-rule","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"system","target":"agent.system","cardinality":"one","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allValidations","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allWorkflows","target":"agent.workflow","cardinality":"many","severity":"none"}];
+const K156 = [];
+const K157 = new Set(["agent.system"]);
+const K158 = {"relations":{"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
+const K159 = [{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
+const K160 = new Set(["agent.workflow-ref"]);
+const K161 = {"relations":{}};
+const K162 = new Set(["agent.state"]);
+const K163 = [{"name":"usedBy","source":"agent.guardrail-policy","relation":"actionStates"}];
+const K164 = {"relations":{"ownArtifacts":{"target":"agent.artifact","cardinality":"many"},"canReadArtifacts":{"target":"agent.artifact","cardinality":"many"},"canWriteArtifacts":{"target":"agent.artifact","cardinality":"many"},"canExecuteTools":{"target":"agent.tool","cardinality":"many"},"canPerformValidations":{"target":"agent.validation","cardinality":"many"},"canInvokeAgents":{"target":"agent.agent","cardinality":"many"},"canReturnHandoffs":{"target":"agent.handoff-type","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"toolsWithEffects":{"target":"agent.tool","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allHandoffTypes":{"target":"agent.handoff-type","cardinality":"many"},"performedValidations":{"target":"agent.validation","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"}}};
+const K165 = [{"name":"ownArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canReadArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canWriteArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canExecuteTools","target":"agent.tool","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canPerformValidations","target":"agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canInvokeAgents","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canReturnHandoffs","target":"agent.handoff-type","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"toolsWithEffects","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allHandoffTypes","target":"agent.handoff-type","cardinality":"many","severity":"none"},{"name":"performedValidations","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"}];
+const K166 = [{"name":"tasks","source":"agent.task","relation":"targetAgent"},{"name":"executedValidations","source":"agent.validation","relation":"executorAgent"}];
+const K167 = new Set(["agent.agent-rule","agent.rule","agent.rule-fields"]);
+const K168 = new Set(["agent.agent-escalation-criterion","agent.escalation-criterion"]);
+const K169 = new Set(["agent.prerequisite"]);
+const K170 = {"relations":{"agent":{"target":"agent.agent","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
+const K171 = [{"name":"agent","target":"agent.agent","cardinality":"one","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
+const K172 = {"relations":{"targetAgent":{"target":"agent.agent","cardinality":"one"},"allowedFromAgents":{"target":"agent.agent","cardinality":"many"},"workflow":{"target":"agent.workflow-ref","cardinality":"one"},"invocationHandoff":{"target":"agent.handoff-type","cardinality":"one"},"resultHandoff":{"target":"agent.handoff-type","cardinality":"one"},"inputArtifacts":{"target":"agent.artifact","cardinality":"many"},"validations":{"target":"agent.validation","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"targetAgentIfAny":{"target":"agent.agent","cardinality":"one"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"agentsWithEffects":{"target":"agent.agent","cardinality":"many"},"toolsWithEffects":{"target":"agent.tool","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"},"validationEntries":{"target":"agent.validation","cardinality":"many"}}};
+const K173 = [{"name":"targetAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"allowedFromAgents","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"workflow","target":"agent.workflow-ref","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"invocationHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"resultHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"inputArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"validations","target":"agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"targetAgentIfAny","target":"agent.agent","cardinality":"one","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"agentsWithEffects","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"toolsWithEffects","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"},{"name":"validationEntries","target":"agent.validation","cardinality":"many","severity":"none"}];
+const K174 = [{"name":"steps","source":"agent.execution-step","relation":"task"}];
+const K175 = {"relations":{"task":{"target":"agent.task","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
+const K176 = [{"name":"task","target":"agent.task","cardinality":"one","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
+const K177 = new Set(["agent.rule","agent.rule-fields"]);
+const K178 = new Set(["agent.escalation-criterion"]);
+const K179 = {"relations":{"owner":{"target":"agent.agent","cardinality":"one"},"producers":{"target":"agent.agent","cardinality":"many"},"editors":{"target":"agent.agent","cardinality":"many"},"consumers":{"target":"agent.agent","cardinality":"many"},"requiredValidations":{"target":"agent.validation","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"derivedFromOne":{"target":"agent.artifact","cardinality":"one"},"derivedFromMany":{"target":"agent.artifact","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allAgents":{"target":"agent.agent","cardinality":"many"},"tasksWithSteps":{"target":"agent.task","cardinality":"many"},"toolsWithSlots":{"target":"agent.tool","cardinality":"many"},"allValidations":{"target":"agent.validation","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"}}};
+const K180 = [{"name":"owner","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"producers","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"editors","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"consumers","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"requiredValidations","target":"agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"derivedFromOne","target":"agent.artifact","cardinality":"one","severity":"error","code":"artifact-dataflow"},{"name":"derivedFromMany","target":"agent.artifact","cardinality":"many","severity":"error","code":"artifact-dataflow"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"tasksWithSteps","target":"agent.task","cardinality":"many","severity":"none"},{"name":"toolsWithSlots","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allValidations","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"}];
+const K181 = [{"name":"validations","source":"agent.validation","relation":"targetArtifact"}];
+const K182 = {"relations":{"extends":{"target":"agent.tool","cardinality":"one"},"invokableBy":{"target":"agent.agent","cardinality":"many"},"artifactBindings":{"target":"agent.artifact","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"componentSlots":{"cardinality":"one"},"cliContract":{"cardinality":"one"},"allAgents":{"target":"agent.agent","cardinality":"many"},"withSlots":{"target":"agent.tool","cardinality":"one"},"allValidationEntries":{"target":"agent.validation","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"}}};
+const K183 = [{"name":"extends","target":"agent.tool","cardinality":"one","severity":"error","code":"tool-extends-not-found"},{"name":"invokableBy","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"artifactBindings","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"componentSlots","cardinality":"one","format":"pointer","severity":"none"},{"name":"cliContract","cardinality":"one","format":"pointer","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"withSlots","target":"agent.tool","cardinality":"one","severity":"none"},{"name":"allValidationEntries","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"}];
+const K184 = [{"name":"commandEntries","source":"agent.tool-command","relation":"tool"}];
+const K185 = {"relations":{"tool":{"target":"agent.tool","cardinality":"one"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"reads":{"target":"agent.artifact","cardinality":"many"},"writes":{"target":"agent.artifact","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
+const K186 = [{"name":"tool","target":"agent.tool","cardinality":"one","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"reads","target":"agent.artifact","cardinality":"many","severity":"error","code":"tool-commands"},{"name":"writes","target":"agent.artifact","cardinality":"many","severity":"error","code":"tool-commands"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
+const K187 = {"relations":{"targetArtifact":{"target":"agent.artifact","cardinality":"one"},"executorTool":{"target":"agent.tool","cardinality":"one"},"executorAgent":{"target":"agent.agent","cardinality":"one"},"executorToolDefined":{"target":"agent.tool","cardinality":"one"},"allAgents":{"target":"agent.agent","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
+const K188 = [{"name":"targetArtifact","target":"agent.artifact","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorTool","target":"agent.tool","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorToolDefined","target":"agent.tool","cardinality":"one","severity":"warning","code":"validation-executor-no-context"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
+const K189 = [{"name":"stepReferences","source":"agent.workflow-step","relation":"validation"},{"name":"taskReferences","source":"agent.task","relation":"validations"}];
+const K190 = new Set(["agent.handoff-type"]);
+const K191 = {"relations":{"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"}}};
+const K192 = [{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"}];
+const K193 = new Set(["agent.workflow"]);
+const K194 = {"relations":{"registered":{"target":"agent.workflow-ref","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"},"allAgents":{"target":"agent.agent","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allValidations":{"target":"agent.validation","cardinality":"many"}}};
+const K195 = [{"name":"registered","target":"agent.workflow-ref","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allValidations","target":"agent.validation","cardinality":"many","severity":"none"}];
+const K196 = [{"name":"steps","source":"agent.workflow-step","relation":"workflow"}];
+const K197 = {"relations":{"delegateTask":{"target":"agent.task","cardinality":"one"},"delegateFromAgent":{"target":"agent.agent","cardinality":"one"},"gateKind":{"target":"agent.handoff-type","cardinality":"one"},"handoffKind":{"target":"agent.handoff-type","cardinality":"one"},"handoffTask":{"target":"agent.task","cardinality":"one"},"handoffFromAgent":{"target":"agent.agent","cardinality":"one"},"validation":{"target":"agent.validation","cardinality":"one"},"toTeam":{"target":"agent.team-import","cardinality":"one"},"toTeamWithoutImports":{"target":"agent.team-import","cardinality":"one"},"teamTaskHandoff":{"target":"agent.handoff-type","cardinality":"one"},"teamTaskExpects":{"target":"agent.handoff-type","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"workflow":{"target":"agent.workflow","cardinality":"one"},"contextTask":{"target":"agent.task","cardinality":"one"},"contextFixTask":{"target":"agent.task","cardinality":"one"},"contextRevalidateTask":{"target":"agent.task","cardinality":"one"},"contextFromAgent":{"target":"agent.agent","cardinality":"one"},"contextValidation":{"target":"agent.validation","cardinality":"one"}}};
+const K198 = [{"name":"delegateTask","target":"agent.task","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"delegateFromAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"gateKind","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffKind","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffTask","target":"agent.task","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffFromAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"validation","target":"agent.validation","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"toTeam","target":"agent.team-import","cardinality":"one","severity":"error","code":"team-import-not-found"},{"name":"toTeamWithoutImports","target":"agent.team-import","cardinality":"one","severity":"error","code":"team-task-missing-imports"},{"name":"teamTaskHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"teamTaskExpects","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"workflow","target":"agent.workflow","cardinality":"one","severity":"none"},{"name":"contextTask","target":"agent.task","cardinality":"one","severity":"none"},{"name":"contextFixTask","target":"agent.task","cardinality":"one","severity":"none"},{"name":"contextRevalidateTask","target":"agent.task","cardinality":"one","severity":"none"},{"name":"contextFromAgent","target":"agent.agent","cardinality":"one","severity":"none"},{"name":"contextValidation","target":"agent.validation","cardinality":"one","severity":"none"}];
+const K199 = new Set(["agent.policy"]);
+const K200 = new Set(["agent.guardrail"]);
+const K201 = {"relations":{"scopeAgents":{"target":"agent.agent","cardinality":"many"},"scopeTasks":{"target":"agent.task","cardinality":"many"},"scopeTools":{"target":"agent.tool","cardinality":"many"},"scopeArtifacts":{"target":"agent.artifact","cardinality":"many"},"scopeWorkflows":{"target":"agent.workflow-ref","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
+const K202 = [{"name":"scopeAgents","target":"agent.agent","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeTasks","target":"agent.task","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeTools","target":"agent.tool","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeWorkflows","target":"agent.workflow-ref","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
+const K203 = [{"name":"referencedByAgents","source":"agent.agent","relation":"guardrails"},{"name":"referencedByTasks","source":"agent.task","relation":"guardrails"},{"name":"referencedByTools","source":"agent.tool","relation":"guardrails"},{"name":"referencedByArtifacts","source":"agent.artifact","relation":"guardrails"},{"name":"policies","source":"agent.guardrail-policy","relation":"ruleGuardrails"}];
+const K204 = {"relations":{"ruleGuardrails":{"target":"agent.guardrail","cardinality":"many"},"actionStates":{"target":"agent.state","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"ruleGuardrailsIfAny":{"target":"agent.guardrail","cardinality":"many"}}};
+const K205 = [{"name":"ruleGuardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"guardrail-policy-ref-not-found"},{"name":"actionStates","target":"agent.state","cardinality":"many","severity":"error","code":"guardrail-policy-action-state-undefined"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"ruleGuardrailsIfAny","target":"agent.guardrail","cardinality":"many","severity":"none"}];
+const K206 = new Set(["agent.team-rule","agent.rule-fields"]);
+const K207 = {"relations":{"target":{"target":"agent.rule-document","cardinality":"one"}}};
+const K208 = [{"name":"target","target":"agent.rule-document","cardinality":"one","severity":"error","code":"reference-not-found"}];
+const K209 = new Set(["agent.rule-document"]);
+const K210 = new Set(["agent.team-import"]);
+const K211 = new Set(["agent.team-workflow"]);
+const K212 = {"relations":{"internalWorkflow":{"target":"agent.workflow","cardinality":"one"},"workflowOfTheKey":{"target":"agent.workflow","cardinality":"one"},"inputHandoff":{"target":"agent.handoff-type","cardinality":"one"},"outputHandoff":{"target":"agent.handoff-type","cardinality":"one"}}};
+const K213 = [{"name":"internalWorkflow","target":"agent.workflow","cardinality":"one","severity":"error","code":"team-interface-workflow-not-found"},{"name":"workflowOfTheKey","target":"agent.workflow","cardinality":"one","severity":"error","code":"team-interface-workflow-not-found"},{"name":"inputHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"team-interface-handoff-not-found"},{"name":"outputHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"team-interface-handoff-not-found"}];
+const K214 = new Set(["agent.extension"]);
+const K215 = [{"name":"usages","source":"agent.extension-usage","relation":"decl"}];
+const K216 = new Set(["agent.extension-name"]);
+const K217 = new Set(["agent.extension-usage-root","agent.extension-usage"]);
+const K218 = {"relations":{"decl":{"target":"agent.extension","cardinality":"one"},"undeclaredStrict":{"target":"agent.extension-name","cardinality":"one"},"undeclaredLoose":{"target":"agent.extension-name","cardinality":"one"},"undeclaredInfo":{"target":"agent.extension-name","cardinality":"one"}}};
+const K219 = [{"name":"decl","target":"agent.extension","cardinality":"one","severity":"none"},{"name":"undeclaredStrict","target":"agent.extension-name","cardinality":"one","severity":"error","code":"undeclared-extension"},{"name":"undeclaredLoose","target":"agent.extension-name","cardinality":"one","severity":"warning","code":"undeclared-extension"},{"name":"undeclaredInfo","target":"agent.extension-name","cardinality":"one","severity":"info","code":"extension-undeclared-usage"}];
+const K220 = new Set(["agent.extension-usage-system","agent.extension-usage"]);
+const K221 = new Set(["agent.extension-usage-agent","agent.extension-usage"]);
+const K222 = new Set(["agent.extension-usage-rule","agent.extension-usage"]);
+const K223 = new Set(["agent.extension-usage-escalation-criterion","agent.extension-usage"]);
+const K224 = new Set(["agent.extension-usage-prerequisite","agent.extension-usage"]);
+const K225 = new Set(["agent.extension-usage-task","agent.extension-usage"]);
+const K226 = new Set(["agent.extension-usage-execution-step","agent.extension-usage"]);
+const K227 = new Set(["agent.extension-usage-artifact","agent.extension-usage"]);
+const K228 = new Set(["agent.extension-usage-tool","agent.extension-usage"]);
+const K229 = new Set(["agent.extension-usage-tool-command","agent.extension-usage"]);
+const K230 = new Set(["agent.extension-usage-validation","agent.extension-usage"]);
+const K231 = new Set(["agent.extension-usage-handoff-type","agent.extension-usage"]);
+const K232 = new Set(["agent.extension-usage-workflow","agent.extension-usage"]);
+const K233 = new Set(["agent.extension-usage-workflow-step","agent.extension-usage"]);
+const K234 = new Set(["agent.extension-usage-policy","agent.extension-usage"]);
+const K235 = new Set(["agent.extension-usage-guardrail","agent.extension-usage"]);
+const K236 = new Set(["agent.extension-usage-guardrail-policy","agent.extension-usage"]);
+const K237 = new Set(["agent.config"]);
+const K238 = new Set(["agent.team"]);
+const K239 = {"relations":{"dslDocument":{"target":"agent.dsl","cardinality":"one"},"bindingFiles":{"target":"agent.binding-guardrails","cardinality":"many"},"activePolicy":{"target":"agent.guardrail-policy","cardinality":"one"}}};
+const K240 = [{"name":"dslDocument","target":"agent.dsl","cardinality":"one","severity":"none"},{"name":"bindingFiles","target":"agent.binding-guardrails","cardinality":"many","severity":"none"},{"name":"activePolicy","target":"agent.guardrail-policy","cardinality":"one","severity":"none"}];
+const K241 = new Set(["agent.binding"]);
+const K242 = new Set(["agent.binding-guardrails"]);
+const K243 = new Set(["agent.navigation-index"]);
+const K244 = new Map([["agent.dsl@1.0.0", { contract: {"id":"agent.dsl","version":"1.0.0"}, chain: K153, identity: ["system","id"], outputContract: K154, judge: a => a.length === 0 ? c1 : undefined, relations: K155, inverseRelations: K156, resolve: r0, inverse: null }], ["agent.system@1.0.0", { contract: {"id":"agent.system","version":"1.0.0"}, chain: K157, identity: ["id"], outputContract: K158, judge: a => a.length === 0 ? c2 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["agent.workflow-ref@1.0.0", { contract: {"id":"agent.workflow-ref","version":"1.0.0"}, chain: K160, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c3 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.state@1.0.0", { contract: {"id":"agent.state","version":"1.0.0"}, chain: K162, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c3 : undefined, relations: K156, inverseRelations: K163, resolve: null, inverse: rv3 }], ["agent.agent@1.0.0", { contract: {"id":"agent.agent","version":"1.0.0"}, chain: K129, identity: ["id"], outputContract: K164, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c5 : undefined, relations: K165, inverseRelations: K166, resolve: r4, inverse: rv4 }], ["agent.agent-rule@1.0.0", { contract: {"id":"agent.agent-rule","version":"1.0.0"}, chain: K167, identity: ["id"], outputContract: K158, judge: a => a.length === 0 ? c6 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["agent.agent-escalation-criterion@1.0.0", { contract: {"id":"agent.agent-escalation-criterion","version":"1.0.0"}, chain: K168, identity: ["id"], outputContract: K158, judge: a => a.length === 0 ? c7 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["agent.prerequisite@1.0.0", { contract: {"id":"agent.prerequisite","version":"1.0.0"}, chain: K169, identity: ["id"], outputContract: K170, judge: a => a.length === 1 && a[0] === "x-ssot-agent" ? c8 : undefined, relations: K171, inverseRelations: K156, resolve: r7, inverse: null }], ["agent.task@1.0.0", { contract: {"id":"agent.task","version":"1.0.0"}, chain: K43, identity: ["id"], outputContract: K172, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c9 : undefined, relations: K173, inverseRelations: K174, resolve: r8, inverse: rv8 }], ["agent.execution-step@1.0.0", { contract: {"id":"agent.execution-step","version":"1.0.0"}, chain: K58, identity: ["id"], outputContract: K175, judge: a => a.length === 1 && a[0] === "x-ssot-task" ? c10 : undefined, relations: K176, inverseRelations: K156, resolve: r9, inverse: null }], ["agent.rule@1.0.0", { contract: {"id":"agent.rule","version":"1.0.0"}, chain: K177, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c6 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.escalation-criterion@1.0.0", { contract: {"id":"agent.escalation-criterion","version":"1.0.0"}, chain: K178, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c7 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.artifact@1.0.0", { contract: {"id":"agent.artifact","version":"1.0.0"}, chain: K131, identity: ["id"], outputContract: K179, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c13 : undefined, relations: K180, inverseRelations: K181, resolve: r12, inverse: rv12 }], ["agent.tool@1.0.0", { contract: {"id":"agent.tool","version":"1.0.0"}, chain: K130, identity: ["id"], outputContract: K182, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c14 : undefined, relations: K183, inverseRelations: K184, resolve: r13, inverse: rv13 }], ["agent.tool-command@1.0.0", { contract: {"id":"agent.tool-command","version":"1.0.0"}, chain: K82, identity: ["id"], outputContract: K185, judge: a => a.length === 1 && a[0] === "x-ssot-tool" ? c15 : undefined, relations: K186, inverseRelations: K156, resolve: r14, inverse: null }], ["agent.validation@1.0.0", { contract: {"id":"agent.validation","version":"1.0.0"}, chain: K44, identity: ["id"], outputContract: K187, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c16 : undefined, relations: K188, inverseRelations: K189, resolve: r15, inverse: rv15 }], ["agent.handoff-type@1.0.0", { contract: {"id":"agent.handoff-type","version":"1.0.0"}, chain: K190, identity: ["id"], outputContract: K191, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c17 : undefined, relations: K192, inverseRelations: K156, resolve: r16, inverse: null }], ["agent.workflow@1.0.0", { contract: {"id":"agent.workflow","version":"1.0.0"}, chain: K193, identity: ["id"], outputContract: K194, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c18 : undefined, relations: K195, inverseRelations: K196, resolve: r17, inverse: rv17 }], ["agent.workflow-step@1.0.0", { contract: {"id":"agent.workflow-step","version":"1.0.0"}, chain: K92, identity: ["id"], outputContract: K197, judge: a => a.length === 1 && a[0] === "x-ssot-workflow" ? c19 : undefined, relations: K198, inverseRelations: K156, resolve: r18, inverse: null }], ["agent.policy@1.0.0", { contract: {"id":"agent.policy","version":"1.0.0"}, chain: K199, identity: ["id"], outputContract: K158, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c20 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["agent.guardrail@1.0.0", { contract: {"id":"agent.guardrail","version":"1.0.0"}, chain: K200, identity: ["id"], outputContract: K201, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c21 : undefined, relations: K202, inverseRelations: K203, resolve: r20, inverse: rv20 }], ["agent.guardrail-policy@1.0.0", { contract: {"id":"agent.guardrail-policy","version":"1.0.0"}, chain: K25, identity: ["id"], outputContract: K204, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c22 : undefined, relations: K205, inverseRelations: K156, resolve: r21, inverse: null }], ["agent.team-rule@1.0.0", { contract: {"id":"agent.team-rule","version":"1.0.0"}, chain: K206, identity: ["id"], outputContract: K161, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c23 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.rule-paragraph@1.0.0", { contract: {"id":"agent.rule-paragraph","version":"1.0.0"}, chain: K12, identity: ["id"], outputContract: K207, judge: a => a.length === 2 && a[0] === "x-ssot-rule" && a[1] === "x-ssot-id" ? c24 : undefined, relations: K208, inverseRelations: K156, resolve: r23, inverse: null }], ["agent.rule-document@1.0.0", { contract: {"id":"agent.rule-document","version":"1.0.0"}, chain: K209, identity: ["id"], outputContract: K161, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c25 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.team-import@1.0.0", { contract: {"id":"agent.team-import","version":"1.0.0"}, chain: K210, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c26 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.team-workflow@1.0.0", { contract: {"id":"agent.team-workflow","version":"1.0.0"}, chain: K211, identity: ["id"], outputContract: K212, judge: a => a.length === 0 ? c27 : undefined, relations: K213, inverseRelations: K156, resolve: r26, inverse: null }], ["agent.extension@1.0.0", { contract: {"id":"agent.extension","version":"1.0.0"}, chain: K214, identity: ["id"], outputContract: K161, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c28 : undefined, relations: K156, inverseRelations: K215, resolve: null, inverse: rv27 }], ["agent.extension-name@1.0.0", { contract: {"id":"agent.extension-name","version":"1.0.0"}, chain: K216, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c29 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.extension-usage-root@1.0.0", { contract: {"id":"agent.extension-usage-root","version":"1.0.0"}, chain: K217, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-system@1.0.0", { contract: {"id":"agent.extension-usage-system","version":"1.0.0"}, chain: K220, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-agent@1.0.0", { contract: {"id":"agent.extension-usage-agent","version":"1.0.0"}, chain: K221, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-rule@1.0.0", { contract: {"id":"agent.extension-usage-rule","version":"1.0.0"}, chain: K222, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-escalation-criterion@1.0.0", { contract: {"id":"agent.extension-usage-escalation-criterion","version":"1.0.0"}, chain: K223, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-prerequisite@1.0.0", { contract: {"id":"agent.extension-usage-prerequisite","version":"1.0.0"}, chain: K224, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-task@1.0.0", { contract: {"id":"agent.extension-usage-task","version":"1.0.0"}, chain: K225, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-execution-step@1.0.0", { contract: {"id":"agent.extension-usage-execution-step","version":"1.0.0"}, chain: K226, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-artifact@1.0.0", { contract: {"id":"agent.extension-usage-artifact","version":"1.0.0"}, chain: K227, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-tool@1.0.0", { contract: {"id":"agent.extension-usage-tool","version":"1.0.0"}, chain: K228, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-tool-command@1.0.0", { contract: {"id":"agent.extension-usage-tool-command","version":"1.0.0"}, chain: K229, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-validation@1.0.0", { contract: {"id":"agent.extension-usage-validation","version":"1.0.0"}, chain: K230, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-handoff-type@1.0.0", { contract: {"id":"agent.extension-usage-handoff-type","version":"1.0.0"}, chain: K231, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-workflow@1.0.0", { contract: {"id":"agent.extension-usage-workflow","version":"1.0.0"}, chain: K232, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-workflow-step@1.0.0", { contract: {"id":"agent.extension-usage-workflow-step","version":"1.0.0"}, chain: K233, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-policy@1.0.0", { contract: {"id":"agent.extension-usage-policy","version":"1.0.0"}, chain: K234, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-guardrail@1.0.0", { contract: {"id":"agent.extension-usage-guardrail","version":"1.0.0"}, chain: K235, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-guardrail-policy@1.0.0", { contract: {"id":"agent.extension-usage-guardrail-policy","version":"1.0.0"}, chain: K236, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.config@1.0.0", { contract: {"id":"agent.config","version":"1.0.0"}, chain: K237, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c48 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.team@1.0.0", { contract: {"id":"agent.team","version":"1.0.0"}, chain: K238, identity: ["id"], outputContract: K239, judge: a => a.length === 0 ? c49 : undefined, relations: K240, inverseRelations: K156, resolve: r48, inverse: null }], ["agent.binding@1.0.0", { contract: {"id":"agent.binding","version":"1.0.0"}, chain: K241, identity: ["software"], outputContract: K161, judge: a => a.length === 0 ? c50 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.binding-guardrails@1.0.0", { contract: {"id":"agent.binding-guardrails","version":"1.0.0"}, chain: K242, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c51 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.navigation-index@1.0.0", { contract: {"id":"agent.navigation-index","version":"1.0.0"}, chain: K243, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c52 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }]]);
+const K245 = { notMember: (v) => "the value at '" + (v["path"] ?? "") + "' is not a member of an object, so it has no name to refer to", missing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds the ID of the referenced Instance", notArray: (v) => "the value at '" + (v["path"] ?? "") + "' is not an array; the Relation has cardinality many", whenValue: (v) => "the value at '" + (v["path"] ?? "") + "' does not satisfy 'when.value'; a Relation holds the ID of the referenced Instance", referenceMissing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds " + (v["holds"] ?? ""), referenceNotString: (v) => "the value at '" + (v["path"] ?? "") + "' is not a non-empty string; a Relation holds " + (v["holds"] ?? ""), atValue: (v) => "the value at '" + (v["path"] ?? "") + "': " + (v["reason"] ?? ""), valueViolates: (v) => "the value at '" + (v["reference"] ?? "") + "' violates " + (v["contract"] ?? "") + ": " + ((v["pointer"] !== undefined) === true ? (v["pointer"] ?? "") + ": " : "") + (v["reason"] ?? "") + " (" + (v["count"] ?? "") + " violation" + ((v["plural"] !== undefined) === true ? "s" : "") + ")", idMismatch: (v) => "the value '" + (v["reference"] ?? "") + "' at '" + (v["path"] ?? "") + "' does not match the pattern '" + (v["pattern"] ?? "") + "' of the id with a non-empty group " + (v["group"] ?? "") + "; the group is the ID of the referenced Instance", noInstance: (v) => "no Instance of '" + (v["target"] ?? "") + "' has the ID '" + (v["id"] ?? "") + "'", targetViolates: (v) => "the referenced Instance '" + (v["reference"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", inClosure: (v) => "in the Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " that the closure reaches: " + (v["reason"] ?? ""), referringViolates: (v) => "the referring Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", textUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by text is the path or a glob of files under the root directory", globOutside: (v) => "the glob '" + (v["reference"] ?? "") + "' leads outside the root directory", globLink: (v) => "the file '" + (v["file"] ?? "") + "' that the glob '" + (v["reference"] ?? "") + "' matches is a symbolic link to a file outside the root directory", globNone: (v) => "no file matches the glob '" + (v["pattern"] ?? "") + "'", outside: (v) => "'" + (v["reference"] ?? "") + "' leads outside the root directory", fileMissing: (v) => "the file '" + (v["file"] ?? "") + "' does not exist", notFile: (v) => "'" + (v["file"] ?? "") + "' is not a file", unreadable: (v) => "the file '" + (v["file"] ?? "") + "' cannot be read: " + (v["reason"] ?? ""), fileUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by file is the path of a file under the root directory", ambiguous: (v) => "the file '" + (v["file"] ?? "") + "' holds " + (v["count"] ?? "") + " documents that are Instances of '" + (v["target"] ?? "") + "' (" + (v["locations"] ?? "") + "), so '" + (v["reference"] ?? "") + "' does not name one", notWhole: (v) => "no Instance of '" + (v["target"] ?? "") + "' is the whole document of the file '" + (v["file"] ?? "") + "' in this run", pointerUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference is a position in this document or in a file under the root directory", notPointer: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a JSON Pointer", badFragment: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a valid URI fragment", pointerOutside: (v) => "'" + (v["file"] ?? "") + "' of '" + (v["reference"] ?? "") + "' leads outside the root directory", noDocument: (v) => "the file '" + (v["file"] ?? "") + "' holds no document", noValue: (v) => "'" + (v["reference"] ?? "") + "' has no value at its position" };
 
 import { operationRun, findCycle } from "ssot-contracts/operations";
 let identities;

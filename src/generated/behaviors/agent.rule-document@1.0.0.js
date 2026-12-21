@@ -40,15 +40,11 @@ const s0 = (function s0(v0, p0, e, h) {
       }
     }
     for (const k$6 in v0) {
-      if (!k$6.startsWith("x-")) continue;
+      if (k$6 === "title" || k$6 === "applies_to" || k$6 === "names" || k$6.startsWith("x-")) continue;
+      const n$7 = e.length;
       const v15 = v0[k$6];
-    }
-    for (const k$7 in v0) {
-      if (k$7 === "title" || k$7 === "applies_to" || k$7 === "names" || k$7.startsWith("x-")) continue;
-      const n$8 = e.length;
-      const v17 = v0[k$7];
       e.push({ p: "", k: "false", r: null, d: D0 });
-      if (e.length !== n$8) under(e, n$8, "", k$7);
+      if (e.length !== n$7) under(e, n$7, "", k$6);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);

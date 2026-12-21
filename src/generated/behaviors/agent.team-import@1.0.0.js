@@ -16,15 +16,11 @@ const s0 = (function s0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "interface")) s1(v0["interface"], "/interface", e, D0);
     if (Object.hasOwn(v0, "version")) s1(v0["version"], "/version", e, D0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (k$2 === "interface" || k$2 === "version" || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v5 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (k$3 === "interface" || k$3 === "version" || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v7 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: D0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);

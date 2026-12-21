@@ -23,15 +23,11 @@ const s0 = (function s0(v0, p0, e, h) {
       if (!(v3 === "stop_and_report" || v3 === "report_to_architect" || v3 === "wait_for_approval")) e.push({ p: "/action", k: "enum", r: "Instance does not match any of [\"stop_and_report\",\"report_to_architect\",\"wait_for_approval\"].", d: null });
     }
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (k$2 === "condition" || k$2 === "action" || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v5 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (k$3 === "condition" || k$3 === "action" || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v7 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: D0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);

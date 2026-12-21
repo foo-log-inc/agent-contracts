@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { access } from "node:fs/promises";
 import { basename, dirname, join, resolve as pathResolve } from "node:path";
 import { stringify } from "yaml";
+import { ResolveError } from "ssot-contracts/yaml";
 import type { CommandHandlers, LintHandlerOptions, ValidateHandlerOptions } from "../generated/cli-contract/program.js";
 import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderChecked, madeFiles, driftFiles } from "../ssot/config.js";
 import type { ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
@@ -25,7 +26,12 @@ function fail(err: unknown, configError = false): void {
   process.exitCode = 1;
   if (err instanceof ChecksFailed) return;
   const msg = err instanceof Error ? err.message : String(err);
-  process.stderr.write(configError && err instanceof ConfigLoadError ? `Config error: ${msg}\n` : `Error: ${msg}\n`);
+  const cause = err instanceof ConfigLoadError ? err.cause : err;
+  const issue = cause instanceof ResolveError ? cause.errors[0] : undefined;
+  const location = issue?.path && ["yaml-error", "duplicate-key", "not-json-compatible"].includes(issue.code)
+    ? ` (${issue.path})` : "";
+  const prefix = configError && err instanceof ConfigLoadError ? "Config error" : "Error";
+  process.stderr.write(`${prefix}: ${msg}${location}\n`);
 }
 
 /** The configuration a command that needs one reads; null (with the error written and exit 1) when there is none. */
