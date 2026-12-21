@@ -24,15 +24,11 @@ const s0 = (function s0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "ref")) s1(v0["ref"], "/ref", e, D0);
     if (Object.hasOwn(v0, "applies_to")) s1(v0["applies_to"], "/applies_to", e, D0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (K1.has(k$2) || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v17 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (K1.has(k$3) || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v19 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: D0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);

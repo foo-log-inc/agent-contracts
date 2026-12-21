@@ -36,15 +36,11 @@ const s0 = (function s0(v0, p0, e, h) {
       }
     }
     for (const k$3 in v0) {
-      if (!k$3.startsWith("x-")) continue;
+      if (K1.has(k$3) || k$3.startsWith("x-")) continue;
+      const n$4 = e.length;
       const v21 = v0[k$3];
-    }
-    for (const k$4 in v0) {
-      if (K1.has(k$4) || k$4.startsWith("x-")) continue;
-      const n$5 = e.length;
-      const v23 = v0[k$4];
       e.push({ p: "", k: "false", r: null, d: D0 });
-      if (e.length !== n$5) under(e, n$5, "", k$4);
+      if (e.length !== n$4) under(e, n$4, "", k$3);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);

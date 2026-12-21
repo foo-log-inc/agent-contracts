@@ -83,15 +83,11 @@ const s0 = (function s0(v0, p0, e, h) {
       }
     }
     for (const k$11 in v0) {
-      if (!k$11.startsWith("x-")) continue;
+      if (K3.has(k$11) || k$11.startsWith("x-")) continue;
+      const n$12 = e.length;
       const v24 = v0[k$11];
-    }
-    for (const k$12 in v0) {
-      if (K3.has(k$12) || k$12.startsWith("x-")) continue;
-      const n$13 = e.length;
-      const v26 = v0[k$12];
       e.push({ p: "", k: "false", r: null, d: D0 });
-      if (e.length !== n$13) under(e, n$13, "", k$12);
+      if (e.length !== n$12) under(e, n$12, "", k$11);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);

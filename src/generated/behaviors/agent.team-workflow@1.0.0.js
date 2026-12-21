@@ -19,15 +19,11 @@ const s0 = (function s0(v0, p0, e, h) {
     if (Object.hasOwn(v0, "output_handoff")) s1(v0["output_handoff"], "/output_handoff", e, D0);
     if (Object.hasOwn(v0, "description")) s1(v0["description"], "/description", e, D0);
     for (const k$2 in v0) {
-      if (!k$2.startsWith("x-")) continue;
+      if (k$2 === "internal_workflow" || k$2 === "input_handoff" || k$2 === "output_handoff" || k$2 === "description" || k$2.startsWith("x-")) continue;
+      const n$3 = e.length;
       const v9 = v0[k$2];
-    }
-    for (const k$3 in v0) {
-      if (k$3 === "internal_workflow" || k$3 === "input_handoff" || k$3 === "output_handoff" || k$3 === "description" || k$3.startsWith("x-")) continue;
-      const n$4 = e.length;
-      const v11 = v0[k$3];
       e.push({ p: "", k: "false", r: null, d: D0 });
-      if (e.length !== n$4) under(e, n$4, "", k$3);
+      if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
   if (e.length !== n$1) under(e, n$1, p0);

@@ -41,9 +41,9 @@ describe("bundle validate without node_modules", () => {
     ["extends", "extends: ./broken.yaml\n"],
     ["$ref", "agents: { $ref: ./broken.yaml }\n"],
     ["registry", "artifacts: { item: { type: text } }\n"],
-  ])("%s の参照先の YAML が壊れているときに 0.37.3 の診断と終了値を保つ", (kind, dsl) => {
+  ])("%s の参照先の YAML が壊れているときにエラーコードと原因の行を示し終了値を保つ", (kind, dsl) => {
     const registry = kind === "registry";
-    writeFileSync(join(dir, "broken.yaml"), "bad: [\n");
+    writeFileSync(join(dir, "broken.yaml"), "ok: 1\nbad: [\n");
     writeFileSync(join(dir, "dsl.yaml"), dsl);
     writeFileSync(join(dir, "config.yaml"), "dsl: ./dsl.yaml\n" +
       (registry ? "artifact_binding:\n  source: ./broken.yaml\n" : ""));
@@ -52,9 +52,8 @@ describe("bundle validate without node_modules", () => {
     ], { cwd: dir, encoding: "utf8" });
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toBe(
-      "Error: yaml-error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n",
-    );
+    expect(result.stderr).toMatch(/^Error: yaml-error: /);
+    expect(result.stderr).toContain("broken.yaml:2");
   });
 
   it("validates the sample", () => {
