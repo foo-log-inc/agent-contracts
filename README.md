@@ -1174,6 +1174,8 @@ The `check` command detects drift between the declared `team_interface` and the 
 agent-contracts check -c agent-contracts.config.yaml
 ````
 
+`generate interface` writes to the team's `interface_output`, else to `--output`, else to `team-interface.yaml` (`team-interface.json` with `--format json`) in the configuration's directory. `generate --check` writes no file: it applies to the templates target only.
+
 If a `team-interface.yaml` exists and differs from what would be regenerated (other than `generated_at`), the check reports drift — for example when the `name` of an exposed rule or the list of the exposed rules changes. For a team of a multi-team configuration, the file checked is the one its `interface_output` names (else `team-interface.yaml` in the configuration's directory).
 
 For managing multiple teams from a single configuration file (shared bindings, vars, and `--team` filtering), see [Multi-team configuration](#multi-team-configuration).
@@ -1267,7 +1269,7 @@ npx agent-contracts
 | `agent-contracts generate interface` | Generate team interface YAML from DSL            |
 | `agent-contracts score [path]`    | Calculate DSL completeness score                       |
 | `agent-contracts audit <type>`    | Run LLM-based semantic audit (render/dsl/prompt/all)   |
-| `agent-contracts check`           | Run resolve → validate → lint → render --check         |
+| `agent-contracts check`           | Run resolve → validate → lint → render --check, and the diagnostics of `generate guardrails` |
 | `agent-contracts navigation-index` | Build artifact-centric navigation index |
 | `agent-contracts artifact-coverage` | Measure file coverage by artifact definitions |
 | `agent-contracts extract`           | Extract embedded CLI contract specification            |
@@ -1275,8 +1277,9 @@ npx agent-contracts
 
 The `[path]` argument defaults to `agent-contracts.yaml` in the current directory.
 If `-c` / `--config` is specified, the DSL path from the config file is used.
+With a multi-team configuration, a path argument runs the teams whose `dsl` it names, or that file alone when no team does.
 
-All commands also accept `--team <id>` to limit execution to a single team when using a [multi-team configuration](#multi-team-configuration).
+All commands also accept `--team <id>` to limit execution to a single team when using a [multi-team configuration](#multi-team-configuration). `--team` with a configuration without teams is an error.
 
 #### `--introspect` (global)
 
@@ -1335,7 +1338,6 @@ The output follows the [CLI Contracts](https://github.com/foo-log-inc/cli-contra
 | Option | Description |
 |--------|-------------|
 | `--format <text\|json\|markdown>` | Output format (default: `text`) |
-| `--scope <filter>` | Limit audit scope (e.g. `agents:architect,implementer`) |
 | `--show-prompt` | Output the audit prompt without calling the LLM |
 | `--adapter <name>` | SDK adapter: `claude`, `openai`, `gemini`, `cursor` (overrides config) |
 | `--model <name>` | LLM model override (overrides config) |
@@ -1580,7 +1582,7 @@ Each entry in `renders` supports these fields:
 | `template` | string | yes | Path to Handlebars template |
 | `context` | string | yes | Context type (see below) |
 | `output` | string | yes | Output file path (supports `{<context>.id}` placeholder) |
-| `include` | string[] | no | Only render these entity IDs (not with `system`) |
+| `include` | string[] | no | Only render these entity IDs (not with `system`); an ID of no element of the DSL (of any team) is an error |
 | `exclude` | string[] | no | Skip these entity IDs (not with `system`) |
 | `skip_empty` | boolean | no | When `true`, if the rendered output is empty or whitespace-only, the file is **not written**. If the file already exists, it is **deleted**. |
 | `runtime` | string | in a DSL with `runtimes` | The runtime whose rules and documents the target renders (one of the `runtimes` of the DSL, or `none`); the template reads it as `runtime` (see "Rules for each runtime") |
@@ -1920,7 +1922,7 @@ Each render target specifies a `context` type and an `output` path pattern:
 | `output` | yes | Output path with `{entity.id}` and `{paths_var}` expansion |
 | `template` | one of | Path to external `.hbs` template file |
 | `inline_template` | one of | Inline Handlebars template string |
-| `include` | no | Only render these entity IDs |
+| `include` | no | Only render these entity IDs; an ID of no element of the DSL (of any team) is an error |
 | `exclude` | no | Skip these entity IDs |
 | `skip_empty` | no | Delete target if rendered output is empty |
 | `executable` | no | Set file permissions to 0755 |
@@ -1948,6 +1950,13 @@ agent-contracts generate guardrails -c agent-contracts.config.yaml
 agent-contracts generate guardrails -c agent-contracts.config.yaml --binding cursor
 agent-contracts generate guardrails -c agent-contracts.config.yaml --dry-run
 ````
+
+* The files are written only when every output of the run can be made.
+* A `patch` keeps the content it does not manage: a file that cannot be read or parsed is an error and is not written, an item or text block that is already there is not added again, and `section_append` replaces only the section of the same id.
+* An output that writes a file (`write` mode, `source`, a builtin) is the only one that writes it: another output or a render of a binding that writes the same file is an `output-conflict` error. Patches of several outputs apply to one file in turn, after the renders when a render writes it.
+* `--binding` with a name of no binding is an error.
+* `builtin:git-hook` sets the variable `event_name` before each emit command: quote it in the command (`"$event_name"`), as an unquoted name with spaces is split into words.
+* `check` runs the same diagnostics without writing, for a configuration (or team) that sets `active_guardrail_policy`.
 
 ---
 

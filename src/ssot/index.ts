@@ -291,6 +291,13 @@ export interface GenerateRun {
   mode?: "write" | "check" | "content";
   /** The templates given as text, by their path relative to the root (inlineTemplateFile) */
   texts?: Readonly<Record<string, string>>;
+  /** Absolute paths that other outputs of the run write: a binding that writes one is an output conflict */
+  reserved?: ReadonlySet<string>;
+  /**
+   * Called once after every binding is rendered and before any file is written, with the content to be written to each
+   * file (absolute path), undefined for a file that is not made. Nothing is written when it throws.
+   */
+  beforeWrite?: (files: ReadonlyMap<string, string | undefined>) => Promise<void>;
 }
 
 
@@ -364,6 +371,9 @@ export async function generateFiles(dsl: unknown, bindings: readonly GenerateBin
           content = renderer.render(value, request()).content;
         }
         if (path === undefined) continue;
+        if (options.reserved?.has(absolutePath(path))) {
+          throw new ResolveError([{ code: "output-conflict", message: `the binding ${at} and an output of a binding write the same file '${path}'`, path: at + "/output" }]);
+        }
         const other = pending.get(path);
         if (other) {
           const writers = other.at === at ? `the Instances ${other.who} and ${who} of the binding ${at}` : `the bindings ${other.at} and ${at}`;
@@ -377,6 +387,7 @@ export async function generateFiles(dsl: unknown, bindings: readonly GenerateBin
       throw new ResolveError([{ code, message: error.message, path: at }]);
     }
   }
+  await options.beforeWrite?.(new Map(Array.from(pending, ([path, { content, binding }]) => [absolutePath(path), outputContent(content, binding.skipEmpty)])));
   return Array.from(pending, ([path, { content, binding }]) => {
     const { mode, skipEmpty } = binding;
     const file = syncRendered(io, path, content, { check: options.mode === "check" || options.mode === "content", skipEmpty, mode: mode ? parseInt(mode, 8) : undefined });

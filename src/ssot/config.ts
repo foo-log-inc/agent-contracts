@@ -27,6 +27,7 @@ import {
   type DocumentCheck,
   type GenerateBinding,
   type GeneratedFile,
+  type GenerateRun,
 } from "./index.js";
 
 /**
@@ -363,6 +364,43 @@ export interface RenderTargetsOptions {
   check?: boolean;
   /** Writes nothing and returns the content of each file (`content`) */
   dryRun?: boolean;
+  /** Absolute paths that other outputs of the run write: a target that writes one is an output conflict */
+  reserved?: ReadonlySet<string>;
+  /**
+   * The other DSLs whose elements an `include` may name besides those of `dsl` (the DSLs of the other teams). When given,
+   * an `include` name of no element of any of them is an error.
+   */
+  otherDsls?: () => readonly unknown[];
+  /** Called once after every target is rendered and before any file is written (GenerateRun.beforeWrite) */
+  beforeWrite?: GenerateRun["beforeWrite"];
+}
+
+/** The section of the DSL whose elements a render target of each kind renders (the kinds an `include` narrows). */
+const INCLUDE_SECTIONS = {
+  agent: "agents",
+  task: "tasks",
+  artifact: "artifacts",
+  tool: "tools",
+  validation: "validations",
+  handoff_type: "handoff_types",
+  workflow: "workflow",
+  policy: "policies",
+  guardrail: "guardrails",
+  guardrail_policy: "guardrail_policies",
+} as const satisfies Record<Exclude<ContextType, "system" | "navigation_index">, keyof Dsl>;
+
+/** Throws when an `include` of a render target names no element of `dsl` or of `otherDsls`. */
+function assertIncluded(dsl: Dsl, targets: readonly RenderTargetRun[], otherDsls: () => readonly unknown[]): void {
+  let others: readonly unknown[] | undefined;
+  const faults = targets.flatMap((target, n) => {
+    const { context } = target;
+    if (context === "system" || context === "navigation_index") return [];
+    const has = (of: unknown, id: string): boolean => Object.hasOwn((of as Partial<Dsl>)[INCLUDE_SECTIONS[context]] ?? {}, id);
+    return (target.include ?? [])
+      .filter((id) => !has(dsl, id) && !(others ??= otherDsls()).some((of) => has(of, id)))
+      .map((id) => `  ${target.at ?? `renders[${n}]`}.include: "${id}" names no ${context} of the DSL`);
+  });
+  if (faults.length > 0) throw new ConfigLoadError(`Invalid include of the render targets:\n${faults.join("\n")}`);
 }
 
 /**
@@ -377,10 +415,11 @@ export async function renderTargets(dsl: Dsl, targets: readonly RenderTargetRun[
 
 // 同じ CLI コマンドの直前の検査結果のみを使い、利用者が編集可能な公開 API の引数をキャッシュしない。
 export async function renderChecked(dsl: Dsl, targets: readonly RenderTargetRun[], options: RenderTargetsOptions, prepared?: DocumentCheck["prepared"]): Promise<GeneratedFile[]> {
+  if (options.otherDsls) assertIncluded(dsl, targets, options.otherDsls);
   const { bindings, texts } = generateBindingsOf(targets, options.configuration, dsl.runtimes);
   const navigationIndex = targets.some((t) => t.context === "navigation_index") ? buildNavigationIndex(dsl, await deriveDsl(dsl)) : undefined;
   const mode = options.check === true ? "check" : options.dryRun === true ? "content" : "write";
-  return generateFiles(dsl, bindings, { prepared, configuration: options.configuration, navigationIndex, mode, texts });
+  return generateFiles(dsl, bindings, { prepared, configuration: options.configuration, navigationIndex, mode, texts, reserved: options.reserved, beforeWrite: options.beforeWrite });
 }
 
 /**
