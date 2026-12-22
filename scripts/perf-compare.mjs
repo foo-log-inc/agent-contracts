@@ -13,8 +13,9 @@
 // runs every side once, in an order that turns by one each round; one round before the counted ones is not counted. Every
 // run is a new process, and its time is the user + system CPU time that the process reports when it exits. The working
 // tree is measured twice: without the compile cache of Node.js (NODE_DISABLE_COMPILE_CACHE=1, as a first run or a place
-// where the cache cannot be written) and with it (NODE_COMPILE_CACHE in the temporary directory, which the uncounted round
-// fills). Everything the script fetches or writes is in one directory below the temporary directory of the system, which
+// where the cache cannot be written) and with it. Each side has its own cache directory (XDG_CACHE_HOME, under which the
+// bin keeps its compile cache and removes those of other builds) in the temporary directory, which the uncounted round
+// fills. Everything the script fetches or writes is in one directory below the temporary directory of the system, which
 // is removed when the script ends.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -80,11 +81,10 @@ function measure({ runs, versions }, dir) {
   const bundle = join(ROOT, BUNDLE);
   if (!existsSync(bundle)) throw new CannotMeasure(`${BUNDLE} is missing: run npm run bundle:min`);
   const published = [...new Map(versions.map((v) => fetchVersion(v, dir)).map((side) => [side.label, side])).values()];
-  const cache = join(dir, "compile-cache");
   const sides = [
     ...published.map((side) => ({ ...side, env: {} })),
     { label: "head (no cache)", bin: bundle, env: { NODE_DISABLE_COMPILE_CACHE: "1" } },
-    { label: "head (cache)", bin: bundle, env: { NODE_COMPILE_CACHE: cache } },
+    { label: "head (cache)", bin: bundle, env: {} },
   ];
   // The CPU time of the process, written to stderr when it exits (the time of the child alone, not of this script).
   const reporter = join(dir, "report-cpu.mjs");
@@ -94,13 +94,13 @@ function measure({ runs, versions }, dir) {
     cpSync(join(ROOT, INPUT), copy, { recursive: true });
     return copy;
   });
-  // The environment of every run without the variables of the compile cache, which each side sets as it is measured.
+  // The environment of every run without the variables of the compile cache of the caller, so each side uses its own.
   const { NODE_COMPILE_CACHE: _cache, NODE_DISABLE_COMPILE_CACHE: _disable, ...BASE_ENV } = process.env;
   const runOnce = (n, args) => {
     const side = sides[n];
     const result = spawnSync(process.execPath, ["--import", pathToFileURL(reporter).href, side.bin, ...args], {
       cwd: inputs[n],
-      env: { ...BASE_ENV, ...side.env },
+      env: { ...BASE_ENV, XDG_CACHE_HOME: join(dir, `cache-${n}`), ...side.env },
       encoding: "utf-8",
     });
     const reported = /perf-compare-cpu-us (\d+)/.exec(result.stderr ?? "");

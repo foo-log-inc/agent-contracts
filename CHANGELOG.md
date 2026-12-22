@@ -2,7 +2,7 @@
 
 ## 0.37.9
 
-- パッケージに同梱する Contract（`contracts/`）と Renderer Contract（`renderers/`）の id を `foo.log.contracts.<旧 id>` に改名しました（例: `agent.dsl` → `foo.log.contracts.agent.dsl`、`agent-contracts.template` → `foo.log.contracts.agent-contracts.template`）。同梱の Contract を id で参照している設定（`extends`・`contract`・`--contract` など）は、新しい id に変えてください。診断の message に現れる id も変わります。公開している export、CLI の引数、`schemas/dsl.schema.json` には id が現れないため、これらの使い方は変わりません。DSL の書き方と生成物は変わりません。
+- パッケージに同梱する Contract（`contracts/`）の id を `foo.log.contracts.<旧 id>` に改名しました（例: `agent.dsl` → `foo.log.contracts.agent.dsl`）。同梱の Contract を id で参照している設定（`extends`・`contract`・`--contract` など）は、新しい id に変えてください。診断の message に現れる id も変わります。公開している export、CLI の引数、`schemas/dsl.schema.json` には id が現れないため、これらの使い方は変わりません。DSL の書き方と生成物は変わりません。
 - 引数の誤り（不明な command・option、値の無い option、必須の引数の欠落、選択肢・範囲の外の値、存在しない引数のファイル）の終了コードを 2 にしました（0.37.8 以前は 1）。command を指定しない実行の help は、これまでどおり 1 です。
 - README の `audit` の終了コードの手書きの表を、`cli-contract.yaml` から生成する CLI Reference への参照に置き換えました。
 - Contract の式の、使われない `??` の既定値を削除しました（出力は変わりません）。
