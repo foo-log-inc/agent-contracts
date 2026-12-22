@@ -2,11 +2,13 @@
 
 ## 0.37.8
 
-- `generate guardrails` は、全部の出力を組み立てられた時だけ書き込みます。`patch` の対象を読めない・解析できない場合は error にして書きません。同じ項目・同じ text は繰り返し追記せず、`section_append` は同じ id の節だけを置き換えます。
+- `generate guardrails` は、全部の出力を組み立てられた時だけ書き込みます。`patch` の対象を読めない・解析できない場合は error にして書きません。同じ項目・同じ text は繰り返し追記せず、`section_append` は同じ id の節だけを置き換え、無い節は追記します。
+- 同じ実行の前の出力が書くファイルは、後の出力の `template`・`source` と binding の renders の `template` に指定できます。renders が作るファイルは、同じ実行の `source`・`template` に指定できません。renders が作るファイルへの patch は、renders の内容に適用します。
+- `builtin:git-hook` の emit の command は、`"$event_name"` のように引用符で囲んでください。引用符なしでは空白を含む名前が分割されます（0.37.7 以前は名前を引用して埋め込んでいたため、引用符の有無による結果が入れ替わります）。
 - write の出力・builtin・source の複写と、binding の renders が同じファイルを書く場合は `output-conflict` の error にします。
 - `builtin:git-hook`・`builtin:recorder` は event の名前を文字列のまま扱います。`builtin:git-hook` は、event ごとに `event_name` を設定してから emit の command を出力します。
 - `check` は、`active_guardrail_policy` がある構成・チームについて、`generate guardrails` と同じ診断を書き込まずに実行します。
-- 複数チームの構成で DSL のファイルを引数に指定した場合は、そのファイル（それを `dsl` に持つチーム）を対象にします。teams の無い構成の `--team`、どの binding にも無い `--binding`、DSL のどのチームにも無い `include` の名前は error にします。
+- 複数チームの構成で DSL のファイルを引数に指定した場合は、そのファイル（それを `dsl` に持つチーム）を対象にします。`validate .` のようにフォルダを引数に渡すと error になります。teams の無い構成の `--team`、どの binding にも無い `--binding`、DSL のどのチームにも無い `include` の名前は error にします。
 - `generate --check` は何も書きません。`generate interface` の既定の出力先は、構成ファイルのフォルダです。
 - `audit` の `--scope` を削除しました（効果がありませんでした）。
 - `artifact-coverage` は、ASCII 以外の文字を含むパスを登録済みと数えられるようにしました。

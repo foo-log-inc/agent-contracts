@@ -1174,7 +1174,7 @@ The `check` command detects drift between the declared `team_interface` and the 
 agent-contracts check -c agent-contracts.config.yaml
 ````
 
-`generate interface` writes to `--output`, else to the team's `interface_output`, else to `team-interface.yaml` in the configuration's directory. `generate --check` writes no file: it applies to the templates target only.
+`generate interface` writes to the team's `interface_output`, else to `--output`, else to `team-interface.yaml` (`team-interface.json` with `--format json`) in the configuration's directory. `generate --check` writes no file: it applies to the templates target only.
 
 If a `team-interface.yaml` exists and differs from what would be regenerated (other than `generated_at`), the check reports drift — for example when the `name` of an exposed rule or the list of the exposed rules changes. For a team of a multi-team configuration, the file checked is the one its `interface_output` names (else `team-interface.yaml` in the configuration's directory).
 
@@ -1953,8 +1953,9 @@ agent-contracts generate guardrails -c agent-contracts.config.yaml --dry-run
 
 * The files are written only when every output of the run can be made.
 * A `patch` keeps the content it does not manage: a file that cannot be read or parsed is an error and is not written, an item or text block that is already there is not added again, and `section_append` replaces only the section of the same id.
-* An output that writes a file (`write` mode, `source`, a builtin) is the only one that writes it: another output or a render of a binding that writes the same file is an `output-conflict` error. Patches of several outputs apply to one file in turn.
+* An output that writes a file (`write` mode, `source`, a builtin) is the only one that writes it: another output or a render of a binding that writes the same file is an `output-conflict` error. Patches of several outputs apply to one file in turn, after the renders when a render writes it.
 * `--binding` with a name of no binding is an error.
+* `builtin:git-hook` sets the variable `event_name` before each emit command: quote it in the command (`"$event_name"`), as an unquoted name with spaces is split into words.
 * `check` runs the same diagnostics without writing, for a configuration (or team) that sets `active_guardrail_policy`.
 
 ---
