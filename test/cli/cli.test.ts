@@ -2,7 +2,7 @@ import { resolve, join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
-import { rmSync, existsSync, writeFileSync } from "node:fs";
+import { rmSync, existsSync, writeFileSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 
 const exec = promisify(execFile);
@@ -232,5 +232,45 @@ describe("error handling", () => {
   it("shows help on unknown command", async () => {
     const { stdout } = await run(["help"]);
     expect(stdout).toContain("agent-contracts");
+  });
+});
+
+describe("agent-contracts generate guardrails — a patch target that cannot be parsed", () => {
+  it("exits non-zero, names the file and leaves it unchanged", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "agc-cli-patch-"));
+    try {
+      writeFileSync(join(dir, "agent-contracts.yaml"), [
+        "version: 1",
+        "system: { id: sys, name: System, default_workflow_order: [] }",
+        "guardrails: { gr1: { description: g1, scope: {} } }",
+        "guardrail_policies:",
+        "  default: { description: Default, rules: [{ guardrail: gr1, severity: mandatory, action: warn }] }",
+      ].join("\n"));
+      writeFileSync(join(dir, "binding.yaml"), [
+        "software: app",
+        "version: 1",
+        "guardrail_impl: { gr1: { checks: [{ message: c }] } }",
+        "outputs:",
+        "  settings: { target: \"{out}/settings.json\", mode: patch, inline_template: '{\"a\":1}' }",
+      ].join("\n"));
+      writeFileSync(join(dir, "agent-contracts.config.yaml"), [
+        "dsl: agent-contracts.yaml",
+        "bindings: [binding.yaml]",
+        "active_guardrail_policy: default",
+        "paths: { out: out }",
+      ].join("\n"));
+      mkdirSync(join(dir, "out"));
+      const target = join(dir, "out", "settings.json");
+      const content = '{\n  // mine\n  "model": "x"\n}\n';
+      writeFileSync(target, content);
+
+      const { stderr, exitCode } = await run(["generate", "guardrails"], { cwd: dir });
+
+      expect(exitCode).not.toBe(0);
+      expect(stderr).toContain(target);
+      expect(readFileSync(target, "utf8")).toBe(content);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
