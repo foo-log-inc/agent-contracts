@@ -1,7 +1,7 @@
 # The yaml form of the team interface (generate interface).
 apiVersion: render-contracts/v1
 kind: Renderer
-id: agent-contracts.team-interface-yaml
+id: foo.log.contracts.agent-contracts.team-interface-yaml
 description: Serializes the team interface as YAML with the members of every mapping sorted by key.
 input:
   type: object

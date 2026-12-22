@@ -1,4 +1,4 @@
-id: agent.tool-command
+id: foo.log.contracts.agent.tool-command
 version: 1.0.0
 typeName: Command
 authority: A command of a tool.
@@ -15,12 +15,12 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  tool: { target: agent.tool, via: /x-ssot-tool, cardinality: one, severity: none }
-  allArtifacts: { target: agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
-  reads: { target: agent.artifact, via: /reads, cardinality: many, code: tool-commands, message: 'Reference "{value}" not found in artifacts' }
-  writes: { target: agent.artifact, via: /writes, cardinality: many, code: tool-commands, message: 'Reference "{value}" not found in artifacts' }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  tool: { target: foo.log.contracts.agent.tool, via: /x-ssot-tool, cardinality: one, severity: none }
+  allArtifacts: { target: foo.log.contracts.agent.artifact, from: document, via: /artifacts/*, key: true, cardinality: many, severity: none }
+  reads: { target: foo.log.contracts.agent.artifact, via: /reads, cardinality: many, code: tool-commands, message: 'Reference "{value}" not found in artifacts' }
+  writes: { target: foo.log.contracts.agent.artifact, via: /writes, cardinality: many, code: tool-commands, message: 'Reference "{value}" not found in artifacts' }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
   writesAreOutputs:
     kind: invariant

@@ -360,7 +360,7 @@ Design regressions become testable.
 * **`resolve --expand-defaults`** to materialize all defaults of the Contract Schemas in output
 * **DSL completeness scoring** with 7 dimensions, text/JSON output, and `--threshold` CI gate
 * **LLM-based semantic audit** — design coherence, prompt fidelity, and completeness checks via Claude, OpenAI, Gemini, or Cursor adapters
-* **JSON Schema for editor support and external tooling** — `schemas/dsl.schema.json` is generated from the Contracts in `contracts/` by `npm run schema:generate` (`ssot-contracts schema --contract agent.dsl`); `npm run schema:check` verifies that the committed file is current
+* **JSON Schema for editor support and external tooling** — `schemas/dsl.schema.json` is generated from the Contracts in `contracts/` by `npm run schema:generate` (`ssot-contracts schema --contract foo.log.contracts.agent.dsl`); `npm run schema:check` verifies that the committed file is current
 * **CI-friendly workflow checks**
 
 ---
@@ -1244,7 +1244,7 @@ Error: variable-undefined: the variable "repo_url" of "Repository: ${vars.repo_u
 
 ## CLI
 
-For the full CLI reference with all commands, options, arguments, exit codes, and AI agent policies, see the [CLI Reference](docs/cli-reference.md).
+For the full CLI reference with all commands, options, arguments, exit codes (invalid arguments among them), and AI agent policies, see the [CLI Reference](docs/cli-reference.md), which is generated from `cli-contract.yaml`.
 
 The CLI contract specification is defined in [`cli-contract.yaml`](cli-contract.yaml) using [CLI Contracts](https://github.com/foo-log-inc/cli-contracts). Commands that have side effects declare structured `effects` metadata, and the `--introspect` global option outputs the derived policy as JSON without executing the command.
 
@@ -2100,12 +2100,7 @@ Use `--show-prompt` to inspect the prompt sent to the LLM without making an API 
 
 All LLM commands support `--log-file <path>` (`-l`) to write structured progress logs to a file for debugging and monitoring.
 
-| Exit Code | Meaning |
-|-----------|---------|
-| 0 | No critical findings |
-| 1 | Critical findings detected |
-| 2 | Invalid input or configuration |
-| 3 | LLM adapter error (API failure, runtime not installed) |
+The exit codes of `audit` (findings at or above `--fail-on`, a missing runtime, an error of the LLM provider) are those that `cli-contract.yaml` declares; see [audit](docs/cli-reference.md#audit) in the CLI Reference.
 
 #### A self-hosted example of agent-contracts + runtime
 
@@ -2140,6 +2135,19 @@ That separation keeps runtime concerns and architecture concerns from being mixe
 | CLI            | cli-contracts (the program generated from `cli-contract.yaml`) |
 | Testing        | Vitest                             |
 | Build          | tsup                               |
+
+---
+
+## Releasing
+
+A version is released by a pull request to `main` that changes the version in `package.json` (and `info.version` of `cli-contract.yaml`): when it is merged, the workflow GitHub Release creates the release `v<version>`, and the workflow Publish Package to npm publishes the package and attaches the single-file CLI (`dist/agent-contracts.bundle.mjs`) to the release.
+
+The body of that pull request carries the table that `npm run perf:compare` writes. The script builds the bundle (`npm run bundle:min`), fetches published versions of agent-contracts from the npm registry (by default the latest one and 0.35.19, the last one before the CLI moved to ssot-contracts), and runs `--version`, `validate`, `generate` and `check` of each and of the bundle on the same input (a copy of `sample/`, which the tests read), in turns. The table holds the median CPU time (user + system) of one run of each, with the bundle measured without and with the compile cache of Node.js, and the change of the bundle against each published version. The script does not fail on the times; it fails only when it cannot measure, such as when the registry cannot be reached. The fetched versions and the files of the runs are removed when it ends.
+
+```bash
+npm run perf:compare                          # the latest published version and 0.35.19, 11 runs each
+npm run perf:compare -- --runs 15 0.36.1      # the versions given, 15 runs each
+```
 
 ---
 

@@ -1,4 +1,4 @@
-id: agent.payload-schema
+id: foo.log.contracts.agent.payload-schema
 version: 1.0.0
 typeName: PayloadSchema
 authority: The JSON Schema of a payload as a template passes it to the helper lookupPayloadFields (renderers/template.yaml, `{{#each (lookupPayloadFields schema)}}`). It is a value of a template, not an element of a document, and has no Instances.

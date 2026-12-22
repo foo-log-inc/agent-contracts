@@ -20,7 +20,7 @@ interface RenderedFileEntry {
   content: string;
 }
 
-/** The members of the context of an agent (the operation promptContext of agent.agent) that the summary of the agent reads. */
+/** The members of the context of an agent (the operation promptContext of foo.log.contracts.agent.agent) that the summary of the agent reads. */
 interface AgentContext {
   agent: Agent & { id: string };
   mergedBehavior: { responsibilities: string[]; constraints: string[] };

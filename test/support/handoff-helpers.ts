@@ -5,7 +5,7 @@ const renderTemplate = await templateRenderer();
 
 /**
  * The helpers handoffPayload, handoffEnvelope and lookupPayloadFields of the templates (renderers/template.yaml: the operations of
- * agent.handoff-message and agent.payload-schema), rendered through the Render Runtime of agent-contracts and read back as JSON.
+ * foo.log.contracts.agent.handoff-message and foo.log.contracts.agent.payload-schema), rendered through the Render Runtime of agent-contracts and read back as JSON.
  */
 export function handoffPayload(handoffType: Record<string, unknown>): unknown {
   return JSON.parse(renderTemplate("{{{json (handoffPayload h)}}}", { h: handoffType }));

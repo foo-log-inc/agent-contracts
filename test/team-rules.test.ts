@@ -9,10 +9,10 @@ import { contextOf, dslOf } from "./support/dsl.js";
 const CONTRACTS = contractTexts();
 
 /**
- * The rules of the team (the top-level `rules` of a DSL, agent.team-rule) and the documents their paragraphs are written
- * into (`rule_documents`, agent.rule-document): what a DSL may write in them, the references of a paragraph, the
+ * The rules of the team (the top-level `rules` of a DSL, foo.log.contracts.agent.team-rule) and the documents their paragraphs are written
+ * into (`rule_documents`, foo.log.contracts.agent.rule-document): what a DSL may write in them, the references of a paragraph, the
  * extensions of a rule of the team, the defaults, the one definition of the members of a rule, and the helper
- * ruleDocuments (the operation ruleDocuments of agent.dsl), which lists the paragraphs of each document.
+ * ruleDocuments (the operation ruleDocuments of foo.log.contracts.agent.dsl), which lists the paragraphs of each document.
  */
 
 type Json = Record<string, unknown>;
@@ -159,20 +159,20 @@ describe("team rules: the members of a rule have one definition", () => {
     expect(declaring).toEqual(["contracts/common.yaml"]);
   });
 
-  it("agent.rule and agent.team-rule extend agent.rule-fields and add only what they require (and paragraphs, for a rule of the team)", () => {
+  it("foo.log.contracts.agent.rule and foo.log.contracts.agent.team-rule extend foo.log.contracts.agent.rule-fields and add only what they require (and paragraphs, for a rule of the team)", () => {
     expect(contract("rule-fields.contract.yaml")["schema"]).toEqual({ $ref: "common.yaml#/$defs/RuleFields" });
     const rule = contract("rule.contract.yaml");
-    expect(rule["extends"]).toBe("agent.rule-fields@1.0.0");
+    expect(rule["extends"]).toBe("foo.log.contracts.agent.rule-fields@1.0.0");
     expect(rule["schema"]).toEqual({ required: ["id", "description", "severity"] });
     const teamRule = contract("team-rule.contract.yaml");
-    expect(teamRule["extends"]).toBe("agent.rule-fields@1.0.0");
+    expect(teamRule["extends"]).toBe("foo.log.contracts.agent.rule-fields@1.0.0");
     expect(Object.keys(teamRule["schema"] as Json).sort()).toEqual(["properties", "required"]);
     expect(at(teamRule, "schema", "required")).toEqual(["name", "description", "severity"]);
     expect(Object.keys(at(teamRule, "schema", "properties"))).toEqual(["paragraphs"]);
   });
 });
 
-describe("team rules: the helper ruleDocuments (the operation ruleDocuments of agent.dsl)", () => {
+describe("team rules: the helper ruleDocuments (the operation ruleDocuments of foo.log.contracts.agent.dsl)", () => {
   it("lists each document with its paragraphs in the ascending order of order as numbers, the same order in the order of the document, the texts joined by one line break", async () => {
     const dsl = dslOf(document());
     const render = await templateRenderer(dsl);

@@ -1,7 +1,7 @@
-id: agent.workflow-step-types
+id: foo.log.contracts.agent.workflow-step-types
 version: 1.0.0
 typeName: WorkflowStep
-authority: The type of a workflow step as the union of the shapes of its types. No Instance is bound to this Contract (the steps are checked by agent.workflow-step); it only declares their type, because the generated types need a union and the if and then of agent.workflow-step do not make one.
+authority: The type of a workflow step as the union of the shapes of its types. No Instance is bound to this Contract (the steps are checked by foo.log.contracts.agent.workflow-step); it only declares their type, because the generated types need a union and the if and then of foo.log.contracts.agent.workflow-step do not make one.
 schema:
   oneOf:
     - { $ref: "workflow-step-shapes.yaml#/$defs/DelegateStep" }

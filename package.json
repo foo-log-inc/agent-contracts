@@ -1,6 +1,6 @@
 {
   "name": "agent-contracts",
-  "version": "0.37.8",
+  "version": "0.37.9",
   "description": "Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows",
   "type": "module",
   "main": "dist/index.js",
@@ -38,8 +38,8 @@
     "typecheck": "tsc --noEmit",
     "types:generate": "ssot-contracts types --out src/generated/contract-types.ts --defaults-required",
     "types:check": "ssot-contracts types --out src/generated/contract-types.ts --defaults-required --check",
-    "schema:generate": "ssot-contracts schema --contract agent.dsl --out schemas/dsl.schema.json",
-    "schema:check": "ssot-contracts schema --contract agent.dsl --out schemas/dsl.schema.json --check",
+    "schema:generate": "ssot-contracts schema --contract foo.log.contracts.agent.dsl --out schemas/dsl.schema.json",
+    "schema:check": "ssot-contracts schema --contract foo.log.contracts.agent.dsl --out schemas/dsl.schema.json --check",
     "generate:embedded-assets": "tsx scripts/generate-embedded-assets.ts --write",
     "behaviors:compile": "tsx scripts/compile-behaviors.ts",
     "behaviors:check": "tsx scripts/compile-behaviors.ts --check",
@@ -50,6 +50,7 @@
     "test:ci": "vitest run",
     "bundle": "node esbuild.bundle.mjs",
     "bundle:min": "node esbuild.bundle.mjs --minify",
+    "perf:compare": "npm run bundle:min && node scripts/perf-compare.mjs",
     "audit:signatures": "npx --yes npm@11.19.1 audit signatures"
   },
   "keywords": [

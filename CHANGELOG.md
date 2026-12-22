@@ -1,5 +1,13 @@
 # 変更履歴
 
+## 0.37.9
+
+- パッケージに同梱する Contract（`contracts/`）の id を `foo.log.contracts.<旧 id>` に改名しました（例: `agent.dsl` → `foo.log.contracts.agent.dsl`）。同梱の Contract を id で参照している設定（`extends`・`contract`・`--contract` など）は、新しい id に変えてください。診断の message に現れる id も変わります。公開している export、CLI の引数、`schemas/dsl.schema.json` には id が現れないため、これらの使い方は変わりません。DSL の書き方と生成物は変わりません。
+- 引数の誤り（不明な command・option、値の無い option、必須の引数の欠落、選択肢・範囲の外の値、存在しない引数のファイル）の終了コードを 2 にしました（0.37.8 以前は 1）。command を指定しない実行の help は、これまでどおり 1 です。
+- README の `audit` の終了コードの手書きの表を、`cli-contract.yaml` から生成する CLI Reference への参照に置き換えました。
+- Contract の式の、使われない `??` の既定値を削除しました（出力は変わりません）。
+- CLI の所要を公開済みの版と比べる `npm run perf:compare` を追加しました。
+
 ## 0.37.8
 
 - `generate guardrails` は、全部の出力を組み立てられた時だけ書き込みます。`patch` の対象を読めない・解析できない場合は error にして書きません。同じ項目・同じ text は繰り返し追記せず、`section_append` は同じ id の節だけを置き換え、無い節は追記します。

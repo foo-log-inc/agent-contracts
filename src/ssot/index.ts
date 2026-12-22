@@ -53,7 +53,7 @@ export function composeFile(kind: DocumentKind, path: string, run: { vars?: Reco
   const file = absolutePath(rootPath(path));
   const r = run.registry;
   const overlay = r ? [{ file: rootPath(r.source), mappings: r.mappings, values: r.paths }] : [];
-  const document = compose((run.vars === undefined ? "file:" : "vars:") + "agent." + kind, file, io.readDocuments(file), run.vars, overlay);
+  const document = compose((run.vars === undefined ? "file:" : "vars:") + "foo.log.contracts.agent." + kind, file, io.readDocuments(file), run.vars, overlay);
   return {
     value: document.value, path: file, basePaths: document.bases.map(absolutePath),
     findings: document.findings.map(({code, severity, message, pointer, origin}) => ({
@@ -193,8 +193,8 @@ export interface SlotLink {
 
 /**
  * What the Contracts derive from a DSL for the prompt contexts and the navigation index: the effects of each agent
- * (the operation effectiveEffects of agent.agent) and the links of the slots of each tool that names a CLI contract
- * (the operation cliSlots of agent.tool; an empty list for a tool without one).
+ * (the operation effectiveEffects of foo.log.contracts.agent.agent) and the links of the slots of each tool that names a CLI contract
+ * (the operation cliSlots of foo.log.contracts.agent.tool; an empty list for a tool without one).
  */
 export interface DslDerivation {
   agentEffects: Record<string, EffectiveEffects>;
@@ -211,17 +211,17 @@ export type PromptContextKind = Exclude<ContextType, "navigation_index">;
 
 /** The Contract of each kind of context; the member of the context that holds the element (with its ID) has the name of the kind. */
 export const PROMPT_CONTEXT_CONTRACTS: Readonly<Record<PromptContextKind, string>> = {
-  agent: "agent.agent",
-  task: "agent.task",
-  artifact: "agent.artifact",
-  tool: "agent.tool",
-  validation: "agent.validation",
-  handoff_type: "agent.handoff-type",
-  workflow: "agent.workflow",
-  policy: "agent.policy",
-  guardrail: "agent.guardrail",
-  guardrail_policy: "agent.guardrail-policy",
-  system: "agent.system",
+  agent: "foo.log.contracts.agent.agent",
+  task: "foo.log.contracts.agent.task",
+  artifact: "foo.log.contracts.agent.artifact",
+  tool: "foo.log.contracts.agent.tool",
+  validation: "foo.log.contracts.agent.validation",
+  handoff_type: "foo.log.contracts.agent.handoff-type",
+  workflow: "foo.log.contracts.agent.workflow",
+  policy: "foo.log.contracts.agent.policy",
+  guardrail: "foo.log.contracts.agent.guardrail",
+  guardrail_policy: "foo.log.contracts.agent.guardrail-policy",
+  system: "foo.log.contracts.agent.system",
 };
 
 /**
@@ -243,23 +243,23 @@ export async function deriveDsl(dsl: unknown, contexts: readonly PromptContextKi
   const { instances, run } = await operations(dsl, useConfig);
   const wanted = new Map<string, PromptContextKind>();
   for (const kind of contexts) {
-    wanted.set(kind === "system" && useConfig ? "agent.team" : PROMPT_CONTEXT_CONTRACTS[kind], kind);
+    wanted.set(kind === "system" && useConfig ? "foo.log.contracts.agent.team" : PROMPT_CONTEXT_CONTRACTS[kind], kind);
     derived.contexts[kind] = {};
   }
   for (const [i, instance] of instances.entries()) {
     const id = instance.contract.id;
-    if (id === "agent.agent") {
+    if (id === "foo.log.contracts.agent.agent") {
       const { agent, ...effects } = await run.operation(i, "effectiveEffects") as EffectiveEffects & { agent: string };
       derived.agentEffects[agent] = effects;
     }
-    if (id === "agent.tool") {
+    if (id === "foo.log.contracts.agent.tool") {
       const { tool, links } = await run.operation(i, "cliSlots") as { tool: string; links: SlotLink[] };
       derived.toolSlots[tool] = links;
     }
     const kind = wanted.get(id);
     if (!kind) continue;
-    if (id === "agent.team" && instance.templateId !== teamInstanceOf(useConfig!)) continue;
-    const method = id === "agent.team" ? "systemContext" : "promptContext";
+    if (id === "foo.log.contracts.agent.team" && instance.templateId !== teamInstanceOf(useConfig!)) continue;
+    const method = id === "foo.log.contracts.agent.team" ? "systemContext" : "promptContext";
     const context = await (await run.prepare(i, method, instance.location)).runAsync() as Record<string, unknown>;
     derived.contexts[kind]![kind === "system" ? "system" : instance.templateId!] = context;
   }
@@ -283,9 +283,9 @@ export interface GeneratedFile {
 /** A run of the bindings of `generate` of a render of a DSL (generateFiles). */
 export interface GenerateRun {
   prepared?: Awaited<ReturnType<typeof operations>>;
-  /** The configuration whose DSL is rendered, when the bindings render the context of the system with its bindings (the operation systemContext of agent.team) */
+  /** The configuration whose DSL is rendered, when the bindings render the context of the system with its bindings (the operation systemContext of foo.log.contracts.agent.team) */
   configuration?: ConfigurationRun;
-  /** The navigation index of the DSL, when the bindings render it (the Instance of agent.navigation-index) */
+  /** The navigation index of the DSL, when the bindings render it (the Instance of foo.log.contracts.agent.navigation-index) */
   navigationIndex?: unknown;
   /** write (the default) writes the files and removes those that are not made; check only reports the drift; content reports the drift as check does and returns the content of each file */
   mode?: "write" | "check" | "content";
@@ -318,7 +318,7 @@ function outputPath(pattern: string, id: string | null | undefined, input: unkno
 
 export async function generateFiles(dsl: unknown, bindings: readonly GenerateBinding[], options: GenerateRun = {}): Promise<GeneratedFile[]> {
   if (!bindings.length) return [];
-  const configuration = options.configuration && bindings.some(b => b.input.contract === contracts["agent.team"].key)
+  const configuration = options.configuration && bindings.some(b => b.input.contract === contracts["foo.log.contracts.agent.team"].key)
     ? configurationDocuments(dsl, options.configuration) : undefined;
   // 構成ファイルや索引の追加で scope が変わる場合だけ、描画用に別の参照関係を組む。
   const { instances, run } = options.prepared && !configuration && options.navigationIndex === undefined
@@ -326,7 +326,7 @@ export async function generateFiles(dsl: unknown, bindings: readonly GenerateBin
   const { createRenderersSync, helperOperations } = await import("../generated/behaviors/renderers.js");
   const { templateHelpers } = await import("../render-runtime/helpers.js");
   const renderers = createRenderersSync({ helpers: templateHelpers, operations: await helperOperations(run) });
-  const renderer = renderers["agent-contracts.template"];
+  const renderer = renderers["foo.log.contracts.agent-contracts.template"];
   const pending = new Map<string, { at: string; who: string; content: string; binding: GenerateBinding }>();
   const values = new Map<string, unknown>();
   const templates = new Map<string, { template?: string }>();

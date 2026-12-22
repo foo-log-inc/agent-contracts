@@ -72,7 +72,7 @@ describe("checking a document does not load typescript", () => {
   it("a process without the compiled Behaviors would load typescript (negative control: the check is not vacuous)", () => {
     const script = [
       'import { validate, directorySource } from "ssot-contracts";',
-      'const source = directorySource(process.cwd(), {config:{contracts:["contracts"],instances:[{contract:"agent.dsl@1.0.0",files:["sample/multi-team/backend-team.yaml"]}]}});',
+      'const source = directorySource(process.cwd(), {config:{contracts:["contracts"],instances:[{contract:"foo.log.contracts.agent.dsl@1.0.0",files:["sample/multi-team/backend-team.yaml"]}]}});',
       "await validate(source);",
     ].join("\n");
     const result = spawnSync(process.execPath, ["--import", FORBID, "--import", "tsx", "--input-type=module", "--eval", script], { cwd: ROOT, encoding: "utf8" });

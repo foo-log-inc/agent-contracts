@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bindJson } from "../src/generated/behaviors/agent.workflow@1.0.0.js";
+import { bindJson } from "../src/generated/behaviors/foo.log.contracts.agent.workflow@1.0.0.js";
 import { handoffPayload } from "./support/handoff-helpers.js";
 
 describe("生成コードの互換性", () => {

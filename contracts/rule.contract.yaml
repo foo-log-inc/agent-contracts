@@ -1,7 +1,7 @@
-id: agent.rule
+id: foo.log.contracts.agent.rule
 version: 1.0.0
 typeName: Rule
-authority: A rule of an agent or of a task - the members of a rule (agent.rule-fields) with an ID. The rules of a task are Instances of this Contract; those of an agent are Instances of agent.agent-rule, which adds the checks of the extensions, because only they carry extensions.
-extends: agent.rule-fields@1.0.0
+authority: A rule of an agent or of a task - the members of a rule (foo.log.contracts.agent.rule-fields) with an ID. The rules of a task are Instances of this Contract; those of an agent are Instances of foo.log.contracts.agent.agent-rule, which adds the checks of the extensions, because only they carry extensions.
+extends: foo.log.contracts.agent.rule-fields@1.0.0
 schema:
   required: [id, description, severity]
