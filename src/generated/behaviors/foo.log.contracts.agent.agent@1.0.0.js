@@ -267,7 +267,7 @@ export { Pure$Direct as Agent };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:b9472d14999422d1f97c74376a6e0d3235efb0b6279225ef8fd13d7bf7dc47c3";
+export const digest = "sha256:13a0d42713a1f5bcd28336ccbb4679a3a1b584d7d63f29ee3e5867d38c914212";
 
 export const className = "Agent";
 

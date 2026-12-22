@@ -4,7 +4,7 @@ class Pure$Direct {
         const outputs = tool === null ? [] : (tool.output_artifacts ?? []);
         const walked = (self.writes ?? []).reduce((acc, ref) => ({
             next: acc.next + 1,
-            items: !outputs.includes(ref) && allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === ref)
+            items: !outputs.includes(ref) && allArtifacts.some((a) => (a["x-ssot-id"]) === ref)
                 ? [...acc.items, { path: `/writes/${acc.next}`, reason: "Command \"" + self.command + "\" writes artifact \"" + ref + "\" but tool's output_artifacts does not include it" }]
                 : acc.items,
         }), { next: 0, items: [] });
@@ -35,11 +35,11 @@ export { Pure$Direct as Command };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:0b8ac0fcca018fb9c594097767a769cc5451479fd9b7bf9565eb943b2fa25487";
+export const digest = "sha256:0d2e2c109ae3b58ac85a2e75b94b2b575e57cbc9909d9c3c20a53807bbd81aee";
 
 export const className = "Command";
 
-export const methods = [{"method":"writesAreOutputs","behavior":"writesAreOutputs","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.tool-command","version":"1.0.0","digest":"sha256:52e4019622f0285e8d6cf81b9dae9cd593c8cdf143d454127512f0395da23b6a"},"relations":["tool","allArtifacts"],"path":"contracts/tool-command.contract.yaml#/behaviors/writesAreOutputs"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.tool-command","version":"1.0.0","digest":"sha256:52e4019622f0285e8d6cf81b9dae9cd593c8cdf143d454127512f0395da23b6a"},"relations":[],"path":"contracts/tool-command.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.tool-command","version":"1.0.0","digest":"sha256:52e4019622f0285e8d6cf81b9dae9cd593c8cdf143d454127512f0395da23b6a"},"relations":["usedExtensions","allExtensions"],"path":"contracts/tool-command.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const methods = [{"method":"writesAreOutputs","behavior":"writesAreOutputs","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.agent.tool-command","version":"1.0.0","digest":"sha256:26fa0c5348d52cc05592c6705ba9f333f85821699cd85271d7b73436dd2ad2be"},"relations":["tool","allArtifacts"],"path":"contracts/tool-command.contract.yaml#/behaviors/writesAreOutputs"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.tool-command","version":"1.0.0","digest":"sha256:26fa0c5348d52cc05592c6705ba9f333f85821699cd85271d7b73436dd2ad2be"},"relations":[],"path":"contracts/tool-command.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.tool-command","version":"1.0.0","digest":"sha256:26fa0c5348d52cc05592c6705ba9f333f85821699cd85271d7b73436dd2ad2be"},"relations":["usedExtensions","allExtensions"],"path":"contracts/tool-command.contract.yaml#/behaviors/requiredExtensionsPresent"}];
 let behavior;
 function makeBehavior() {
 function bindDirect(Std) {

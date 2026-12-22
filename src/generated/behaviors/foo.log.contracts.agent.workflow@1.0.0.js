@@ -254,7 +254,7 @@ class Pure$Direct {
             .map((s) => [
             ...(s.type === "delegate" || (s.type === "handoff" && s.from !== "") ? [{ kind: "agent", id: s.from, op: "delegate" }] : []),
             ...allTasks
-                .filter((t) => (s.type === "delegate" || s.type === "handoff") && s.task !== "" && (t["x-ssot-id"] ?? "") === s.task)
+                .filter((t) => (s.type === "delegate" || s.type === "handoff") && s.task !== "" && (t["x-ssot-id"]) === s.task)
                 .map((t) => [
                 { kind: "agent", id: t.target_agent, op: "execute" },
                 ...t.diagramSteps
@@ -263,15 +263,15 @@ class Pure$Direct {
                     ...(e.produces === "" ? [] : [{ kind: "artifact", id: e.produces, op: "W" }]),
                     ...(e.tool === ""
                         ? []
-                        : (allTools.filter((x) => (x["x-ssot-id"] ?? "") === e.tool).map((x) => x.commandCategories).flat().length === 0
+                        : (allTools.filter((x) => (x["x-ssot-id"]) === e.tool).map((x) => x.commandCategories).flat().length === 0
                             ? ["✓"]
-                            : allTools.filter((x) => (x["x-ssot-id"] ?? "") === e.tool).map((x) => x.commandCategories).flat()).map((op) => ({ kind: "tool", id: e.tool, op: op }))),
+                            : allTools.filter((x) => (x["x-ssot-id"]) === e.tool).map((x) => x.commandCategories).flat()).map((op) => ({ kind: "tool", id: e.tool, op: op }))),
                 ])
                     .flat(),
             ])
                 .flat(),
             ...allValidations
-                .filter((v) => s.type === "validation" && (v["x-ssot-id"] ?? "") === s.validation)
+                .filter((v) => s.type === "validation" && (v["x-ssot-id"]) === s.validation)
                 .map((v) => [
                 ...(v.executor_type === "agent" && v.executor != null && v.executor !== ""
                     ? [{ kind: "agent", id: v.executor ?? "", op: "validate" }]
@@ -314,11 +314,11 @@ export { Pure$Direct as Workflow };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:4c564ad7cd749525ba9a95f745f07b38ee60745ee0d7945ce3cffdce0abae99a";
+export const digest = "sha256:88f875f2a479edd5363e8637ea559b9127dfbd97afbbb6b4cf20243f548cf63b";
 
 export const className = "Workflow";
 
-export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:6693dc356473113cde0c3b860667d093ed8a8ff561a7d5ab3c3bc372acd7c260"},"relations":["steps","allTasks","allAgents","allTools","allArtifacts","allValidations"],"path":"contracts/workflow.contract.yaml#/behaviors/promptContext"},{"method":"relatedTaskIds","behavior":"relatedTaskIds","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:6693dc356473113cde0c3b860667d093ed8a8ff561a7d5ab3c3bc372acd7c260"},"relations":["steps","allTasks"],"path":"contracts/workflow.contract.yaml#/behaviors/relatedTaskIds"},{"method":"sequenceDiagram","behavior":"sequenceDiagram","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:6693dc356473113cde0c3b860667d093ed8a8ff561a7d5ab3c3bc372acd7c260"},"relations":["steps","allTasks","allAgents","allTools","allArtifacts","allValidations"],"path":"contracts/workflow.contract.yaml#/behaviors/sequenceDiagram"},{"method":"phaseOperations","behavior":"phaseOperations","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:6693dc356473113cde0c3b860667d093ed8a8ff561a7d5ab3c3bc372acd7c260"},"relations":["steps","allTasks","allTools","allValidations"],"path":"contracts/workflow.contract.yaml#/behaviors/phaseOperations"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:6693dc356473113cde0c3b860667d093ed8a8ff561a7d5ab3c3bc372acd7c260"},"relations":[],"path":"contracts/workflow.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:6693dc356473113cde0c3b860667d093ed8a8ff561a7d5ab3c3bc372acd7c260"},"relations":["usedExtensions","allExtensions"],"path":"contracts/workflow.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:8775f8154275b9989f3f0e09a1e4ec474884c0875a51c577115d56a2e9cc4d24"},"relations":["steps","allTasks","allAgents","allTools","allArtifacts","allValidations"],"path":"contracts/workflow.contract.yaml#/behaviors/promptContext"},{"method":"relatedTaskIds","behavior":"relatedTaskIds","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:8775f8154275b9989f3f0e09a1e4ec474884c0875a51c577115d56a2e9cc4d24"},"relations":["steps","allTasks"],"path":"contracts/workflow.contract.yaml#/behaviors/relatedTaskIds"},{"method":"sequenceDiagram","behavior":"sequenceDiagram","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:8775f8154275b9989f3f0e09a1e4ec474884c0875a51c577115d56a2e9cc4d24"},"relations":["steps","allTasks","allAgents","allTools","allArtifacts","allValidations"],"path":"contracts/workflow.contract.yaml#/behaviors/sequenceDiagram"},{"method":"phaseOperations","behavior":"phaseOperations","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:8775f8154275b9989f3f0e09a1e4ec474884c0875a51c577115d56a2e9cc4d24"},"relations":["steps","allTasks","allTools","allValidations"],"path":"contracts/workflow.contract.yaml#/behaviors/phaseOperations"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:8775f8154275b9989f3f0e09a1e4ec474884c0875a51c577115d56a2e9cc4d24"},"relations":[],"path":"contracts/workflow.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.workflow","version":"1.0.0","digest":"sha256:8775f8154275b9989f3f0e09a1e4ec474884c0875a51c577115d56a2e9cc4d24"},"relations":["usedExtensions","allExtensions"],"path":"contracts/workflow.contract.yaml#/behaviors/requiredExtensionsPresent"}];
 let behavior;
 function makeBehavior() {
 function bindDirect(Std) {

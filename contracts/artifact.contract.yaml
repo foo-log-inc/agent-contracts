@@ -102,11 +102,11 @@ behaviors:
     description: Every consumer agent of the artifact has access to it (it reads, writes or owns it).
     source: |
       @behavior static consumersCanRead(self: Self, consumers: Agent[]): VerdictWithItems {
-        const id: string = self["x-ssot-id"] ?? "";
+        const id: string = self["x-ssot-id"];
         const walked: { next: Int; items: VerdictItem[] } = consumers.reduce(
           (acc: { next: Int; items: VerdictItem[] }, agent) => ({
             next: acc.next + 1,
-            items: !(agent.can_read_artifacts ?? []).includes(id) && !(agent.can_write_artifacts ?? []).includes(id) && !(agent.own_artifacts ?? []).includes(id)
+            items: !(agent.can_read_artifacts).includes(id) && !(agent.can_write_artifacts).includes(id) && !(agent.own_artifacts).includes(id)
               ? [...acc.items, { path: `/consumers/${acc.next as Int}`, reason: "Agent \"" + (agent["x-ssot-id"] ?? "") + "\" consumes artifact \"" + id + "\" but lacks read access (can_read_artifacts)" }]
               : acc.items,
           }),
@@ -233,7 +233,7 @@ behaviors:
         const walked: { next: Int; items: VerdictItem[] } = requiredValidations.reduce(
           (acc: { next: Int; items: VerdictItem[] }, v) => ({
             next: acc.next + 1,
-            items: v.executor_type === "tool" && (v.executor ?? "") !== "" && allTools.some((t) => (t["x-ssot-id"] ?? "") === (v.executor ?? "") && (t.invokable_by ?? []).length === 0)
+            items: v.executor_type === "tool" && (v.executor ?? "") !== "" && allTools.some((t) => (t["x-ssot-id"]) === (v.executor ?? "") && (t.invokable_by).length === 0)
               ? [...acc.items, { path: `/required_validations/${acc.next as Int}`, reason: "Validation uses tool \"" + (v.executor ?? "") + "\" which has no agents in invokable_by" }]
               : acc.items,
           }),

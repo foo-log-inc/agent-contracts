@@ -11,7 +11,7 @@ export { Pure$Direct as State };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:f87161c1876b511f5cb5ef0bd14ff0c10ac3b9f9cf9aa5c4a153b3215110ecd1";
+export const digest = "sha256:6d2600f6a72b2ce5a1bbecea62ca971931a6274cfc2dde74003373eda2eead26";
 
 export const className = "State";
 

@@ -342,7 +342,7 @@ behaviors:
           .map((s) => [
             ...(s.type === "delegate" || (s.type === "handoff" && s.from !== "") ? [{ kind: "agent", id: s.from, op: "delegate" }] : []),
             ...allTasks
-              .filter((t) => (s.type === "delegate" || s.type === "handoff") && s.task !== "" && (t["x-ssot-id"] ?? "") === s.task)
+              .filter((t) => (s.type === "delegate" || s.type === "handoff") && s.task !== "" && (t["x-ssot-id"]) === s.task)
               .map((t) => [
                 { kind: "agent", id: t.target_agent, op: "execute" },
                 ...t.diagramSteps
@@ -351,16 +351,16 @@ behaviors:
                     ...(e.produces === "" ? [] : [{ kind: "artifact", id: e.produces, op: "W" }]),
                     ...(e.tool === ""
                       ? []
-                      : (allTools.filter((x) => (x["x-ssot-id"] ?? "") === e.tool).map((x) => x.commandCategories).flat().length === 0
+                      : (allTools.filter((x) => (x["x-ssot-id"]) === e.tool).map((x) => x.commandCategories).flat().length === 0
                           ? ["✓"]
-                          : allTools.filter((x) => (x["x-ssot-id"] ?? "") === e.tool).map((x) => x.commandCategories).flat()
+                          : allTools.filter((x) => (x["x-ssot-id"]) === e.tool).map((x) => x.commandCategories).flat()
                         ).map((op) => ({ kind: "tool", id: e.tool, op: op }))),
                   ])
                   .flat(),
               ])
               .flat(),
             ...allValidations
-              .filter((v) => s.type === "validation" && (v["x-ssot-id"] ?? "") === s.validation)
+              .filter((v) => s.type === "validation" && (v["x-ssot-id"]) === s.validation)
               .map((v) => [
                 ...(v.executor_type === "agent" && v.executor != null && v.executor !== ""
                   ? [{ kind: "agent", id: v.executor ?? "", op: "validate" }]

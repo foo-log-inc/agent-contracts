@@ -33,7 +33,7 @@ export { Pure$Direct as HandoffType };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:3c941a8d703a91fe3ba7da7c6bd7db3853ab26cb5bf6a5e0b4225fabb0c308c5";
+export const digest = "sha256:599af82c82fa3b4cdffeb9ffb6128df0cb5ab754457d0793f444c17e939e27b9";
 
 export const className = "HandoffType";
 

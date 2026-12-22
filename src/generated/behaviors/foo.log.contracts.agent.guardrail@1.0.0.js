@@ -39,7 +39,7 @@ export { Pure$Direct as Guardrail };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:82f1ec775417615e3d2f51395a783460ff23b18fbd85d386fd95db6d84a98689";
+export const digest = "sha256:97b85ba76b7d46216d7759da15a36b0b80bc7060ec52843a15932162a9ed653c";
 
 export const className = "Guardrail";
 

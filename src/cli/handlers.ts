@@ -104,9 +104,9 @@ function writeGuardrailDiagnostics(
 }
 
 /** The configuration a DSL is rendered with when its team names bindings (the context of the system then has them). */
-async function configurationOf(configPath: string | undefined, { id, team }: TeamRun): Promise<ConfigurationRun | undefined> {
+async function configurationOf(configPath: string | undefined, { id, team }: TeamRun, bindings: () => Promise<LoadedBinding[]>): Promise<ConfigurationRun | undefined> {
   if (team.bindings.length === 0) return undefined;
-  return { config: configFileOf(configPath), team: id, dsl: team.dsl, bindings: await loadBindings(team.bindings) };
+  return { config: configFileOf(configPath), team: id, dsl: team.dsl, bindings: await bindings() };
 }
 
 // ─── resolve ────────────────────────────────────────────────────
@@ -230,7 +230,10 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
         if (opts.strict && result.lint.some((d) => d.severity === "warning")) failed = true;
       }
 
-      const drift = driftFiles(await renderChecked(result.data!, team.renders, { configuration: await configurationOf(opts.config, run), check: true, otherDsls: otherDslsOf(config, id) }, result.prepared));
+      // The binding files of the team are read once, for the render and for the guardrails.
+      let loaded: Promise<LoadedBinding[]> | undefined;
+      const bindings = (): Promise<LoadedBinding[]> => (loaded ??= loadBindings(team.bindings));
+      const drift = driftFiles(await renderChecked(result.data!, team.renders, { configuration: await configurationOf(opts.config, run, bindings), check: true, otherDsls: otherDslsOf(config, id) }, result.prepared));
       if (drift.length > 0) {
         process.stderr.write(`Drift detected${id === undefined ? "" : ` for team ${id}`} in:\n`);
         for (const f of drift) process.stderr.write(`  ${f}\n`);
@@ -239,7 +242,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
 
       // What generate guardrails would report, without writing.
       if (team.activeGuardrailPolicy) {
-        const generated = await guardrailsOf(config, run, result.data!, await loadBindings(team.bindings), { dryRun: true });
+        const generated = await guardrailsOf(config, run, result.data!, await bindings(), { dryRun: true });
         writeGuardrailDiagnostics(generated, id, !!opts.quiet, ["error", "warning"]);
         if (generated.diagnostics.some((d) => d.severity === "error" || (opts.strict && d.severity === "warning"))) failed = true;
       }
@@ -436,7 +439,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       }
 
       if (targets.templates) {
-        const configuration = await configurationOf(opts.config, run);
+        const configuration = await configurationOf(opts.config, run, () => bindingsOf(run));
         if (opts.check) {
           const drift = driftFiles(await renderChecked(result.data!, team.renders, { configuration, check: true, otherDsls: otherDslsOf(config, id) }, result.prepared));
           if (drift.length > 0) {
@@ -447,7 +450,10 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
             process.stdout.write("No drift detected.\n");
           }
         } else {
-          const files = madeFiles(await renderChecked(result.data!, team.renders, { configuration, dryRun: !!opts.dryRun, otherDsls: otherDslsOf(config, id) }, result.prepared));
+          const rendered = await renderChecked(result.data!, team.renders, { configuration, dryRun: !!opts.dryRun, otherDsls: otherDslsOf(config, id) }, result.prepared);
+          // A template may write a binding file (of any team) or one it extends: the bindings are then read again.
+          if (rendered.some((f) => f.status === "written")) loaded.clear();
+          const files = madeFiles(rendered);
           if (!opts.quiet) {
             const action = opts.dryRun ? "Would render" : "Rendered";
             process.stdout.write(`${action} ${files.length} file(s):\n`);

@@ -3,7 +3,7 @@ import { Wire } from "ssot-contracts/bc-authoring";
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:42b64f477a1ebde4b37ddb4397b131268558b9fe3539546244bef0095a4a4e06";
+export const digest = "sha256:3ff2a981888b2aa2165af808df9f4129d324facc07e2ab7e82edfcb3ed9062f1";
 
 export const className = "ConfigTeam";
 

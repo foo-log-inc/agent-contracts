@@ -5,9 +5,9 @@ class Pure$Direct {
     }
     static enforcement(self, ruleGuardrailsIfAny) {
         // The Relation gives a guardrail once for each rule that names it.
-        const guardrails = ruleGuardrailsIfAny.reduce((acc, g) => (acc.some((x) => (x["x-ssot-id"] ?? "") === (g["x-ssot-id"] ?? "")) ? acc : [...acc, g]), []);
+        const guardrails = ruleGuardrailsIfAny.reduce((acc, g) => (acc.some((x) => (x["x-ssot-id"]) === (g["x-ssot-id"])) ? acc : [...acc, g]), []);
         const entries = self.rules
-            .map((r) => guardrails.filter((g) => (g["x-ssot-id"] ?? "") === r.guardrail).map((g) => ({
+            .map((r) => guardrails.filter((g) => (g["x-ssot-id"]) === r.guardrail).map((g) => ({
             guardrail_id: r.guardrail,
             description: g.description,
             severity: r.severity,
@@ -47,11 +47,11 @@ export { Pure$Direct as GuardrailPolicy };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:158ea185fbaeac68e91b491ba7985b6f33243e09b1977a0eb762f2d5514065e1";
+export const digest = "sha256:b98c7e239e3a24090e78ab83f3521fd8abcb5ef3b0c680c1c68f841d85c25fcb";
 
 export const className = "GuardrailPolicy";
 
-export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.guardrail-policy","version":"1.0.0","digest":"sha256:d746535b4d52b2be759b2b914b6093fe5a4b340ca2b053bca0a63b9349b5824f"},"relations":[],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/promptContext"},{"method":"enforcement","behavior":"enforcement","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.guardrail-policy","version":"1.0.0","digest":"sha256:d746535b4d52b2be759b2b914b6093fe5a4b340ca2b053bca0a63b9349b5824f"},"relations":["ruleGuardrailsIfAny"],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/enforcement"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.guardrail-policy","version":"1.0.0","digest":"sha256:d746535b4d52b2be759b2b914b6093fe5a4b340ca2b053bca0a63b9349b5824f"},"relations":[],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.guardrail-policy","version":"1.0.0","digest":"sha256:d746535b4d52b2be759b2b914b6093fe5a4b340ca2b053bca0a63b9349b5824f"},"relations":["usedExtensions","allExtensions"],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/requiredExtensionsPresent"}];
+export const methods = [{"method":"promptContext","behavior":"promptContext","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.guardrail-policy","version":"1.0.0","digest":"sha256:502a03bed115e25c379e85172687b99843a2b242feea681476ef1ba18bf8e16c"},"relations":[],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/promptContext"},{"method":"enforcement","behavior":"enforcement","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.guardrail-policy","version":"1.0.0","digest":"sha256:502a03bed115e25c379e85172687b99843a2b242feea681476ef1ba18bf8e16c"},"relations":["ruleGuardrailsIfAny"],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/enforcement"},{"method":"nodeType","behavior":"nodeType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.agent.guardrail-policy","version":"1.0.0","digest":"sha256:502a03bed115e25c379e85172687b99843a2b242feea681476ef1ba18bf8e16c"},"relations":[],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/nodeType"},{"method":"requiredExtensionsPresent","behavior":"requiredExtensionsPresent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.agent.guardrail-policy","version":"1.0.0","digest":"sha256:502a03bed115e25c379e85172687b99843a2b242feea681476ef1ba18bf8e16c"},"relations":["usedExtensions","allExtensions"],"path":"contracts/guardrail-policy.contract.yaml#/behaviors/requiredExtensionsPresent"}];
 let behavior;
 function makeBehavior() {
 function bindDirect(Std) {

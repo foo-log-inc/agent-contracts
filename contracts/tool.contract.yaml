@@ -205,7 +205,7 @@ behaviors:
       @behavior static controlArtifactsHavePathPatterns(self: Self, allArtifacts: Artifact[]): VerdictWithItems {
         const bindings: Record<string, string> = self.artifact_bindings ?? {};
         const items: VerdictItem[] = Object.keys(bindings).toSorted()
-          .filter((slot) => allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === bindings[slot] && a.authority === "control" && (a.path_patterns ?? []).length === 0))
+          .filter((slot) => allArtifacts.some((a) => (a["x-ssot-id"]) === bindings[slot] && a.authority === "control" && (a.path_patterns ?? []).length === 0))
           .map((slot) => ({
             path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
             reason: "Config artifact \"" + (bindings[slot] ?? "") + "\" has no path_patterns; consider adding them for path-based lookup",
@@ -221,11 +221,11 @@ behaviors:
     description: Every agent that the tool lists in invokable_by lists the tool in can_execute_tools.
     source: |
       @behavior static invokersCanExecute(self: Self, invokableBy: Agent[]): VerdictWithItems {
-        const id: string = self["x-ssot-id"] ?? "";
+        const id: string = self["x-ssot-id"];
         const walked: { next: Int; items: VerdictItem[] } = invokableBy.reduce(
           (acc: { next: Int; items: VerdictItem[] }, agent) => ({
             next: acc.next + 1,
-            items: !(agent.can_execute_tools ?? []).includes(id)
+            items: !(agent.can_execute_tools).includes(id)
               ? [...acc.items, { path: `/invokable_by/${acc.next as Int}`, reason: "Tool \"" + id + "\" has invokable_by \"" + (agent["x-ssot-id"] ?? "") + "\" but agent's can_execute_tools does not include \"" + id + "\"" }]
               : acc.items,
           }),
