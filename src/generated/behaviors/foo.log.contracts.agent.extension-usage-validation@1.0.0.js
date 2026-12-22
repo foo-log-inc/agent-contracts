@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:1dbf171db4377e20b15cda81a6e01fe346f793a9b6860898e19b4ec49a7f8c0d";
+export const digest = "sha256:7edaadac9ba450f5c5e23ef1ca2eb4b9c2fd7f29851ad3dc7a0b276eff5ebf38";
 
 export const className = "ValidationExtensionUsage";
 

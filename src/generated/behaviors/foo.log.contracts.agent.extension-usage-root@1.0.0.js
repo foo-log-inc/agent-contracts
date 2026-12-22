@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:0fc8680b1bf7875e6ae8a64f18311bf1ea70583f16a44ee7e5343c31de2dc01c";
+export const digest = "sha256:1443fb533e91e3beb92495aeadd9c949b7662247e261f55c1a4544ebe955beb9";
 
 export const className = "RootExtensionUsage";
 

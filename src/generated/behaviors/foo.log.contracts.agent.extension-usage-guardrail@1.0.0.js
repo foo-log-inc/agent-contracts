@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:78eb5574506259af97a6820c7fdc9c6b38dcd8cc6a09d681c76934558d064d10";
+export const digest = "sha256:8d23700a41790510cb710c4d3f2dbefb408bd406644086b6a33a8a6d470632be";
 
 export const className = "GuardrailExtensionUsage";
 
