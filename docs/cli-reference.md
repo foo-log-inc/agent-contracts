@@ -2,7 +2,7 @@
 
 Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows. Provides static validation, semantic linting, prompt rendering, guardrail generation, and completeness scoring for agent contract definitions. Invalid arguments, an unknown command among them, end with exit code 2.
 
-**Version:** 0.37.8
+**Version:** 0.37.9
 
 ## Table of Contents
 
