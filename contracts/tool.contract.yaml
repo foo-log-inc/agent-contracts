@@ -51,13 +51,13 @@ behaviors:
       each artifact_bindings entry (read when the file has no slot). The links are empty for a tool without cli_contract.
     source: |
       @behavior static cliSlots(self: Self, cliContract: CliContractSlots | null): { tool: string; resolved: boolean; declared: string[]; commandFound: boolean; referenced: string[]; links: { slot: string; artifact: string; direction: string }[] } {
-        const named: boolean = self.cli_contract !== null && self.cli_contract !== "";
+        const named: boolean = self.cli_contract != null && self.cli_contract !== "";
         const slots = cliContract?.artifact_slots ?? {};
-        const declared: string[] = Object.keys(slots).filter((s) => ["read", "write", "readwrite"].includes(slots[s].direction ?? ""));
+        const declared: string[] = Object.keys(slots).toSorted().filter((s) => ["read", "write", "readwrite"].includes(slots[s].direction ?? ""));
         const resolved: boolean = named && declared.length > 0;
         const command: string = self.command ?? "";
         const sets = cliContract?.command_sets ?? {};
-        const holding: string[] = Object.keys(sets).filter((s) => Object.keys(sets[s].commands ?? {}).includes(command) && (sets[s].commands ?? {})[command].effects !== null);
+        const holding: string[] = Object.keys(sets).toSorted().filter((s) => Object.keys(sets[s].commands ?? {}).includes(command) && (sets[s].commands ?? {})[command].effects != null);
         const last: string = holding.reduce((acc: string, s) => s, "");
         const effects = holding.length > 0 ? (sets[last].commands ?? {})[command].effects : null;
         const found: { found: boolean; reads: string[]; writes: string[] } = {
@@ -67,9 +67,9 @@ behaviors:
         };
         const commandFound: boolean = resolved && found.found;
         const bindings: Record<string, string> = self.artifact_bindings ?? {};
-        const links: { slot: string; artifact: string; direction: string }[] = (named ? Object.keys(bindings) : ([] as string[])).reduce((acc: { slot: string; artifact: string; direction: string }[], slot) => [...acc, {
+        const links: { slot: string; artifact: string; direction: string }[] = (named ? Object.keys(bindings).toSorted() : ([] as string[])).reduce((acc: { slot: string; artifact: string; direction: string }[], slot) => [...acc, {
           slot: slot,
-          artifact: bindings[slot],
+          artifact: bindings[slot] ?? "",
           direction: !resolved
             ? "read"
             : commandFound && found.writes.includes(slot)
@@ -123,10 +123,10 @@ behaviors:
     source: |
       @behavior static commandSlotsAreBound(self: Self, withSlots: Tool$cliSlots | null): VerdictWithItems {
         const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
-        const bound: string[] = Object.keys(self.artifact_bindings ?? {});
+        const bindings: Record<string, string> = self.artifact_bindings ?? {};
         const command: string = self.command ?? "";
         const items: VerdictItem[] = view.referenced
-          .filter((slot) => !bound.includes(slot))
+          .filter((slot) => bindings[slot] == null)
           .map((slot) => ({ path: "/artifact_bindings", reason: "Command \"" + command + "\" references slot \"" + slot + "\" but tool has no artifact_bindings entry for it" }));
         return items.length === 0
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
@@ -168,7 +168,7 @@ behaviors:
     source: |
       @behavior static boundSlotsAreDeclared(self: Self, withSlots: Tool$cliSlots | null): VerdictWithItems {
         const view = withSlots?.cliSlots ?? { tool: "", resolved: false, declared: [] as string[], commandFound: false, referenced: [] as string[], links: [] as { slot: string; artifact: string; direction: string }[] };
-        const items: VerdictItem[] = (view.resolved ? Object.keys(self.artifact_bindings ?? {}) : ([] as string[]))
+        const items: VerdictItem[] = (view.resolved ? Object.keys(self.artifact_bindings ?? {}).toSorted() : ([] as string[]))
           .filter((slot) => !view.declared.includes(slot))
           .map((slot) => ({
             path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
@@ -186,11 +186,11 @@ behaviors:
     source: |
       @behavior static componentSlotsAreBound(self: Self, componentSlots: ComponentContractSlots | null): VerdictWithItems {
         const command: string = self.command ?? "";
-        const ofCommand: string[] = command === "" ? ([] as string[]) : Object.keys((componentSlots?.operations ?? {})[command]?.artifact_slots ?? {});
-        const slots: string[] = ofCommand.length > 0 ? ofCommand : Object.keys(componentSlots?.artifact_slots ?? {});
-        const bound: string[] = Object.keys(self.artifact_bindings ?? {});
+        const ofCommand: string[] = command === "" ? ([] as string[]) : Object.keys((componentSlots?.operations ?? {})[command]?.artifact_slots ?? {}).toSorted();
+        const slots: string[] = ofCommand.length > 0 ? ofCommand : Object.keys(componentSlots?.artifact_slots ?? {}).toSorted();
+        const bindings: Record<string, string> = self.artifact_bindings ?? {};
         const items: VerdictItem[] = slots
-          .filter((slot) => !bound.includes(slot))
+          .filter((slot) => bindings[slot] == null)
           .map((slot) => ({ path: "/artifact_bindings", reason: "Component contract references slot \"" + slot + "\" but tool has no artifact_bindings entry for it" }));
         return items.length === 0
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
@@ -204,7 +204,7 @@ behaviors:
     source: |
       @behavior static controlArtifactsHavePathPatterns(self: Self, allArtifacts: Artifact[]): VerdictWithItems {
         const bindings: Record<string, string> = self.artifact_bindings ?? {};
-        const items: VerdictItem[] = Object.keys(bindings)
+        const items: VerdictItem[] = Object.keys(bindings).toSorted()
           .filter((slot) => allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === bindings[slot] && a.authority === "control" && (a.path_patterns ?? []).length === 0))
           .map((slot) => ({
             path: "/artifact_bindings/" + [...slot].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
@@ -241,7 +241,7 @@ behaviors:
     description: A tool names a CLI contract or a component contract, not both.
     source: |
       @behavior static oneContractReference(self: Self): Verdict {
-        return self.cli_contract !== null && self.cli_contract !== "" && self.component_contract !== null && self.component_contract !== ""
+        return self.cli_contract != null && self.cli_contract !== "" && self.component_contract != null && self.component_contract !== ""
           ? { valid: false, reason: "Tool cannot specify both \"cli_contract\" and \"component_contract\". Use one contract reference." }
           : { valid: true, reason: "" };
       }

@@ -97,9 +97,9 @@ behaviors:
           validation_id: self["x-ssot-id"] ?? "",
           kind: self.kind,
           target_artifact: self.target_artifact,
-          executor_type: self.executor_type,
+          ...(self.executor_type != null ? { executor_type: self.executor_type } : {}),
           blocking: self.blocking,
-          produces_evidence: self.produces_evidence,
+          ...(self.produces_evidence != null ? { produces_evidence: self.produces_evidence } : {}),
         };
       }
   nodeType:

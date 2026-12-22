@@ -17,7 +17,7 @@ export class PromptContext {
     const defined: { id: string; description: string; rationale?: string | null; tags: string[]; names: string[] }[] = allGuardrails.map((g) => ({
       id: g["x-ssot-id"] ?? "",
       description: g.description,
-      rationale: g.rationale,
+      ...(g.rationale != null ? { rationale: g.rationale } : {}),
       tags: g.tags ?? [],
       names: kind === "agent" ? (g.scope.agents ?? []) : kind === "task" ? (g.scope.tasks ?? []) : kind === "tool" ? (g.scope.tools ?? []) : (g.scope.artifacts ?? []),
     }));
@@ -27,15 +27,20 @@ export class PromptContext {
       .map((p) => p.rules.map((r) => ({ guardrail: r.guardrail, severity: r.severity, action: r.action })))
       .flat();
     const found: { id: string; description: string; rationale?: string | null; tags: string[]; names: string[] }[] = ids.map((gid) => defined.filter((g) => g.id === gid)).flat();
-    const entries: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[] = found.map((g) => ({
-      guardrail_id: g.id,
-      description: g.description,
-      rationale: g.rationale,
-      tags: g.tags,
-      source: listed.includes(g.id) && scoped.includes(g.id) ? "both" : listed.includes(g.id) ? "entity" : "scope",
-      severity: rules.filter((r) => r.guardrail === g.id)[0]?.severity,
-      action: rules.filter((r) => r.guardrail === g.id)[0]?.action,
-    }));
+    const entries: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[] = found.map((g) => {
+      const rule = rules.filter((r) => r.guardrail === g.id)[0] ?? null;
+      const severity = rule?.severity ?? null;
+      const action = rule?.action ?? null;
+      return {
+        guardrail_id: g.id,
+        description: g.description,
+        ...(g.rationale != null ? { rationale: g.rationale } : {}),
+        tags: g.tags,
+        source: listed.includes(g.id) && scoped.includes(g.id) ? "both" : listed.includes(g.id) ? "entity" : "scope",
+        ...(severity != null ? { severity: severity } : {}),
+        ...(action != null ? { action: action } : {}),
+      };
+    });
     return entries;
   }
 }
