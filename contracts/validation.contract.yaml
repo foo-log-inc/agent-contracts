@@ -58,7 +58,7 @@ behaviors:
         const tool: string = self.executor ?? "";
         return self.executor_type !== "tool" || tool === "" || allAgents.some((a) => (a.can_execute_tools ?? []).includes(tool))
           ? { valid: true, reason: "" }
-          : { valid: false, reason: "Validation \"" + self["x-ssot-id"] + "\" has executor_type=tool (executor: \"" + tool + "\") but no agent can execute this tool" };
+          : { valid: false, reason: "Validation \"" + (self["x-ssot-id"] ?? "") + "\" has executor_type=tool (executor: \"" + tool + "\") but no agent can execute this tool" };
       }
   blockingIsReferenced:
     kind: invariant
@@ -69,14 +69,14 @@ behaviors:
       @behavior static blockingIsReferenced(self: Self, stepReferences: WorkflowStepBase[], taskReferences: Task[]): Verdict {
         return self.blocking !== true || stepReferences.length > 0 || taskReferences.length > 0
           ? { valid: true, reason: "" }
-          : { valid: false, reason: "Blocking validation \"" + self["x-ssot-id"] + "\" is not referenced in any workflow step or task" };
+          : { valid: false, reason: "Blocking validation \"" + (self["x-ssot-id"] ?? "") + "\" is not referenced in any workflow step or task" };
       }
   referencingWorkflows:
     kind: operation
     description: The workflow of each validation step and each task that references the validation (one entry for each reference).
     source: |
       @behavior static referencingWorkflows(self: Self, stepReferences: WorkflowStepBase[], taskReferences: Task[]): string[] {
-        return [...stepReferences.map((s) => s["x-ssot-workflow"]), ...taskReferences.map((t) => t.workflow)];
+        return [...stepReferences.map((s) => s["x-ssot-workflow"] ?? ""), ...taskReferences.map((t) => t.workflow)];
       }
   promptContext:
     kind: operation
@@ -86,7 +86,7 @@ behaviors:
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self): { validation: string; dsl: string } {
-        return { validation: self["x-ssot-id"], dsl: "" };
+        return { validation: self["x-ssot-id"] ?? "", dsl: "" };
       }
   promptEntry:
     kind: operation
@@ -94,7 +94,7 @@ behaviors:
     source: |
       @behavior static promptEntry(self: Self): { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null } {
         return {
-          validation_id: self["x-ssot-id"],
+          validation_id: self["x-ssot-id"] ?? "",
           kind: self.kind,
           target_artifact: self.target_artifact,
           executor_type: self.executor_type,

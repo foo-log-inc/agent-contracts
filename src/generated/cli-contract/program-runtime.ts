@@ -30,6 +30,8 @@ export interface UsageCommand {
 /** An argument as a handler receives it: a string, undefined for an optional one not given, a list for a variadic one. */
 export type ProcessedArgument = string | string[] | undefined;
 
+declare const __cliCommand: (() => void) | undefined;
+
 export interface ProgramHooks {
   /** The exit codes each contract command declares, by command id. */
   exitCodes: Readonly<Record<string, readonly number[]>>;
@@ -121,6 +123,8 @@ async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
       hooks.introspect!(inv.commandId, record(inv.globals));
       return;
     default: {
+      // 共通 bin から起動した場合だけ、通常コマンドの実行を知らせる。
+      if (typeof __cliCommand === "function") __cliCommand();
       const result = await hooks.command(inv.commandId, args, record(inv.opts), record(inv.globals));
       if (inv.showPrompt && typeof result === "string") process.stdout.write(result + "\n");
     }

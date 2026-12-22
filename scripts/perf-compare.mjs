@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Prints a markdown table of the CPU time that one run of the agent-contracts CLI takes: the bundle of the working tree
-// (the bin of package.json and dist/bundle/, built by `npm run bundle:min`) and published versions of the package.
+// (the bin of package.json, built by `npm run bundle:min`) and published versions of the package.
 // The table is for the person who releases a version (the body of the release pull request); the script does not judge the
 // times. It exits 0 whatever they are, and 1 only when it cannot measure: a version that the registry does not give, a
 // missing bundle of the working tree, a run that reports no CPU time.

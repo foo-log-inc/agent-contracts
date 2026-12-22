@@ -1,12 +1,12 @@
 {
   "name": "agent-contracts",
-  "version": "0.36.1",
+  "version": "0.37.8",
   "description": "Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "agent-contracts": "dist/agent-contracts.bundle.mjs"
+    "agent-contracts": "dist/agent-contracts.mjs"
   },
   "exports": {
     ".": {
@@ -15,8 +15,9 @@
     }
   },
   "files": [
+    "dist/agent-contracts.mjs",
     "dist/agent-contracts.bundle.mjs",
-    "dist/bundle",
+    "dist/agent-contracts.bundle.mjs.map",
     "dist/index.js",
     "dist/index.js.map",
     "dist/index.d.ts",
@@ -28,7 +29,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "npm run generate:cli && npm run generate:docs && npm run behaviors:compile && npm run generate:embedded-assets && npm run types:generate && npm run schema:generate && tsup",
+    "build": "npm run generate:cli && npm run generate:docs && npm run generate:embedded-assets && npm run behaviors:compile && npm run types:generate && npm run schema:generate && tsup",
     "clean": "rm -rf dist",
     "test": "vitest run",
     "test:unit": "vitest run",
@@ -77,14 +78,14 @@
   },
   "dependencies": {
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.11"
+    "ssot-contracts": "0.21.25"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.6",
     "agent-contracts-runtime": "^0.36.15",
     "artifact-contracts": "^0.34.10",
-    "cli-contracts": "0.37.7",
+    "cli-contracts": "0.37.12",
     "esbuild": "^0.28.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
@@ -96,7 +97,9 @@
     "yaml": "^2.9.1"
   },
   "overrides": {
-    "esbuild": "$esbuild"
+    "esbuild": "$esbuild",
+    "ssot-contracts": "$ssot-contracts",
+    "behavior-contracts": "0.13.29"
   },
   "engines": {
     "node": ">=22.5.0"

@@ -398,7 +398,11 @@ team_interface:             # optional — multi-team public boundary
     workflows: {}
   exposes:
     artifacts: []
+    rules: []               # optional — rules of the team listed in the interface (an index, not the text)
 imports: {}                 # optional — consumed team interfaces
+rules: {}                   # optional — rules of the team (of no agent), keyed by rule ID
+rule_documents: {}          # optional — documents the paragraphs of the rules are written into (CLAUDE.md, ...)
+runtimes: [claude, codex]   # optional — the runtimes the rules and documents are written for (see "Rules for each runtime")
 workflow: {}
 policies: {}
 guardrails: {}
@@ -998,6 +1002,8 @@ team_interface:
     artifacts:
       - api-contract
       - build-report
+    rules:                  # optional — IDs of the rules of the team (top-level `rules`)
+      - RULE-API-01
   constraints:
     - "feature-request must include acceptance_criteria"
 ````
@@ -1007,6 +1013,103 @@ Key design decisions:
 * **Workflow-level accepts** — external callers invoke a workflow, not individual tasks
 * **Explicit mapping** — `internal_workflow` separates the stable public name from the internal workflow ID
 * **Listing-based exposure** — an entity is external only if listed in `team_interface`
+* **Rules as an index** — an exposed rule appears in the interface as its ID, its `name` (the summary) and the JSON Pointer of its definition in the team's composed DSL; its text stays in the team's DSL. A team that exposes only rules writes `artifacts: []`
+
+### Rules of the team
+
+The top-level `rules` holds the rules of the team as a whole (of no agent), keyed by rule ID, and `rule_documents` holds the documents that their paragraphs are written into (for example the CLAUDE.md of each team), keyed by document ID:
+
+````yaml
+rule_documents:
+  claude-md:
+    title: |                # written as is (a frontmatter included), before the paragraphs
+      # Rules of the team
+
+rules:
+  RULE-BASE-01:
+    name: Report in Japanese          # required
+    description: Reports are written in Japanese.   # required
+    severity: mandatory               # required
+    paragraphs:                       # keyed by paragraph ID
+      main:
+        target: claude-md             # an ID of rule_documents (reference-not-found otherwise)
+        order: 10                     # ascending, compared as numbers
+        text: |-                      # written as is, its indentation included
+          - Write reports in Japanese.
+````
+
+* A rule of the team has the members of a rule of an agent (`id` is optional: the key is its ID) and `paragraphs`. `paragraphs` exists only here: on a rule of an agent or of a task it is `unknown-property`.
+* A DSL that `extends` a common base adds paragraphs to a rule of the base by writing only `paragraphs` under the same rule ID; the two are merged into one rule.
+* An `x-*` member of a rule of the team is an extension of the node type `rule` (checked by `extensions_strict` and the `scope` of its declaration).
+* The helper `ruleDocuments` lists, for each document, its paragraphs in the ascending order of `order` (the same `order` in the order of the document), and the configuration's `renders` write each team's document. `generate templates --team <id>` composes only that team's DSL and its `extends`, so the text of another team's rules is not in its output. See `sample/multi-team/rules-config.yaml`.
+
+### Rules for each runtime
+
+A DSL that declares the top-level `runtimes` (`claude`, `codex`) writes its rules, documents and paragraphs once and renders a document for each runtime. A paragraph that applies to every runtime is written once; a paragraph that differs is written once for each runtime, and a value inside a common paragraph is a typed reference:
+
+````yaml
+runtimes: [claude, codex]
+
+rule_documents:
+  kit:
+    applies_to: common              # common, or one runtime
+    title: |
+      # Kit
+    names:                          # the name and the title of the document in each runtime
+      claude: { name: CLAUDE.md, title: "# Claude kit\n" }
+      codex: { name: AGENTS.md }    # without title: the title of the document
+
+rules:
+  RULE-LAUNCH:
+    name: Launch
+    description: How a session is launched.
+    severity: mandatory
+    applies_to: common
+    paragraphs:
+      index:
+        target: kit
+        order: 10
+        applies_to: common
+        segments:                   # instead of text: joined in their order for each runtime
+          - text: "- Read "
+          - document: kit           # the name of the document in the runtime (names.<runtime>.name)
+          - text: " and start a session with `"
+          - choice: { claude: "claude --model opus", codex: "codex --model gpt-5" }
+          - text: "`."
+      launch-claude:                # a choice: the paragraphs of a rule with the same target and order, one for each runtime
+        target: kit
+        order: 20
+        applies_to: claude
+        text: "- Launch a session with `claude`."
+      launch-codex:
+        target: kit
+        order: 20
+        applies_to: codex
+        text: "- Launch a session with `codex`."
+
+agents:
+  worker:
+    role_name: Worker
+    purpose: Builds.
+    runtimes: [claude, codex]       # some of the runtimes, or none (an agent that only sends and receives)
+    rules:
+      - { id: R-1, description: Commit often., severity: mandatory, applies_to: claude }
+````
+
+* `runtimes` (a non-empty list of `claude` and `codex`) makes the DSL a DSL of runtimes. In it, every agent has `runtimes`, and every rule (of the team, of an agent, of a task), document and paragraph has `applies_to` (`runtime-missing`); a runtime that `runtimes` does not declare is `runtime-unknown`. A DSL without `runtimes` writes none of `runtimes`, `applies_to`, `segments` and `names` (`runtime-undeclared`), and renders as a DSL without runtimes.
+* A paragraph applies to no runtime that its rule or its document does not apply to, and a rule of an agent (of a task) that applies to one runtime applies to a runtime of the agent (of the target agent of the task) (`runtime-scope-widened`). A rule of an agent or of a task that applies to common is a rule of the agent in every runtime.
+* The paragraphs of a rule with the same `target` and `order` that apply to one runtime are a choice: it has one paragraph for each runtime that the rule and the document apply to (`runtime-choice-missing`, `runtime-choice-duplicate`), and no paragraph that applies to common (`runtime-choice-mixed`).
+* A paragraph has `text` or `segments`. A segment is one of `text`, `document` (an ID of `rule_documents`, written for each runtime of the paragraph, with a name in `names`) and `choice` (a value for each runtime of the paragraph, keyed by the runtimes of the DSL) (`runtime-reference-out-of-scope`).
+* `runtimes`, a rule, a document and a paragraph are inherited through `extends` as any other member: the checks read the composed DSL.
+* The helper `ruleDocuments` lists, for each runtime (in the order of `runtimes`) and each document that applies to it, `{ target, runtime, name, title, text, paragraphs }`: the paragraphs that apply to the runtime (the paragraph and its rule apply to common or to the runtime), the choice of the runtime, and the segments joined for the runtime. Each paragraph has `source` (the JSON Pointer of its definition, `/rules/<rule>/paragraphs/<paragraph>`) and `line` (the line of the document, its title followed by its text, where it starts). A template selects the document of its runtime: `{{#each (filterByField (filterByField (ruleDocuments dsl) "target" "kit") "runtime" runtime)}}{{{title}}}{{{text}}}{{/each}}`.
+* The context of an agent has `runtimeRules`: for each runtime of the agent, `{ runtime, rules }`, the rules of the agent and of the tasks it receives that apply to common or to the runtime, merged as `mergedBehavior.rules` (a rule of a task replaces the rule of the same ID). An agent of runtimes `none` has none. A template selects the rules of its runtime: `{{#each (filterByField runtimeRules "runtime" runtime)}}{{#each rules}}...{{/each}}{{/each}}`.
+* Each render target of the configuration names the runtime it renders (`runtime`), which the template reads as `runtime`: one of the runtimes of the DSL, or `none` for an output that renders no rule document. In a DSL of runtimes, a render target without `runtime`, or with a runtime the DSL does not declare, fails `check` and `generate` and names the target (`teams.<team>.renders[<n>].runtime`). One render target is written for each runtime of a document:
+
+````yaml
+renders:
+  - { template: ./templates/kit.md.hbs, context: system, output: ./CLAUDE.md, runtime: claude }
+  - { template: ./templates/kit.md.hbs, context: system, output: ./AGENTS.md, runtime: codex }
+````
 
 ### Imports
 
@@ -1060,6 +1163,7 @@ The output includes:
 * Workflow entries with handoff key references
 * A `handoff_types` section containing only schemas referenced by external workflows
 * An `exposes.artifacts` section with type, description, and states
+* An `exposes.rules` section (when `team_interface.exposes.rules` lists rules) with, for each rule ID in the order of the IDs, `summary` (the `name` of the rule) and `pointer` (the JSON Pointer of the rule in the composed DSL of the team of `team_id`, `/rules/<ID>` with `~` as `~0` and `/` as `~1`)
 * Metadata (`team_id`, `team_name`, `version`, `generated_at`)
 
 ### Interface drift detection
@@ -1070,7 +1174,9 @@ The `check` command detects drift between the declared `team_interface` and the 
 agent-contracts check -c agent-contracts.config.yaml
 ````
 
-If a `team-interface.yaml` exists and differs from what would be regenerated, the check reports drift. For a team of a multi-team configuration, the file checked is the one its `interface_output` names (else `team-interface.yaml` in the configuration's directory).
+`generate interface` writes to the team's `interface_output`, else to `--output`, else to `team-interface.yaml` (`team-interface.json` with `--format json`) in the configuration's directory. `generate --check` writes no file: it applies to the templates target only.
+
+If a `team-interface.yaml` exists and differs from what would be regenerated (other than `generated_at`), the check reports drift — for example when the `name` of an exposed rule or the list of the exposed rules changes. For a team of a multi-team configuration, the file checked is the one its `interface_output` names (else `team-interface.yaml` in the configuration's directory).
 
 For managing multiple teams from a single configuration file (shared bindings, vars, and `--team` filtering), see [Multi-team configuration](#multi-team-configuration).
 
@@ -1163,7 +1269,7 @@ npx agent-contracts
 | `agent-contracts generate interface` | Generate team interface YAML from DSL            |
 | `agent-contracts score [path]`    | Calculate DSL completeness score                       |
 | `agent-contracts audit <type>`    | Run LLM-based semantic audit (render/dsl/prompt/all)   |
-| `agent-contracts check`           | Run resolve → validate → lint → render --check         |
+| `agent-contracts check`           | Run resolve → validate → lint → render --check, and the diagnostics of `generate guardrails` |
 | `agent-contracts navigation-index` | Build artifact-centric navigation index |
 | `agent-contracts artifact-coverage` | Measure file coverage by artifact definitions |
 | `agent-contracts extract`           | Extract embedded CLI contract specification            |
@@ -1171,8 +1277,9 @@ npx agent-contracts
 
 The `[path]` argument defaults to `agent-contracts.yaml` in the current directory.
 If `-c` / `--config` is specified, the DSL path from the config file is used.
+With a multi-team configuration, a path argument runs the teams whose `dsl` it names, or that file alone when no team does.
 
-All commands also accept `--team <id>` to limit execution to a single team when using a [multi-team configuration](#multi-team-configuration).
+All commands also accept `--team <id>` to limit execution to a single team when using a [multi-team configuration](#multi-team-configuration). `--team` with a configuration without teams is an error.
 
 #### `--introspect` (global)
 
@@ -1231,7 +1338,6 @@ The output follows the [CLI Contracts](https://github.com/foo-log-inc/cli-contra
 | Option | Description |
 |--------|-------------|
 | `--format <text\|json\|markdown>` | Output format (default: `text`) |
-| `--scope <filter>` | Limit audit scope (e.g. `agents:architect,implementer`) |
 | `--show-prompt` | Output the audit prompt without calling the LLM |
 | `--adapter <name>` | SDK adapter: `claude`, `openai`, `gemini`, `cursor` (overrides config) |
 | `--model <name>` | LLM model override (overrides config) |
@@ -1381,9 +1487,40 @@ teams:
 **Merge with `_defaults`:**
 
 * `bindings` — `_defaults` bindings are prepended before team-specific bindings
+* `renders` — `_defaults` render targets are prepended before team-specific render targets (concat, as `bindings`)
 * `vars` — shallow merge; team values win
 * `paths` — shallow merge; team values win
 * `active_guardrail_policy`, `artifact_binding` — team wins when present
+
+**Render targets of each team (`teams.<id>.renders`):** a team (or `_defaults`) can declare its own `renders`, with the same fields as the top-level `renders`:
+
+````yaml
+renders:                      # top-level: used only by the teams that have no renders
+  - template: ./templates/overview.md.hbs
+    context: system
+    output: ./out/{system.id}/overview.md
+
+teams:
+  _defaults:
+    renders:                  # rendered for every team: put a value of the team ({system.id}) in the output
+      - template: ./templates/rules.md.hbs
+        context: system
+        output: ./out/{system.id}/rules.md
+  ops:
+    dsl: ./teams/ops/agent-contracts.yaml
+    renders:                  # rendered for ops only, after those of _defaults
+      - template: ./templates/navigation-index.md.hbs
+        context: navigation_index
+        output: ./out/ops/navigation-index.md
+  sec:
+    dsl: ./teams/sec/agent-contracts.yaml   # renders of _defaults only
+````
+
+* The render targets of a team are those of `_defaults` followed by its own. When the team or `_defaults` has `renders`, only those are rendered for the team, and the top-level `renders` are not.
+* A team that has no `renders` (neither its own nor of `_defaults`) uses the top-level `renders`, as a multi-team configuration without team render targets always did.
+* `renders: []` on a team stops the top-level `renders` for that team only when `_defaults` has no `renders`: the render targets of `_defaults` are rendered for every team. Do not put in `_defaults` a render target that only some teams need.
+* The render targets of `_defaults` are rendered for every team, so their `output` must contain a value that differs between the teams (`{system.id}`, for example); otherwise the teams write one file.
+* `generate templates`, `check` (the drift of the rendered files) and `audit` use the render targets of the team they run for (`--team <id>` for one team). `generate interface` and `navigation-index` do not read render targets. See `sample/multi-team/team-renders-config.yaml`.
 
 All commands accept `--team <id>` to run against a single team:
 
@@ -1445,9 +1582,10 @@ Each entry in `renders` supports these fields:
 | `template` | string | yes | Path to Handlebars template |
 | `context` | string | yes | Context type (see below) |
 | `output` | string | yes | Output file path (supports `{<context>.id}` placeholder) |
-| `include` | string[] | no | Only render these entity IDs (not with `system`) |
+| `include` | string[] | no | Only render these entity IDs (not with `system`); an ID of no element of the DSL (of any team) is an error |
 | `exclude` | string[] | no | Skip these entity IDs (not with `system`) |
 | `skip_empty` | boolean | no | When `true`, if the rendered output is empty or whitespace-only, the file is **not written**. If the file already exists, it is **deleted**. |
+| `runtime` | string | in a DSL with `runtimes` | The runtime whose rules and documents the target renders (one of the `runtimes` of the DSL, or `none`); the template reads it as `runtime` (see "Rules for each runtime") |
 
 #### `skip_empty` usage
 
@@ -1569,6 +1707,7 @@ Templates can use these built-in helpers:
 | `gt` / `gte` / `lt` | `{{#if (gt a b)}}` | Numeric comparisons |
 | `sequenceDiagram` | `{{{sequenceDiagram}}}` or `{{{sequenceDiagram @key ../dsl}}}` | Generate Mermaid sequence diagram. Supports `external_participants`, `group` (par blocks), `retry` (opt blocks), and read-only agent separation into Audit box |
 | `overviewFlowchart` | `{{{overviewFlowchart dsl}}}` | Generate Mermaid graph showing phases → agents/tools/artifacts relationships (system context) |
+| `ruleDocuments` | `{{#each (filterByField (ruleDocuments dsl) "target" "claude-md")}}{{{title}}}{{{text}}}{{/each}}` | The documents of `rule_documents`, each `{ target, title, text, paragraphs }`: the paragraphs of the rules of the team whose `target` is the document, in the ascending order of `order` (the same `order` in the order of the document), and `text`, their texts joined by one line break (a context with `dsl`). In a DSL with `runtimes`, a document for each runtime, each `{ target, runtime, name, title, text, paragraphs }` with the `source` and the `line` of each paragraph (see "Rules for each runtime") |
 
 ---
 
@@ -1783,7 +1922,7 @@ Each render target specifies a `context` type and an `output` path pattern:
 | `output` | yes | Output path with `{entity.id}` and `{paths_var}` expansion |
 | `template` | one of | Path to external `.hbs` template file |
 | `inline_template` | one of | Inline Handlebars template string |
-| `include` | no | Only render these entity IDs |
+| `include` | no | Only render these entity IDs; an ID of no element of the DSL (of any team) is an error |
 | `exclude` | no | Skip these entity IDs |
 | `skip_empty` | no | Delete target if rendered output is empty |
 | `executable` | no | Set file permissions to 0755 |
@@ -1811,6 +1950,13 @@ agent-contracts generate guardrails -c agent-contracts.config.yaml
 agent-contracts generate guardrails -c agent-contracts.config.yaml --binding cursor
 agent-contracts generate guardrails -c agent-contracts.config.yaml --dry-run
 ````
+
+* The files are written only when every output of the run can be made.
+* A `patch` keeps the content it does not manage: a file that cannot be read or parsed is an error and is not written, an item or text block that is already there is not added again, and `section_append` replaces only the section of the same id.
+* An output that writes a file (`write` mode, `source`, a builtin) is the only one that writes it: another output or a render of a binding that writes the same file is an `output-conflict` error. Patches of several outputs apply to one file in turn, after the renders when a render writes it.
+* `--binding` with a name of no binding is an error.
+* `builtin:git-hook` sets the variable `event_name` before each emit command: quote it in the command (`"$event_name"`), as an unquoted name with spaces is split into words.
+* `check` runs the same diagnostics without writing, for a configuration (or team) that sets `active_guardrail_policy`.
 
 ---
 
@@ -1871,7 +2017,8 @@ Checks:
 * owner / producer / editor / consumer validity
 * handoff schema consistency (`required` vs. `properties` alignment, non-empty `enum`), in nested objects and object `items` as well
 * permission alignment between agents and artifacts
-* `team_interface` internal consistency (workflows, handoffs, and exposed artifacts exist in the DSL)
+* `team_interface` internal consistency (workflows, handoffs, and exposed artifacts and rules exist in the DSL)
+* the `target` of each paragraph of a rule of the team exists in `rule_documents`
 * cross-team reference validity (`team_task` targets exist in `imports`)
 
 ### Semantic lint

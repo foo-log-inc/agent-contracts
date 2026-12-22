@@ -59,7 +59,7 @@ behaviors:
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self): { guardrail_policy: string; dsl: string } {
-        return { guardrail_policy: self["x-ssot-id"], dsl: "" };
+        return { guardrail_policy: self["x-ssot-id"] ?? "", dsl: "" };
       }
   enforcement:
     kind: operation
@@ -67,9 +67,9 @@ behaviors:
     source: |
       @behavior static enforcement(self: Self, ruleGuardrailsIfAny: Guardrail[]): { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; escalation: { target: string; condition?: string | null } | null }[] {
         // The Relation gives a guardrail once for each rule that names it.
-        const guardrails: Guardrail[] = ruleGuardrailsIfAny.reduce<Guardrail[]>((acc, g) => (acc.some((x) => x["x-ssot-id"] === g["x-ssot-id"]) ? acc : [...acc, g]), [] as Guardrail[]);
+        const guardrails: Guardrail[] = ruleGuardrailsIfAny.reduce<Guardrail[]>((acc, g) => (acc.some((x) => (x["x-ssot-id"] ?? "") === (g["x-ssot-id"] ?? "")) ? acc : [...acc, g]), [] as Guardrail[]);
         const entries: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; escalation: { target: string; condition?: string | null } | null }[] = self.rules
-          .map((r) => guardrails.filter((g) => g["x-ssot-id"] === r.guardrail).map((g) => ({
+          .map((r) => guardrails.filter((g) => (g["x-ssot-id"] ?? "") === r.guardrail).map((g) => ({
             guardrail_id: r.guardrail,
             description: g.description,
             severity: r.severity,

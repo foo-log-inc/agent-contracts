@@ -31,7 +31,7 @@ behaviors:
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self): { policy: string; dsl: string } {
-        return { policy: self["x-ssot-id"], dsl: "" };
+        return { policy: self["x-ssot-id"] ?? "", dsl: "" };
       }
   nodeType:
     kind: operation

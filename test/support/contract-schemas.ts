@@ -1,5 +1,7 @@
 import { loadInstances, memorySource, parseYaml, validate } from "ssot-contracts";
-import { CONTRACTS } from "./contract-files.js";
+import { contractTexts } from "./contract-texts.js";
+
+const CONTRACTS = contractTexts();
 
 /**
  * The Schemas of the Contracts of contracts/, for the tests that state what a Schema accepts and rejects.
@@ -40,19 +42,6 @@ const ELEMENT_BINDINGS: readonly Binding[] = CONFIG.instances
   .filter((b) => b.select !== undefined)
   .map(({ files: _files, compose: _compose, ...b }) => ({ ...b, files: [ELEMENTS_FILE] }));
 
-/**
- * The members that the binding of contracts/ssot.config.yaml of `contract` adds to its Instances (`members`), or
- * `undefined` when it adds none. An Instance of such a Contract is an element that the binding selects, and every
- * binding of the Contract adds the members, so they are required members of the type of `self` of its Behaviors
- * (docs/config.md of ssot-contracts, `members`). The value under test is bound the same way: it is the element
- * WRAPPER_KEY of the document, selected with these members, so that the types of the Behaviors are those of a run.
- */
-function membersOf(contract: string): Record<string, string> | undefined {
-  return CONFIG.instances.find((b) => b.contract === `${contract}@1.0.0` && b.members !== undefined)?.members as Record<string, string> | undefined;
-}
-
-const WRAPPER_KEY = "x";
-
 export interface SchemaIssue {
   message: string;
   path: (string | number)[];
@@ -91,31 +80,23 @@ function tokensOf(pointer: string): (string | number)[] {
 }
 
 async function readAs(contract: string, document: unknown, path: (string | number)[]): Promise<SafeParseResult<never>> {
-  const members = membersOf(contract);
-  const binding = members === undefined
-    ? { files: [FILE], contract: `${contract}@1.0.0`, id: "x", scope: "document", compose: { defaults: true } }
-    : { files: [FILE], contract: `${contract}@1.0.0`, select: "/*", id: "{1}", members, scope: "document", compose: { defaults: true } };
   const source = memorySource({
     config: {
       contracts: ["contracts"],
       ...(CONFIG.leaves === undefined ? {} : { leaves: CONFIG.leaves }),
-      instances: [binding, ...ELEMENT_BINDINGS],
+      instances: [{ files: [FILE], contract: `${contract}@1.0.0`, id: "x", scope: "document", compose: { defaults: true } }, ...ELEMENT_BINDINGS],
     } as never,
-    files: { ...CONTRACT_DOCUMENTS, [FILE]: members === undefined ? clone(document) : { [WRAPPER_KEY]: clone(document) }, [ELEMENTS_FILE]: {} },
+    files: { ...CONTRACT_DOCUMENTS, [FILE]: clone(document), [ELEMENTS_FILE]: {} },
   });
   const report = await validate(source);
   const errors = (report.violations as unknown as { kind: string; severity: string; path?: string; reason: string }[]).filter(
     (v) => v.kind === "schema" && v.severity === "error",
   );
   if (errors.length > 0) {
-    // A path of the document is that of the value under test below WRAPPER_KEY when the value is an element of it.
-    const pathOf = (pointer: string) => (members === undefined ? tokensOf(pointer) : tokensOf(pointer).slice(1));
-    return { success: false, error: { issues: errors.map((v) => ({ message: v.reason, path: pathOf(v.path ?? "") })) } };
+    return { success: false, error: { issues: errors.map((v) => ({ message: v.reason, path: tokensOf(v.path ?? "") })) } };
   }
   const [instance] = loadInstances(source);
-  // The value as the document holds it (the defaults of the Schema applied), without the members that the binding adds.
-  const value = members === undefined ? instance.value : valueAt(instance.document, [WRAPPER_KEY]);
-  return { success: true, data: valueAt(value, path) as never };
+  return { success: true, data: valueAt(instance.value, path) as never };
 }
 
 /** A reader of the part of the value of `contract` at `path`, in a document that is `base` apart from the part. */

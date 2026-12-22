@@ -111,7 +111,6 @@ export interface AuditOptions {
   config?: string;
   team?: string;
   format?: "text" | "json" | "markdown";
-  scope?: string;
   showPrompt?: boolean;
   adapter?: string;
   model?: string;

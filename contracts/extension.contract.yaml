@@ -30,7 +30,7 @@ behaviors:
       @behavior static isUsed(self: Self, usages: ExtensionUsage[]): Verdict {
         return usages.length > 0
           ? { valid: true, reason: "" }
-          : { valid: false, reason: "Extension \"" + self["x-ssot-id"] + "\" is declared but never used on any entity" };
+          : { valid: false, reason: "Extension \"" + (self["x-ssot-id"] ?? "") + "\" is declared but never used on any entity" };
       }
 x-diagnostics:
   behaviors:

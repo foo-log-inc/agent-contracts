@@ -1,0 +1,18 @@
+dsl: ./team/agent-contracts.yaml
+renders:
+  - template: ./templates/kit.md.hbs
+    context: system
+    output: ./out/claude/CLAUDE.md
+    runtime: claude
+  - template: ./templates/kit.md.hbs
+    context: system
+    output: ./out/codex/AGENTS.md
+    runtime: codex
+  - template: ./templates/agent.md.hbs
+    context: agent
+    output: ./out/claude/agents/{agent.id}.md
+    runtime: claude
+  - template: ./templates/agent.md.hbs
+    context: agent
+    output: ./out/codex/agents/{agent.id}.md
+    runtime: codex

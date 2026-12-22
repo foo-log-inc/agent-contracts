@@ -216,18 +216,6 @@
     "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
   },
   {
-    "input": "captured:dsl-1b7738764c1d",
-    "command": "validate",
-    "kind": "extra",
-    "row": {
-      "id": "invalid-handoff-schema",
-      "path": "handoff_types.h.schema.type",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
-  },
-  {
     "input": "captured:dsl-262e12fd032a",
     "command": "validate",
     "kind": "missing",
@@ -306,18 +294,6 @@
     "row": {
       "id": "invalid-handoff-schema",
       "path": "handoff_types.h.schema/type",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "ssot-contracts checks the schema of a handoff against the meta-schema of draft-07 with its own processor (Std.metaSchemaProblems), not with ajv: it reports each fault once, at the deepest schema that holds it, in the notation of the other diagnostics (`schema.properties.status.enum`, not `schema/properties/status/enum`), and a fault in a keyword that several branches of the meta-schema reject is as many rows as the processor reports."
-  },
-  {
-    "input": "captured:dsl-a28d11c41cb5",
-    "command": "validate",
-    "kind": "extra",
-    "row": {
-      "id": "invalid-handoff-schema",
-      "path": "handoff_types.h.schema.type",
       "severity": "error"
     },
     "category": "D-4",
@@ -508,108 +484,12 @@
     "command": "binding",
     "kind": "extra",
     "row": {
-      "id": "not-json-compatible",
-      "path": "",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
-  },
-  {
-    "input": "captured:binding-5e668dfbab1a",
-    "command": "binding",
-    "kind": "extra",
-    "row": {
-      "id": "not-json-compatible",
-      "path": "",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
-  },
-  {
-    "input": "captured:binding-5e668dfbab1a",
-    "command": "binding",
-    "kind": "extra",
-    "row": {
-      "id": "not-json-compatible",
-      "path": "",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
-  },
-  {
-    "input": "captured:binding-5e668dfbab1a",
-    "command": "binding",
-    "kind": "extra",
-    "row": {
-      "id": "not-json-compatible",
-      "path": "",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
-  },
-  {
-    "input": "captured:binding-5e668dfbab1a",
-    "command": "binding",
-    "kind": "extra",
-    "row": {
-      "id": "not-json-compatible",
-      "path": "",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
-  },
-  {
-    "input": "captured:binding-5e668dfbab1a",
-    "command": "binding",
-    "kind": "extra",
-    "row": {
       "id": "yaml-error",
       "path": "",
       "severity": "error"
     },
     "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
-  },
-  {
-    "input": "captured:binding-5e668dfbab1a",
-    "command": "binding",
-    "kind": "extra",
-    "row": {
-      "id": "yaml-error",
-      "path": "",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
-  },
-  {
-    "input": "captured:binding-5e668dfbab1a",
-    "command": "binding",
-    "kind": "extra",
-    "row": {
-      "id": "yaml-error",
-      "path": "",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
-  },
-  {
-    "input": "captured:binding-5e668dfbab1a",
-    "command": "binding",
-    "kind": "extra",
-    "row": {
-      "id": "yaml-error",
-      "path": "",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+    "reason": "ssot-contracts 0.21.24 は最初の構文エラーで解析を終了する。旧 loader の binding-yaml-syntax に対応する診断は yaml-error の 1 件。"
   },
   {
     "input": "captured:binding-5e668dfbab1a",
@@ -621,7 +501,7 @@
       "severity": "error"
     },
     "category": "D-4",
-    "reason": "The binding file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: for the text `:` / `  :` / `   {{{{` it reports each fault of the YAML syntax (yaml-error, 4 rows) and each mapping whose key is not a string (not-json-compatible, 5 rows), where the loader before stopped at the first fault of the parser (classified by the record as binding-yaml-syntax)."
+    "reason": "ssot-contracts 0.21.24 は最初の構文エラーで解析を終了する。旧 loader の binding-yaml-syntax に対応する診断は yaml-error の 1 件。"
   },
   {
     "input": "captured:config-999bf1f33aa7",
@@ -633,19 +513,7 @@
       "severity": "error"
     },
     "category": "D-4",
-    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of foo.log.contracts.agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
-  },
-  {
-    "input": "captured:config-999bf1f33aa7",
-    "command": "config",
-    "kind": "extra",
-    "row": {
-      "id": "not-json-compatible",
-      "path": "",
-      "severity": "error"
-    },
-    "category": "D-4",
-    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of foo.log.contracts.agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+    "reason": "ssot-contracts 0.21.24 は空のキーを検出した時点で not-json-compatible を 1 件返す。旧 loader は空文字列のキーとして読み込んだ後、Schema の不一致を報告していた。"
   },
   {
     "input": "captured:config-999bf1f33aa7",
@@ -657,7 +525,7 @@
       "severity": "error"
     },
     "category": "D-4",
-    "reason": "The configuration file is read by the YAML reader of ssot-contracts, not by the yaml package of the loader before: the text `:` / `  :` / `   bad yaml {{{{` is two mappings whose key is empty (null), which the yaml package turned into the key \"\" (the loader then reported the Schema of foo.log.contracts.agent.config at the top: neither dsl nor teams), and which the reader of ssot-contracts rejects as not a JSON value (not-json-compatible, one row for each mapping) before the Schema is checked."
+    "reason": "ssot-contracts 0.21.24 は空のキーを検出した時点で not-json-compatible を 1 件返す。旧 loader は空文字列のキーとして読み込んだ後、Schema の不一致を報告していた。"
   },
   {
     "input": "captured:dsl-2da4980033e3",

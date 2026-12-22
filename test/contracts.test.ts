@@ -4,10 +4,12 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { directorySource, resolve } from "ssot-contracts";
 import { listInputs, type Baseline, type Input } from "../scripts/diagnostics-baseline.js";
-import { CONTRACTS } from "./support/contract-files.js";
+import { contractTexts } from "./support/contract-texts.js";
 import { loadConfig } from "../src/ssot/config.js";
 import { resolveDsl } from "../src/ssot/index.js";
 import { contractIds, elementOf, tokensOf, violationsOf, documentSource, type DocumentKind } from "./support/contracts.js";
+
+const CONTRACTS = contractTexts();
 
 /**
  * The structural Contracts of contracts/ (a Schema and a typeName each) accept and reject the same documents as the
@@ -95,10 +97,11 @@ describe("contracts: every Contract resolves", () => {
       b.contract.split("@")[0],
     );
     for (const id of bound) expect(ids.has(id), id).toBe(true);
-    // The Contracts that only declare a type (their Schemas are those the bound Contracts check), the Contract of the
-    // files that a pointer Relation names (the CLI contract and the component contract of a tool) and the Contracts of the
-    // values that a template gives the helpers of renderers/template.yaml have no Instance.
-    const typeOnly = ["foo.log.contracts.agent.cli-contract-slots", "foo.log.contracts.agent.component-contract-slots", "foo.log.contracts.agent.extension-usage", "foo.log.contracts.agent.handoff-message", "foo.log.contracts.agent.payload-schema", "foo.log.contracts.agent.workflow-step-types"];
+    // The Contracts that only declare a type (their Schemas are those the bound Contracts check, or those that the bound
+    // Contracts extend: the members of a rule), the Contract of the files that a pointer Relation names (the CLI contract
+    // and the component contract of a tool) and the Contracts of the values that a template gives the helpers of
+    // renderers/template.yaml have no Instance.
+    const typeOnly = ["foo.log.contracts.agent.cli-contract-slots", "foo.log.contracts.agent.component-contract-slots", "foo.log.contracts.agent.extension-usage", "foo.log.contracts.agent.handoff-message", "foo.log.contracts.agent.payload-schema", "foo.log.contracts.agent.rule-fields", "foo.log.contracts.agent.workflow-step-types"];
     expect([...ids].filter((id) => !bound.includes(id))).toEqual(typeOnly);
   });
 });
@@ -240,7 +243,7 @@ describe("contracts: the Contract accepts what zod accepts", () => {
   });
 
   it("documentSource binds the Instances of the kind of the document only", () => {
-    const bound = (documentSource("config", {}).config?.instances ?? []).map((b) => b.contract.split("@")[0]);
+    const bound = documentSource("config", {}).instances.map((b) => b.contract.id);
     expect(bound).toEqual(["foo.log.contracts.agent.config"]);
   });
 });

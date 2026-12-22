@@ -27,6 +27,7 @@ export interface Agent {
     [key: `x-${string}`]: unknown;
   };
   effects?: string[];
+  runtimes?: string[] | "none";
   [key: `x-${string}`]: unknown;
 }
 
@@ -44,6 +45,7 @@ export interface AgentRule {
   detection_method?: string;
   escalation?: string;
   ref?: string;
+  applies_to?: string;
   [key: `x-${string}`]: unknown;
 }
 
@@ -144,14 +146,7 @@ export interface AgentContractsConfig {
   vars?: {
     [key: string]: string;
   };
-  renders: {
-    template: string;
-    context: ContextType;
-    output: string;
-    include?: string[];
-    exclude?: string[];
-    skip_empty?: boolean;
-  }[];
+  renders: RenderTarget[];
   bindings: string[];
   active_guardrail_policy?: string;
   paths?: {
@@ -206,6 +201,7 @@ export interface Dsl {
     };
     exposes?: {
       artifacts: string[];
+      rules?: string[];
       [key: `x-${string}`]: unknown;
     };
     constraints?: string[];
@@ -214,6 +210,13 @@ export interface Dsl {
   imports?: {
     [key: string]: TeamImport;
   };
+  rules?: {
+    [key: string]: TeamRule;
+  };
+  rule_documents?: {
+    [key: string]: RuleDocument;
+  };
+  runtimes?: ("claude" | "codex")[];
   workflow: {
     [key: string]: Workflow;
   };
@@ -233,7 +236,6 @@ export interface Dsl {
     [key: `x-${string}`]: unknown;
   };
   extensions: {
-    [key: string]: XExtensionDecl;
     [key: `x-${string}`]: XExtensionDecl;
   };
   extensions_strict: boolean;
@@ -388,6 +390,45 @@ export interface Prerequisite {
   [key: `x-${string}`]: unknown;
 }
 
+export interface Rule {
+  id: string;
+  name?: string;
+  description: string;
+  severity: "mandatory" | "recommended" | "optional";
+  detection_method?: string;
+  escalation?: string;
+  ref?: string;
+  applies_to?: string;
+  [key: `x-${string}`]: unknown;
+}
+
+export interface RuleDocument {
+  title: string;
+  applies_to?: string;
+  names?: {
+    [key: string]: {
+      name: string;
+      title?: string;
+    };
+  };
+  [key: `x-${string}`]: unknown;
+}
+
+export interface RuleParagraph {
+  target: string;
+  order: number;
+  text?: string;
+  applies_to?: string;
+  segments?: {
+    text?: string;
+    document?: string;
+    choice?: {
+      [key: string]: string;
+    };
+  }[];
+  [key: `x-${string}`]: unknown;
+}
+
 export type State = string;
 
 export interface System {
@@ -431,6 +472,21 @@ export type ConfigTeam = TeamConfig;
 export interface TeamImport {
   interface: string;
   version?: string;
+  [key: `x-${string}`]: unknown;
+}
+
+export interface TeamRule {
+  id?: string;
+  name: string;
+  description: string;
+  severity: "mandatory" | "recommended" | "optional";
+  detection_method?: string;
+  escalation?: string;
+  ref?: string;
+  applies_to?: string;
+  paragraphs?: {
+    [key: string]: RuleParagraph;
+  };
   [key: `x-${string}`]: unknown;
 }
 
@@ -690,6 +746,16 @@ export interface HandoffStep {
 
 export type ModelClass = "fast" | "standard" | "thinking";
 
+export interface RenderTarget {
+  template: string;
+  context: ContextType;
+  output: string;
+  include?: string[];
+  exclude?: string[];
+  skip_empty?: boolean;
+  runtime?: string;
+}
+
 export interface Retry {
   condition: string;
   fix_task: string;
@@ -697,14 +763,15 @@ export interface Retry {
   [key: `x-${string}`]: unknown;
 }
 
-export interface Rule {
-  id: string;
+export interface RuleFields {
+  id?: string;
   name?: string;
-  description: string;
-  severity: "mandatory" | "recommended" | "optional";
+  description?: string;
+  severity?: "mandatory" | "recommended" | "optional";
   detection_method?: string;
   escalation?: string;
   ref?: string;
+  applies_to?: string;
   [key: `x-${string}`]: unknown;
 }
 
@@ -718,6 +785,7 @@ export interface Section {
 export interface TeamConfig {
   dsl?: string;
   bindings: string[];
+  renders?: RenderTarget[];
   vars?: {
     [key: string]: string;
   };

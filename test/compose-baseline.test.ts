@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { ResolveError } from "ssot-contracts";
+import { ResolveError } from "../src/ssot/source.js";
 import {
   FUNCTIONS,
   replayCase,

@@ -1,7 +1,9 @@
 import { parse } from "yaml";
 import { validateTolerant } from "../../src/ssot/index.js";
-import { CONTRACTS } from "./contract-files.js";
+import { contractTexts } from "./contract-texts.js";
 import { documentSource, selectsOf, type DocumentKind } from "../../src/ssot/source.js";
+
+const CONTRACTS = contractTexts();
 
 /**
  * The embedded Contracts (contracts/) as a source of ssot-contracts (src/ssot/source.ts), and the positions of the

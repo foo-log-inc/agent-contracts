@@ -1,18 +1,11 @@
-import { generate, helperOperations, loadInstances, resolve, ResolveError, validate, type ErrorEntry, type SpecSource, type ValidateReport } from "ssot-contracts";
-import type { RunOperation } from "ssot-contracts/render";
-import { orderByContract } from "./order.js";
-import { compiledBehaviors } from "../generated/behaviors/index.js";
-import { templates } from "../generated/behaviors/documents.js";
+import type { ErrorEntry } from "ssot-contracts";
+import { syncRendered, outputContent } from "ssot-contracts/renderer-bindings";
+import { contracts } from "../generated/behaviors/layout.js";
+import { check } from "./check.js";
+import { escapePointerToken, pointerTokens } from "./pointer.js";
 import { diagnosticPath, diagnosticsOf, SCHEMA_VALIDATION, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
-import { templateHelpers } from "../render-runtime/helpers.js";
-import { absolutePath, configurationSource, contractsSource, DOCUMENT_CONTRACT, documentSource, fileSource, operationSource, renderSource, rootPath, type ConfigurationDocuments, type DocumentKind, type GenerateBinding } from "./source.js";
+import { absolutePath, compose, documentSource, io, operations, ordered, orderedSource, ResolveError, rootPath, teamInstanceOf, type ConfigurationDocuments, type DocumentKind, type GenerateBinding } from "./source.js";
 import type { ContextType } from "../types.js";
-
-/**
- * The route to ssot-contracts: the files of src/ssot/ are the only ones that import it (the render runtime has its
- * own entry, `ssot-contracts/render`). A document is checked against the Contracts of contracts/ and read back with
- * the defaults of their Schemas applied.
- */
 
 export { inlineTemplateFile, rootPath, selectsOf, teamInstanceOf, TEMPLATE_RENDERER, type DocumentKind, type GenerateBinding } from "./source.js";
 export { diagnosticPath, type Command, type LintDiagnostic, type Severity, type StructureDiagnostic } from "./diagnostics.js";
@@ -56,22 +49,16 @@ export interface ComposedFile {
  * values of the run (`run`) added. A fault of the composition is a ResolveError (its `errors` have the codes of
  * ssot-contracts).
  */
-export function composeFile(kind: DocumentKind, path: string, run: Record<string, unknown> = {}): ComposedFile {
-  const { source, file } = fileSource(kind, path, run);
-  // The source binds the file as the document as a whole: an Instance is a YAML document of the file.
-  const instances = loadInstances(source);
-  if (instances.length !== 1) throw new Error(`Expected one YAML document in ${absolutePath(file)}, found ${instances.length}`);
-  const [document] = instances;
+export function composeFile(kind: DocumentKind, path: string, run: { vars?: Record<string, string>; registry?: ArtifactRegistryBinding } = {}): ComposedFile {
+  const file = absolutePath(rootPath(path));
+  const r = run.registry;
+  const overlay = r ? [{ file: rootPath(r.source), mappings: r.mappings, values: r.paths }] : [];
+  const document = compose((run.vars === undefined ? "file:" : "vars:") + "foo.log.contracts.agent." + kind, file, io.readDocuments(file), run.vars, overlay);
   return {
-    value: document.value as Record<string, unknown>,
-    path: absolutePath(file),
-    basePaths: document.bases.map(absolutePath),
-    findings: document.findings.map(({ code, severity, message, pointer, origin }) => ({
-      code,
-      severity,
-      message,
-      pointer,
-      ...(origin === undefined ? {} : { origin: { file: absolutePath(origin.file), path: origin.path } }),
+    value: document.value, path: file, basePaths: document.bases.map(absolutePath),
+    findings: document.findings.map(({code, severity, message, pointer, origin}) => ({
+      code, severity: severity as Severity, message, pointer,
+      ...(origin ? { origin: { file: absolutePath(origin.file), path: origin.path } } : {}),
     })),
   };
 }
@@ -86,74 +73,17 @@ export interface ArtifactRegistryBinding {
   paths?: Record<string, string>;
 }
 
-/**
- * The lay-over of an artifact registry (`compose.overlay` of ssot-contracts): each artifact of the DSL takes the
- * members of the artifact of the same name (or the name of `mappings`) of the `artifacts` of the registry, the
- * `{NAME}` of its `path_patterns` are the values of `paths`, and an artifact without a counterpart, a member of the
- * registry that no artifact names, and a type or authority that the two give differently are warnings.
- */
-function artifactOverlay(registry: ArtifactRegistryBinding): Record<string, unknown> {
-  return {
-    select: "/artifacts/*",
-    file: rootPath(registry.source),
-    from: "/artifacts",
-    ...(registry.mappings === undefined ? {} : { mappings: registry.mappings }),
-    check: ["type", "authority"],
-    ...(registry.paths === undefined ? {} : { substitute: { at: "/path_patterns/*", values: registry.paths } }),
-    severity: "warning",
-    codes: { unmatched: "unbound-artifact", unused: "orphan-binding", conflict: "type-mismatch" },
-  };
-}
-
-/**
- * The DSL of the file at `path` (absolute, or relative to the working directory), composed as contracts/ssot.config.yaml
- * declares (docs/composition.md of ssot-contracts): its `$ref`s and `$refs`, its parents (`extends`) with their merge
- * operators, its `$clone`s, the inheritance of its tools, the `${vars.NAME}` of its strings when `vars` are given,
- * and the lay-over of the artifact registry when `registry` is given. A fault of the composition is a ResolveError
- * (its `errors` have the codes of ssot-contracts).
- */
 export function resolveDsl(path: string, vars?: Readonly<Record<string, string>>, registry?: ArtifactRegistryBinding): ResolveResult {
-  const run = {
-    ...(vars === undefined ? {} : { vars }),
-    ...(registry === undefined ? {} : { overlay: [artifactOverlay(registry)] }),
-  };
-  const { value, path: projectPath, basePaths, findings } = composeFile("dsl", path, run);
+  const { value, path: projectPath, basePaths, findings } = composeFile("dsl", path, { vars, registry });
   return { data: value, projectPath, basePaths, findings };
 }
 
-/** The resolved Schema of each Contract. The Contracts are embedded constants, so a Schema is resolved once per process. */
-const SCHEMAS = new Map<string, Record<string, unknown>>();
-
-function schemaOf(contract: string, source: SpecSource): Record<string, unknown> {
-  let schema = SCHEMAS.get(contract);
-  if (schema === undefined) {
-    schema = resolve(source, { contract }).schema;
-    SCHEMAS.set(contract, schema);
-  }
-  return schema;
-}
-
-/**
- * The value of the Instance of the document as a whole: the document with the `default` of the Schema of its
- * Contract applied, its members in the order of the Schemas (src/ssot/order.ts).
- */
-function documentValue(kind: DocumentKind, source: SpecSource): unknown {
-  const wanted = DOCUMENT_CONTRACT[kind];
-  const instances = loadInstances(source);
-  const whole = instances.find((i) => i.contract.id === wanted);
-  if (whole === undefined) throw new Error(`The Contracts of agent-contracts bind no Instance of ${wanted}`);
-  const schemas = new Map<string, Record<string, unknown>>();
-  // Two Instances may name the same element (foo.log.contracts.agent.extension and foo.log.contracts.agent.extension-name): the Contract that comes first in the binding states its members.
-  for (const instance of instances) if (!schemas.has(instance.pointer)) schemas.set(instance.pointer, schemaOf(instance.contract.id, source));
-  return orderByContract(whole.value, schemas);
-}
-
-/** The document with the `default` of the Schema of its Contract applied. The document is not checked. */
 export function applyDefaults(kind: DocumentKind, document: unknown): unknown {
-  return documentValue(kind, documentSource(kind, document));
+  return ordered(documentSource(kind, document));
 }
 
 export interface DocumentCheck {
+  prepared?: Awaited<ReturnType<typeof operations>>;
   /** The faults of the structure of the document (and its warnings): Schemas, extensions, the exclusion of the contracts of a tool. In no particular order. */
   diagnostics: StructureDiagnostic[];
   /**
@@ -173,8 +103,8 @@ export interface DocumentCheck {
 }
 
 export interface Validated {
-  report: ValidateReport;
-  source: SpecSource;
+  report: Awaited<ReturnType<typeof check>>;
+  source: ReturnType<typeof documentSource>;
   /** The document that the report is about: the one given, with the elements that a binding could not take replaced (see `validateTolerant`). */
   document: unknown;
   /** The faults of the elements that were replaced, as the Schema of their Contract would report them (`pointer`: the element in the document given). */
@@ -184,8 +114,7 @@ export interface Validated {
 /** The position of the document that the error of an Instance names (`<location>#<JSON Pointer>`). */
 function pointerOf(error: ErrorEntry): string[] {
   const at = (error.path ?? "").indexOf("#");
-  const pointer = at < 0 ? "" : error.path!.slice(at + 1);
-  return pointer === "" ? [] : pointer.slice(1).split("/").map((raw) => raw.replace(/~1/g, "/").replace(/~0/g, "~"));
+  return pointerTokens(at < 0 ? "" : error.path!.slice(at + 1));
 }
 
 /**
@@ -200,11 +129,9 @@ export async function validateTolerant(kind: DocumentKind, document: unknown): P
   const faults: Validated["faults"] = [];
   let current = document;
   for (;;) {
-    const source = documentSource(kind, current);
     try {
-      // The Behaviors of the Contracts are generated at build time (npm run behaviors:compile): running them needs
-      // neither `typescript` nor behavior-contracts' CLI.
-      return { report: await validate(source, {}, { behaviors: compiledBehaviors }), source, document: current, faults };
+      const source = orderedSource(documentSource(kind, current));
+      return { report: await check(source), source, document: current, faults };
     } catch (error) {
       if (!(error instanceof ResolveError) || error.errors.length === 0 || error.errors.some((e) => e.code !== "member-conflict")) throw error;
       const next = structuredClone(current) as unknown;
@@ -217,7 +144,7 @@ export async function validateTolerant(kind: DocumentKind, document: unknown): P
         if (reserved === undefined) holder[last] = {};
         else delete (holder[last] as Record<string, unknown>)[reserved];
         faults.push({
-          pointer: "/" + tokens.map((t) => t.replace(/~/g, "~0").replace(/\//g, "~1")).join("/"),
+          pointer: "/" + tokens.map(escapePointerToken).join("/"),
           message: reserved === undefined ? "Invalid input: expected object" : `The member "${reserved}" is reserved for the name of the element`,
         });
       }
@@ -238,7 +165,7 @@ export async function checkDocument(kind: DocumentKind, document: unknown): Prom
   const references = sound ? found.references : { validate: [], lint: [] };
   const lint = sound ? found.lint : [];
   const failed = diagnostics.some((d) => d.code === SCHEMA_VALIDATION && d.severity !== "warning");
-  return { diagnostics, references, lint, value: failed ? undefined : documentValue(kind, source) };
+  return { diagnostics, references, lint, prepared: sound ? report.prepared : undefined, value: failed ? undefined : source.doc.value };
 }
 
 /**
@@ -309,57 +236,34 @@ export interface ConfigurationRun {
   bindings: readonly { filePath: string; binding: unknown }[];
 }
 
-const OUTPUTS = ".agent-contracts-embedded/out";
-const AGENT_OUTPUT = `${OUTPUTS}/agents.json`;
-const TOOL_OUTPUT = `${OUTPUTS}/tools.json`;
-const SYSTEM_OUTPUT = `${OUTPUTS}/context-system-configuration.json`;
-const contextOutput = (kind: PromptContextKind): string => `${OUTPUTS}/context-${kind}.json`;
 
-/** The outputs of a run of `generate` with the `content` option (nothing is written), each read by its path as a JSON value. */
-async function contentsOf(source: SpecSource): Promise<(path: string) => unknown> {
-  const report = await generate(source, { content: true }, { behaviors: compiledBehaviors });
-  return (path) => {
-    const file = report.files.find((f) => absolutePath(f.path) === absolutePath(path));
-    if (file?.content === undefined) throw new Error(`generate returned no content for ${path}`);
-    return JSON.parse(file.content) as unknown;
-  };
-}
-
-/**
- * The derivation of `dsl` (a DSL with the defaults applied, as validateSchema returns it): the outputs of the
- * operations, which `generate` returns without writing them (`content`), with the contexts of the kinds `contexts`.
- * The files that the tools name are read relative to the working directory, as validate reads them. With
- * `configuration`, the context of the system is that of the configuration or of its team (the operation systemContext
- * of foo.log.contracts.agent.team): with its bindings and the enforcement of its active guardrail policy.
- */
 export async function deriveDsl(dsl: unknown, contexts: readonly PromptContextKind[] = [], configuration?: ConfigurationRun): Promise<DslDerivation> {
-  const kinds = [...new Set(contexts)];
-  const ofDsl = configuration === undefined ? kinds : kinds.filter((kind) => kind !== "system");
-  const contentOf = await contentsOf(operationSource(dsl, [
-    { contract: "foo.log.contracts.agent.agent@1.0.0", operation: "effectiveEffects", output: AGENT_OUTPUT },
-    { contract: "foo.log.contracts.agent.tool@1.0.0", operation: "cliSlots", output: TOOL_OUTPUT },
-    ...ofDsl.map((kind) => ({ contract: `${PROMPT_CONTEXT_CONTRACTS[kind]}@1.0.0`, operation: "promptContext", output: contextOutput(kind) })),
-  ]));
-  const agents = contentOf(AGENT_OUTPUT) as ({ agent: string } & EffectiveEffects)[];
-  const tools = contentOf(TOOL_OUTPUT) as { tool: string; links: SlotLink[] }[];
-  const derived: DslDerivation["contexts"] = {};
-  for (const kind of ofDsl) {
-    const outputs = contentOf(contextOutput(kind)) as Record<string, unknown>[];
-    // The element of a context is the value of the document with its ID added (`add: { id }`), but the system, which is one.
-    derived[kind] = Object.fromEntries(outputs.map((context) => [kind === "system" ? "system" : String((context[kind] as { id: unknown }).id), context]));
+  const derived: DslDerivation = { agentEffects: {}, toolSlots: {}, contexts: {} };
+  const useConfig = configuration && contexts.includes("system") ? configurationDocuments(dsl, configuration) : undefined;
+  const { instances, run } = await operations(dsl, useConfig);
+  const wanted = new Map<string, PromptContextKind>();
+  for (const kind of contexts) {
+    wanted.set(kind === "system" && useConfig ? "foo.log.contracts.agent.team" : PROMPT_CONTEXT_CONTRACTS[kind], kind);
+    derived.contexts[kind] = {};
   }
-  if (configuration !== undefined && kinds.includes("system")) {
-    const { config, team } = configuration;
-    const ofConfiguration = await contentsOf(configurationSource(configurationDocuments(dsl, configuration), SYSTEM_OUTPUT));
-    const system = ofConfiguration(SYSTEM_OUTPUT) as Record<string, unknown>;
-    if (system["system"] === undefined) throw new Error(`The configuration ${config}${team === undefined ? "" : ` (team ${team})`} does not name the DSL ${configuration.dsl}`);
-    derived.system = { system };
+  for (const [i, instance] of instances.entries()) {
+    const id = instance.contract.id;
+    if (id === "foo.log.contracts.agent.agent") {
+      const { agent, ...effects } = await run.operation(i, "effectiveEffects") as EffectiveEffects & { agent: string };
+      derived.agentEffects[agent] = effects;
+    }
+    if (id === "foo.log.contracts.agent.tool") {
+      const { tool, links } = await run.operation(i, "cliSlots") as { tool: string; links: SlotLink[] };
+      derived.toolSlots[tool] = links;
+    }
+    const kind = wanted.get(id);
+    if (!kind) continue;
+    if (id === "foo.log.contracts.agent.team" && instance.templateId !== teamInstanceOf(useConfig!)) continue;
+    const method = id === "foo.log.contracts.agent.team" ? "systemContext" : "promptContext";
+    const context = await (await run.prepare(i, method, instance.location)).runAsync() as Record<string, unknown>;
+    derived.contexts[kind]![kind === "system" ? "system" : instance.templateId!] = context;
   }
-  return {
-    agentEffects: Object.fromEntries(agents.map(({ agent, ...effects }) => [agent, effects])),
-    toolSlots: Object.fromEntries(tools.map((t) => [t.tool, t.links])),
-    contexts: derived,
-  };
+  return derived;
 }
 
 /** The documents of the run of a configuration (ConfigurationRun) whose DSL is `dsl` (the DSL as it is derived or rendered). */
@@ -378,6 +282,7 @@ export interface GeneratedFile {
 
 /** A run of the bindings of `generate` of a render of a DSL (generateFiles). */
 export interface GenerateRun {
+  prepared?: Awaited<ReturnType<typeof operations>>;
   /** The configuration whose DSL is rendered, when the bindings render the context of the system with its bindings (the operation systemContext of foo.log.contracts.agent.team) */
   configuration?: ConfigurationRun;
   /** The navigation index of the DSL, when the bindings render it (the Instance of foo.log.contracts.agent.navigation-index) */
@@ -386,29 +291,107 @@ export interface GenerateRun {
   mode?: "write" | "check" | "content";
   /** The templates given as text, by their path relative to the root (inlineTemplateFile) */
   texts?: Readonly<Record<string, string>>;
+  /** Absolute paths that other outputs of the run write: a binding that writes one is an output conflict */
+  reserved?: ReadonlySet<string>;
+  /**
+   * Called once after every binding is rendered and before any file is written, with the content to be written to each
+   * file (absolute path), undefined for a file that is not made. Nothing is written when it throws.
+   */
+  beforeWrite?: (files: ReadonlyMap<string, string | undefined>) => Promise<void>;
 }
 
-/**
- * Runs the bindings `generate` of a render of `dsl` (a DSL with the defaults applied) with `generate` of ssot-contracts:
- * the Instances of the DSL (or of the configuration, its DSL and its binding files) and the Renderer Contracts of
- * agent-contracts, the Behaviors compiled at build time, the helpers of the templates (src/render-runtime/helpers.ts) and the
- * templates of the Renderer Contracts that the build precompiled (`templates` of documents.js; a template that a configuration
- * or a binding names is compiled when it is rendered).
- * `generate` is the one place that renders, writes, compares and removes the output files of the render targets.
- */
-export async function generateFiles(dsl: unknown, bindings: readonly GenerateBinding[], run: GenerateRun = {}): Promise<GeneratedFile[]> {
-  const configuration = run.configuration === undefined ? undefined : configurationDocuments(dsl, run.configuration);
-  const source = renderSource(dsl, bindings, run.texts ?? {}, { configuration, navigationIndex: run.navigationIndex });
-  const mode = run.mode ?? "write";
-  const report = await generate(source, { check: mode === "check", content: mode === "content" }, { behaviors: compiledBehaviors, helpers: templateHelpers, templates });
-  return report.files.map((file) => ({ ...file, path: absolutePath(file.path) }));
+
+function outputPath(pattern: string, id: string | null | undefined, input: unknown, at: string) {
+  let skip = false;
+  const invalid = (message: string): never => { throw new ResolveError([{ code: "output-path-invalid", message, path: at }]); };
+  const result = pattern.replace(/\{([^{}]*)\}/g, (_, name: string) => {
+    if (!/^[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z_][A-Za-z0-9_-]*)*$/.test(name)) invalid(`'{${name}}' of the output '${pattern}' is not a placeholder ({id} or {<name>[.<name>...]})`);
+    const value = name === "id" ? id : name.split(".").reduce<unknown>((v, key) => (v as Record<string, unknown>)?.[key], input);
+    if (typeof value === "string" || Number.isInteger(value)) return String(value);
+    skip = true;
+    return "";
+  });
+  if (skip) return;
+  if (result.includes("\\") || result.split("/").some(s => !s || s === "." || s === "..")) invalid(`the output path '${result}' must be relative and have no empty segment, '.', '..' or '\\'`);
+  return result;
 }
 
-/**
- * The function that runs the operations that the helpers of the Renderer Contracts `renderers` declare (their `helpers`): the Render
- * Runtime calls it with the value a template gives a helper, or with the ID of an Instance of `dsl` (a helper that declares `instance`).
- * The Contracts are the embedded ones and the Behaviors the compiled ones; without `dsl`, there is no Instance.
- */
-export function helperOperationsOf(renderers: readonly unknown[], dsl?: unknown): Promise<RunOperation> {
-  return helperOperations(dsl === undefined ? contractsSource() : operationSource(dsl, []), renderers, { behaviors: compiledBehaviors });
+export async function generateFiles(dsl: unknown, bindings: readonly GenerateBinding[], options: GenerateRun = {}): Promise<GeneratedFile[]> {
+  if (!bindings.length) return [];
+  const configuration = options.configuration && bindings.some(b => b.input.contract === contracts["foo.log.contracts.agent.team"].key)
+    ? configurationDocuments(dsl, options.configuration) : undefined;
+  // 構成ファイルや索引の追加で scope が変わる場合だけ、描画用に別の参照関係を組む。
+  const { instances, run } = options.prepared && !configuration && options.navigationIndex === undefined
+    ? options.prepared : await operations(dsl, configuration, options.navigationIndex);
+  const { createRenderersSync, helperOperations } = await import("../generated/behaviors/renderers.js");
+  const { templateHelpers } = await import("../render-runtime/helpers.js");
+  const renderers = createRenderersSync({ helpers: templateHelpers, operations: await helperOperations(run) });
+  const renderer = renderers["foo.log.contracts.agent-contracts.template"];
+  const pending = new Map<string, { at: string; who: string; content: string; binding: GenerateBinding }>();
+  const values = new Map<string, unknown>();
+  const templates = new Map<string, { template?: string }>();
+  for (const [n, binding] of bindings.entries()) {
+    const at = "ssot.config.yaml#/generate/" + n;
+    const { input } = binding;
+    if (input.when === false) continue;
+    const template = binding.resources!.template;
+
+    try {
+      for (const [i, instance] of instances.entries()) {
+        if (input.contract !== contracts[instance.contract.id].key) continue;
+        const id = instance.templateId;
+        if (input.include && (!id || !input.include.includes(id)) || id && input.exclude?.includes(id)) continue;
+        if (binding.output.includes("{id}")) {
+          if (!id) throw new ResolveError([{ code: "instance-without-id", message: `the Instance ${instance.location} has no ID, so {id} of the output cannot be filled`, path: instance.location }]);
+          if (!/^[A-Za-z0-9._-]+$/.test(id) || id === "." || id === "..") {
+            throw new ResolveError([{ code: "output-path-invalid", message: `the ID '${id}' of the Instance ${instance.location} cannot be part of a file name (allowed: letters, digits, '.', '_' and '-')`, path: at + "/output" }]);
+          }
+        }
+        const who = id ? id + " (" + instance.location + ")" : instance.location;
+        const request = () => {
+          let resources = templates.get(template);
+          if (!resources) {
+            try { resources = { template: options.texts?.[template] ?? io.readText(template) }; }
+            catch { resources = {}; } // 欠けたリソースは Renderer が診断する。
+            templates.set(template, resources);
+          }
+          return { resources, values: input.values };
+        };
+        let content: string;
+        let path: string | undefined;
+        if (input.operation && !binding.output.includes("{")) {
+          path = outputPath(binding.output, id, {}, at);
+          content = (await renderer.renderOperation(run, i, input.operation, at, request())).content;
+        } else {
+          const key = i + ":" + (input.operation ?? "");
+          if (!values.has(key)) values.set(key, input.operation ? await (await run.prepare(i, input.operation, at)).runAsync() : instance.value);
+          const value = values.get(key);
+          path = outputPath(binding.output, id, { ...value as object, ...input.values }, at);
+          if (path === undefined) continue;
+          content = renderer.render(value, request()).content;
+        }
+        if (path === undefined) continue;
+        if (options.reserved?.has(absolutePath(path))) {
+          throw new ResolveError([{ code: "output-conflict", message: `the binding ${at} and an output of a binding write the same file '${path}'`, path: at + "/output" }]);
+        }
+        const other = pending.get(path);
+        if (other) {
+          const writers = other.at === at ? `the Instances ${other.who} and ${who} of the binding ${at}` : `the bindings ${other.at} and ${at}`;
+          throw new ResolveError([{ code: "output-conflict", message: `${writers} write the same file '${path}'`, path: at + "/output" }]);
+        }
+        pending.set(path, { at, who, content, binding });
+      }
+    } catch (error) {
+      if (!(error instanceof Error) || error.name !== "RenderError" || !("code" in error)) throw error;
+      const code = "render-" + String(error.code).toLowerCase().replaceAll("_", "-");
+      throw new ResolveError([{ code, message: error.message, path: at }]);
+    }
+  }
+  await options.beforeWrite?.(new Map(Array.from(pending, ([path, { content, binding }]) => [absolutePath(path), outputContent(content, binding.skipEmpty)])));
+  return Array.from(pending, ([path, { content, binding }]) => {
+    const { mode, skipEmpty } = binding;
+    const file = syncRendered(io, path, content, { check: options.mode === "check" || options.mode === "content", skipEmpty, mode: mode ? parseInt(mode, 8) : undefined });
+    const text = options.mode === "content" ? outputContent(content, skipEmpty) : undefined;
+    return { ...file, path: absolutePath(path), ...(text === undefined ? {} : { content: text }) };
+  });
 }

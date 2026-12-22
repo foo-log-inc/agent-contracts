@@ -71,13 +71,46 @@ describe("checking a document does not load typescript", () => {
 
   it("a process without the compiled Behaviors would load typescript (negative control: the check is not vacuous)", () => {
     const script = [
-      'import { validate } from "ssot-contracts";',
-      'import { documentSource } from "./src/ssot/source.js";',
-      'const source = documentSource("dsl", { version: 1, system: { id: "s", name: "S", default_workflow_order: [] } });',
+      'import { validate, directorySource } from "ssot-contracts";',
+      'const source = directorySource(process.cwd(), {config:{contracts:["contracts"],instances:[{contract:"foo.log.contracts.agent.dsl@1.0.0",files:["sample/multi-team/backend-team.yaml"]}]}});',
       "await validate(source);",
     ].join("\n");
     const result = spawnSync(process.execPath, ["--import", FORBID, "--import", "tsx", "--input-type=module", "--eval", script], { cwd: ROOT, encoding: "utf8" });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("typescript was loaded");
+  });
+});
+
+describe("生成済み CLI の実行時依存", () => {
+  it.each([
+    ["resolve", "sample/multi-team/config.yaml", false, false],
+    ["validate", "sample/multi-team/team-renders-config.yaml", false, false],
+    ["validate", "sample/multi-team/config.yaml", true, false],
+    ["generate", "sample/multi-team/team-renders-config.yaml", false, true],
+  ] as const)("%s が %s に必要なモジュールだけを読む", (command, config, schema, renders) => {
+    const script = `
+      import { registerHooks } from "node:module";
+      const loaded = new Set();
+      registerHooks({ resolve(specifier, context, next) {
+        const result = next(specifier, context);
+        loaded.add(result.url);
+        return result;
+      } });
+      const { createProgram } = await import("./src/generated/cli-contract/program.ts");
+      const program = createProgram(async () => (await import("./src/cli/handlers.ts")).handlers, "test");
+      await program.parse(["node", "agent-contracts", ...process.argv.slice(1)]);
+      console.log(JSON.stringify([...loaded]));
+    `;
+    const args = [command, ...(renders ? ["templates", "--dry-run"] : []), "-c", config];
+    const result = spawnSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", script, "--", ...args], { cwd: ROOT, encoding: "utf8" });
+    // config.yaml の参照違反も診断まで実行する。
+    expect(result.status, result.stderr).toBe(schema ? 1 : 0);
+    if (schema) expect(result.stderr).toContain("reference-not-found");
+    const loaded = JSON.parse(result.stdout.trim().split("\n").at(-1)!) as string[];
+    expect(loaded.some(path => path.endsWith("/behaviors/bindings.js"))).toBe(true);
+    expect(loaded.filter(path => /\/ssot-contracts\/dist\/(?:index|spec-graph|generate|compose(?:-node|-refs|-overlay)?)\.js$/.test(path))).toEqual([]);
+    expect(loaded.some(path => path.includes("/@cfworker/json-schema/"))).toBe(schema);
+    expect(loaded.some(path => path.endsWith("/ssot-contracts/dist/schema-validate.js"))).toBe(schema);
+    expect(loaded.some(path => path.endsWith("/behaviors/renderers.js"))).toBe(renders);
   });
 });

@@ -3,8 +3,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { compileContracts } from "../scripts/compile-behaviors.js";
-import { CONTRACTS } from "./support/contract-files.js";
+import { contractTexts } from "./support/contract-texts.js";
 import { SCOPE_NODE_TYPES } from "../src/context-types.js";
+
+const CONTRACTS = contractTexts();
 
 /**
  * The Behaviors of the Contracts (the invariants and the operations in contracts/) run from the modules that
@@ -51,11 +53,10 @@ function behaviorsOf(contract: ContractFile): Record<string, Behavior> {
 
 describe("behaviors: the generated modules are those of the Contracts", () => {
   it("src/generated/behaviors/ is what compile-behaviors generates from contracts/ (npm run behaviors:check)", async () => {
-    // The run of scripts/compile-behaviors.ts (the Behaviors, and documents.js with the parsed documents and the resolutions), with `check`.
     const { files } = await compileContracts(true);
     expect(files.filter((f) => f.status !== "unchanged")).toEqual([]);
     // One module for each Contract that has an invariant or an operation to run, and the index.
-    const generated = readdirSync(join(ROOT, "src", "generated", "behaviors")).filter((f) => f.endsWith(".js") && f !== "index.js");
+    const generated = readdirSync(join(ROOT, "src", "generated", "behaviors")).filter((f) => f.endsWith(".js") && f !== "index.js" && f !== "documents.js");
     expect(generated.length).toBeGreaterThanOrEqual(36);
     expect(readFileSync(join(ROOT, "src", "generated", "behaviors", "index.js"), "utf8")).toContain("compiledBehaviors");
   }, 120_000);
@@ -116,7 +117,10 @@ describe("behaviors: the node types of the extensions are the node types of the 
   it("every Contract of a node type that the usage Contracts name is bound in contracts/ssot.config.yaml to the `x-*` members of its elements", () => {
     const config = parse(CONTRACTS["contracts/ssot.config.yaml"]) as { instances: { contract: string; select?: string }[] };
     const selects = config.instances.filter((b) => b.contract.startsWith("foo.log.contracts.agent.extension-usage-"));
-    expect(selects).toHaveLength(SCOPE_NODE_TYPES.length);
+    // One binding of each node type, and a second one of the node type rule: the rules of an agent and the rules of the team (the rules section).
+    expect(new Set(selects.map((b) => b.contract)).size).toBe(SCOPE_NODE_TYPES.length);
+    expect(selects).toHaveLength(SCOPE_NODE_TYPES.length + 1);
+    expect(selects.filter((b) => b.contract === "foo.log.contracts.agent.extension-usage-rule@1.0.0").map((b) => b.select)).toEqual(["/agents/*/rules/*/x-*", "/rules/*/x-*"]);
     for (const binding of selects) expect(binding.select, binding.contract).toMatch(/\/x-\*$/);
   });
 });

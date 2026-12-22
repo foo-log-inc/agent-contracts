@@ -51,7 +51,7 @@ behaviors:
         const referenced: boolean = referencedByAgents.length > 0 || referencedByTasks.length > 0 || referencedByTools.length > 0 || referencedByArtifacts.length > 0;
         return referenced || scoped
           ? { valid: true, reason: "" }
-          : { valid: false, reason: "Guardrail \"" + self["x-ssot-id"] + "\" is not referenced by any entity and has no scope bindings" };
+          : { valid: false, reason: "Guardrail \"" + (self["x-ssot-id"] ?? "") + "\" is not referenced by any entity and has no scope bindings" };
       }
   hasPolicyRule:
     kind: invariant
@@ -62,7 +62,7 @@ behaviors:
       @behavior static hasPolicyRule(self: Self, policies: GuardrailPolicy[]): Verdict {
         return policies.length > 0
           ? { valid: true, reason: "" }
-          : { valid: false, reason: "Guardrail \"" + self["x-ssot-id"] + "\" is not referenced by any policy rule in guardrail_policies" };
+          : { valid: false, reason: "Guardrail \"" + (self["x-ssot-id"] ?? "") + "\" is not referenced by any policy rule in guardrail_policies" };
       }
   promptContext:
     kind: operation
@@ -72,7 +72,7 @@ behaviors:
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self): { guardrail: string; dsl: string } {
-        return { guardrail: self["x-ssot-id"], dsl: "" };
+        return { guardrail: self["x-ssot-id"] ?? "", dsl: "" };
       }
   nodeType:
     kind: operation

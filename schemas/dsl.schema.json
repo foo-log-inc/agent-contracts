@@ -103,6 +103,12 @@
               "items": {
                 "type": "string"
               }
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "patternProperties": {
@@ -126,6 +132,29 @@
       "type": "object",
       "additionalProperties": {
         "$ref": "#/$defs/TeamImport"
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/TeamRule"
+      }
+    },
+    "rule_documents": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/RuleDocument"
+      }
+    },
+    "runtimes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "claude",
+          "codex"
+        ]
       }
     },
     "workflow": {
@@ -183,15 +212,7 @@
           "$ref": "#/$defs/XExtensionDecl"
         }
       },
-      "additionalProperties": {
-        "type": "object",
-        "not": {},
-        "allOf": [
-          {
-            "$ref": "#/$defs/XExtensionDecl"
-          }
-        ]
-      }
+      "additionalProperties": false
     },
     "extensions_strict": {
       "type": "boolean",
@@ -368,6 +389,21 @@
           "items": {
             "type": "string"
           }
+        },
+        "runtimes": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "const": "none"
+            }
+          ]
         }
       },
       "patternProperties": {
@@ -896,11 +932,6 @@
     },
     "Rule": {
       "type": "object",
-      "required": [
-        "id",
-        "description",
-        "severity"
-      ],
       "properties": {
         "id": {
           "type": "string"
@@ -926,7 +957,118 @@
         },
         "ref": {
           "type": "string"
+        },
+        "applies_to": {
+          "type": "string"
         }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "severity"
+      ]
+    },
+    "RuleDocument": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "applies_to": {
+          "type": "string"
+        },
+        "names": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "RuleParagraph": {
+      "type": "object",
+      "required": [
+        "target",
+        "order"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "order": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "applies_to": {
+          "type": "string"
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "document": {
+                "type": "string"
+              },
+              "choice": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "minProperties": 1,
+            "maxProperties": 1,
+            "additionalProperties": false
+          }
+        }
+      },
+      "if": {
+        "required": [
+          "segments"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "text"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "text"
+        ]
       },
       "patternProperties": {
         "^x-": {}
@@ -1192,6 +1334,54 @@
         "^x-": {}
       },
       "additionalProperties": false
+    },
+    "TeamRule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "mandatory",
+            "recommended",
+            "optional"
+          ]
+        },
+        "detection_method": {
+          "type": "string"
+        },
+        "escalation": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "applies_to": {
+          "type": "string"
+        },
+        "paragraphs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/RuleParagraph"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "severity"
+      ]
     },
     "Tool": {
       "type": "object",

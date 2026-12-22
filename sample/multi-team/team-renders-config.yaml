@@ -1,0 +1,27 @@
+# Multi-team configuration with render targets for each team (teams.<id>.renders): the render targets of _defaults
+# are rendered for every team, followed by those of the team. A team with render targets (of its own or of
+# _defaults) renders only those; the renders of the configuration as a whole are rendered only for a team that has
+# none. The DSLs are those of rules-config.yaml.
+teams:
+  _defaults:
+    renders:
+      # Rendered for every team: the output names the team ({system.id}), so that the teams do not write one file.
+      - template: ./templates/CLAUDE.md.hbs
+        context: system
+        output: ./out/team-renders/{system.id}/rules.md
+        skip_empty: true
+
+  ops:
+    dsl: ./ops-team.yaml
+    interface_output: ./ops-team-interface.yaml
+    renders:
+      - template: ./templates/navigation-index.md.hbs
+        context: navigation_index
+        output: ./out/team-renders/ops-team/navigation-index.md
+
+  sec:
+    dsl: ./sec-team.yaml
+    renders:
+      - template: ./templates/rule-index.md.hbs
+        context: system
+        output: ./out/team-renders/sec-team/rule-index.md

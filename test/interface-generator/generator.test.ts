@@ -144,6 +144,54 @@ describe("generateInterface", () => {
     expect(doc.handoff_types).toBeDefined();
   });
 
+  describe("exposes.rules: the index of the rules of the team that the interface exposes", () => {
+    const rules = {
+      "RULE-B": { name: "Rule B", description: "the text of B", severity: "mandatory", paragraphs: { p: { target: "doc", order: 1, text: "the paragraph of B" } } },
+      "a/b~c": { name: "Rule with / and ~", description: "the text of a/b~c", severity: "recommended" },
+      "RULE-A": { name: "Rule A", description: "the text of A", severity: "optional" },
+    };
+    const withRules = (exposes: Record<string, unknown>): Dsl =>
+      dslWithInterface({
+        rules,
+        rule_documents: { doc: { title: "# Doc" } },
+        team_interface: { version: 1, exposes },
+      });
+
+    it("lists each exposed rule by its ID, in the order of the names, with its name as the summary and the JSON Pointer of its definition", () => {
+      const dsl = withRules({ artifacts: ["spec"], rules: ["a/b~c", "RULE-B", "RULE-A"] });
+      const yaml = parseYaml(generateInterface({ dsl, dryRun: true, format: "yaml" }).content) as Record<string, unknown>;
+      const expected = {
+        "RULE-A": { summary: "Rule A", pointer: "/rules/RULE-A" },
+        "RULE-B": { summary: "Rule B", pointer: "/rules/RULE-B" },
+        "a/b~c": { summary: "Rule with / and ~", pointer: "/rules/a~1b~0c" },
+      };
+      expect((yaml.exposes as Record<string, unknown>).rules).toEqual(expected);
+      expect(Object.keys((yaml.exposes as Record<string, unknown>).artifacts as object)).toEqual(["spec"]);
+      // The JSON keeps the order of the members as the generator gives them: the IDs in the order of the names.
+      const json = JSON.parse(generateInterface({ dsl, dryRun: true, format: "json" }).content) as { exposes: { rules: Record<string, unknown> } };
+      expect(Object.keys(json.exposes.rules)).toEqual(["RULE-A", "RULE-B", "a/b~c"]);
+      expect(json.exposes.rules).toEqual(expected);
+    });
+
+    it("writes no text of a rule (its description and its paragraphs), and no rule that is not exposed", () => {
+      const content = generateInterface({ dsl: withRules({ artifacts: [], rules: ["RULE-B"] }), dryRun: true, format: "yaml" }).content;
+      expect(content).not.toContain("the text of");
+      expect(content).not.toContain("the paragraph of B");
+      expect(content).not.toContain("RULE-A");
+      expect((parseYaml(content) as { exposes: unknown }).exposes).toEqual({ rules: { "RULE-B": { summary: "Rule B", pointer: "/rules/RULE-B" } } });
+    });
+
+    it("leaves the interface as it was when exposes.rules is absent or empty", () => {
+      const without = generateInterface({ dsl: withRules({ artifacts: ["spec"] }), dryRun: true, format: "yaml" }).content;
+      const empty = generateInterface({ dsl: withRules({ artifacts: ["spec"], rules: [] }), dryRun: true, format: "yaml" }).content;
+      const before = generateInterface({ dsl: dslWithInterface({ team_interface: { version: 1, exposes: { artifacts: ["spec"] } } }), dryRun: true, format: "yaml" }).content;
+      const withoutTime = (content: string): string => content.replace(/^generated_at: .*\n/m, "");
+      expect(withoutTime(without)).toBe(withoutTime(before));
+      expect(withoutTime(empty)).toBe(withoutTime(before));
+      expect((parseYaml(without) as { exposes: unknown }).exposes).toEqual({ artifacts: { spec: { type: "doc", description: "Specification artifact", states: ["draft", "approved"] } } });
+    });
+  });
+
   it("ends the YAML content with exactly one line break (no empty line at the end)", () => {
     const { content } = generateInterface({ dsl: dslWithInterface(), dryRun: true, format: "yaml" });
     expect(content.endsWith("\n")).toBe(true);

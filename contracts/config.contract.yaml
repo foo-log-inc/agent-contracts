@@ -13,29 +13,7 @@ schema:
   properties:
     dsl: { type: string }
     vars: { type: object, additionalProperties: { type: string } }
-    renders:
-      type: array
-      default: []
-      items:
-        type: object
-        required: [template, context, output]
-        properties:
-          template: { type: string }
-          context: { $ref: "common.yaml#/$defs/ContextType" }
-          output: { type: string }
-          include: { type: array, items: { type: string } }
-          exclude: { type: array, items: { type: string } }
-          skip_empty: { type: boolean }
-        not:
-          required: [include, exclude]
-        if:
-          required: [context]
-          properties: { context: { const: system } }
-        then:
-          not:
-            anyOf:
-              - { required: [include] }
-              - { required: [exclude] }
+    renders: { type: array, default: [], items: { $ref: "common.yaml#/$defs/RenderTarget" } }
     bindings: { type: array, items: { type: string }, default: [] }
     active_guardrail_policy: { type: string }
     paths: { type: object, additionalProperties: { type: string } }

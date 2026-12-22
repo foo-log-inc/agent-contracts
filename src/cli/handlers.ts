@@ -2,12 +2,13 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { access } from "node:fs/promises";
 import { basename, dirname, join, resolve as pathResolve } from "node:path";
 import { stringify } from "yaml";
+import { ResolveError } from "ssot-contracts/yaml";
 import type { CommandHandlers, LintHandlerOptions, ValidateHandlerOptions } from "../generated/cli-contract/program.js";
-import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderTargets, madeFiles, driftFiles } from "../ssot/config.js";
+import { configFileOf, loadConfig, loadBindings, ConfigLoadError, renderChecked, madeFiles, driftFiles } from "../ssot/config.js";
 import type { LoadedBinding, ResolvedConfig, ResolvedTeamConfig } from "../ssot/config.js";
-import { deriveDsl, expandDefaults, resolveDsl, type ConfigurationRun } from "../ssot/index.js";
-import { validateSchema, type SchemaValidationResult } from "../ssot/validate.js";
-// The modules that only some commands use are imported when the command runs (a chunk of their own in the bundle).
+import type { GenerateResult } from "../guardrail-generator/types.js";
+import { checkDocument, deriveDsl, expandDefaults, resolveDsl, type ConfigurationRun } from "../ssot/index.js";
+import { schemaResult, validateSchema, type SchemaValidationResult } from "../ssot/validate.js";
 import type { AuditConfig, AuditType, OutputFormat as AuditOutputFormat } from "../auditor/index.js";
 import { formatDiagnostics, formatScoreText, type CliDiagnostic, type OutputFormat } from "./format.js";
 import { teamsOf, writeTeamHeader, type TeamRun } from "./multi-team.js";
@@ -26,7 +27,12 @@ function fail(err: unknown, configError = false): void {
   process.exitCode = 1;
   if (err instanceof ChecksFailed) return;
   const msg = err instanceof Error ? err.message : String(err);
-  process.stderr.write(configError && err instanceof ConfigLoadError ? `Config error: ${msg}\n` : `Error: ${msg}\n`);
+  const cause = err instanceof ConfigLoadError ? err.cause : err;
+  const issue = cause instanceof ResolveError ? cause.errors[0] : undefined;
+  const location = issue?.path && ["yaml-error", "duplicate-key", "not-json-compatible"].includes(issue.code)
+    ? ` (${issue.path})` : "";
+  const prefix = configError && err instanceof ConfigLoadError ? "Config error" : "Error";
+  process.stderr.write(`${prefix}: ${msg}${location}\n`);
 }
 
 /** The configuration a command that needs one reads; null (with the error written and exit 1) when there is none. */
@@ -40,8 +46,9 @@ async function requireConfig(path: string | undefined): Promise<ResolvedConfig |
 }
 
 /** The result of the checks of the DSL of a team (resolved with the team's variables). */
-function checkTeam(team: ResolvedTeamConfig): Promise<SchemaValidationResult> {
-  return validateSchema(resolveDsl(team.dsl, team.vars).data);
+async function checkTeam(team: ResolvedTeamConfig) {
+  const checked = await checkDocument("dsl", resolveDsl(team.dsl, team.vars).data);
+  return { ...schemaResult(checked), prepared: checked.prepared };
 }
 
 function writeDiagnostics(diagnostics: CliDiagnostic[], opts: { format?: string; quiet?: boolean }): void {
@@ -54,13 +61,52 @@ function keyedByTeam<T>(teams: TeamRun[], values: T[]): T | Record<string, T> {
   return teams[0].id === undefined ? values[0] : Object.fromEntries(teams.map((t, i) => [t.id, values[i]]));
 }
 
-/**
- * The configuration a DSL is rendered with when its team names bindings (the context of the system then has them):
- * `bindings` are the binding files of the team as they were read (loadBindings), which a run reads once.
- */
-function configurationOf(configPath: string | undefined, { id, team }: TeamRun, bindings: readonly LoadedBinding[]): ConfigurationRun | undefined {
+/** The DSLs of the teams of the configuration other than `id`, whose elements an `include` may name too. */
+function otherDslsOf(config: ResolvedConfig, id: string | undefined): () => unknown[] {
+  return () => Object.entries(config.teams ?? {})
+    .filter(([other]) => other !== id)
+    .map(([, team]) => resolveDsl(team.dsl, team.vars).data);
+}
+
+/** generate guardrails of one team with its configuration. */
+async function guardrailsOf(
+  config: ResolvedConfig,
+  { id, team }: TeamRun,
+  dsl: NonNullable<SchemaValidationResult["data"]>,
+  loadedBindings: LoadedBinding[],
+  options: { filterBindings?: string[]; dryRun: boolean },
+): Promise<GenerateResult> {
+  const { generateGuardrails } = await import("../guardrail-generator/index.js");
+  return generateGuardrails({
+    dsl,
+    config: id ? resolvedConfigForTeam(config, team) : config,
+    loadedBindings,
+    otherDsls: otherDslsOf(config, id),
+    ...options,
+  });
+}
+
+/** Writes the diagnostics of generate guardrails of the severities `severities` on stderr (warnings and infos unless quiet). */
+function writeGuardrailDiagnostics(
+  generated: GenerateResult,
+  id: string | undefined,
+  quiet: boolean,
+  severities: readonly ("error" | "warning" | "info")[] = ["error", "warning", "info"],
+): void {
+  const heading = { error: "Errors", warning: "Warnings", info: undefined };
+  for (const severity of severities) {
+    if (severity !== "error" && quiet) continue;
+    const found = generated.diagnostics.filter((d) => d.severity === severity);
+    if (found.length === 0) continue;
+    if (heading[severity]) process.stderr.write(`${heading[severity]}${id ? ` (team ${id})` : ""}:\n`);
+    for (const d of found) process.stderr.write(`  ${severity} [${d.path}] ${d.message}\n`);
+  }
+}
+
+/** The configuration a DSL is rendered with when its team names bindings (the context of the system then has them). */
+async function configurationOf(configPath: string | undefined, { id, team }: TeamRun): Promise<ConfigurationRun | undefined> {
   if (team.bindings.length === 0) return undefined;
-  return { config: configFileOf(configPath), team: id, dsl: team.dsl, bindings };
+  return { config: configFileOf(configPath), team: id, dsl: team.dsl, bindings: await loadBindings(team.bindings) };
 }
 
 // ─── resolve ────────────────────────────────────────────────────
@@ -161,12 +207,12 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
     if (!config) return;
     const teams = teamsOf(config, opts.team);
     let failed = false;
-    const checked: SchemaValidationResult[] = [];
+    const checked: SchemaValidationResult["data"][] = [];
     for (const run of teams) {
       const { id, team } = run;
       if (!opts.quiet) writeTeamHeader(process.stderr, id);
       const result = await checkTeam(team);
-      checked.push(result);
+      checked.push(result.data);
       if (!result.success) {
         writeDiagnostics(result.diagnostics, opts);
         failed = true;
@@ -184,12 +230,18 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
         if (opts.strict && result.lint.some((d) => d.severity === "warning")) failed = true;
       }
 
-      const configuration = configurationOf(opts.config, run, await loadBindings(team.bindings));
-      const drift = driftFiles(await renderTargets(result.data!, config.renders, { configuration, check: true }));
+      const drift = driftFiles(await renderChecked(result.data!, team.renders, { configuration: await configurationOf(opts.config, run), check: true, otherDsls: otherDslsOf(config, id) }, result.prepared));
       if (drift.length > 0) {
         process.stderr.write(`Drift detected${id === undefined ? "" : ` for team ${id}`} in:\n`);
         for (const f of drift) process.stderr.write(`  ${f}\n`);
         failed = true;
+      }
+
+      // What generate guardrails would report, without writing.
+      if (team.activeGuardrailPolicy) {
+        const generated = await guardrailsOf(config, run, result.data!, await loadBindings(team.bindings), { dryRun: true });
+        writeGuardrailDiagnostics(generated, id, !!opts.quiet, ["error", "warning"]);
+        if (generated.diagnostics.some((d) => d.severity === "error" || (opts.strict && d.severity === "warning"))) failed = true;
       }
 
       // The team interface file of the DSL: the one its team's interface_output names, else the configuration's directory's.
@@ -206,7 +258,7 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
     // The interface file each import of a DSL names exists.
     if (!failed) {
       for (const [i, { id, team }] of teams.entries()) {
-        for (const [importName, importDef] of Object.entries(checked[i].data!.imports ?? {})) {
+        for (const [importName, importDef] of Object.entries(checked[i]!.imports ?? {})) {
           const interfacePathRel = importDef?.interface;
           if (typeof interfacePathRel !== "string") continue;
           const interfacePath = pathResolve(dirname(team.dsl), interfacePathRel);
@@ -237,7 +289,6 @@ const handleCheck: CommandHandlers["check"] = async (opts) => {
 
 const handleScore: CommandHandlers["score"] = async (dir, opts) => {
   try {
-    const { score } = await import("../scorer/index.js");
     const threshold = opts.threshold === undefined ? undefined : parseInt(opts.threshold, 10);
     let failed = false;
     for (const { id, team } of teamsOf(await loadConfig(opts.config), opts.team, dir)) {
@@ -249,6 +300,7 @@ const handleScore: CommandHandlers["score"] = async (dir, opts) => {
         failed = true;
         continue;
       }
+      const { score } = await import("../scorer/index.js");
       const scored = score(result.data!);
       process.stdout.write((opts.format === "json" ? JSON.stringify(scored, null, 2) : formatScoreText(scored)) + "\n");
       if (threshold !== undefined && scored.overall < threshold) {
@@ -269,7 +321,7 @@ async function runAuditForDsl(
   config: ResolvedConfig,
   auditConfig: AuditConfig,
   auditType: string,
-  auditOpts: { format: AuditOutputFormat; scope?: string; showPrompt: boolean; logFile?: string },
+  auditOpts: { format: AuditOutputFormat; showPrompt: boolean; logFile?: string },
   failOn: string,
 ): Promise<{ exitCode: number; output: string }> {
   const result = await checkTeam(team);
@@ -277,17 +329,20 @@ async function runAuditForDsl(
     process.stderr.write("Schema validation failed. Run 'agent-contracts validate' first.\n");
     return { exitCode: 1, output: "" };
   }
-
+  // The auditor (and the schemas of its results) is loaded by the audit command only, not to start every command.
   const { runAudit, runAllAudits, formatAuditResult, formatAuditResults, computeExitCode } = await import("../auditor/index.js");
+  // The configuration as the audit reads it: its render targets are those of the team (the context of the render audit).
+  const ofTeam: ResolvedConfig = { ...config, renders: team.renders };
+
   if (auditType === "all") {
-    const results = await runAllAudits(result.data!, config, auditConfig, auditOpts);
+    const results = await runAllAudits(result.data!, ofTeam, auditConfig, auditOpts);
     const output = auditOpts.showPrompt
       ? results.map((r) => `\n--- Audit prompt: ${r.auditType} ---\n${r.prompt}\n`).join("")
       : formatAuditResults(results, auditOpts.format) + "\n";
     return { exitCode: computeExitCode(results, failOn), output };
   }
 
-  const audited = await runAudit(result.data!, config, auditConfig, { ...auditOpts, auditType: auditType as AuditType });
+  const audited = await runAudit(result.data!, ofTeam, auditConfig, { ...auditOpts, auditType: auditType as AuditType });
   const output = auditOpts.showPrompt ? audited.prompt + "\n" : formatAuditResult(audited, auditOpts.format) + "\n";
   return { exitCode: computeExitCode([audited], failOn), output };
 }
@@ -299,7 +354,7 @@ const handleAudit: CommandHandlers["audit"] = async (type, opts) => {
     const auditConfig: AuditConfig = { ...config.audit };
     if (opts.adapter) auditConfig.adapter = opts.adapter;
     if (opts.model) auditConfig.model = opts.model;
-    const auditOpts = { format: (opts.reportFormat ?? opts.format) as AuditOutputFormat, scope: opts.scope, showPrompt: !!opts.showPrompt, logFile: opts.logFile };
+    const auditOpts = { format: (opts.reportFormat ?? opts.format) as AuditOutputFormat, showPrompt: !!opts.showPrompt, logFile: opts.logFile };
 
     let exitCode = 0;
     const outputs: string[] = [];
@@ -330,7 +385,7 @@ function resolvedConfigForTeam(
   return {
     dsl: "",
     vars: teamConfig.vars,
-    renders: workspace.renders,
+    renders: teamConfig.renders,
     configDir: workspace.configDir,
     bindings: teamConfig.bindings,
     activeGuardrailPolicy: teamConfig.activeGuardrailPolicy,
@@ -339,23 +394,39 @@ function resolvedConfigForTeam(
 }
 
 const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
+  // --check writes nothing: it applies to the templates target only.
   const targets = {
     templates: type === undefined || type === "templates",
-    guardrails: type === undefined || type === "guardrails",
-    interface: type === undefined || type === "interface",
+    guardrails: !opts.check && (type === undefined || type === "guardrails"),
+    interface: !opts.check && (type === undefined || type === "interface"),
   };
 
   try {
     const config = await requireConfig(opts.config);
     if (!config) return;
+    const teams = teamsOf(config, opts.team);
+
+    const loaded = new Map<TeamRun, LoadedBinding[]>();
+    const bindingsOf = async (run: TeamRun): Promise<LoadedBinding[]> => {
+      const bindings = loaded.get(run) ?? await loadBindings(run.team.bindings);
+      loaded.set(run, bindings);
+      return bindings;
+    };
+    if (targets.guardrails && opts.binding?.length) {
+      const software = new Set<string>();
+      for (const run of teams) for (const b of await bindingsOf(run)) software.add(b.binding.software);
+      const unknown = opts.binding.filter((name) => !software.has(name));
+      if (unknown.length > 0) {
+        process.stderr.write(`Error: --binding names no binding of the configuration: ${unknown.join(", ")}\n`);
+        process.exitCode = 1;
+        return;
+      }
+    }
 
     /** Generates the targets for one team; true when it failed. */
     const processTeam = async (run: TeamRun): Promise<boolean> => {
       const { id, team } = run;
       let exitWithError = false;
-      // The binding files of the team, read once for the templates and the guardrails.
-      let bindings: LoadedBinding[] | undefined;
-      const bindingsOfTeam = async (): Promise<LoadedBinding[]> => (bindings ??= await loadBindings(team.bindings));
       const result = await checkTeam(team);
       if (!result.success) {
         process.stderr.write(
@@ -365,9 +436,9 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       }
 
       if (targets.templates) {
-        const configuration = configurationOf(opts.config, run, await bindingsOfTeam());
+        const configuration = await configurationOf(opts.config, run);
         if (opts.check) {
-          const drift = driftFiles(await renderTargets(result.data!, config.renders, { configuration, check: true }));
+          const drift = driftFiles(await renderChecked(result.data!, team.renders, { configuration, check: true, otherDsls: otherDslsOf(config, id) }, result.prepared));
           if (drift.length > 0) {
             process.stderr.write(`Drift detected${id ? ` for team ${id}` : ""} in the following files:\n`);
             for (const f of drift) process.stderr.write(`  ${f}\n`);
@@ -376,7 +447,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
             process.stdout.write("No drift detected.\n");
           }
         } else {
-          const files = madeFiles(await renderTargets(result.data!, config.renders, { configuration, dryRun: !!opts.dryRun }));
+          const files = madeFiles(await renderChecked(result.data!, team.renders, { configuration, dryRun: !!opts.dryRun, otherDsls: otherDslsOf(config, id) }, result.prepared));
           if (!opts.quiet) {
             const action = opts.dryRun ? "Would render" : "Rendered";
             process.stdout.write(`${action} ${files.length} file(s):\n`);
@@ -388,9 +459,11 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       if (targets.interface) {
         if (result.data!.team_interface) {
           const { runGenerateInterfaceCli } = await import("./commands/generate-interface.js");
+          const { defaultInterfaceOutput } = await import("../interface-generator/index.js");
           runGenerateInterfaceCli({
             dsl: result.data!,
-            output: team.interfaceOutput ?? opts.output,
+            // By default the file check reads: in the directory of the configuration.
+            output: team.interfaceOutput ?? opts.output ?? join(config.configDir, defaultInterfaceOutput(opts.format as "yaml" | "json")),
             dryRun: !!opts.dryRun,
             format: opts.format as "yaml" | "json",
             quiet: !!opts.quiet,
@@ -402,31 +475,9 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
       }
 
       if (targets.guardrails) {
-        const { generateGuardrails } = await import("../guardrail-generator/index.js");
-        const generated = await generateGuardrails({
-          dsl: result.data!,
-          config: id ? resolvedConfigForTeam(config, team) : config,
-          loadedBindings: await bindingsOfTeam(),
-          filterBindings: opts.binding,
-          dryRun: !!opts.dryRun,
-        });
-
-        const errors = generated.diagnostics.filter((d) => d.severity === "error");
-        const warnings = generated.diagnostics.filter((d) => d.severity === "warning");
-        const infos = generated.diagnostics.filter((d) => d.severity === "info");
-
-        if (errors.length > 0) {
-          process.stderr.write(`Errors${id ? ` (team ${id})` : ""}:\n`);
-          for (const d of errors) process.stderr.write(`  error [${d.path}] ${d.message}\n`);
-          exitWithError = true;
-        }
-        if (warnings.length > 0 && !opts.quiet) {
-          process.stderr.write(`Warnings${id ? ` (team ${id})` : ""}:\n`);
-          for (const d of warnings) process.stderr.write(`  warning [${d.path}] ${d.message}\n`);
-        }
-        if (infos.length > 0 && !opts.quiet) {
-          for (const d of infos) process.stderr.write(`  info [${d.path}] ${d.message}\n`);
-        }
+        const generated = await guardrailsOf(config, run, result.data!, await bindingsOf(run), { filterBindings: opts.binding, dryRun: !!opts.dryRun });
+        writeGuardrailDiagnostics(generated, id, !!opts.quiet);
+        if (generated.diagnostics.some((d) => d.severity === "error")) exitWithError = true;
         if (!opts.quiet) {
           const action = opts.dryRun ? "Would generate" : "Generated";
           process.stdout.write(`${action} ${generated.outputFiles.length} file(s):\n`);
@@ -438,7 +489,7 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
     };
 
     let failed = false;
-    for (const run of teamsOf(config, opts.team)) {
+    for (const run of teams) {
       if (!opts.quiet) writeTeamHeader(process.stdout, run.id);
       if (await processTeam(run)) failed = true;
     }
@@ -496,6 +547,7 @@ const handleNavigationIndex: CommandHandlers["navigationIndex"] = async (dir, op
 
 const handleArtifactCoverage: CommandHandlers["artifactCoverage"] = async (dir, opts) => {
   try {
+    // The coverage module (and the schemas of artifact-contracts it reads) is loaded by the artifact-coverage command only, not to start every command.
     const { artifactFilesOf, buildCoverageReport, enumerateProjectFiles, formatCoverageText } = await import("../artifact-coverage/index.js");
     const config = await loadConfig(opts.config);
     const excludePatterns = config?.artifactCoverage?.exclude_patterns ?? [];

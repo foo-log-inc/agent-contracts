@@ -1,0 +1,1 @@
+{{#each (filterByField (filterByField (ruleDocuments dsl) "target" "kit") "runtime" runtime)}}{{{title}}}{{{text}}}{{/each}}

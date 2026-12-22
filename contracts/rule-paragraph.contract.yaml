@@ -1,0 +1,42 @@
+id: foo.log.contracts.agent.rule-paragraph
+version: 1.0.0
+typeName: RuleParagraph
+authority: >-
+  A paragraph of a rule of the team (rules.<rule>.paragraphs.<paragraph>): its text, written as it is (its indentation
+  included), into the document of rule_documents that `target` names, at the place of `order` (the paragraphs of a
+  document in the ascending order of `order`, the paragraphs of the same order in the order of the document). In a DSL
+  that declares runtimes, the paragraph applies to the runtimes of `applies_to` (common: all of them), and its text may be
+  `segments` instead: texts, the name of a document of rule_documents in each runtime (`document`), and a value for
+  each runtime (`choice`), joined in their order for the runtime the document is written for.
+schema:
+  type: object
+  required: [target, order]
+  properties:
+    target: { type: string }
+    order: { type: number }
+    text: { type: string }
+    applies_to: { type: string }
+    segments:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        properties:
+          text: { type: string }
+          document: { type: string }
+          choice: { type: object, minProperties: 1, additionalProperties: { type: string } }
+        minProperties: 1
+        maxProperties: 1
+        additionalProperties: false
+        x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+  if: { required: [segments] }
+  then: { not: { required: [text] } }
+  else: { required: [text] }
+  patternProperties: { "^x-": {} }
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
+relations:
+  target: { target: foo.log.contracts.agent.rule-document, via: /target, cardinality: one, code: reference-not-found, message: 'Reference "{value}" not found in rule_documents' }
+x-diagnostics:
+  relations:
+    target: [{ commands: [validate, lint], path: as-is }]

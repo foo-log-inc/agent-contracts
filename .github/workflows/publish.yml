@@ -70,6 +70,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$(node -p "require('./package.json').version")"
-          # The command (dist/agent-contracts.bundle.mjs) loads the CLI from dist/bundle/ next to it.
-          tar -czf agent-contracts-bundle.tar.gz -C dist agent-contracts.bundle.mjs bundle
-          gh release upload "$TAG" agent-contracts-bundle.tar.gz --clobber
+          gh release upload "$TAG" dist/agent-contracts.bundle.mjs --clobber

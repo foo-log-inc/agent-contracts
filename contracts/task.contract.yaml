@@ -67,13 +67,13 @@ behaviors:
       }
   behaviorReferences:
     kind: operation
-    description: The IDs of the Instances of the rules (each with the ID that the rule states), the escalation criteria and the execution steps of the task, in their order; the merged behavior of the context of its target agent names them.
+    description: The IDs of the Instances of the rules (each with the ID that the rule states and the runtime it applies to, common when it names none), the escalation criteria and the execution steps of the task, in their order; the merged behavior of the context of its target agent names them.
     source: |
-      @behavior static behaviorReferences(self: Self): { rules: { ref: string; id: string }[]; escalationCriteria: string[]; executionSteps: string[] } {
-        const id: string = self["x-ssot-id"];
-        const rules: { ref: string; id: string }[] = self.rules.reduce<{ ref: string; id: string }[]>((acc, r) => [...acc, { ref: "tasks." + id + "." + String(acc.length as Int), id: r.id }], [] as { ref: string; id: string }[]);
-        const escalationCriteria: string[] = self.escalation_criteria.reduce<string[]>((acc, e) => [...acc, "tasks." + id + "." + String(acc.length as Int)], [] as string[]);
-        const executionSteps: string[] = self.execution_steps.reduce<string[]>((acc, s) => [...acc, id + "." + String(acc.length as Int)], [] as string[]);
+      @behavior static behaviorReferences(self: Self): { rules: { ref: string; id: string; applies: string }[]; escalationCriteria: string[]; executionSteps: string[] } {
+        const id: string = self["x-ssot-id"] ?? "";
+        const rules: { ref: string; id: string; applies: string }[] = (self.rules ?? []).reduce<{ ref: string; id: string; applies: string }[]>((acc, r) => [...acc, { ref: "tasks." + id + "." + String(acc.length as Int), id: r.id, applies: r.applies_to ?? "common" }], [] as { ref: string; id: string; applies: string }[]);
+        const escalationCriteria: string[] = (self.escalation_criteria ?? []).reduce<string[]>((acc, e) => [...acc, "tasks." + id + "." + String(acc.length as Int)], [] as string[]);
+        const executionSteps: string[] = (self.execution_steps ?? []).reduce<string[]>((acc, s) => [...acc, id + "." + String(acc.length as Int)], [] as string[]);
         return { rules: rules, escalationCriteria: escalationCriteria, executionSteps: executionSteps };
       }
   stepReferences:
@@ -104,8 +104,8 @@ behaviors:
         const target: string = self.target_agent;
         const stepTools: string[] = steps.map((s) => s.uses_tool ?? "").filter((t) => t !== "");
         const derived: string[] = [
-          ...agentsWithEffects.map((a) => ({ id: a["x-ssot-id"], derived: a.effectiveEffects.derived })).reduce((acc: string[], a) => (a.id === target ? [...acc, ...a.derived] : acc), [] as string[]),
-          ...toolsWithEffects.map((t) => ({ id: t["x-ssot-id"], effects: t.toolEffects })).reduce((acc: string[], t) => (stepTools.includes(t.id) ? [...acc, ...t.effects] : acc), [] as string[]),
+          ...agentsWithEffects.map((a) => ({ id: a["x-ssot-id"] ?? "", derived: a.effectiveEffects.derived })).reduce((acc: string[], a) => (a.id === target ? [...acc, ...a.derived] : acc), [] as string[]),
+          ...toolsWithEffects.map((t) => ({ id: t["x-ssot-id"] ?? "", effects: t.toolEffects })).reduce((acc: string[], t) => (stepTools.includes(t.id) ? [...acc, ...t.effects] : acc), [] as string[]),
         ];
         const extra: string[] = (self.effects ?? []).filter((e) => !derived.includes(e));
         return extra.length === 0
@@ -121,7 +121,7 @@ behaviors:
       @behavior static stepsProducingAreWritableByTarget(self: Self, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
         const items: VerdictItem[] = steps
           .filter((step) => step.produces_artifact !== null && step.produces_artifact !== "" && allArtifacts.some((a) =>
-            a["x-ssot-id"] === step.produces_artifact
+            (a["x-ssot-id"] ?? "") === (step.produces_artifact ?? "")
             && ((a.producers ?? []).length > 0 || (a.editors ?? []).length > 0)
             && !(a.producers ?? []).includes(self.target_agent) && !(a.editors ?? []).includes(self.target_agent)))
           .map((step) => ({ path: "/execution_steps", reason: "Agent \"" + self.target_agent + "\" produces artifact \"" + (step.produces_artifact ?? "") + "\" but is not listed in its producers or editors" }));
@@ -138,7 +138,7 @@ behaviors:
       @behavior static stepsReadingAreReadableByTarget(self: Self, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
         const items: VerdictItem[] = steps
           .filter((step) => step.reads_artifact !== null && step.reads_artifact !== "" && allArtifacts.some((a) =>
-            a["x-ssot-id"] === step.reads_artifact
+            (a["x-ssot-id"] ?? "") === (step.reads_artifact ?? "")
             && ((a.owner !== null && a.owner !== "") || (a.producers ?? []).length > 0 || (a.editors ?? []).length > 0 || (a.consumers ?? []).length > 0)
             && !(a.consumers ?? []).includes(self.target_agent) && !(a.producers ?? []).includes(self.target_agent) && !(a.editors ?? []).includes(self.target_agent)))
           .map((step) => ({ path: "/execution_steps", reason: "Agent \"" + self.target_agent + "\" reads artifact \"" + (step.reads_artifact ?? "") + "\" but is not listed in its producers, editors, or consumers" }));
@@ -156,8 +156,8 @@ behaviors:
         const walked: { next: Int; items: VerdictItem[] } = allowedFromAgents.reduce(
           (acc: { next: Int; items: VerdictItem[] }, from) => ({
             next: acc.next + 1,
-            items: from["x-ssot-id"] !== self.target_agent && !(from.can_invoke_agents ?? []).includes(self.target_agent)
-              ? [...acc.items, { path: `/allowed_from_agents/${acc.next as Int}`, reason: "Task \"" + self["x-ssot-id"] + "\" allows \"" + from["x-ssot-id"] + "\" but agent's can_invoke_agents does not include target \"" + self.target_agent + "\"" }]
+            items: (from["x-ssot-id"] ?? "") !== self.target_agent && !(from.can_invoke_agents ?? []).includes(self.target_agent)
+              ? [...acc.items, { path: `/allowed_from_agents/${acc.next as Int}`, reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" allows \"" + (from["x-ssot-id"] ?? "") + "\" but agent's can_invoke_agents does not include target \"" + self.target_agent + "\"" }]
               : acc.items,
           }),
           { next: 0, items: [] as VerdictItem[] },
@@ -176,7 +176,7 @@ behaviors:
         const executable: string[] = targetAgent.can_execute_tools ?? [];
         const items: VerdictItem[] = steps
           .filter((step) => step.uses_tool !== null && step.uses_tool !== "" && !executable.includes(step.uses_tool ?? ""))
-          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + self["x-ssot-id"] + "\" step uses_tool \"" + (step.uses_tool ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_execute_tools" }));
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step uses_tool \"" + (step.uses_tool ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_execute_tools" }));
         return items.length === 0
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
           : { valid: false, reason: "", items: items };
@@ -190,8 +190,8 @@ behaviors:
       @behavior static stepsToolsAllowTarget(self: Self, targetAgent: Agent, steps: ExecutionStep[], allTools: Tool[]): VerdictWithItems {
         const items: VerdictItem[] = steps
           .filter((step) => step.uses_tool !== null && step.uses_tool !== "" && allTools.some((t) =>
-            t["x-ssot-id"] === step.uses_tool && (t.invokable_by ?? []).length > 0 && !(t.invokable_by ?? []).includes(self.target_agent)))
-          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + self["x-ssot-id"] + "\" step uses_tool \"" + (step.uses_tool ?? "") + "\" but tool's invokable_by does not include \"" + self.target_agent + "\"" }));
+            (t["x-ssot-id"] ?? "") === (step.uses_tool ?? "") && (t.invokable_by ?? []).length > 0 && !(t.invokable_by ?? []).includes(self.target_agent)))
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step uses_tool \"" + (step.uses_tool ?? "") + "\" but tool's invokable_by does not include \"" + self.target_agent + "\"" }));
         return items.length === 0
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
           : { valid: false, reason: "", items: items };
@@ -206,7 +206,7 @@ behaviors:
         const writable: string[] = targetAgent.can_write_artifacts ?? [];
         const items: VerdictItem[] = steps
           .filter((step) => step.produces_artifact !== null && step.produces_artifact !== "" && writable.length > 0 && !writable.includes(step.produces_artifact ?? ""))
-          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + self["x-ssot-id"] + "\" step produces_artifact \"" + (step.produces_artifact ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_write_artifacts" }));
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step produces_artifact \"" + (step.produces_artifact ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_write_artifacts" }));
         return items.length === 0
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
           : { valid: false, reason: "", items: items };
@@ -221,7 +221,7 @@ behaviors:
         const readable: string[] = targetAgent.can_read_artifacts ?? [];
         const items: VerdictItem[] = steps
           .filter((step) => step.reads_artifact !== null && step.reads_artifact !== "" && readable.length > 0 && !readable.includes(step.reads_artifact ?? ""))
-          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + self["x-ssot-id"] + "\" step reads_artifact \"" + (step.reads_artifact ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_read_artifacts" }));
+          .map((step) => ({ path: "/execution_steps", reason: "Task \"" + (self["x-ssot-id"] ?? "") + "\" step reads_artifact \"" + (step.reads_artifact ?? "") + "\" not in target agent \"" + self.target_agent + "\" can_read_artifacts" }));
         return items.length === 0
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
           : { valid: false, reason: "", items: items };
@@ -239,10 +239,10 @@ behaviors:
         ];
         const own: string[] = self.validations ?? [];
         const items: VerdictItem[] = allArtifacts
-          .filter((a) => produced.includes(a["x-ssot-id"]) && (a.required_validations ?? []).filter((v) => !own.includes(v)).length > 0)
+          .filter((a) => produced.includes(a["x-ssot-id"] ?? "") && (a.required_validations ?? []).filter((v) => !own.includes(v)).length > 0)
           .map((a) => ({
             path: "/target_agent",
-            reason: "Task produces artifact \"" + a["x-ssot-id"] + "\" which requires validations [" + (a.required_validations ?? []).filter((v) => !own.includes(v)).join(", ") + "] but task.validations does not include them",
+            reason: "Task produces artifact \"" + (a["x-ssot-id"] ?? "") + "\" which requires validations [" + (a.required_validations ?? []).filter((v) => !own.includes(v)).join(", ") + "] but task.validations does not include them",
           }));
         return items.length === 0
           ? { valid: true, reason: "", items: [] as VerdictItem[] }
@@ -290,8 +290,8 @@ behaviors:
     source: |
       @behavior static promptContext(self: Self, targetAgentIfAny: Agent | null, allGuardrails: Guardrail[], allGuardrailPolicies: GuardrailPolicy[], validationEntries: Validation$promptEntry[]): { task: string; targetAgent: string | null; relatedGuardrails: { guardrail_id: string; description: string; rationale?: string | null; tags: string[]; source: string; severity?: string | null; action?: WireValue | null }[]; relatedValidations: { validation_id: string; kind: string; target_artifact: string; executor_type?: string | null; blocking: boolean; produces_evidence?: string | null }[]; dsl: string } {
         return {
-          task: self["x-ssot-id"],
-          targetAgent: targetAgentIfAny === null ? null : targetAgentIfAny["x-ssot-id"],
+          task: self["x-ssot-id"] ?? "",
+          targetAgent: targetAgentIfAny === null ? null : (targetAgentIfAny["x-ssot-id"] ?? ""),
           relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
           relatedValidations: validationEntries.map((v) => v.promptEntry),
           dsl: "",

@@ -30,10 +30,10 @@ behaviors:
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self, allTasks: Task[]): { handoff_type: string; relatedTasks: string[]; dsl: string } {
-        const id: string = self["x-ssot-id"];
+        const id: string = self["x-ssot-id"] ?? "";
         return {
           handoff_type: id,
-          relatedTasks: allTasks.filter((t) => t.invocation_handoff === id || t.result_handoff === id).map((t) => t["x-ssot-id"]),
+          relatedTasks: allTasks.filter((t) => t.invocation_handoff === id || t.result_handoff === id).map((t) => t["x-ssot-id"] ?? ""),
           dsl: "",
         };
       }

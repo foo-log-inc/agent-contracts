@@ -174,11 +174,11 @@ behaviors:
     description: What the context of the workflow reads of the step - the tasks it names (its task, and the fix and revalidate tasks of its retry), the agent it names (the agent it delegates from, or the agent that executes its validation) and its validation; each only when it is defined.
     source: |
       @behavior static contextReferences(self: Self, contextTask: Task | null, contextFixTask: Task | null, contextRevalidateTask: Task | null, contextFromAgent: Agent | null, contextValidation: Validation | null): { tasks: string[]; agents: string[]; validations: string[] } {
-        const task: string = contextTask === null ? "" : contextTask["x-ssot-id"];
-        const fix: string = contextFixTask === null ? "" : contextFixTask["x-ssot-id"];
-        const revalidate: string = contextRevalidateTask === null ? "" : contextRevalidateTask["x-ssot-id"];
-        const from: string = contextFromAgent === null ? "" : contextFromAgent["x-ssot-id"];
-        const validation: string = contextValidation === null ? "" : contextValidation["x-ssot-id"];
+        const task: string = contextTask === null ? "" : (contextTask["x-ssot-id"] ?? "");
+        const fix: string = contextFixTask === null ? "" : (contextFixTask["x-ssot-id"] ?? "");
+        const revalidate: string = contextRevalidateTask === null ? "" : (contextRevalidateTask["x-ssot-id"] ?? "");
+        const from: string = contextFromAgent === null ? "" : (contextFromAgent["x-ssot-id"] ?? "");
+        const validation: string = contextValidation === null ? "" : (contextValidation["x-ssot-id"] ?? "");
         const executor: string = contextValidation === null ? "" : contextValidation.executor_type === "agent" ? (contextValidation.executor ?? "") : "";
         return {
           tasks: [task, fix, revalidate].filter((t) => t !== ""),

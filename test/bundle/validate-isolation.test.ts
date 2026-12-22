@@ -1,12 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { execSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { copyCli } from "../support/bundle.js";
 
 /**
- * The CLI of the bundle (the bin and dist/bundle/) validates and lints a DSL in a directory that has no node_modules, and its invariants (the Behaviors of
+ * The single-file bundle validates and lints a DSL in a directory that has no node_modules, and its invariants (the Behaviors of
  * the Contracts, generated at build time into src/generated/behaviors/ and bundled) run without `typescript`: the
  * process runs with a hook (test/support/forbid-typescript.mjs) that makes the resolution of `typescript` fail.
  */
@@ -15,12 +14,11 @@ const FORBID = join(ROOT, "test", "support", "forbid-typescript.mjs");
 
 describe("bundle validate without node_modules", () => {
   let dir: string;
-  let cli: string;
 
   beforeAll(() => {
     execSync("node esbuild.bundle.mjs", { cwd: ROOT, stdio: "pipe" });
     dir = mkdtempSync(join(tmpdir(), "agent-contracts-validate-"));
-    cli = copyCli(dir);
+    cpSync(join(ROOT, "dist", "agent-contracts.bundle.mjs"), join(dir, "agent-contracts.bundle.mjs"));
     cpSync(join(ROOT, "sample", "agent-contracts.yaml"), join(dir, "sample.yaml"));
     for (const name of ["schema-stage", "reference-stage"]) {
       cpSync(join(ROOT, "test", "fixtures", "lazy-typescript", `${name}.yaml`), join(dir, `${name}.yaml`));
@@ -32,11 +30,30 @@ describe("bundle validate without node_modules", () => {
   });
 
   const run = (command: "validate" | "lint", file: string): { status: number | null; stdout: string; stderr: string } =>
-    spawnSync(process.execPath, ["--import", FORBID, cli, command, file], { cwd: dir, encoding: "utf8" });
+    spawnSync(process.execPath, ["--import", FORBID, "agent-contracts.bundle.mjs", command, file], { cwd: dir, encoding: "utf8" });
   const validate = (file: string): ReturnType<typeof run> => run("validate", file);
 
   it("has no node_modules next to it", () => {
     expect(existsSync(join(dir, "node_modules"))).toBe(false);
+  });
+
+  it.each([
+    ["extends", "extends: ./broken.yaml\n"],
+    ["$ref", "agents: { $ref: ./broken.yaml }\n"],
+    ["registry", "artifacts: { item: { type: text } }\n"],
+  ])("%s の参照先の YAML が壊れているときにエラーコードと原因の行を示し終了値を保つ", (kind, dsl) => {
+    const registry = kind === "registry";
+    writeFileSync(join(dir, "broken.yaml"), "ok: 1\nbad: [\n");
+    writeFileSync(join(dir, "dsl.yaml"), dsl);
+    writeFileSync(join(dir, "config.yaml"), "dsl: ./dsl.yaml\n" +
+      (registry ? "artifact_binding:\n  source: ./broken.yaml\n" : ""));
+    const result = spawnSync(process.execPath, [
+      "--import", FORBID, "agent-contracts.bundle.mjs", registry ? "navigation-index" : "resolve", "-c", "config.yaml",
+    ], { cwd: dir, encoding: "utf8" });
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toMatch(/^Error: yaml-error: /);
+    expect(result.stderr).toContain("broken.yaml:2");
   });
 
   it("validates the sample", () => {
@@ -44,6 +61,18 @@ describe("bundle validate without node_modules", () => {
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("Validation passed.");
+  });
+
+  it("共通 bin の初回と次回の出力・診断・終了値が単独の ESM と一致する", () => {
+    const bin = join(dir, "agent-contracts.mjs");
+    cpSync(join(ROOT, "dist", "agent-contracts.mjs"), bin);
+    for (const file of ["sample.yaml", "reference-stage.yaml"]) {
+      const { status, stdout, stderr } = validate(file);
+      const result = spawnSync(process.execPath, ["--import", FORBID, bin, "validate", file], {
+        cwd: dir, encoding: "utf8", env: { ...process.env, XDG_CACHE_HOME: join(dir, "cache") },
+      });
+      expect(result).toMatchObject({ status, stdout, stderr });
+    }
   });
 
   it("reports the faults of the structure that the invariants find (stage schema)", () => {

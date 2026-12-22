@@ -35,6 +35,7 @@ schema:
           required: [artifacts]
           properties:
             artifacts: { type: array, items: { type: string } }
+            rules: { type: array, items: { type: string } }
           patternProperties: { "^x-": {} }
           additionalProperties: false
           x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
@@ -43,6 +44,13 @@ schema:
       additionalProperties: false
       x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
     imports: { type: object, additionalProperties: { x-ssot-type: foo.log.contracts.agent.team-import } }
+    # The rules of the team (of no agent), by their IDs, and the documents their paragraphs are written into, by their IDs.
+    # No default, as imports and team_interface: a document without them is read as it is written.
+    rules: { type: object, additionalProperties: { x-ssot-type: foo.log.contracts.agent.team-rule } }
+    rule_documents: { type: object, additionalProperties: { x-ssot-type: foo.log.contracts.agent.rule-document } }
+    # The runtimes the rules, the documents and the agents of the DSL are written for. No default: a DSL without it has one
+    # output of each document, and the members that name a runtime (runtimes, applies_to, segments, names) are not written.
+    runtimes: { type: array, minItems: 1, uniqueItems: true, items: { enum: [claude, codex] } }
     workflow: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.workflow } }
     policies: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.policy } }
     guardrails: { type: object, default: {}, additionalProperties: { x-ssot-type: foo.log.contracts.agent.guardrail } }
@@ -63,17 +71,20 @@ schema:
       default: {}
       # That every declaration is an object is checked by foo.log.contracts.agent.extension, the Contract of a declaration (`type: object`), once.
       patternProperties: { "^x-": { x-ssot-type: foo.log.contracts.agent.extension } }
-      additionalProperties:
-        type: object
-        not: {}
-        x-ssot-type: foo.log.contracts.agent.extension
-        x-ssot-violation: { keyword: not, code: x-extension-key-prefix, message: 'Extension key "{key}" must start with "x-" prefix.' }
+      additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: x-extension-key-prefix, message: 'Extension key "{key}" must start with "x-" prefix.' }
     extensions_strict: { type: boolean, default: false }
   patternProperties: { "^x-": {} }
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
   exposedArtifacts: { target: foo.log.contracts.agent.artifact, via: /team_interface/exposes/artifacts, cardinality: many, code: team-interface-artifact-not-found, message: 'Reference "{value}" not found in artifacts' }
+  exposedRules: { target: foo.log.contracts.agent.team-rule, via: /team_interface/exposes/rules, cardinality: many, code: reference-not-found, message: 'Reference "{value}" not found in rules' }
+  # The documents of rule_documents and the paragraphs of the rules, in the order of the document, which the operation ruleDocuments reads.
+  allRuleDocuments: { target: foo.log.contracts.agent.rule-document, via: /rule_documents/*, key: true, cardinality: many, severity: none }
+  allRuleParagraphs: { target: foo.log.contracts.agent.rule-paragraph, all: true, cardinality: many, severity: none }
+  # The rules of the team, which the checks of the runtimes read (runtimeMembers).
+  allTeamRules: { target: foo.log.contracts.agent.team-rule, via: /rules/*, key: true, cardinality: many, severity: none }
   usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
   allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The entities of the sections, which the lint rules of the document as a whole read (the Schema of this Contract leaves them to their own Contracts).
@@ -109,9 +120,9 @@ behaviors:
     source: |
       @behavior static overviewFlowchart(self: Self, system: System | null, allWorkflows: Workflow$phaseOperations[], allAgents: Agent[]): string {
         const order: string[] = system === null ? [] : system.default_workflow_order;
-        const phases: string[] = order.filter((p) => allWorkflows.some((w) => w["x-ssot-id"] === p));
+        const phases: string[] = order.filter((p) => allWorkflows.some((w) => (w["x-ssot-id"] ?? "") === p));
         const events: { phase: string; kind: string; id: string; op: string }[] = phases
-          .map((p) => allWorkflows.filter((w) => w["x-ssot-id"] === p).map((w) => w.phaseOperations.map((e) => ({ phase: p, kind: e.kind, id: e.id, op: e.op }))).flat())
+          .map((p) => allWorkflows.filter((w) => (w["x-ssot-id"] ?? "") === p).map((w) => w.phaseOperations.map((e) => ({ phase: p, kind: e.kind, id: e.id, op: e.op }))).flat())
           .flat();
         const tables: { kind: string; title: string; label: string }[] = [
           { kind: "agent", title: "Agent", label: "role" },
@@ -127,7 +138,7 @@ behaviors:
               "| " + [t.table.title, ...phases].join(" | ") + " |",
               divider,
               ...t.ids.map((id) => "| " + [
-                t.table.label === "role" ? (allAgents.filter((a) => a["x-ssot-id"] === id).map((a) => a.role_name)[0] ?? id) : id,
+                t.table.label === "role" ? (allAgents.filter((a) => (a["x-ssot-id"] ?? "") === id).map((a) => a.role_name)[0] ?? id) : id,
                 ...phases.map((p) => (events.filter((e) => e.kind === t.table.kind && e.id === id && e.phase === p).length === 0
                   ? "—"
                   : events.filter((e) => e.kind === t.table.kind && e.id === id && e.phase === p).map((e) => e.op).reduce<string[]>((acc, x) => (acc.includes(x) ? acc : [...acc, x]), [] as string[]).join(", "))),
@@ -135,6 +146,393 @@ behaviors:
             ].join("\n"),
           );
         return sections.join("\n\n");
+      }
+  ruleDocuments:
+    kind: operation
+    description: >-
+      The documents of rule_documents with the paragraphs of the rules of the team (the helper ruleDocuments), in the order of
+      the document: for each document, its ID (target), its title, and the paragraphs whose target names it, in the ascending
+      order of their order (the paragraphs of the same order in the order of the document), each with the ID of its rule and
+      its own ID, and their texts joined by one line break (text). In a DSL that declares runtimes, a document for each
+      runtime (in the order of runtimes) and each document that applies to it: the runtime, the name and the title of the
+      document in the runtime (names), and the paragraphs that apply to the runtime (the paragraph and its rule apply to common
+      or to the runtime), each with its text in the runtime (the segments joined), the JSON Pointer of its definition
+      (source), and the line of the document (the title followed by the text) where it starts (line, from 1).
+    source: |
+      @behavior static ruleDocuments(self: Self, allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): { target: string; runtime?: string | null; name?: string | null; title: string; text: string; paragraphs: { rule: string; id: string; order: Float; text: string; source?: string | null; line?: Int | null }[] }[] {
+        const single: { target: string; runtime?: string | null; name?: string | null; title: string; text: string; paragraphs: { rule: string; id: string; order: Float; text: string; source?: string | null; line?: Int | null }[] }[] = (self.runtimes === null ? allRuleDocuments : ([] as RuleDocument[])).map((d) => ({
+          target: d["x-ssot-id"] ?? "",
+          title: d.title,
+          paragraphs: allRuleParagraphs
+            .filter((p) => p.target === (d["x-ssot-id"] ?? ""))
+            .map((p) => ({ rule: p["x-ssot-rule"] ?? "", id: p["x-ssot-id"] ?? "", order: p.order, text: p.text ?? "", source: null, line: null }))
+            .reduce((acc: { rule: string; id: string; order: Float; text: string; source?: string | null; line?: Int | null }[], p) => [...acc.filter((q) => q.order <= p.order), p, ...acc.filter((q) => q.order > p.order)], [] as { rule: string; id: string; order: Float; text: string; source?: string | null; line?: Int | null }[]),
+        })).map((d) => ({ target: d.target, runtime: null, name: null, title: d.title, text: d.paragraphs.map((p) => p.text).join("\n"), paragraphs: d.paragraphs }));
+        // The documents of each runtime: the rule of a paragraph applies to common or to the runtime, as the paragraph and the document do.
+        const rules: Record<string, TeamRule> = self.runtimes === null ? ({} as Record<string, TeamRule>) : (self.rules ?? {});
+        const ruleScopes: { id: string; applies: string }[] = Object.keys(rules).map((k) => ({ id: k, applies: rules[k]?.applies_to ?? "common" }));
+        const documents: { id: string; applies: string; title: string; names: Record<string, { name: string; title?: string | null }> }[] = (self.runtimes === null ? ([] as RuleDocument[]) : allRuleDocuments).map((d) => ({ id: d["x-ssot-id"] ?? "", applies: d.applies_to ?? "common", title: d.title, names: d.names ?? {} }));
+        const paragraphs: { rule: string; id: string; target: string; order: Float; applies: string; ruleApplies: string; text: string; segments: { text?: string | null; document?: string | null; choice?: Record<string, string> | null }[] }[] = (self.runtimes === null ? ([] as RuleParagraph[]) : allRuleParagraphs).map((p) => ({
+          rule: p["x-ssot-rule"] ?? "",
+          id: p["x-ssot-id"] ?? "",
+          target: p.target,
+          order: p.order,
+          applies: p.applies_to ?? "common",
+          ruleApplies: ruleScopes.filter((r) => r.id === (p["x-ssot-rule"] ?? "")).map((r) => r.applies)[0] ?? "common",
+          text: p.text ?? "",
+          segments: p.segments ?? [],
+        }));
+        const multi: { target: string; runtime?: string | null; name?: string | null; title: string; text: string; paragraphs: { rule: string; id: string; order: Float; text: string; source?: string | null; line?: Int | null }[] }[] = (self.runtimes ?? [])
+          .map((e) => documents.filter((d) => d.applies === "common" || d.applies === e).map((d) => ({
+            target: d.id,
+            runtime: e,
+            name: d.names[e]?.name ?? "",
+            title: d.names[e]?.title ?? d.title,
+            paragraphs: paragraphs
+              .filter((p) => p.target === d.id && (p.applies === "common" || p.applies === e) && (p.ruleApplies === "common" || p.ruleApplies === e))
+              .map((p) => ({
+                rule: p.rule,
+                id: p.id,
+                order: p.order,
+                text: p.segments.length === 0
+                  ? p.text
+                  : p.segments.map((s) => s.text ?? ((s.document ?? "") !== ""
+                    ? documents.filter((x) => x.id === (s.document ?? "")).map((x) => x.names[e]?.name ?? "")[0] ?? ""
+                    : (s.choice ?? {})[e] ?? "")).join(""),
+              }))
+              .reduce((acc: { rule: string; id: string; order: Float; text: string }[], p) => [...acc.filter((q) => q.order <= p.order), p, ...acc.filter((q) => q.order > p.order)], [] as { rule: string; id: string; order: Float; text: string }[]),
+          })))
+          .flat()
+          .map((d) => ({
+            target: d.target,
+            runtime: d.runtime,
+            name: d.name,
+            title: d.title,
+            text: d.paragraphs.map((p) => p.text).join("\n"),
+            paragraphs: d.paragraphs.reduce(
+              (acc: { next: Int; out: { rule: string; id: string; order: Float; text: string; source?: string | null; line?: Int | null }[] }, p) => ({
+                next: acc.next + [...p.text].filter((c) => c === "\n").length + 1,
+                out: [...acc.out, {
+                  rule: p.rule,
+                  id: p.id,
+                  order: p.order,
+                  text: p.text,
+                  source: "/rules/" + [...p.rule].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/paragraphs/" + [...p.id].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+                  line: acc.next,
+                }],
+              }),
+              { next: 1 + [...d.title].filter((c) => c === "\n").length, out: [] as { rule: string; id: string; order: Float; text: string; source?: string | null; line?: Int | null }[] },
+            ).out,
+          }));
+        return [...single, ...multi];
+      }
+  # The checks of the runtimes: each reports a member at the place it is written, or the element that misses one.
+  runtimeMembers:
+    kind: operation
+    description: >-
+      The elements of the DSL that name runtimes, in the order of the document - the agents (their runtimes: scope, none for
+      an empty one), the rules of the agents and of the tasks (owner: the agent, the target agent of the task), the rules of the
+      team, the documents (scope: the runtimes of their names) and the paragraphs (owner: their rule; n: their place) - each
+      with the JSON Pointer of the element, whether it writes its member (runtimes, applies_to), its applies_to, the other
+      members that name runtimes that it writes (names, segments), and the runtimes it names, each at its JSON Pointer.
+    source: |
+      @behavior static runtimeMembers(self: Self, allAgents: Agent[], allTasks: Task[], allTeamRules: TeamRule[], allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] {
+        const agents: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = allAgents.map((a) => ({
+          kind: "agent",
+          id: a["x-ssot-id"] ?? "",
+          n: 0,
+          path: "/agents/" + [...(a["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+          written: Wire.typeOf(a.runtimes) !== "null",
+          applies: "",
+          scope: (Wire.asArray(a.runtimes) ?? ([] as WireValue[])).map((v) => Wire.asString(v) ?? ""),
+          owner: "",
+          target: "",
+          order: 0.0,
+          extra: [] as string[],
+          entries: (Wire.asArray(a.runtimes) ?? ([] as WireValue[])).reduce<{ next: Int; out: { path: string; value: string }[] }>(
+            (acc: { next: Int; out: { path: string; value: string }[] }, v) => ({ next: acc.next + 1, out: [...acc.out, { path: "/agents/" + [...(a["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/runtimes/" + `${acc.next as Int}`, value: Wire.asString(v) ?? "" }] }),
+            { next: 0, out: [] as { path: string; value: string }[] },
+          ).out,
+        }));
+        const agentWalks: { next: Int; out: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] }[] = allAgents.map((a) => (a.rules ?? []).reduce(
+          (acc: { next: Int; out: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] }, r) => ({ next: acc.next + 1, out: [...acc.out, {
+            kind: "agentRule",
+            id: r.id,
+            n: acc.next,
+            path: "/agents/" + [...(a["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/rules/" + `${acc.next as Int}`,
+            written: (r.applies_to ?? "") !== "",
+            applies: r.applies_to ?? "",
+            scope: [] as string[],
+            owner: a["x-ssot-id"] ?? "",
+            target: "",
+            order: 0.0,
+            extra: [] as string[],
+            entries: (r.applies_to ?? "") === "" ? ([] as { path: string; value: string }[]) : [{ path: "/agents/" + [...(a["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/rules/" + `${acc.next as Int}` + "/applies_to", value: r.applies_to ?? "" }],
+          }] }),
+          { next: 0, out: [] as { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] },
+        ));
+        const agentRules: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = agentWalks.reduce<{ kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[]>((all, w) => [...all, ...w.out], [] as { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[]);
+        const taskWalks: { next: Int; out: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] }[] = allTasks.map((t) => (t.rules ?? []).reduce(
+          (acc: { next: Int; out: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] }, r) => ({ next: acc.next + 1, out: [...acc.out, {
+            kind: "taskRule",
+            id: r.id,
+            n: acc.next,
+            path: "/tasks/" + [...(t["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/rules/" + `${acc.next as Int}`,
+            written: (r.applies_to ?? "") !== "",
+            applies: r.applies_to ?? "",
+            scope: [] as string[],
+            owner: t.target_agent,
+            target: "",
+            order: 0.0,
+            extra: [] as string[],
+            entries: (r.applies_to ?? "") === "" ? ([] as { path: string; value: string }[]) : [{ path: "/tasks/" + [...(t["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/rules/" + `${acc.next as Int}` + "/applies_to", value: r.applies_to ?? "" }],
+          }] }),
+          { next: 0, out: [] as { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] },
+        ));
+        const taskRules: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = taskWalks.reduce<{ kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[]>((all, w) => [...all, ...w.out], [] as { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[]);
+        const teamRules: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = allTeamRules.map((r) => ({
+          kind: "rule",
+          id: r["x-ssot-id"] ?? "",
+          n: 0,
+          path: "/rules/" + [...(r["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+          written: (r.applies_to ?? "") !== "",
+          applies: r.applies_to ?? "",
+          scope: [] as string[],
+          owner: "",
+          target: "",
+          order: 0.0,
+          extra: [] as string[],
+          entries: [{ path: "/rules/" + [...(r["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/applies_to", value: r.applies_to ?? "" }].filter((e) => e.value !== ""),
+        }));
+        const documents: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = allRuleDocuments.map((d) => ({
+          kind: "document",
+          id: d["x-ssot-id"] ?? "",
+          n: 0,
+          path: "/rule_documents/" + [...(d["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+          written: (d.applies_to ?? "") !== "",
+          applies: d.applies_to ?? "",
+          scope: Object.keys(d.names ?? {}),
+          owner: "",
+          target: "",
+          order: 0.0,
+          extra: d.names === null ? ([] as string[]) : ["names"],
+          entries: [
+            ...[{ path: "/rule_documents/" + [...(d["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/applies_to", value: d.applies_to ?? "" }].filter((e) => e.value !== ""),
+            ...Object.keys(d.names ?? {}).map((k) => ({ path: "/rule_documents/" + [...(d["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/names/" + [...k].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""), value: k })),
+          ],
+        }));
+        const paragraphs: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = allRuleParagraphs.reduce(
+          (acc: { next: Int; out: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] }, p) => ({ next: acc.next + 1, out: [...acc.out, {
+            kind: "paragraph",
+            id: p["x-ssot-id"] ?? "",
+            n: acc.next,
+            path: "/rules/" + [...(p["x-ssot-rule"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/paragraphs/" + [...(p["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""),
+            written: (p.applies_to ?? "") !== "",
+            applies: p.applies_to ?? "",
+            scope: [] as string[],
+            owner: p["x-ssot-rule"] ?? "",
+            target: p.target,
+            order: p.order,
+            extra: p.segments === null ? ([] as string[]) : ["segments"],
+            entries: (p.applies_to ?? "") === "" ? ([] as { path: string; value: string }[]) : [{ path: "/rules/" + [...(p["x-ssot-rule"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/paragraphs/" + [...(p["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/applies_to", value: p.applies_to ?? "" }],
+          }] }),
+          { next: 0, out: [] as { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] },
+        ).out;
+        return [...agents, ...agentRules, ...taskRules, ...teamRules, ...documents, ...paragraphs];
+      }
+  runtimeUndeclared:
+    kind: invariant
+    code: runtime-undeclared
+    description: A DSL without the top-level runtimes writes no member that names a runtime (runtimes of an agent, applies_to of a rule, a document or a paragraph, segments of a paragraph, names of a document).
+    source: |
+      @behavior static runtimeUndeclared(self: Self, allAgents: Agent[], allTasks: Task[], allTeamRules: TeamRule[], allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): VerdictWithItems {
+        const members: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = this.runtimeMembers(self, self.runtimes !== null ? ([] as Agent[]) : allAgents, self.runtimes !== null ? ([] as Task[]) : allTasks, self.runtimes !== null ? ([] as TeamRule[]) : allTeamRules, self.runtimes !== null ? ([] as RuleDocument[]) : allRuleDocuments, self.runtimes !== null ? ([] as RuleParagraph[]) : allRuleParagraphs);
+        const written: string[] = members.filter((m) => m.written).map((m) => m.path + (m.kind === "agent" ? "/runtimes" : "/applies_to"));
+        const extra: string[] = members.reduce((acc: string[], m) => [...acc, ...m.extra.map((x) => m.path + "/" + x)], [] as string[]);
+        const items: VerdictItem[] = [...written, ...extra].map((path) => ({ path: path, reason: "The member names a runtime, but the DSL declares no runtimes (the top-level runtimes)" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  runtimeMissing:
+    kind: invariant
+    code: runtime-missing
+    description: In a DSL that declares the top-level runtimes, every agent has runtimes, and every rule (of the team, of an agent, of a task), document and paragraph has applies_to.
+    source: |
+      @behavior static runtimeMissing(self: Self, allAgents: Agent[], allTasks: Task[], allTeamRules: TeamRule[], allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): VerdictWithItems {
+        const members: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = this.runtimeMembers(self, self.runtimes === null ? ([] as Agent[]) : allAgents, self.runtimes === null ? ([] as Task[]) : allTasks, self.runtimes === null ? ([] as TeamRule[]) : allTeamRules, self.runtimes === null ? ([] as RuleDocument[]) : allRuleDocuments, self.runtimes === null ? ([] as RuleParagraph[]) : allRuleParagraphs);
+        const items: VerdictItem[] = members.filter((m) => !m.written).map((m) => ({
+          path: m.path,
+          reason: m.kind === "agent"
+            ? "Agent \"" + m.id + "\" has no runtimes, which a DSL that declares runtimes requires (some of them, or none)"
+            : "The " + (m.kind === "document" ? "document" : m.kind === "paragraph" ? "paragraph" : "rule") + " \"" + m.id + "\" has no applies_to, which a DSL that declares runtimes requires",
+        }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  runtimeUnknown:
+    kind: invariant
+    code: runtime-unknown
+    description: In a DSL that declares the top-level runtimes, the runtimes of an agent, the applies_to of a rule, a document and a paragraph (but common) and the keys of names of a document are runtimes it declares.
+    source: |
+      @behavior static runtimeUnknown(self: Self, allAgents: Agent[], allTasks: Task[], allTeamRules: TeamRule[], allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): VerdictWithItems {
+        const declared: string[] = self.runtimes ?? [];
+        const members: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = this.runtimeMembers(self, self.runtimes === null ? ([] as Agent[]) : allAgents, self.runtimes === null ? ([] as Task[]) : allTasks, self.runtimes === null ? ([] as TeamRule[]) : allTeamRules, self.runtimes === null ? ([] as RuleDocument[]) : allRuleDocuments, self.runtimes === null ? ([] as RuleParagraph[]) : allRuleParagraphs);
+        const entries: { path: string; value: string }[] = members.reduce((acc: { path: string; value: string }[], m) => [...acc, ...m.entries], [] as { path: string; value: string }[]);
+        const items: VerdictItem[] = entries
+          .filter((e) => e.value !== "common" && !declared.includes(e.value))
+          .map((e) => ({ path: e.path, reason: "Runtime \"" + e.value + "\" is not one of the runtimes of the DSL (" + declared.join(", ") + ")" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  runtimeScopeWidened:
+    kind: invariant
+    code: runtime-scope-widened
+    description: >-
+      In a DSL that declares the top-level runtimes, a paragraph applies to no runtime that its rule or its document does not
+      apply to, and a rule of an agent, or of a task, that applies to one runtime (not common) applies to a runtime of the
+      agent (of the target agent of the task).
+    source: |
+      @behavior static runtimeScopeWidened(self: Self, allAgents: Agent[], allTasks: Task[], allTeamRules: TeamRule[], allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): VerdictWithItems {
+        const declared: string[] = self.runtimes ?? [];
+        const members: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = this.runtimeMembers(self, self.runtimes === null ? ([] as Agent[]) : allAgents, self.runtimes === null ? ([] as Task[]) : allTasks, self.runtimes === null ? ([] as TeamRule[]) : allTeamRules, self.runtimes === null ? ([] as RuleDocument[]) : allRuleDocuments, self.runtimes === null ? ([] as RuleParagraph[]) : allRuleParagraphs);
+        const agents: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = members.filter((m) => m.kind === "agent" && m.written);
+        // A rule of an agent (of a task: of its target agent) that applies to one runtime the agent does not run in.
+        const rules: VerdictItem[] = members
+          .filter((m) => (m.kind === "agentRule" || m.kind === "taskRule") && declared.includes(m.applies) && agents.some((a) => a.id === m.owner && !a.scope.includes(m.applies)))
+          .map((m) => ({ path: m.path + "/applies_to", reason: "The rule applies to runtime \"" + m.applies + "\", which " + (m.kind === "agentRule" ? "its agent" : "the target agent of its task") + " (\"" + m.owner + "\") does not run in" }));
+        // A paragraph whose runtimes (all of them for common) are not all runtimes of its rule and of its document (that apply to one runtime).
+        const parents: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = members.filter((m) => (m.kind === "rule" || m.kind === "document") && declared.includes(m.applies));
+        const paragraphs: VerdictItem[] = members
+          .filter((m) => m.kind === "paragraph" && (m.applies === "common" || declared.includes(m.applies)))
+          .map((m) => ({ path: m.path, applies: m.applies, narrower: parents.filter((q) => (q.kind === "rule" ? q.id === m.owner : q.id === m.target) && (m.applies === "common" ? declared : [m.applies]).some((e) => e !== q.applies)).map((q) => q.applies).reduce<string[]>((acc, v) => (acc.includes(v) ? acc : [...acc, v]), [] as string[]) }))
+          .filter((m) => m.narrower.length > 0)
+          .map((m) => ({ path: m.path + "/applies_to", reason: "The paragraph applies to " + (m.applies === "common" ? "every runtime (common)" : "runtime \"" + m.applies + "\"") + ", but its rule or its document applies only to runtime \"" + m.narrower.join("\", \"") + "\"" }));
+        const items: VerdictItem[] = [...paragraphs, ...rules];
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  # A choice: the paragraphs of a rule with the same target and the same order, some of which apply to one runtime (not common).
+  runtimeChoiceMissing:
+    kind: invariant
+    code: runtime-choice-missing
+    description: In a DSL that declares the top-level runtimes, a choice has a paragraph for each runtime that its rule and its document apply to.
+    source: |
+      @behavior static runtimeChoiceMissing(self: Self, allAgents: Agent[], allTasks: Task[], allTeamRules: TeamRule[], allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): VerdictWithItems {
+        const declared: string[] = self.runtimes ?? [];
+        const members: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = this.runtimeMembers(self, self.runtimes === null ? ([] as Agent[]) : allAgents, self.runtimes === null ? ([] as Task[]) : allTasks, self.runtimes === null ? ([] as TeamRule[]) : allTeamRules, self.runtimes === null ? ([] as RuleDocument[]) : allRuleDocuments, self.runtimes === null ? ([] as RuleParagraph[]) : allRuleParagraphs);
+        const parents: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = members.filter((m) => (m.kind === "rule" || m.kind === "document") && declared.includes(m.applies));
+        // The paragraphs that apply to common or to a runtime of the DSL, each with the runtimes that its rule and its document apply to.
+        const paragraphs: { n: Int; rule: string; target: string; order: Float; applies: string; path: string; parent: string[] }[] = members
+          .filter((m) => m.kind === "paragraph" && (m.applies === "common" || declared.includes(m.applies)))
+          .map((m) => ({ n: m.n, rule: m.owner, target: m.target, order: m.order, applies: m.applies, path: m.path, parent: declared.filter((e) => !parents.some((q) => (q.kind === "rule" ? q.id === m.owner : q.id === m.target) && q.applies !== e)) }));
+        const items: VerdictItem[] = paragraphs
+          .filter((p) => !paragraphs.some((q) => q.n < p.n && q.rule === p.rule && q.target === p.target && q.order === p.order))
+          .map((p) => ({ first: p, group: paragraphs.filter((q) => q.rule === p.rule && q.target === p.target && q.order === p.order) }))
+          .filter((g) => g.group.some((q) => q.applies !== "common") && !g.group.some((q) => q.applies === "common"))
+          .reduce((acc: VerdictItem[], g) => [...acc, ...g.first.parent.filter((e) => !g.group.some((q) => q.applies === e)).map((e) => ({
+            path: g.first.path,
+            reason: "The paragraphs of rule \"" + g.first.rule + "\" for document \"" + g.first.target + "\" at the same order have no paragraph for runtime \"" + e + "\"",
+          }))], [] as VerdictItem[]);
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  runtimeChoiceDuplicate:
+    kind: invariant
+    code: runtime-choice-duplicate
+    description: In a DSL that declares the top-level runtimes, a choice has one paragraph for each runtime.
+    source: |
+      @behavior static runtimeChoiceDuplicate(self: Self, allAgents: Agent[], allTasks: Task[], allTeamRules: TeamRule[], allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): VerdictWithItems {
+        const declared: string[] = self.runtimes ?? [];
+        const members: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = this.runtimeMembers(self, self.runtimes === null ? ([] as Agent[]) : allAgents, self.runtimes === null ? ([] as Task[]) : allTasks, self.runtimes === null ? ([] as TeamRule[]) : allTeamRules, self.runtimes === null ? ([] as RuleDocument[]) : allRuleDocuments, self.runtimes === null ? ([] as RuleParagraph[]) : allRuleParagraphs);
+        const parents: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = members.filter((m) => (m.kind === "rule" || m.kind === "document") && declared.includes(m.applies));
+        // The paragraphs that apply to common or to a runtime of the DSL, each with the runtimes that its rule and its document apply to.
+        const paragraphs: { n: Int; rule: string; target: string; order: Float; applies: string; path: string; parent: string[] }[] = members
+          .filter((m) => m.kind === "paragraph" && (m.applies === "common" || declared.includes(m.applies)))
+          .map((m) => ({ n: m.n, rule: m.owner, target: m.target, order: m.order, applies: m.applies, path: m.path, parent: declared.filter((e) => !parents.some((q) => (q.kind === "rule" ? q.id === m.owner : q.id === m.target) && q.applies !== e)) }));
+        const items: VerdictItem[] = paragraphs
+          .filter((p) => p.applies !== "common" && paragraphs.some((q) => q.n < p.n && q.rule === p.rule && q.target === p.target && q.order === p.order && q.applies === p.applies))
+          .map((p) => ({ path: p.path + "/applies_to", reason: "Another paragraph of rule \"" + p.rule + "\" for document \"" + p.target + "\" at the same order applies to runtime \"" + p.applies + "\"" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  runtimeChoiceMixed:
+    kind: invariant
+    code: runtime-choice-mixed
+    description: In a DSL that declares the top-level runtimes, a choice has no paragraph that applies to common.
+    source: |
+      @behavior static runtimeChoiceMixed(self: Self, allAgents: Agent[], allTasks: Task[], allTeamRules: TeamRule[], allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): VerdictWithItems {
+        const declared: string[] = self.runtimes ?? [];
+        const members: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = this.runtimeMembers(self, self.runtimes === null ? ([] as Agent[]) : allAgents, self.runtimes === null ? ([] as Task[]) : allTasks, self.runtimes === null ? ([] as TeamRule[]) : allTeamRules, self.runtimes === null ? ([] as RuleDocument[]) : allRuleDocuments, self.runtimes === null ? ([] as RuleParagraph[]) : allRuleParagraphs);
+        const parents: { kind: string; id: string; n: Int; path: string; written: boolean; applies: string; scope: string[]; owner: string; target: string; order: Float; extra: string[]; entries: { path: string; value: string }[] }[] = members.filter((m) => (m.kind === "rule" || m.kind === "document") && declared.includes(m.applies));
+        // The paragraphs that apply to common or to a runtime of the DSL, each with the runtimes that its rule and its document apply to.
+        const paragraphs: { n: Int; rule: string; target: string; order: Float; applies: string; path: string; parent: string[] }[] = members
+          .filter((m) => m.kind === "paragraph" && (m.applies === "common" || declared.includes(m.applies)))
+          .map((m) => ({ n: m.n, rule: m.owner, target: m.target, order: m.order, applies: m.applies, path: m.path, parent: declared.filter((e) => !parents.some((q) => (q.kind === "rule" ? q.id === m.owner : q.id === m.target) && q.applies !== e)) }));
+        const items: VerdictItem[] = paragraphs
+          .filter((p) => p.applies === "common" && paragraphs.some((q) => q.rule === p.rule && q.target === p.target && q.order === p.order && q.applies !== "common"))
+          .map((p) => ({ path: p.path + "/applies_to", reason: "The paragraph applies to common, but another paragraph of rule \"" + p.rule + "\" for document \"" + p.target + "\" at the same order applies to one runtime" }));
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
+      }
+  runtimeReferenceOutOfScope:
+    kind: invariant
+    code: runtime-reference-out-of-scope
+    description: >-
+      In a DSL that declares the top-level runtimes, a segment of a paragraph names, for each runtime the paragraph is written
+      for (that it, its rule and its document apply to), a document written for the runtime with a name in it (document), and
+      a value (choice), whose keys are runtimes of the DSL.
+    source: |
+      @behavior static runtimeReferenceOutOfScope(self: Self, allRuleDocuments: RuleDocument[], allRuleParagraphs: RuleParagraph[]): VerdictWithItems {
+        const declared: string[] = self.runtimes ?? [];
+        const rules: Record<string, TeamRule> = self.rules ?? {};
+        const documents: { id: string; applies: string; names: string[] }[] = (self.runtimes === null ? ([] as RuleDocument[]) : allRuleDocuments).map((d) => ({ id: d["x-ssot-id"] ?? "", applies: d.applies_to ?? "", names: Object.keys(d.names ?? {}) }));
+        // The paragraphs with segments, each with the runtimes it is written for: those that it, its rule and its document apply to (a missing or unknown value is reported by its own check).
+        const paragraphs: { path: string; runtimes: string[]; segments: { text?: string | null; document?: string | null; choice?: Record<string, string> | null }[] }[] = (self.runtimes === null ? ([] as RuleParagraph[]) : allRuleParagraphs)
+          .filter((p) => p.segments !== null)
+          .map((p) => ({
+            path: "/rules/" + [...(p["x-ssot-rule"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/paragraphs/" + [...(p["x-ssot-id"] ?? "")].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join("") + "/segments/",
+            runtimes: declared.filter((e) => [p.applies_to ?? "", rules[p["x-ssot-rule"] ?? ""]?.applies_to ?? "", ...documents.filter((d) => d.id === p.target).map((d) => d.applies)].filter((v) => declared.includes(v)).some((v) => v !== e) === false),
+            segments: p.segments ?? [],
+          }));
+        const walks: { next: Int; items: VerdictItem[] }[] = paragraphs.map((p) => p.segments.reduce<{ next: Int; items: VerdictItem[] }>(
+          (acc, s) => ({
+            next: acc.next + 1,
+            items: [
+              ...acc.items,
+              ...p.runtimes
+                .filter((e) => (s.document ?? "") !== "")
+                .map((e) => ({
+                  path: p.path + `${acc.next as Int}` + "/document",
+                  reason: !documents.some((d) => d.id === (s.document ?? ""))
+                    ? "Document \"" + (s.document ?? "") + "\" is not in rule_documents"
+                    : !documents.some((d) => d.id === (s.document ?? "") && (d.applies === "" || d.applies === "common" || d.applies === e))
+                      ? "Document \"" + (s.document ?? "") + "\" is not written for runtime \"" + e + "\""
+                      : !documents.some((d) => d.id === (s.document ?? "") && d.names.includes(e))
+                        ? "Document \"" + (s.document ?? "") + "\" has no name for runtime \"" + e + "\" (names)"
+                        : "",
+                }))
+                .filter((i) => i.reason !== ""),
+              ...p.runtimes
+                .filter((e) => s.choice !== null && !Object.keys(s.choice ?? {}).includes(e))
+                .map((e) => ({ path: p.path + `${acc.next as Int}` + "/choice", reason: "The choice has no value for runtime \"" + e + "\"" })),
+              ...Object.keys(s.choice ?? {})
+                .filter((k) => !declared.includes(k))
+                .map((k) => ({ path: p.path + `${acc.next as Int}` + "/choice/" + [...k].map((c) => (c === "/" ? "~1" : c === "~" ? "~0" : c)).join(""), reason: "Runtime \"" + k + "\" of the choice is not one of the runtimes of the DSL (" + declared.join(", ") + ")" })),
+            ],
+          }),
+          { next: 0, items: [] as VerdictItem[] },
+        ));
+        const items: VerdictItem[] = walks.reduce<VerdictItem[]>((all, w) => [...all, ...w.items], [] as VerdictItem[]);
+        return items.length === 0
+          ? { valid: true, reason: "", items: [] as VerdictItem[] }
+          : { valid: false, reason: "", items: items };
       }
   requiredExtensionsPresent:
     kind: invariant
@@ -309,5 +707,14 @@ x-diagnostics:
       - { stage: lint, path: as-is, pathPrefix: /policies/, code: policy-key-casing }
     workflowOrderHasNoDuplicates: [{ stage: lint, path: as-is }]
     semanticValidationsInEarlyPhases: [{ stage: lint, path: as-is }]
+    runtimeUndeclared: [{ stage: reference, commands: [validate, lint], path: as-is }]
+    runtimeMissing: [{ stage: reference, commands: [validate, lint], path: as-is }]
+    runtimeUnknown: [{ stage: reference, commands: [validate, lint], path: as-is }]
+    runtimeScopeWidened: [{ stage: reference, commands: [validate, lint], path: as-is }]
+    runtimeChoiceMissing: [{ stage: reference, commands: [validate, lint], path: as-is }]
+    runtimeChoiceDuplicate: [{ stage: reference, commands: [validate, lint], path: as-is }]
+    runtimeChoiceMixed: [{ stage: reference, commands: [validate, lint], path: as-is }]
+    runtimeReferenceOutOfScope: [{ stage: reference, commands: [validate, lint], path: as-is }]
   relations:
     exposedArtifacts: [{ commands: [validate, lint], path: as-is }]
+    exposedRules: [{ commands: [validate, lint], path: as-is }]

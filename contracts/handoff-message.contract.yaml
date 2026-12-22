@@ -15,10 +15,10 @@ schema:
 behaviors:
   payload:
     kind: operation
-    description: The payload of a message of the handoff type (the helper handoffPayload) - its example, or else an example made from its schema with the allOf combined (AgentContracts.exampleFromSchema).
+    description: The payload of a message of the handoff type (the helper handoffPayload) - its example, or else an example made from its schema with the allOf combined (Std.exampleFromSchema).
     source: |
       @behavior static payload(self: Self): WireValue {
-        const skeleton: WireValue = AgentContracts.exampleFromSchema(Std.flattenAllOf(self.schema));
+        const skeleton: WireValue = Std.exampleFromSchema(Std.flattenAllOf(self.schema));
         return self.example ?? skeleton;
       }
   envelope:
