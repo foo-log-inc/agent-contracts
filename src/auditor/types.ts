@@ -5,7 +5,6 @@ export type OutputFormat = "text" | "json" | "markdown";
 export interface AuditOptions {
   auditType: AuditType;
   format: OutputFormat;
-  scope?: string;
   showPrompt?: boolean;
   adapter?: string;
   model?: string;

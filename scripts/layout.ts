@@ -57,7 +57,7 @@ export function layout(config: Config, outputs: Map<string, string>) {
     const file = files![0];
     const group = file.startsWith("vars/") ? "vars:" + id
       : file.startsWith("file/") ? "file:" + id
-      : file === "agent-contracts.yaml" ? "agent.dsl" : id;
+      : file === "agent-contracts.yaml" ? "foo.log.contracts.agent.dsl" : id;
     (groups[group] ??= []).push(i);
     if (contracts[id]) return;
     const res = resolved[contract];

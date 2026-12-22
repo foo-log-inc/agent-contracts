@@ -1,4 +1,4 @@
-id: agent.handoff-type
+id: foo.log.contracts.agent.handoff-type
 version: 1.0.0
 typeName: HandoffType
 authority: An entity of the handoff_types section of an agent-contracts DSL document. `schema` is the JSON Schema of the message; `example` is a sample message.
@@ -16,17 +16,17 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The tasks of the document, of which the context of the handoff type names those that invoke it or return it (promptContext).
-  allTasks: { target: agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none }
+  allTasks: { target: foo.log.contracts.agent.task, from: document, via: /tasks/*, key: true, cardinality: many, severity: none }
 behaviors:
   promptContext:
     kind: operation
     description: The context of the templates rendered for the handoff type - the handoff type and the tasks (in the order of the document) whose invocation or result it is (each with its ID), and the document.
     output:
-      /handoff_type: { instance: agent.handoff-type, add: { id: "{id}" } }
-      /relatedTasks/*: { instance: agent.task, add: { id: "{id}" } }
+      /handoff_type: { instance: foo.log.contracts.agent.handoff-type, add: { id: "{id}" } }
+      /relatedTasks/*: { instance: foo.log.contracts.agent.task, add: { id: "{id}" } }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self, allTasks: Task[]): { handoff_type: string; relatedTasks: string[]; dsl: string } {
@@ -56,7 +56,7 @@ behaviors:
       }
   payloadFields:
     kind: operation
-    description: The fields of the schema of the handoff type with the allOf combined (the helper lookupPayloadFields gives those of a Schema, agent.payload-schema).
+    description: The fields of the schema of the handoff type with the allOf combined (the helper lookupPayloadFields gives those of a Schema, foo.log.contracts.agent.payload-schema).
     sourceRef: ./payload-fields.ts#PayloadFields.payloadFields
   schemaIsValid:
     kind: invariant

@@ -79,7 +79,7 @@ enforcedGuardrails(agentId) =
 
 A guardrail attributed to agents (listed in `scope.agents`, or referenced by an agent's `guardrails`) applies only to those agents.
 
-A parallel mechanism exists for validations: the contexts of the agents, the tasks and the tools hold their validations as `relatedValidations` (the operation `promptContext` of their Contracts, each entry the operation `promptEntry` of `agent.validation`).
+A parallel mechanism exists for validations: the contexts of the agents, the tasks and the tools hold their validations as `relatedValidations` (the operation `promptContext` of their Contracts, each entry the operation `promptEntry` of `foo.log.contracts.agent.validation`).
 
 | Existing | Purpose | Guardrail Relation |
 |----------|---------|-------------------|
@@ -472,7 +472,7 @@ Existing configs without guardrail fields continue to work without modification.
 
 ### 4.1 File Location
 
-`contracts/binding.contract.yaml` (the Contract agent.binding, type `SoftwareBinding`; §12). The Schema below is written in the notation of zod.
+`contracts/binding.contract.yaml` (the Contract foo.log.contracts.agent.binding, type `SoftwareBinding`; §12). The Schema below is written in the notation of zod.
 
 ### 4.2 SoftwareBindingSchema
 
@@ -862,22 +862,19 @@ config.active_guardrail_policy → guardrail_policies
 
 ### 6.2 Binding Cross-Reference Checks
 
-These run when bindings are loaded (requires both DSL and binding data):
+The references inside the DSL (§6.1: `guardrail-scope-ref-not-found`, `guardrail-policy-ref-not-found`) are checked by `validate`, `lint` and `check`.
 
-**Binding guardrail_impl keys** — each key must exist in DSL guardrails:
+The references of the configuration and of the bindings are diagnosed by `generate guardrails` while it assembles the outputs. `check` runs the same diagnostics without writing any file, for a configuration (or team) that sets `active_guardrail_policy`; an error fails it, and a warning fails it with `--strict`. `lint` does not run them.
 
-```
-binding.guardrail_impl.{key} → guardrails
-```
-
-**Error codes**:
-
-| Code | Level | Description |
-|------|-------|-------------|
-| `guardrail-scope-ref-not-found` | error | Guardrail scope references a non-existent entity |
-| `guardrail-policy-ref-not-found` | error | Policy rule references a non-existent guardrail |
-| `binding-guardrail-not-found` | error | Binding implements a guardrail not defined in DSL |
-| `active-policy-not-found` | error | Config references a non-existent guardrail policy |
+| Diagnostic | Level |
+|------------|-------|
+| `active_guardrail_policy` names no policy of `guardrail_policies` | error |
+| A binding `guardrail_impl` key is not a guardrail of the DSL | error |
+| A binding target uses `{name}` and `paths` has no such entry | error |
+| An output has no `template`, `inline_template` or `source`, or its template or source file is missing | error |
+| The file a patch applies to cannot be read or parsed | error |
+| Two outputs, or an output and a render, write the same file | error |
+| A binding implements a guardrail that the active policy has no rule for | info |
 
 ---
 
@@ -887,13 +884,7 @@ binding.guardrail_impl.{key} → guardrails
 
 | Rule ID | Level | Condition |
 |---------|-------|-----------|
-| `guardrail-no-binding` | warning | A guardrail is defined in DSL but has no `guardrail_impl` in any loaded binding |
 | `guardrail-no-policy-rule` | warning | A guardrail is defined in DSL but is not referenced by any rule in the `active_guardrail_policy` |
-| `binding-guardrail-undefined` | error | A binding `guardrail_impl` key does not match any guardrail in the DSL |
-| `policy-guardrail-undefined` | error | A policy rule references a guardrail that does not exist in the DSL |
-| `binding-template-conflict` | error | A binding output specifies both `template` and `inline_template` |
-| `binding-template-missing` | error | A binding output specifies neither `template` nor `inline_template` |
-| `binding-path-unresolved` | error | A binding target uses `{name}` but config has no matching `paths` entry |
 | `validation-executor-no-context` | warning | A validation executor (agent/tool) exists in the DSL but the validation is not listed in the executor's prompt context |
 | `guardrail-policy-action-state-undefined` | error | A state key in `action.when` is not listed in `system.states` |
 | `system-states-unused` | info | A state in `system.states` is not referenced by any `action.when` in any policy |
@@ -946,8 +937,8 @@ agent-contracts generate guardrails -c agent-contracts.config.yaml --binding cur
 | Command | Change |
 |---------|--------|
 | `validate` | Validates `guardrails` and `guardrail_policies` schemas automatically (via updated `DslSchema`) |
-| `lint` | Runs new lint rules (section 7) when bindings are available |
-| `check` | Includes guardrail reference checks in the combined diagnostics |
+| `lint` | Runs the lint rules of the DSL (section 7) |
+| `check` | Includes guardrail reference checks and the diagnostics of `generate guardrails` (section 6.2) |
 | `resolve` | Resolved output includes `guardrails` and `guardrail_policies` |
 
 ### 8.3 Context Types Update
@@ -1084,7 +1075,7 @@ The resolved DSL contains both `no-force-push` (from base) and `english-only-cod
 
 Binding files support their own `extends` field, mirroring the DSL-level `extends` mechanism. This allows organizations to define shared base bindings (e.g., common guardrail implementations for Cursor or Git) and let individual projects extend them with project-specific additions or overrides.
 
-**Status**: The composition of ssot-contracts (the `compose` of the binding of agent.binding in `contracts/ssot.config.yaml`: `extends: /extends`, `entry: [binding.yaml, binding.yml]`, `packages: true`, `merge: { /renders: concat }`; docs/composition.md of ssot-contracts), read by `loadBindings` (`src/ssot/config.ts`).
+**Status**: The composition of ssot-contracts (the `compose` of the binding of foo.log.contracts.agent.binding in `contracts/ssot.config.yaml`: `extends: /extends`, `entry: [binding.yaml, binding.yml]`, `packages: true`, `merge: { /renders: concat }`; docs/composition.md of ssot-contracts), read by `loadBindings` (`src/ssot/config.ts`).
 
 #### 10.2.1 Resolution Pipeline
 
@@ -1095,7 +1086,7 @@ Binding files support their own `extends` field, mirroring the DSL-level `extend
    a. Resolve the base path (local or npm package — see §10.2.3)
    b. Compose the base binding recursively (the base may itself have `extends`)
    c. Lay the project over the base (see §10.2.2)
-3. Validate the composed result against the Contract agent.binding, with the `default` of its Schema applied
+3. Validate the composed result against the Contract foo.log.contracts.agent.binding, with the `default` of its Schema applied
 
 The `extends` field is stripped from the composed result, just like DSL `extends`.
 
@@ -1292,7 +1283,7 @@ Key patterns:
 
 ### 11.2 Cursor hooks.json (patch mode)
 
-In `patch` mode, the generator reads the existing `hooks.json`, adds entries to the appropriate hook event arrays, and writes back. Existing entries not managed by agent-contracts are preserved.
+In `patch` mode, the generator reads the existing `hooks.json`, adds entries to the appropriate hook event arrays, and writes back. Existing entries not managed by agent-contracts are preserved: a file that cannot be read or parsed is an error and is not written, an entry that is already there is not added again, and `section_append` replaces only the section of the same id. Nothing is written when an output of the run fails.
 
 ---
 

@@ -1,4 +1,4 @@
-id: agent.guardrail
+id: foo.log.contracts.agent.guardrail
 version: 1.0.0
 typeName: Guardrail
 authority: An entity of the guardrails section of an agent-contracts DSL document.
@@ -25,19 +25,19 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  scopeAgents: { target: agent.agent, via: /scope/agents, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in agents' }
-  scopeTasks: { target: agent.task, via: /scope/tasks, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in tasks' }
-  scopeTools: { target: agent.tool, via: /scope/tools, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in tools' }
-  scopeArtifacts: { target: agent.artifact, via: /scope/artifacts, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in artifacts' }
-  scopeWorkflows: { target: agent.workflow-ref, via: /scope/workflows, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  scopeAgents: { target: foo.log.contracts.agent.agent, via: /scope/agents, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in agents' }
+  scopeTasks: { target: foo.log.contracts.agent.task, via: /scope/tasks, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in tasks' }
+  scopeTools: { target: foo.log.contracts.agent.tool, via: /scope/tools, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in tools' }
+  scopeArtifacts: { target: foo.log.contracts.agent.artifact, via: /scope/artifacts, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in artifacts' }
+  scopeWorkflows: { target: foo.log.contracts.agent.workflow-ref, via: /scope/workflows, cardinality: many, code: guardrail-scope-ref-not-found, message: 'Reference "{value}" not found in system.default_workflow_order' }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 inverseRelations:
-  referencedByAgents: { source: agent.agent, relation: guardrails }
-  referencedByTasks: { source: agent.task, relation: guardrails }
-  referencedByTools: { source: agent.tool, relation: guardrails }
-  referencedByArtifacts: { source: agent.artifact, relation: guardrails }
-  policies: { source: agent.guardrail-policy, relation: ruleGuardrails }
+  referencedByAgents: { source: foo.log.contracts.agent.agent, relation: guardrails }
+  referencedByTasks: { source: foo.log.contracts.agent.task, relation: guardrails }
+  referencedByTools: { source: foo.log.contracts.agent.tool, relation: guardrails }
+  referencedByArtifacts: { source: foo.log.contracts.agent.artifact, relation: guardrails }
+  policies: { source: foo.log.contracts.agent.guardrail-policy, relation: ruleGuardrails }
 behaviors:
   isBound:
     kind: invariant
@@ -68,7 +68,7 @@ behaviors:
     kind: operation
     description: The context of the templates rendered for the guardrail - the guardrail (with its ID) and the document.
     output:
-      /guardrail: { instance: agent.guardrail, add: { id: "{id}" } }
+      /guardrail: { instance: foo.log.contracts.agent.guardrail, add: { id: "{id}" } }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self): { guardrail: string; dsl: string } {

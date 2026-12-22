@@ -373,7 +373,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -427,7 +427,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$10 = rref;
-            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.team-rule", id$10, g.W);
+            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.team-rule", id$10, g.W);
             if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
           }
@@ -478,7 +478,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$20 = rref;
-            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.rule-document", id$20, g.W);
+            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.rule-document", id$20, g.W);
             if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
           }
@@ -534,7 +534,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$32 = rref;
-            const found$31 = K8.relationFind(g.byContract, h.scopeKey, "agent.team-rule", id$32, g.W);
+            const found$31 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.team-rule", id$32, g.W);
             if ("error" in found$31) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$31.error, rref, found$31.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$31.node, id$32, rpath, g.W);
           }
@@ -575,7 +575,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$38 = rref;
-            const found$37 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$38, g.W);
+            const found$37 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$38, g.W);
             if ("error" in found$37) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$37.error, rref, found$37.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$37.node, id$38, rpath, g.W);
           }
@@ -624,7 +624,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$48 = rref;
-            const found$47 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$48, g.W);
+            const found$47 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$48, g.W);
             if ("error" in found$47) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$47.error, rref, found$47.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$47.node, id$48, rpath, g.W);
           }
@@ -667,7 +667,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$53 = rref;
-            const found$52 = K8.relationFind(g.byContract, h.scopeKey, "agent.system", id$53, g.W);
+            const found$52 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.system", id$53, g.W);
             if ("error" in found$52) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$52.error, rref, found$52.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$52.node, id$53, rpath, g.W);
           }
@@ -716,7 +716,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$63 = rref;
-            const found$62 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$63, g.W);
+            const found$62 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$63, g.W);
             if ("error" in found$62) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$62.error, rref, found$62.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$62.node, id$63, rpath, g.W);
           }
@@ -765,7 +765,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$73 = rref;
-            const found$72 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$73, g.W);
+            const found$72 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$73, g.W);
             if ("error" in found$72) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$72.error, rref, found$72.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$72.node, id$73, rpath, g.W);
           }
@@ -814,7 +814,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$83 = rref;
-            const found$82 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$83, g.W);
+            const found$82 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$83, g.W);
             if ("error" in found$82) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$82.error, rref, found$82.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$82.node, id$83, rpath, g.W);
           }
@@ -863,7 +863,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$93 = rref;
-            const found$92 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$93, g.W);
+            const found$92 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$93, g.W);
             if ("error" in found$92) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$92.error, rref, found$92.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$92.node, id$93, rpath, g.W);
           }
@@ -912,7 +912,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$103 = rref;
-            const found$102 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$103, g.W);
+            const found$102 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$103, g.W);
             if ("error" in found$102) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$102.error, rref, found$102.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$102.node, id$103, rpath, g.W);
           }
@@ -961,7 +961,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$113 = rref;
-            const found$112 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$113, g.W);
+            const found$112 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$113, g.W);
             if ("error" in found$112) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$112.error, rref, found$112.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$112.node, id$113, rpath, g.W);
           }
@@ -1009,7 +1009,7 @@ const r0 = (function r0(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$123 = rref;
-            const found$122 = K8.relationFind(g.byContract, h.scopeKey, "agent.workflow", id$123, g.W);
+            const found$122 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.workflow", id$123, g.W);
             if ("error" in found$122) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$122.error, rref, found$122.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$122.node, id$123, rpath, g.W);
           }
@@ -1149,7 +1149,7 @@ const r1 = (function r1(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$6 = rref;
-            const found$5 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$6, g.W);
+            const found$5 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$6, g.W);
             if ("error" in found$5) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$5.error, rref, found$5.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$5.node, id$6, rpath, g.W);
           }
@@ -1198,7 +1198,7 @@ const r1 = (function r1(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$16 = rref;
-            const found$15 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$16, g.W);
+            const found$15 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$16, g.W);
             if ("error" in found$15) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$15.error, rref, found$15.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$15.node, id$16, rpath, g.W);
           }
@@ -1451,7 +1451,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -1495,7 +1495,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$10 = rref;
-            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$10, g.W);
+            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$10, g.W);
             if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
           }
@@ -1539,7 +1539,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$15 = rref;
-            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$15, g.W);
+            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$15, g.W);
             if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
           }
@@ -1583,7 +1583,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$20 = rref;
-            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$20, g.W);
+            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$20, g.W);
             if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
           }
@@ -1627,7 +1627,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$25 = rref;
-            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$25, g.W);
+            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$25, g.W);
             if ("error" in found$24) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$24.error, rref, found$24.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$24.node, id$25, rpath, g.W);
           }
@@ -1671,7 +1671,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$30 = rref;
-            const found$29 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$30, g.W);
+            const found$29 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$30, g.W);
             if ("error" in found$29) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$29.error, rref, found$29.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$29.node, id$30, rpath, g.W);
           }
@@ -1715,7 +1715,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$35 = rref;
-            const found$34 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$35, g.W);
+            const found$34 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$35, g.W);
             if ("error" in found$34) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$34.error, rref, found$34.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$34.node, id$35, rpath, g.W);
           }
@@ -1759,7 +1759,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$40 = rref;
-            const found$39 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$40, g.W);
+            const found$39 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$40, g.W);
             if ("error" in found$39) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$39.error, rref, found$39.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$39.node, id$40, rpath, g.W);
           }
@@ -1802,7 +1802,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$46 = rref;
-            const found$45 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$46, g.W);
+            const found$45 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$46, g.W);
             if ("error" in found$45) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$45.error, rref, found$45.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$45.node, id$46, rpath, g.W);
           }
@@ -1851,7 +1851,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$56 = rref;
-            const found$55 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$56, g.W);
+            const found$55 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$56, g.W);
             if ("error" in found$55) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$55.error, rref, found$55.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$55.node, id$56, rpath, g.W);
           }
@@ -1900,7 +1900,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$66 = rref;
-            const found$65 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$66, g.W);
+            const found$65 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$66, g.W);
             if ("error" in found$65) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$65.error, rref, found$65.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$65.node, id$66, rpath, g.W);
           }
@@ -1948,7 +1948,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$76 = rref;
-            const found$75 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$76, g.W);
+            const found$75 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$76, g.W);
             if ("error" in found$75) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$75.error, rref, found$75.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$75.node, id$76, rpath, g.W);
           }
@@ -1996,7 +1996,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$86 = rref;
-            const found$85 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$86, g.W);
+            const found$85 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$86, g.W);
             if ("error" in found$85) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$85.error, rref, found$85.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$85.node, id$86, rpath, g.W);
           }
@@ -2045,7 +2045,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$96 = rref;
-            const found$95 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$96, g.W);
+            const found$95 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$96, g.W);
             if ("error" in found$95) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$95.error, rref, found$95.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$95.node, id$96, rpath, g.W);
           }
@@ -2094,7 +2094,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$106 = rref;
-            const found$105 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$106, g.W);
+            const found$105 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$106, g.W);
             if ("error" in found$105) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$105.error, rref, found$105.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$105.node, id$106, rpath, g.W);
           }
@@ -2135,7 +2135,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$111 = rref;
-            const found$110 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$111, g.W);
+            const found$110 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$111, g.W);
             if ("error" in found$110) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$110.error, rref, found$110.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$110.node, id$111, rpath, g.W);
           }
@@ -2183,7 +2183,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$121 = rref;
-            const found$120 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$121, g.W);
+            const found$120 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$121, g.W);
             if ("error" in found$120) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$120.error, rref, found$120.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$120.node, id$121, rpath, g.W);
           }
@@ -2232,7 +2232,7 @@ const r4 = (function r4(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$131 = rref;
-            const found$130 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail-policy", id$131, g.W);
+            const found$130 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail-policy", id$131, g.W);
             if ("error" in found$130) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$130.error, rref, found$130.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$130.node, id$131, rpath, g.W);
           }
@@ -2410,7 +2410,7 @@ const r7 = (function r7(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -2451,7 +2451,7 @@ const r7 = (function r7(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$11 = rref;
-            const found$10 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$11, g.W);
+            const found$10 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$11, g.W);
             if ("error" in found$10) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$10.error, rref, found$10.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$10.node, id$11, rpath, g.W);
           }
@@ -2500,7 +2500,7 @@ const r7 = (function r7(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$21 = rref;
-            const found$20 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$21, g.W);
+            const found$20 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$21, g.W);
             if ("error" in found$20) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$20.error, rref, found$20.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$20.node, id$21, rpath, g.W);
           }
@@ -2683,7 +2683,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -2727,7 +2727,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$10 = rref;
-            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$10, g.W);
+            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$10, g.W);
             if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
           }
@@ -2772,7 +2772,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$15 = rref;
-            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.workflow-ref", id$15, g.W);
+            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.workflow-ref", id$15, g.W);
             if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
           }
@@ -2817,7 +2817,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$20 = rref;
-            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$20, g.W);
+            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$20, g.W);
             if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
           }
@@ -2862,7 +2862,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$25 = rref;
-            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$25, g.W);
+            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$25, g.W);
             if ("error" in found$24) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$24.error, rref, found$24.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$24.node, id$25, rpath, g.W);
           }
@@ -2906,7 +2906,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$30 = rref;
-            const found$29 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$30, g.W);
+            const found$29 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$30, g.W);
             if ("error" in found$29) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$29.error, rref, found$29.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$29.node, id$30, rpath, g.W);
           }
@@ -2950,7 +2950,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$35 = rref;
-            const found$34 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$35, g.W);
+            const found$34 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$35, g.W);
             if ("error" in found$34) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$34.error, rref, found$34.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$34.node, id$35, rpath, g.W);
           }
@@ -2994,7 +2994,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$40 = rref;
-            const found$39 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$40, g.W);
+            const found$39 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$40, g.W);
             if ("error" in found$39) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$39.error, rref, found$39.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$39.node, id$40, rpath, g.W);
           }
@@ -3039,7 +3039,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$45 = rref;
-            const found$44 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$45, g.W);
+            const found$44 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$45, g.W);
             if ("error" in found$44) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$44.error, rref, found$44.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$44.node, id$45, rpath, g.W);
           }
@@ -3088,7 +3088,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$55 = rref;
-            const found$54 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$55, g.W);
+            const found$54 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$55, g.W);
             if ("error" in found$54) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$54.error, rref, found$54.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$54.node, id$55, rpath, g.W);
           }
@@ -3137,7 +3137,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$65 = rref;
-            const found$64 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$65, g.W);
+            const found$64 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$65, g.W);
             if ("error" in found$64) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$64.error, rref, found$64.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$64.node, id$65, rpath, g.W);
           }
@@ -3186,7 +3186,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$75 = rref;
-            const found$74 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$75, g.W);
+            const found$74 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$75, g.W);
             if ("error" in found$74) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$74.error, rref, found$74.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$74.node, id$75, rpath, g.W);
           }
@@ -3234,7 +3234,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$85 = rref;
-            const found$84 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$85, g.W);
+            const found$84 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$85, g.W);
             if ("error" in found$84) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$84.error, rref, found$84.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$84.node, id$85, rpath, g.W);
           }
@@ -3274,7 +3274,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$91 = rref;
-            const found$90 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$91, g.W);
+            const found$90 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$91, g.W);
             if ("error" in found$90) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$90.error, rref, found$90.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$90.node, id$91, rpath, g.W);
           }
@@ -3323,7 +3323,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$101 = rref;
-            const found$100 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$101, g.W);
+            const found$100 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$101, g.W);
             if ("error" in found$100) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$100.error, rref, found$100.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$100.node, id$101, rpath, g.W);
           }
@@ -3372,7 +3372,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$111 = rref;
-            const found$110 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$111, g.W);
+            const found$110 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$111, g.W);
             if ("error" in found$110) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$110.error, rref, found$110.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$110.node, id$111, rpath, g.W);
           }
@@ -3421,7 +3421,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$121 = rref;
-            const found$120 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail-policy", id$121, g.W);
+            const found$120 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail-policy", id$121, g.W);
             if ("error" in found$120) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$120.error, rref, found$120.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$120.node, id$121, rpath, g.W);
           }
@@ -3463,7 +3463,7 @@ const r8 = (function r8(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$126 = rref;
-            const found$125 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$126, g.W);
+            const found$125 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$126, g.W);
             if ("error" in found$125) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$125.error, rref, found$125.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$125.node, id$126, rpath, g.W);
           }
@@ -3583,7 +3583,7 @@ const r9 = (function r9(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -3624,7 +3624,7 @@ const r9 = (function r9(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$11 = rref;
-            const found$10 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$11, g.W);
+            const found$10 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$11, g.W);
             if ("error" in found$10) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$10.error, rref, found$10.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$10.node, id$11, rpath, g.W);
           }
@@ -3673,7 +3673,7 @@ const r9 = (function r9(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$21 = rref;
-            const found$20 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$21, g.W);
+            const found$20 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$21, g.W);
             if ("error" in found$20) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$20.error, rref, found$20.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$20.node, id$21, rpath, g.W);
           }
@@ -3855,7 +3855,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -3899,7 +3899,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$10 = rref;
-            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$10, g.W);
+            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$10, g.W);
             if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
           }
@@ -3943,7 +3943,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$15 = rref;
-            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$15, g.W);
+            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$15, g.W);
             if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
           }
@@ -3987,7 +3987,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$20 = rref;
-            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$20, g.W);
+            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$20, g.W);
             if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
           }
@@ -4031,7 +4031,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$25 = rref;
-            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$25, g.W);
+            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$25, g.W);
             if ("error" in found$24) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$24.error, rref, found$24.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$24.node, id$25, rpath, g.W);
           }
@@ -4075,7 +4075,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$30 = rref;
-            const found$29 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$30, g.W);
+            const found$29 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$30, g.W);
             if ("error" in found$29) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$29.error, rref, found$29.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$29.node, id$30, rpath, g.W);
           }
@@ -4133,7 +4133,7 @@ const r12 = (function r12(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$35 = rref;
-              const found$34 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$35, g.W);
+              const found$34 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$35, g.W);
               if ("error" in found$34) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$34.error, rref, found$34.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$34.node, id$35, rpath, g.W);
             }
@@ -4191,7 +4191,7 @@ const r12 = (function r12(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$40 = rref;
-              const found$39 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$40, g.W);
+              const found$39 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$40, g.W);
               if ("error" in found$39) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$39.error, rref, found$39.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$39.node, id$40, rpath, g.W);
             }
@@ -4235,7 +4235,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$46 = rref;
-            const found$45 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$46, g.W);
+            const found$45 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$46, g.W);
             if ("error" in found$45) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$45.error, rref, found$45.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$45.node, id$46, rpath, g.W);
           }
@@ -4284,7 +4284,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$56 = rref;
-            const found$55 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$56, g.W);
+            const found$55 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$56, g.W);
             if ("error" in found$55) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$55.error, rref, found$55.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$55.node, id$56, rpath, g.W);
           }
@@ -4333,7 +4333,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$66 = rref;
-            const found$65 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$66, g.W);
+            const found$65 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$66, g.W);
             if ("error" in found$65) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$65.error, rref, found$65.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$65.node, id$66, rpath, g.W);
           }
@@ -4382,7 +4382,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$76 = rref;
-            const found$75 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$76, g.W);
+            const found$75 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$76, g.W);
             if ("error" in found$75) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$75.error, rref, found$75.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$75.node, id$76, rpath, g.W);
           }
@@ -4431,7 +4431,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$86 = rref;
-            const found$85 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$86, g.W);
+            const found$85 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$86, g.W);
             if ("error" in found$85) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$85.error, rref, found$85.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$85.node, id$86, rpath, g.W);
           }
@@ -4479,7 +4479,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$96 = rref;
-            const found$95 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$96, g.W);
+            const found$95 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$96, g.W);
             if ("error" in found$95) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$95.error, rref, found$95.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$95.node, id$96, rpath, g.W);
           }
@@ -4527,7 +4527,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$106 = rref;
-            const found$105 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$106, g.W);
+            const found$105 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$106, g.W);
             if ("error" in found$105) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$105.error, rref, found$105.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$105.node, id$106, rpath, g.W);
           }
@@ -4576,7 +4576,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$116 = rref;
-            const found$115 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$116, g.W);
+            const found$115 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$116, g.W);
             if ("error" in found$115) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$115.error, rref, found$115.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$115.node, id$116, rpath, g.W);
           }
@@ -4625,7 +4625,7 @@ const r12 = (function r12(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$126 = rref;
-            const found$125 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail-policy", id$126, g.W);
+            const found$125 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail-policy", id$126, g.W);
             if ("error" in found$125) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$125.error, rref, found$125.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$125.node, id$126, rpath, g.W);
           }
@@ -4976,7 +4976,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -5020,7 +5020,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$10 = rref;
-            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$10, g.W);
+            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$10, g.W);
             if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
           }
@@ -5071,7 +5071,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$20 = rref;
-            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$20, g.W);
+            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$20, g.W);
             if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
           }
@@ -5115,7 +5115,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$25 = rref;
-            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$25, g.W);
+            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$25, g.W);
             if ("error" in found$24) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$24.error, rref, found$24.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$24.node, id$25, rpath, g.W);
           }
@@ -5166,7 +5166,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$35 = rref;
-            const found$34 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$35, g.W);
+            const found$34 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$35, g.W);
             if ("error" in found$34) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$34.error, rref, found$34.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$34.node, id$35, rpath, g.W);
           }
@@ -5207,7 +5207,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$41 = rref;
-            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$41, g.W);
+            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$41, g.W);
             if ("error" in found$40) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$40.error, rref, found$40.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$40.node, id$41, rpath, g.W);
           }
@@ -5256,7 +5256,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$51 = rref;
-            const found$50 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$51, g.W);
+            const found$50 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$51, g.W);
             if ("error" in found$50) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$50.error, rref, found$50.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$50.node, id$51, rpath, g.W);
           }
@@ -5306,7 +5306,7 @@ const r13 = (function r13(g, n) {
               else {
                 const first$57 = result$56.violations.find((v) => v.severity === "error");
                 const count$58 = result$56.violations.length;
-                K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.valueViolates({ reference: rref, contract: "agent.component-contract-slots@1.0.0", pointer: first$57.path === "" ? undefined : first$57.path, reason: first$57.reason, count: String(count$58), plural: count$58 === 1 ? undefined : "" }), rref, undefined, g.W);
+                K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.valueViolates({ reference: rref, contract: "foo.log.contracts.agent.component-contract-slots@1.0.0", pointer: first$57.path === "" ? undefined : first$57.path, reason: first$57.reason, count: String(count$58), plural: count$58 === 1 ? undefined : "" }), rref, undefined, g.W);
               }
             }
           }
@@ -5355,7 +5355,7 @@ const r13 = (function r13(g, n) {
               else {
                 const first$64 = result$63.violations.find((v) => v.severity === "error");
                 const count$65 = result$63.violations.length;
-                K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.valueViolates({ reference: rref, contract: "agent.cli-contract-slots@1.0.0", pointer: first$64.path === "" ? undefined : first$64.path, reason: first$64.reason, count: String(count$65), plural: count$65 === 1 ? undefined : "" }), rref, undefined, g.W);
+                K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.valueViolates({ reference: rref, contract: "foo.log.contracts.agent.cli-contract-slots@1.0.0", pointer: first$64.path === "" ? undefined : first$64.path, reason: first$64.reason, count: String(count$65), plural: count$65 === 1 ? undefined : "" }), rref, undefined, g.W);
               }
             }
           }
@@ -5403,7 +5403,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$75 = rref;
-            const found$74 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$75, g.W);
+            const found$74 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$75, g.W);
             if ("error" in found$74) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$74.error, rref, found$74.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$74.node, id$75, rpath, g.W);
           }
@@ -5441,7 +5441,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$80 = rref;
-            const found$79 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$80, g.W);
+            const found$79 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$80, g.W);
             if ("error" in found$79) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$79.error, rref, found$79.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$79.node, id$80, rpath, g.W);
           }
@@ -5489,7 +5489,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$90 = rref;
-            const found$89 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$90, g.W);
+            const found$89 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$90, g.W);
             if ("error" in found$89) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$89.error, rref, found$89.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$89.node, id$90, rpath, g.W);
           }
@@ -5537,7 +5537,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$100 = rref;
-            const found$99 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$100, g.W);
+            const found$99 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$100, g.W);
             if ("error" in found$99) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$99.error, rref, found$99.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$99.node, id$100, rpath, g.W);
           }
@@ -5586,7 +5586,7 @@ const r13 = (function r13(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$110 = rref;
-            const found$109 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail-policy", id$110, g.W);
+            const found$109 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail-policy", id$110, g.W);
             if ("error" in found$109) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$109.error, rref, found$109.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$109.node, id$110, rpath, g.W);
           }
@@ -5693,7 +5693,7 @@ const r14 = (function r14(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -5742,7 +5742,7 @@ const r14 = (function r14(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$15 = rref;
-            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$15, g.W);
+            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$15, g.W);
             if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
           }
@@ -5784,7 +5784,7 @@ const r14 = (function r14(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$20 = rref;
-            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$20, g.W);
+            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$20, g.W);
             if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
           }
@@ -5828,7 +5828,7 @@ const r14 = (function r14(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$25 = rref;
-            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$25, g.W);
+            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$25, g.W);
             if ("error" in found$24) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$24.error, rref, found$24.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$24.node, id$25, rpath, g.W);
           }
@@ -5871,7 +5871,7 @@ const r14 = (function r14(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$31 = rref;
-            const found$30 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$31, g.W);
+            const found$30 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$31, g.W);
             if ("error" in found$30) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$30.error, rref, found$30.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$30.node, id$31, rpath, g.W);
           }
@@ -5920,7 +5920,7 @@ const r14 = (function r14(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$41 = rref;
-            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$41, g.W);
+            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$41, g.W);
             if ("error" in found$40) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$40.error, rref, found$40.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$40.node, id$41, rpath, g.W);
           }
@@ -6050,7 +6050,7 @@ const r15 = (function r15(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -6108,7 +6108,7 @@ const r15 = (function r15(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$10 = rref;
-              const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$10, g.W);
+              const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$10, g.W);
               if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
             }
@@ -6167,7 +6167,7 @@ const r15 = (function r15(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$15 = rref;
-              const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$15, g.W);
+              const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$15, g.W);
               if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
             }
@@ -6226,7 +6226,7 @@ const r15 = (function r15(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$20 = rref;
-              const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$20, g.W);
+              const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$20, g.W);
               if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
             }
@@ -6276,7 +6276,7 @@ const r15 = (function r15(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$30 = rref;
-            const found$29 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$30, g.W);
+            const found$29 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$30, g.W);
             if ("error" in found$29) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$29.error, rref, found$29.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$29.node, id$30, rpath, g.W);
           }
@@ -6317,7 +6317,7 @@ const r15 = (function r15(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$36 = rref;
-            const found$35 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$36, g.W);
+            const found$35 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$36, g.W);
             if ("error" in found$35) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$35.error, rref, found$35.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$35.node, id$36, rpath, g.W);
           }
@@ -6366,7 +6366,7 @@ const r15 = (function r15(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$46 = rref;
-            const found$45 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$46, g.W);
+            const found$45 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$46, g.W);
             if ("error" in found$45) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$45.error, rref, found$45.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$45.node, id$46, rpath, g.W);
           }
@@ -6479,7 +6479,7 @@ const r16 = (function r16(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$6 = rref;
-            const found$5 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$6, g.W);
+            const found$5 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$6, g.W);
             if ("error" in found$5) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$5.error, rref, found$5.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$5.node, id$6, rpath, g.W);
           }
@@ -6528,7 +6528,7 @@ const r16 = (function r16(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$16 = rref;
-            const found$15 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$16, g.W);
+            const found$15 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$16, g.W);
             if ("error" in found$15) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$15.error, rref, found$15.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$15.node, id$16, rpath, g.W);
           }
@@ -6577,7 +6577,7 @@ const r16 = (function r16(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$26 = rref;
-            const found$25 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$26, g.W);
+            const found$25 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$26, g.W);
             if ("error" in found$25) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$25.error, rref, found$25.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$25.node, id$26, rpath, g.W);
           }
@@ -6730,7 +6730,7 @@ const r17 = (function r17(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.workflow-ref", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.workflow-ref", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -6773,7 +6773,7 @@ const r17 = (function r17(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$11 = rref;
-            const found$10 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$11, g.W);
+            const found$10 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$11, g.W);
             if ("error" in found$10) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$10.error, rref, found$10.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$10.node, id$11, rpath, g.W);
           }
@@ -6822,7 +6822,7 @@ const r17 = (function r17(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$21 = rref;
-            const found$20 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$21, g.W);
+            const found$20 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$21, g.W);
             if ("error" in found$20) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$20.error, rref, found$20.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$20.node, id$21, rpath, g.W);
           }
@@ -6871,7 +6871,7 @@ const r17 = (function r17(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$31 = rref;
-            const found$30 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$31, g.W);
+            const found$30 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$31, g.W);
             if ("error" in found$30) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$30.error, rref, found$30.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$30.node, id$31, rpath, g.W);
           }
@@ -6919,7 +6919,7 @@ const r17 = (function r17(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$41 = rref;
-            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$41, g.W);
+            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$41, g.W);
             if ("error" in found$40) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$40.error, rref, found$40.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$40.node, id$41, rpath, g.W);
           }
@@ -6968,7 +6968,7 @@ const r17 = (function r17(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$51 = rref;
-            const found$50 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$51, g.W);
+            const found$50 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$51, g.W);
             if ("error" in found$50) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$50.error, rref, found$50.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$50.node, id$51, rpath, g.W);
           }
@@ -7016,7 +7016,7 @@ const r17 = (function r17(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$61 = rref;
-            const found$60 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$61, g.W);
+            const found$60 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$61, g.W);
             if ("error" in found$60) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$60.error, rref, found$60.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$60.node, id$61, rpath, g.W);
           }
@@ -7065,7 +7065,7 @@ const r17 = (function r17(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$71 = rref;
-            const found$70 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$71, g.W);
+            const found$70 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$71, g.W);
             if ("error" in found$70) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$70.error, rref, found$70.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$70.node, id$71, rpath, g.W);
           }
@@ -7723,7 +7723,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$5 = rref;
-              const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$5, g.W);
+              const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$5, g.W);
               if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
             }
@@ -7782,7 +7782,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$10 = rref;
-              const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$10, g.W);
+              const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$10, g.W);
               if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
             }
@@ -7841,7 +7841,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$15 = rref;
-              const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$15, g.W);
+              const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$15, g.W);
               if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
             }
@@ -7900,7 +7900,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$20 = rref;
-              const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$20, g.W);
+              const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$20, g.W);
               if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
             }
@@ -7965,7 +7965,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$25 = rref;
-              const found$24 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$25, g.W);
+              const found$24 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$25, g.W);
               if ("error" in found$24) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$24.error, rref, found$24.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$24.node, id$25, rpath, g.W);
             }
@@ -8030,7 +8030,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$30 = rref;
-              const found$29 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$30, g.W);
+              const found$29 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$30, g.W);
               if ("error" in found$29) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$29.error, rref, found$29.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$29.node, id$30, rpath, g.W);
             }
@@ -8089,7 +8089,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$35 = rref;
-              const found$34 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$35, g.W);
+              const found$34 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$35, g.W);
               if ("error" in found$34) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$34.error, rref, found$34.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$34.node, id$35, rpath, g.W);
             }
@@ -8155,7 +8155,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$40 = rref;
-              const found$39 = K8.relationFind(g.byContract, h.scopeKey, "agent.team-import", id$40, g.W);
+              const found$39 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.team-import", id$40, g.W);
               if ("error" in found$39) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$39.error, rref, found$39.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$39.node, id$40, rpath, g.W);
             }
@@ -8221,7 +8221,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$45 = rref;
-              const found$44 = K8.relationFind(g.byContract, h.scopeKey, "agent.team-import", id$45, g.W);
+              const found$44 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.team-import", id$45, g.W);
               if ("error" in found$44) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$44.error, rref, found$44.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$44.node, id$45, rpath, g.W);
             }
@@ -8280,7 +8280,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$50 = rref;
-              const found$49 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$50, g.W);
+              const found$49 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$50, g.W);
               if ("error" in found$49) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$49.error, rref, found$49.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$49.node, id$50, rpath, g.W);
             }
@@ -8339,7 +8339,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$55 = rref;
-              const found$54 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$55, g.W);
+              const found$54 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$55, g.W);
               if ("error" in found$54) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$54.error, rref, found$54.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$54.node, id$55, rpath, g.W);
             }
@@ -8383,7 +8383,7 @@ const r18 = (function r18(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$61 = rref;
-            const found$60 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$61, g.W);
+            const found$60 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$61, g.W);
             if ("error" in found$60) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$60.error, rref, found$60.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$60.node, id$61, rpath, g.W);
           }
@@ -8432,7 +8432,7 @@ const r18 = (function r18(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$71 = rref;
-            const found$70 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$71, g.W);
+            const found$70 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$71, g.W);
             if ("error" in found$70) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$70.error, rref, found$70.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$70.node, id$71, rpath, g.W);
           }
@@ -8475,7 +8475,7 @@ const r18 = (function r18(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$76 = rref;
-            const found$75 = K8.relationFind(g.byContract, h.scopeKey, "agent.workflow", id$76, g.W);
+            const found$75 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.workflow", id$76, g.W);
             if ("error" in found$75) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$75.error, rref, found$75.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$75.node, id$76, rpath, g.W);
           }
@@ -8531,7 +8531,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$81 = rref;
-              const found$80 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$81, g.W);
+              const found$80 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$81, g.W);
               if ("error" in found$80) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$80.error, rref, found$80.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$80.node, id$81, rpath, g.W);
             }
@@ -8593,7 +8593,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$86 = rref;
-              const found$85 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$86, g.W);
+              const found$85 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$86, g.W);
               if ("error" in found$85) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$85.error, rref, found$85.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$85.node, id$86, rpath, g.W);
             }
@@ -8655,7 +8655,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$91 = rref;
-              const found$90 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$91, g.W);
+              const found$90 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$91, g.W);
               if ("error" in found$90) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$90.error, rref, found$90.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$90.node, id$91, rpath, g.W);
             }
@@ -8712,7 +8712,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$96 = rref;
-              const found$95 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$96, g.W);
+              const found$95 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$96, g.W);
               if ("error" in found$95) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$95.error, rref, found$95.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$95.node, id$96, rpath, g.W);
             }
@@ -8769,7 +8769,7 @@ const r18 = (function r18(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$101 = rref;
-              const found$100 = K8.relationFind(g.byContract, h.scopeKey, "agent.validation", id$101, g.W);
+              const found$100 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.validation", id$101, g.W);
               if ("error" in found$100) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$100.error, rref, found$100.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$100.node, id$101, rpath, g.W);
             }
@@ -8953,7 +8953,7 @@ const r20 = (function r20(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.agent", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.agent", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -9002,7 +9002,7 @@ const r20 = (function r20(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$10 = rref;
-            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.task", id$10, g.W);
+            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.task", id$10, g.W);
             if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
           }
@@ -9051,7 +9051,7 @@ const r20 = (function r20(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$15 = rref;
-            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.tool", id$15, g.W);
+            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.tool", id$15, g.W);
             if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
           }
@@ -9100,7 +9100,7 @@ const r20 = (function r20(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$20 = rref;
-            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.artifact", id$20, g.W);
+            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.artifact", id$20, g.W);
             if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
           }
@@ -9149,7 +9149,7 @@ const r20 = (function r20(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$25 = rref;
-            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "agent.workflow-ref", id$25, g.W);
+            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.workflow-ref", id$25, g.W);
             if ("error" in found$24) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$24.error, rref, found$24.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$24.node, id$25, rpath, g.W);
           }
@@ -9192,7 +9192,7 @@ const r20 = (function r20(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$31 = rref;
-            const found$30 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$31, g.W);
+            const found$30 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$31, g.W);
             if ("error" in found$30) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$30.error, rref, found$30.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$30.node, id$31, rpath, g.W);
           }
@@ -9241,7 +9241,7 @@ const r20 = (function r20(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$41 = rref;
-            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$41, g.W);
+            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$41, g.W);
             if ("error" in found$40) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$40.error, rref, found$40.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$40.node, id$41, rpath, g.W);
           }
@@ -9501,7 +9501,7 @@ const r21 = (function r21(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$10 = rref;
-            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$10, g.W);
+            const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$10, g.W);
             if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
           }
@@ -9574,7 +9574,7 @@ const r21 = (function r21(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$25 = rref;
-            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "agent.state", id$25, g.W);
+            const found$24 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.state", id$25, g.W);
             if ("error" in found$24) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$24.error, rref, found$24.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$24.node, id$25, rpath, g.W);
           }
@@ -9617,7 +9617,7 @@ const r21 = (function r21(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$31 = rref;
-            const found$30 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$31, g.W);
+            const found$30 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$31, g.W);
             if ("error" in found$30) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$30.error, rref, found$30.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$30.node, id$31, rpath, g.W);
           }
@@ -9666,7 +9666,7 @@ const r21 = (function r21(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$41 = rref;
-            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$41, g.W);
+            const found$40 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$41, g.W);
             if ("error" in found$40) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$40.error, rref, found$40.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$40.node, id$41, rpath, g.W);
           }
@@ -9720,7 +9720,7 @@ const r21 = (function r21(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$51 = rref;
-            const found$50 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail", id$51, g.W);
+            const found$50 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail", id$51, g.W);
             if ("error" in found$50) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$50.error, rref, found$50.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$50.node, id$51, rpath, g.W);
           }
@@ -9919,7 +9919,7 @@ const r23 = (function r23(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.rule-document", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.rule-document", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -10089,7 +10089,7 @@ const r26 = (function r26(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.workflow", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.workflow", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -10142,7 +10142,7 @@ const r26 = (function r26(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$10 = rref;
-              const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.workflow", id$10, g.W);
+              const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.workflow", id$10, g.W);
               if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
             }
@@ -10188,7 +10188,7 @@ const r26 = (function r26(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$15 = rref;
-            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$15, g.W);
+            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$15, g.W);
             if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
           }
@@ -10233,7 +10233,7 @@ const r26 = (function r26(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$20 = rref;
-            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.handoff-type", id$20, g.W);
+            const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.handoff-type", id$20, g.W);
             if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
           }
@@ -10302,7 +10302,7 @@ const rv27 = (function rv27(g, n) {
     const values$1 = [];
     let valid$3 = true;
     for (const r$2 of g.referrers[n.index] ?? []) {
-      if (r$2.relation !== "decl" || !(r$2.source.chain.has("agent.extension-usage"))) continue;
+      if (r$2.relation !== "decl" || !(r$2.source.chain.has("foo.log.contracts.agent.extension-usage"))) continue;
       const x$4 = r$2.source;
       if (x$4.violatesSchema) {
         valid$3 = false;
@@ -10414,7 +10414,7 @@ const r29 = (function r29(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension", id$5, g.W);
+            const found$4 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension", id$5, g.W);
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -10471,7 +10471,7 @@ const r29 = (function r29(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$10 = rref;
-              const found$9 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension-name", id$10, g.W);
+              const found$9 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension-name", id$10, g.W);
               if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
             }
@@ -10531,7 +10531,7 @@ const r29 = (function r29(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$15 = rref;
-              const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension-name", id$15, g.W);
+              const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension-name", id$15, g.W);
               if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
             }
@@ -10589,7 +10589,7 @@ const r29 = (function r29(g, n) {
             if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
               const id$20 = rref;
-              const found$19 = K8.relationFind(g.byContract, h.scopeKey, "agent.extension-name", id$20, g.W);
+              const found$19 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.extension-name", id$20, g.W);
               if ("error" in found$19) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$19.error, rref, found$19.code, g.W);
               else K8.relationGive(g.referrers, g.problems, s, t, n, found$19.node, id$20, rpath, g.W);
             }
@@ -11120,7 +11120,7 @@ const r48 = (function r48(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the path of the file of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$5 = rref;
-            const found$4 = K8.relationFileTarget(g.io, g.documentInstances, h, "agent.dsl", id$5, g.W, "ambiguous-reference");
+            const found$4 = K8.relationFileTarget(g.io, g.documentInstances, h, "foo.log.contracts.agent.dsl", id$5, g.W, "ambiguous-reference");
             if ("error" in found$4) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
@@ -11161,7 +11161,7 @@ const r48 = (function r48(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the path of the file of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$10 = rref;
-            const found$9 = K8.relationFileTarget(g.io, g.documentInstances, h, "agent.binding-guardrails", id$10, g.W, "ambiguous-reference");
+            const found$9 = K8.relationFileTarget(g.io, g.documentInstances, h, "foo.log.contracts.agent.binding-guardrails", id$10, g.W, "ambiguous-reference");
             if ("error" in found$9) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
           }
@@ -11204,7 +11204,7 @@ const r48 = (function r48(g, n) {
           if (typeof rref !== "string" || rref === "") K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
             const id$15 = rref;
-            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "agent.guardrail-policy", id$15, g.W);
+            const found$14 = K8.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.agent.guardrail-policy", id$15, g.W);
             if ("error" in found$14) K8.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$14.error, rref, found$14.code, g.W);
             else K8.relationGive(g.referrers, g.problems, s, t, n, found$14.node, id$15, rpath, g.W);
           }
@@ -12181,7 +12181,7 @@ return { relationValueAt, relationDirectory, relationNormalize, relationNode, re
 const K9 = { name: "exposedRules", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in rules" };
 const K10 = { name: "allRuleDocuments", severity: "none", inDocument: false };
 const K11 = { name: "allRuleParagraphs", severity: "none", inDocument: false };
-const K12 = new Set(["agent.rule-paragraph"]);
+const K12 = new Set(["foo.log.contracts.agent.rule-paragraph"]);
 const K13 = { name: "allTeamRules", severity: "none", inDocument: false };
 const K14 = { name: "usedExtensions", severity: "none", inDocument: false };
 const K15 = { name: "allExtensions", severity: "none", inDocument: true };
@@ -12194,7 +12194,7 @@ const K21 = { name: "allGuardrails", severity: "none", inDocument: false };
 const K22 = { name: "allValidations", severity: "none", inDocument: false };
 const K23 = { name: "allWorkflows", severity: "none", inDocument: false };
 const K24 = new Set(["id","name","default_workflow_order","sections","context_loading","states"]);
-const K25 = new Set(["agent.guardrail-policy"]);
+const K25 = new Set(["foo.log.contracts.agent.guardrail-policy"]);
 const K26 = new Set(["role_name","purpose","own_artifacts","can_read_artifacts","can_write_artifacts","can_execute_tools","can_perform_validations","can_invoke_agents","can_return_handoffs","dispatch_only","mode","responsibilities","constraints","rules","anti_patterns","escalation_criteria","sections","prerequisites","guardrails","memory","effects","runtimes","x-ssot-id"]);
 const K27 = { name: "ownArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
 const K28 = { name: "canReadArtifacts", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
@@ -12212,8 +12212,8 @@ const K39 = { name: "allHandoffTypes", severity: "none", inDocument: true };
 const K40 = { name: "performedValidations", severity: "none", inDocument: false };
 const K41 = { name: "allGuardrails", severity: "none", inDocument: true };
 const K42 = { name: "allGuardrailPolicies", severity: "none", inDocument: true };
-const K43 = new Set(["agent.task"]);
-const K44 = new Set(["agent.validation"]);
+const K43 = new Set(["foo.log.contracts.agent.task"]);
+const K44 = new Set(["foo.log.contracts.agent.validation"]);
 const K45 = new Set(["id","name","description","severity","detection_method","escalation","ref","applies_to"]);
 const K46 = { name: "agent", severity: "none", inDocument: false };
 const K47 = new Set(["description","target_agent","allowed_from_agents","workflow","input_artifacts","invocation_handoff","result_handoff","default_priority","responsibilities","constraints","execution_steps","completion_criteria","rules","anti_patterns","escalation_criteria","sections","validations","guardrails","model_class","effects","x-ssot-id"]);
@@ -12227,7 +12227,7 @@ const K54 = { name: "validations", severity: "error", inDocument: false, code: "
 const K55 = { name: "targetAgentIfAny", severity: "none", inDocument: false };
 const K56 = { name: "agentsWithEffects", severity: "none", inDocument: true };
 const K57 = { name: "validationEntries", severity: "none", inDocument: false };
-const K58 = new Set(["agent.execution-step"]);
+const K58 = new Set(["foo.log.contracts.agent.execution-step"]);
 const K59 = new Set(["schema","mechanical","semantic","approval","provenance","traceability","fidelity"]);
 const K60 = new Set(["id","action","description","required","abort_on_failure","uses_tool","produces_artifact","reads_artifact","validates_artifact","validation_kind","depends_on","skip_condition","wait_for_approval","x-ssot-task"]);
 const K61 = { name: "task", severity: "none", inDocument: false };
@@ -12251,7 +12251,7 @@ const K78 = { name: "componentSlots", severity: "none", inDocument: false };
 const K79 = { name: "cliContract", severity: "none", inDocument: false };
 const K80 = { name: "withSlots", severity: "none", inDocument: false };
 const K81 = { name: "allValidationEntries", severity: "none", inDocument: true };
-const K82 = new Set(["agent.tool-command"]);
+const K82 = new Set(["foo.log.contracts.agent.tool-command"]);
 const K83 = new Set(["command","category","reads","writes","purpose","x-ssot-tool"]);
 const K84 = { name: "tool", severity: "none", inDocument: false };
 const K85 = { name: "reads", severity: "error", inDocument: false, code: "tool-commands", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
@@ -12261,7 +12261,7 @@ const K88 = { name: "targetArtifact", severity: "error", inDocument: false, code
 const K89 = { name: "executorTool", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
 const K90 = { name: "executorAgent", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in agents" };
 const K91 = { name: "executorToolDefined", severity: "warning", inDocument: false, code: "validation-executor-no-context", message: (v) => "Validation references tool executor \"" + (v["value"] ?? "") + "\" which is not defined in tools" };
-const K92 = new Set(["agent.workflow-step"]);
+const K92 = new Set(["foo.log.contracts.agent.workflow-step"]);
 const K93 = new Set(["version","description","schema","example","target_agent","workflow_phase","x-ssot-id"]);
 const K94 = new Set(["description","entry_conditions","trigger","steps","sections","external_participants","x-ssot-id"]);
 const K95 = { name: "registered", severity: "error", inDocument: false, code: "reference-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in system.default_workflow_order" };
@@ -12298,9 +12298,9 @@ const K125 = { name: "scopeTasks", severity: "error", inDocument: false, code: "
 const K126 = { name: "scopeTools", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in tools" };
 const K127 = { name: "scopeArtifacts", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in artifacts" };
 const K128 = { name: "scopeWorkflows", severity: "error", inDocument: false, code: "guardrail-scope-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in system.default_workflow_order" };
-const K129 = new Set(["agent.agent"]);
-const K130 = new Set(["agent.tool"]);
-const K131 = new Set(["agent.artifact"]);
+const K129 = new Set(["foo.log.contracts.agent.agent"]);
+const K130 = new Set(["foo.log.contracts.agent.tool"]);
+const K131 = new Set(["foo.log.contracts.agent.artifact"]);
 const K132 = new Set(["guardrail","severity","action","allow_override","override_requires","escalation"]);
 const K133 = { name: "ruleGuardrails", severity: "error", inDocument: false, code: "guardrail-policy-ref-not-found", message: (v) => "Reference \"" + (v["value"] ?? "") + "\" not found in guardrails" };
 const K134 = { name: "actionStates", severity: "error", inDocument: false, code: "guardrail-policy-action-state-undefined", message: (v) => "Policy rule references state \"" + (v["value"] ?? "") + "\" in action.when, but it is not declared in system.states" };
@@ -12322,98 +12322,98 @@ const K149 = new Set(["agent","task","artifact","tool","validation","handoff_typ
 const K150 = { name: "dslDocument", severity: "none", inDocument: false };
 const K151 = { name: "bindingFiles", severity: "none", inDocument: false };
 const K152 = { name: "activePolicy", severity: "none", inDocument: false };
-const K153 = new Set(["agent.dsl"]);
-const K154 = {"relations":{"exposedArtifacts":{"target":"agent.artifact","cardinality":"many"},"exposedRules":{"target":"agent.team-rule","cardinality":"many"},"allRuleDocuments":{"target":"agent.rule-document","cardinality":"many"},"allRuleParagraphs":{"target":"agent.rule-paragraph","cardinality":"many"},"allTeamRules":{"target":"agent.team-rule","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"system":{"target":"agent.system","cardinality":"one"},"allAgents":{"target":"agent.agent","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allValidations":{"target":"agent.validation","cardinality":"many"},"allWorkflows":{"target":"agent.workflow","cardinality":"many"}}};
-const K155 = [{"name":"exposedArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"team-interface-artifact-not-found"},{"name":"exposedRules","target":"agent.team-rule","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"allRuleDocuments","target":"agent.rule-document","cardinality":"many","severity":"none"},{"name":"allRuleParagraphs","target":"agent.rule-paragraph","cardinality":"many","severity":"none"},{"name":"allTeamRules","target":"agent.team-rule","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"system","target":"agent.system","cardinality":"one","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allValidations","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allWorkflows","target":"agent.workflow","cardinality":"many","severity":"none"}];
+const K153 = new Set(["foo.log.contracts.agent.dsl"]);
+const K154 = {"relations":{"exposedArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"exposedRules":{"target":"foo.log.contracts.agent.team-rule","cardinality":"many"},"allRuleDocuments":{"target":"foo.log.contracts.agent.rule-document","cardinality":"many"},"allRuleParagraphs":{"target":"foo.log.contracts.agent.rule-paragraph","cardinality":"many"},"allTeamRules":{"target":"foo.log.contracts.agent.team-rule","cardinality":"many"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"system":{"target":"foo.log.contracts.agent.system","cardinality":"one"},"allAgents":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"allTasks":{"target":"foo.log.contracts.agent.task","cardinality":"many"},"allTools":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"allArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"allGuardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"allValidations":{"target":"foo.log.contracts.agent.validation","cardinality":"many"},"allWorkflows":{"target":"foo.log.contracts.agent.workflow","cardinality":"many"}}};
+const K155 = [{"name":"exposedArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"team-interface-artifact-not-found"},{"name":"exposedRules","target":"foo.log.contracts.agent.team-rule","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"allRuleDocuments","target":"foo.log.contracts.agent.rule-document","cardinality":"many","severity":"none"},{"name":"allRuleParagraphs","target":"foo.log.contracts.agent.rule-paragraph","cardinality":"many","severity":"none"},{"name":"allTeamRules","target":"foo.log.contracts.agent.team-rule","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"system","target":"foo.log.contracts.agent.system","cardinality":"one","severity":"none"},{"name":"allAgents","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"none"},{"name":"allTasks","target":"foo.log.contracts.agent.task","cardinality":"many","severity":"none"},{"name":"allTools","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"none"},{"name":"allValidations","target":"foo.log.contracts.agent.validation","cardinality":"many","severity":"none"},{"name":"allWorkflows","target":"foo.log.contracts.agent.workflow","cardinality":"many","severity":"none"}];
 const K156 = [];
-const K157 = new Set(["agent.system"]);
-const K158 = {"relations":{"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K159 = [{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K160 = new Set(["agent.workflow-ref"]);
+const K157 = new Set(["foo.log.contracts.agent.system"]);
+const K158 = {"relations":{"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"}}};
+const K159 = [{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"}];
+const K160 = new Set(["foo.log.contracts.agent.workflow-ref"]);
 const K161 = {"relations":{}};
-const K162 = new Set(["agent.state"]);
-const K163 = [{"name":"usedBy","source":"agent.guardrail-policy","relation":"actionStates"}];
-const K164 = {"relations":{"ownArtifacts":{"target":"agent.artifact","cardinality":"many"},"canReadArtifacts":{"target":"agent.artifact","cardinality":"many"},"canWriteArtifacts":{"target":"agent.artifact","cardinality":"many"},"canExecuteTools":{"target":"agent.tool","cardinality":"many"},"canPerformValidations":{"target":"agent.validation","cardinality":"many"},"canInvokeAgents":{"target":"agent.agent","cardinality":"many"},"canReturnHandoffs":{"target":"agent.handoff-type","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"toolsWithEffects":{"target":"agent.tool","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allHandoffTypes":{"target":"agent.handoff-type","cardinality":"many"},"performedValidations":{"target":"agent.validation","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"}}};
-const K165 = [{"name":"ownArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canReadArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canWriteArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canExecuteTools","target":"agent.tool","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canPerformValidations","target":"agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canInvokeAgents","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canReturnHandoffs","target":"agent.handoff-type","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"toolsWithEffects","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allHandoffTypes","target":"agent.handoff-type","cardinality":"many","severity":"none"},{"name":"performedValidations","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"}];
-const K166 = [{"name":"tasks","source":"agent.task","relation":"targetAgent"},{"name":"executedValidations","source":"agent.validation","relation":"executorAgent"}];
-const K167 = new Set(["agent.agent-rule","agent.rule","agent.rule-fields"]);
-const K168 = new Set(["agent.agent-escalation-criterion","agent.escalation-criterion"]);
-const K169 = new Set(["agent.prerequisite"]);
-const K170 = {"relations":{"agent":{"target":"agent.agent","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K171 = [{"name":"agent","target":"agent.agent","cardinality":"one","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K172 = {"relations":{"targetAgent":{"target":"agent.agent","cardinality":"one"},"allowedFromAgents":{"target":"agent.agent","cardinality":"many"},"workflow":{"target":"agent.workflow-ref","cardinality":"one"},"invocationHandoff":{"target":"agent.handoff-type","cardinality":"one"},"resultHandoff":{"target":"agent.handoff-type","cardinality":"one"},"inputArtifacts":{"target":"agent.artifact","cardinality":"many"},"validations":{"target":"agent.validation","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"targetAgentIfAny":{"target":"agent.agent","cardinality":"one"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"agentsWithEffects":{"target":"agent.agent","cardinality":"many"},"toolsWithEffects":{"target":"agent.tool","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"},"validationEntries":{"target":"agent.validation","cardinality":"many"}}};
-const K173 = [{"name":"targetAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"allowedFromAgents","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"workflow","target":"agent.workflow-ref","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"invocationHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"resultHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"inputArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"validations","target":"agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"targetAgentIfAny","target":"agent.agent","cardinality":"one","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"agentsWithEffects","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"toolsWithEffects","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"},{"name":"validationEntries","target":"agent.validation","cardinality":"many","severity":"none"}];
-const K174 = [{"name":"steps","source":"agent.execution-step","relation":"task"}];
-const K175 = {"relations":{"task":{"target":"agent.task","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K176 = [{"name":"task","target":"agent.task","cardinality":"one","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K177 = new Set(["agent.rule","agent.rule-fields"]);
-const K178 = new Set(["agent.escalation-criterion"]);
-const K179 = {"relations":{"owner":{"target":"agent.agent","cardinality":"one"},"producers":{"target":"agent.agent","cardinality":"many"},"editors":{"target":"agent.agent","cardinality":"many"},"consumers":{"target":"agent.agent","cardinality":"many"},"requiredValidations":{"target":"agent.validation","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"derivedFromOne":{"target":"agent.artifact","cardinality":"one"},"derivedFromMany":{"target":"agent.artifact","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allAgents":{"target":"agent.agent","cardinality":"many"},"tasksWithSteps":{"target":"agent.task","cardinality":"many"},"toolsWithSlots":{"target":"agent.tool","cardinality":"many"},"allValidations":{"target":"agent.validation","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"}}};
-const K180 = [{"name":"owner","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"producers","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"editors","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"consumers","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"requiredValidations","target":"agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"derivedFromOne","target":"agent.artifact","cardinality":"one","severity":"error","code":"artifact-dataflow"},{"name":"derivedFromMany","target":"agent.artifact","cardinality":"many","severity":"error","code":"artifact-dataflow"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"tasksWithSteps","target":"agent.task","cardinality":"many","severity":"none"},{"name":"toolsWithSlots","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allValidations","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"}];
-const K181 = [{"name":"validations","source":"agent.validation","relation":"targetArtifact"}];
-const K182 = {"relations":{"extends":{"target":"agent.tool","cardinality":"one"},"invokableBy":{"target":"agent.agent","cardinality":"many"},"artifactBindings":{"target":"agent.artifact","cardinality":"many"},"guardrails":{"target":"agent.guardrail","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"componentSlots":{"cardinality":"one"},"cliContract":{"cardinality":"one"},"allAgents":{"target":"agent.agent","cardinality":"many"},"withSlots":{"target":"agent.tool","cardinality":"one"},"allValidationEntries":{"target":"agent.validation","cardinality":"many"},"allGuardrails":{"target":"agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"agent.guardrail-policy","cardinality":"many"}}};
-const K183 = [{"name":"extends","target":"agent.tool","cardinality":"one","severity":"error","code":"tool-extends-not-found"},{"name":"invokableBy","target":"agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"artifactBindings","target":"agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"componentSlots","cardinality":"one","format":"pointer","severity":"none"},{"name":"cliContract","cardinality":"one","format":"pointer","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"withSlots","target":"agent.tool","cardinality":"one","severity":"none"},{"name":"allValidationEntries","target":"agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"agent.guardrail-policy","cardinality":"many","severity":"none"}];
-const K184 = [{"name":"commandEntries","source":"agent.tool-command","relation":"tool"}];
-const K185 = {"relations":{"tool":{"target":"agent.tool","cardinality":"one"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"reads":{"target":"agent.artifact","cardinality":"many"},"writes":{"target":"agent.artifact","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K186 = [{"name":"tool","target":"agent.tool","cardinality":"one","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"reads","target":"agent.artifact","cardinality":"many","severity":"error","code":"tool-commands"},{"name":"writes","target":"agent.artifact","cardinality":"many","severity":"error","code":"tool-commands"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K187 = {"relations":{"targetArtifact":{"target":"agent.artifact","cardinality":"one"},"executorTool":{"target":"agent.tool","cardinality":"one"},"executorAgent":{"target":"agent.agent","cardinality":"one"},"executorToolDefined":{"target":"agent.tool","cardinality":"one"},"allAgents":{"target":"agent.agent","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K188 = [{"name":"targetArtifact","target":"agent.artifact","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorTool","target":"agent.tool","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorToolDefined","target":"agent.tool","cardinality":"one","severity":"warning","code":"validation-executor-no-context"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K189 = [{"name":"stepReferences","source":"agent.workflow-step","relation":"validation"},{"name":"taskReferences","source":"agent.task","relation":"validations"}];
-const K190 = new Set(["agent.handoff-type"]);
-const K191 = {"relations":{"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"}}};
-const K192 = [{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"}];
-const K193 = new Set(["agent.workflow"]);
-const K194 = {"relations":{"registered":{"target":"agent.workflow-ref","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"allTasks":{"target":"agent.task","cardinality":"many"},"allAgents":{"target":"agent.agent","cardinality":"many"},"allTools":{"target":"agent.tool","cardinality":"many"},"allArtifacts":{"target":"agent.artifact","cardinality":"many"},"allValidations":{"target":"agent.validation","cardinality":"many"}}};
-const K195 = [{"name":"registered","target":"agent.workflow-ref","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allTasks","target":"agent.task","cardinality":"many","severity":"none"},{"name":"allAgents","target":"agent.agent","cardinality":"many","severity":"none"},{"name":"allTools","target":"agent.tool","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"agent.artifact","cardinality":"many","severity":"none"},{"name":"allValidations","target":"agent.validation","cardinality":"many","severity":"none"}];
-const K196 = [{"name":"steps","source":"agent.workflow-step","relation":"workflow"}];
-const K197 = {"relations":{"delegateTask":{"target":"agent.task","cardinality":"one"},"delegateFromAgent":{"target":"agent.agent","cardinality":"one"},"gateKind":{"target":"agent.handoff-type","cardinality":"one"},"handoffKind":{"target":"agent.handoff-type","cardinality":"one"},"handoffTask":{"target":"agent.task","cardinality":"one"},"handoffFromAgent":{"target":"agent.agent","cardinality":"one"},"validation":{"target":"agent.validation","cardinality":"one"},"toTeam":{"target":"agent.team-import","cardinality":"one"},"toTeamWithoutImports":{"target":"agent.team-import","cardinality":"one"},"teamTaskHandoff":{"target":"agent.handoff-type","cardinality":"one"},"teamTaskExpects":{"target":"agent.handoff-type","cardinality":"one"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"workflow":{"target":"agent.workflow","cardinality":"one"},"contextTask":{"target":"agent.task","cardinality":"one"},"contextFixTask":{"target":"agent.task","cardinality":"one"},"contextRevalidateTask":{"target":"agent.task","cardinality":"one"},"contextFromAgent":{"target":"agent.agent","cardinality":"one"},"contextValidation":{"target":"agent.validation","cardinality":"one"}}};
-const K198 = [{"name":"delegateTask","target":"agent.task","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"delegateFromAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"gateKind","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffKind","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffTask","target":"agent.task","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffFromAgent","target":"agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"validation","target":"agent.validation","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"toTeam","target":"agent.team-import","cardinality":"one","severity":"error","code":"team-import-not-found"},{"name":"toTeamWithoutImports","target":"agent.team-import","cardinality":"one","severity":"error","code":"team-task-missing-imports"},{"name":"teamTaskHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"teamTaskExpects","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"workflow","target":"agent.workflow","cardinality":"one","severity":"none"},{"name":"contextTask","target":"agent.task","cardinality":"one","severity":"none"},{"name":"contextFixTask","target":"agent.task","cardinality":"one","severity":"none"},{"name":"contextRevalidateTask","target":"agent.task","cardinality":"one","severity":"none"},{"name":"contextFromAgent","target":"agent.agent","cardinality":"one","severity":"none"},{"name":"contextValidation","target":"agent.validation","cardinality":"one","severity":"none"}];
-const K199 = new Set(["agent.policy"]);
-const K200 = new Set(["agent.guardrail"]);
-const K201 = {"relations":{"scopeAgents":{"target":"agent.agent","cardinality":"many"},"scopeTasks":{"target":"agent.task","cardinality":"many"},"scopeTools":{"target":"agent.tool","cardinality":"many"},"scopeArtifacts":{"target":"agent.artifact","cardinality":"many"},"scopeWorkflows":{"target":"agent.workflow-ref","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"}}};
-const K202 = [{"name":"scopeAgents","target":"agent.agent","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeTasks","target":"agent.task","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeTools","target":"agent.tool","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeArtifacts","target":"agent.artifact","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeWorkflows","target":"agent.workflow-ref","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"}];
-const K203 = [{"name":"referencedByAgents","source":"agent.agent","relation":"guardrails"},{"name":"referencedByTasks","source":"agent.task","relation":"guardrails"},{"name":"referencedByTools","source":"agent.tool","relation":"guardrails"},{"name":"referencedByArtifacts","source":"agent.artifact","relation":"guardrails"},{"name":"policies","source":"agent.guardrail-policy","relation":"ruleGuardrails"}];
-const K204 = {"relations":{"ruleGuardrails":{"target":"agent.guardrail","cardinality":"many"},"actionStates":{"target":"agent.state","cardinality":"many"},"usedExtensions":{"target":"agent.extension","cardinality":"many"},"allExtensions":{"target":"agent.extension","cardinality":"many"},"ruleGuardrailsIfAny":{"target":"agent.guardrail","cardinality":"many"}}};
-const K205 = [{"name":"ruleGuardrails","target":"agent.guardrail","cardinality":"many","severity":"error","code":"guardrail-policy-ref-not-found"},{"name":"actionStates","target":"agent.state","cardinality":"many","severity":"error","code":"guardrail-policy-action-state-undefined"},{"name":"usedExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"agent.extension","cardinality":"many","severity":"none"},{"name":"ruleGuardrailsIfAny","target":"agent.guardrail","cardinality":"many","severity":"none"}];
-const K206 = new Set(["agent.team-rule","agent.rule-fields"]);
-const K207 = {"relations":{"target":{"target":"agent.rule-document","cardinality":"one"}}};
-const K208 = [{"name":"target","target":"agent.rule-document","cardinality":"one","severity":"error","code":"reference-not-found"}];
-const K209 = new Set(["agent.rule-document"]);
-const K210 = new Set(["agent.team-import"]);
-const K211 = new Set(["agent.team-workflow"]);
-const K212 = {"relations":{"internalWorkflow":{"target":"agent.workflow","cardinality":"one"},"workflowOfTheKey":{"target":"agent.workflow","cardinality":"one"},"inputHandoff":{"target":"agent.handoff-type","cardinality":"one"},"outputHandoff":{"target":"agent.handoff-type","cardinality":"one"}}};
-const K213 = [{"name":"internalWorkflow","target":"agent.workflow","cardinality":"one","severity":"error","code":"team-interface-workflow-not-found"},{"name":"workflowOfTheKey","target":"agent.workflow","cardinality":"one","severity":"error","code":"team-interface-workflow-not-found"},{"name":"inputHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"team-interface-handoff-not-found"},{"name":"outputHandoff","target":"agent.handoff-type","cardinality":"one","severity":"error","code":"team-interface-handoff-not-found"}];
-const K214 = new Set(["agent.extension"]);
-const K215 = [{"name":"usages","source":"agent.extension-usage","relation":"decl"}];
-const K216 = new Set(["agent.extension-name"]);
-const K217 = new Set(["agent.extension-usage-root","agent.extension-usage"]);
-const K218 = {"relations":{"decl":{"target":"agent.extension","cardinality":"one"},"undeclaredStrict":{"target":"agent.extension-name","cardinality":"one"},"undeclaredLoose":{"target":"agent.extension-name","cardinality":"one"},"undeclaredInfo":{"target":"agent.extension-name","cardinality":"one"}}};
-const K219 = [{"name":"decl","target":"agent.extension","cardinality":"one","severity":"none"},{"name":"undeclaredStrict","target":"agent.extension-name","cardinality":"one","severity":"error","code":"undeclared-extension"},{"name":"undeclaredLoose","target":"agent.extension-name","cardinality":"one","severity":"warning","code":"undeclared-extension"},{"name":"undeclaredInfo","target":"agent.extension-name","cardinality":"one","severity":"info","code":"extension-undeclared-usage"}];
-const K220 = new Set(["agent.extension-usage-system","agent.extension-usage"]);
-const K221 = new Set(["agent.extension-usage-agent","agent.extension-usage"]);
-const K222 = new Set(["agent.extension-usage-rule","agent.extension-usage"]);
-const K223 = new Set(["agent.extension-usage-escalation-criterion","agent.extension-usage"]);
-const K224 = new Set(["agent.extension-usage-prerequisite","agent.extension-usage"]);
-const K225 = new Set(["agent.extension-usage-task","agent.extension-usage"]);
-const K226 = new Set(["agent.extension-usage-execution-step","agent.extension-usage"]);
-const K227 = new Set(["agent.extension-usage-artifact","agent.extension-usage"]);
-const K228 = new Set(["agent.extension-usage-tool","agent.extension-usage"]);
-const K229 = new Set(["agent.extension-usage-tool-command","agent.extension-usage"]);
-const K230 = new Set(["agent.extension-usage-validation","agent.extension-usage"]);
-const K231 = new Set(["agent.extension-usage-handoff-type","agent.extension-usage"]);
-const K232 = new Set(["agent.extension-usage-workflow","agent.extension-usage"]);
-const K233 = new Set(["agent.extension-usage-workflow-step","agent.extension-usage"]);
-const K234 = new Set(["agent.extension-usage-policy","agent.extension-usage"]);
-const K235 = new Set(["agent.extension-usage-guardrail","agent.extension-usage"]);
-const K236 = new Set(["agent.extension-usage-guardrail-policy","agent.extension-usage"]);
-const K237 = new Set(["agent.config"]);
-const K238 = new Set(["agent.team"]);
-const K239 = {"relations":{"dslDocument":{"target":"agent.dsl","cardinality":"one"},"bindingFiles":{"target":"agent.binding-guardrails","cardinality":"many"},"activePolicy":{"target":"agent.guardrail-policy","cardinality":"one"}}};
-const K240 = [{"name":"dslDocument","target":"agent.dsl","cardinality":"one","severity":"none"},{"name":"bindingFiles","target":"agent.binding-guardrails","cardinality":"many","severity":"none"},{"name":"activePolicy","target":"agent.guardrail-policy","cardinality":"one","severity":"none"}];
-const K241 = new Set(["agent.binding"]);
-const K242 = new Set(["agent.binding-guardrails"]);
-const K243 = new Set(["agent.navigation-index"]);
-const K244 = new Map([["agent.dsl@1.0.0", { contract: {"id":"agent.dsl","version":"1.0.0"}, chain: K153, identity: ["system","id"], outputContract: K154, judge: a => a.length === 0 ? c1 : undefined, relations: K155, inverseRelations: K156, resolve: r0, inverse: null }], ["agent.system@1.0.0", { contract: {"id":"agent.system","version":"1.0.0"}, chain: K157, identity: ["id"], outputContract: K158, judge: a => a.length === 0 ? c2 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["agent.workflow-ref@1.0.0", { contract: {"id":"agent.workflow-ref","version":"1.0.0"}, chain: K160, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c3 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.state@1.0.0", { contract: {"id":"agent.state","version":"1.0.0"}, chain: K162, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c3 : undefined, relations: K156, inverseRelations: K163, resolve: null, inverse: rv3 }], ["agent.agent@1.0.0", { contract: {"id":"agent.agent","version":"1.0.0"}, chain: K129, identity: ["id"], outputContract: K164, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c5 : undefined, relations: K165, inverseRelations: K166, resolve: r4, inverse: rv4 }], ["agent.agent-rule@1.0.0", { contract: {"id":"agent.agent-rule","version":"1.0.0"}, chain: K167, identity: ["id"], outputContract: K158, judge: a => a.length === 0 ? c6 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["agent.agent-escalation-criterion@1.0.0", { contract: {"id":"agent.agent-escalation-criterion","version":"1.0.0"}, chain: K168, identity: ["id"], outputContract: K158, judge: a => a.length === 0 ? c7 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["agent.prerequisite@1.0.0", { contract: {"id":"agent.prerequisite","version":"1.0.0"}, chain: K169, identity: ["id"], outputContract: K170, judge: a => a.length === 1 && a[0] === "x-ssot-agent" ? c8 : undefined, relations: K171, inverseRelations: K156, resolve: r7, inverse: null }], ["agent.task@1.0.0", { contract: {"id":"agent.task","version":"1.0.0"}, chain: K43, identity: ["id"], outputContract: K172, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c9 : undefined, relations: K173, inverseRelations: K174, resolve: r8, inverse: rv8 }], ["agent.execution-step@1.0.0", { contract: {"id":"agent.execution-step","version":"1.0.0"}, chain: K58, identity: ["id"], outputContract: K175, judge: a => a.length === 1 && a[0] === "x-ssot-task" ? c10 : undefined, relations: K176, inverseRelations: K156, resolve: r9, inverse: null }], ["agent.rule@1.0.0", { contract: {"id":"agent.rule","version":"1.0.0"}, chain: K177, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c6 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.escalation-criterion@1.0.0", { contract: {"id":"agent.escalation-criterion","version":"1.0.0"}, chain: K178, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c7 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.artifact@1.0.0", { contract: {"id":"agent.artifact","version":"1.0.0"}, chain: K131, identity: ["id"], outputContract: K179, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c13 : undefined, relations: K180, inverseRelations: K181, resolve: r12, inverse: rv12 }], ["agent.tool@1.0.0", { contract: {"id":"agent.tool","version":"1.0.0"}, chain: K130, identity: ["id"], outputContract: K182, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c14 : undefined, relations: K183, inverseRelations: K184, resolve: r13, inverse: rv13 }], ["agent.tool-command@1.0.0", { contract: {"id":"agent.tool-command","version":"1.0.0"}, chain: K82, identity: ["id"], outputContract: K185, judge: a => a.length === 1 && a[0] === "x-ssot-tool" ? c15 : undefined, relations: K186, inverseRelations: K156, resolve: r14, inverse: null }], ["agent.validation@1.0.0", { contract: {"id":"agent.validation","version":"1.0.0"}, chain: K44, identity: ["id"], outputContract: K187, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c16 : undefined, relations: K188, inverseRelations: K189, resolve: r15, inverse: rv15 }], ["agent.handoff-type@1.0.0", { contract: {"id":"agent.handoff-type","version":"1.0.0"}, chain: K190, identity: ["id"], outputContract: K191, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c17 : undefined, relations: K192, inverseRelations: K156, resolve: r16, inverse: null }], ["agent.workflow@1.0.0", { contract: {"id":"agent.workflow","version":"1.0.0"}, chain: K193, identity: ["id"], outputContract: K194, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c18 : undefined, relations: K195, inverseRelations: K196, resolve: r17, inverse: rv17 }], ["agent.workflow-step@1.0.0", { contract: {"id":"agent.workflow-step","version":"1.0.0"}, chain: K92, identity: ["id"], outputContract: K197, judge: a => a.length === 1 && a[0] === "x-ssot-workflow" ? c19 : undefined, relations: K198, inverseRelations: K156, resolve: r18, inverse: null }], ["agent.policy@1.0.0", { contract: {"id":"agent.policy","version":"1.0.0"}, chain: K199, identity: ["id"], outputContract: K158, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c20 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["agent.guardrail@1.0.0", { contract: {"id":"agent.guardrail","version":"1.0.0"}, chain: K200, identity: ["id"], outputContract: K201, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c21 : undefined, relations: K202, inverseRelations: K203, resolve: r20, inverse: rv20 }], ["agent.guardrail-policy@1.0.0", { contract: {"id":"agent.guardrail-policy","version":"1.0.0"}, chain: K25, identity: ["id"], outputContract: K204, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c22 : undefined, relations: K205, inverseRelations: K156, resolve: r21, inverse: null }], ["agent.team-rule@1.0.0", { contract: {"id":"agent.team-rule","version":"1.0.0"}, chain: K206, identity: ["id"], outputContract: K161, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c23 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.rule-paragraph@1.0.0", { contract: {"id":"agent.rule-paragraph","version":"1.0.0"}, chain: K12, identity: ["id"], outputContract: K207, judge: a => a.length === 2 && a[0] === "x-ssot-rule" && a[1] === "x-ssot-id" ? c24 : undefined, relations: K208, inverseRelations: K156, resolve: r23, inverse: null }], ["agent.rule-document@1.0.0", { contract: {"id":"agent.rule-document","version":"1.0.0"}, chain: K209, identity: ["id"], outputContract: K161, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c25 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.team-import@1.0.0", { contract: {"id":"agent.team-import","version":"1.0.0"}, chain: K210, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c26 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.team-workflow@1.0.0", { contract: {"id":"agent.team-workflow","version":"1.0.0"}, chain: K211, identity: ["id"], outputContract: K212, judge: a => a.length === 0 ? c27 : undefined, relations: K213, inverseRelations: K156, resolve: r26, inverse: null }], ["agent.extension@1.0.0", { contract: {"id":"agent.extension","version":"1.0.0"}, chain: K214, identity: ["id"], outputContract: K161, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c28 : undefined, relations: K156, inverseRelations: K215, resolve: null, inverse: rv27 }], ["agent.extension-name@1.0.0", { contract: {"id":"agent.extension-name","version":"1.0.0"}, chain: K216, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c29 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.extension-usage-root@1.0.0", { contract: {"id":"agent.extension-usage-root","version":"1.0.0"}, chain: K217, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-system@1.0.0", { contract: {"id":"agent.extension-usage-system","version":"1.0.0"}, chain: K220, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-agent@1.0.0", { contract: {"id":"agent.extension-usage-agent","version":"1.0.0"}, chain: K221, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-rule@1.0.0", { contract: {"id":"agent.extension-usage-rule","version":"1.0.0"}, chain: K222, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-escalation-criterion@1.0.0", { contract: {"id":"agent.extension-usage-escalation-criterion","version":"1.0.0"}, chain: K223, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-prerequisite@1.0.0", { contract: {"id":"agent.extension-usage-prerequisite","version":"1.0.0"}, chain: K224, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-task@1.0.0", { contract: {"id":"agent.extension-usage-task","version":"1.0.0"}, chain: K225, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-execution-step@1.0.0", { contract: {"id":"agent.extension-usage-execution-step","version":"1.0.0"}, chain: K226, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-artifact@1.0.0", { contract: {"id":"agent.extension-usage-artifact","version":"1.0.0"}, chain: K227, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-tool@1.0.0", { contract: {"id":"agent.extension-usage-tool","version":"1.0.0"}, chain: K228, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-tool-command@1.0.0", { contract: {"id":"agent.extension-usage-tool-command","version":"1.0.0"}, chain: K229, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-validation@1.0.0", { contract: {"id":"agent.extension-usage-validation","version":"1.0.0"}, chain: K230, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-handoff-type@1.0.0", { contract: {"id":"agent.extension-usage-handoff-type","version":"1.0.0"}, chain: K231, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-workflow@1.0.0", { contract: {"id":"agent.extension-usage-workflow","version":"1.0.0"}, chain: K232, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-workflow-step@1.0.0", { contract: {"id":"agent.extension-usage-workflow-step","version":"1.0.0"}, chain: K233, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-policy@1.0.0", { contract: {"id":"agent.extension-usage-policy","version":"1.0.0"}, chain: K234, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-guardrail@1.0.0", { contract: {"id":"agent.extension-usage-guardrail","version":"1.0.0"}, chain: K235, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.extension-usage-guardrail-policy@1.0.0", { contract: {"id":"agent.extension-usage-guardrail-policy","version":"1.0.0"}, chain: K236, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["agent.config@1.0.0", { contract: {"id":"agent.config","version":"1.0.0"}, chain: K237, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c48 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.team@1.0.0", { contract: {"id":"agent.team","version":"1.0.0"}, chain: K238, identity: ["id"], outputContract: K239, judge: a => a.length === 0 ? c49 : undefined, relations: K240, inverseRelations: K156, resolve: r48, inverse: null }], ["agent.binding@1.0.0", { contract: {"id":"agent.binding","version":"1.0.0"}, chain: K241, identity: ["software"], outputContract: K161, judge: a => a.length === 0 ? c50 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.binding-guardrails@1.0.0", { contract: {"id":"agent.binding-guardrails","version":"1.0.0"}, chain: K242, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c51 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["agent.navigation-index@1.0.0", { contract: {"id":"agent.navigation-index","version":"1.0.0"}, chain: K243, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c52 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }]]);
+const K162 = new Set(["foo.log.contracts.agent.state"]);
+const K163 = [{"name":"usedBy","source":"foo.log.contracts.agent.guardrail-policy","relation":"actionStates"}];
+const K164 = {"relations":{"ownArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"canReadArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"canWriteArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"canExecuteTools":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"canPerformValidations":{"target":"foo.log.contracts.agent.validation","cardinality":"many"},"canInvokeAgents":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"canReturnHandoffs":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"many"},"guardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"toolsWithEffects":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"allTasks":{"target":"foo.log.contracts.agent.task","cardinality":"many"},"allArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"allTools":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"allHandoffTypes":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"many"},"performedValidations":{"target":"foo.log.contracts.agent.validation","cardinality":"many"},"allGuardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"foo.log.contracts.agent.guardrail-policy","cardinality":"many"}}};
+const K165 = [{"name":"ownArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canReadArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canWriteArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canExecuteTools","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canPerformValidations","target":"foo.log.contracts.agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canInvokeAgents","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"canReturnHandoffs","target":"foo.log.contracts.agent.handoff-type","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"toolsWithEffects","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"none"},{"name":"allTasks","target":"foo.log.contracts.agent.task","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"none"},{"name":"allTools","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"none"},{"name":"allHandoffTypes","target":"foo.log.contracts.agent.handoff-type","cardinality":"many","severity":"none"},{"name":"performedValidations","target":"foo.log.contracts.agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"foo.log.contracts.agent.guardrail-policy","cardinality":"many","severity":"none"}];
+const K166 = [{"name":"tasks","source":"foo.log.contracts.agent.task","relation":"targetAgent"},{"name":"executedValidations","source":"foo.log.contracts.agent.validation","relation":"executorAgent"}];
+const K167 = new Set(["foo.log.contracts.agent.agent-rule","foo.log.contracts.agent.rule","foo.log.contracts.agent.rule-fields"]);
+const K168 = new Set(["foo.log.contracts.agent.agent-escalation-criterion","foo.log.contracts.agent.escalation-criterion"]);
+const K169 = new Set(["foo.log.contracts.agent.prerequisite"]);
+const K170 = {"relations":{"agent":{"target":"foo.log.contracts.agent.agent","cardinality":"one"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"}}};
+const K171 = [{"name":"agent","target":"foo.log.contracts.agent.agent","cardinality":"one","severity":"none"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"}];
+const K172 = {"relations":{"targetAgent":{"target":"foo.log.contracts.agent.agent","cardinality":"one"},"allowedFromAgents":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"workflow":{"target":"foo.log.contracts.agent.workflow-ref","cardinality":"one"},"invocationHandoff":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"one"},"resultHandoff":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"one"},"inputArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"validations":{"target":"foo.log.contracts.agent.validation","cardinality":"many"},"guardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"targetAgentIfAny":{"target":"foo.log.contracts.agent.agent","cardinality":"one"},"allArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"allTools":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"agentsWithEffects":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"toolsWithEffects":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allGuardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"foo.log.contracts.agent.guardrail-policy","cardinality":"many"},"validationEntries":{"target":"foo.log.contracts.agent.validation","cardinality":"many"}}};
+const K173 = [{"name":"targetAgent","target":"foo.log.contracts.agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"allowedFromAgents","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"workflow","target":"foo.log.contracts.agent.workflow-ref","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"invocationHandoff","target":"foo.log.contracts.agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"resultHandoff","target":"foo.log.contracts.agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"inputArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"validations","target":"foo.log.contracts.agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"targetAgentIfAny","target":"foo.log.contracts.agent.agent","cardinality":"one","severity":"none"},{"name":"allArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"none"},{"name":"allTools","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"none"},{"name":"agentsWithEffects","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"none"},{"name":"toolsWithEffects","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"foo.log.contracts.agent.guardrail-policy","cardinality":"many","severity":"none"},{"name":"validationEntries","target":"foo.log.contracts.agent.validation","cardinality":"many","severity":"none"}];
+const K174 = [{"name":"steps","source":"foo.log.contracts.agent.execution-step","relation":"task"}];
+const K175 = {"relations":{"task":{"target":"foo.log.contracts.agent.task","cardinality":"one"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"}}};
+const K176 = [{"name":"task","target":"foo.log.contracts.agent.task","cardinality":"one","severity":"none"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"}];
+const K177 = new Set(["foo.log.contracts.agent.rule","foo.log.contracts.agent.rule-fields"]);
+const K178 = new Set(["foo.log.contracts.agent.escalation-criterion"]);
+const K179 = {"relations":{"owner":{"target":"foo.log.contracts.agent.agent","cardinality":"one"},"producers":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"editors":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"consumers":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"requiredValidations":{"target":"foo.log.contracts.agent.validation","cardinality":"many"},"guardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"derivedFromOne":{"target":"foo.log.contracts.agent.artifact","cardinality":"one"},"derivedFromMany":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allTools":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"allAgents":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"tasksWithSteps":{"target":"foo.log.contracts.agent.task","cardinality":"many"},"toolsWithSlots":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"allValidations":{"target":"foo.log.contracts.agent.validation","cardinality":"many"},"allGuardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"foo.log.contracts.agent.guardrail-policy","cardinality":"many"}}};
+const K180 = [{"name":"owner","target":"foo.log.contracts.agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"producers","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"editors","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"consumers","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"requiredValidations","target":"foo.log.contracts.agent.validation","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"derivedFromOne","target":"foo.log.contracts.agent.artifact","cardinality":"one","severity":"error","code":"artifact-dataflow"},{"name":"derivedFromMany","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"artifact-dataflow"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allTools","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"none"},{"name":"allAgents","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"none"},{"name":"tasksWithSteps","target":"foo.log.contracts.agent.task","cardinality":"many","severity":"none"},{"name":"toolsWithSlots","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"none"},{"name":"allValidations","target":"foo.log.contracts.agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"foo.log.contracts.agent.guardrail-policy","cardinality":"many","severity":"none"}];
+const K181 = [{"name":"validations","source":"foo.log.contracts.agent.validation","relation":"targetArtifact"}];
+const K182 = {"relations":{"extends":{"target":"foo.log.contracts.agent.tool","cardinality":"one"},"invokableBy":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"artifactBindings":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"guardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"allArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"componentSlots":{"cardinality":"one"},"cliContract":{"cardinality":"one"},"allAgents":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"withSlots":{"target":"foo.log.contracts.agent.tool","cardinality":"one"},"allValidationEntries":{"target":"foo.log.contracts.agent.validation","cardinality":"many"},"allGuardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"allGuardrailPolicies":{"target":"foo.log.contracts.agent.guardrail-policy","cardinality":"many"}}};
+const K183 = [{"name":"extends","target":"foo.log.contracts.agent.tool","cardinality":"one","severity":"error","code":"tool-extends-not-found"},{"name":"invokableBy","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"artifactBindings","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"reference-not-found"},{"name":"guardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"error","code":"entity-guardrail-ref-not-found"},{"name":"allArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"componentSlots","cardinality":"one","format":"pointer","severity":"none"},{"name":"cliContract","cardinality":"one","format":"pointer","severity":"none"},{"name":"allAgents","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"none"},{"name":"withSlots","target":"foo.log.contracts.agent.tool","cardinality":"one","severity":"none"},{"name":"allValidationEntries","target":"foo.log.contracts.agent.validation","cardinality":"many","severity":"none"},{"name":"allGuardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"none"},{"name":"allGuardrailPolicies","target":"foo.log.contracts.agent.guardrail-policy","cardinality":"many","severity":"none"}];
+const K184 = [{"name":"commandEntries","source":"foo.log.contracts.agent.tool-command","relation":"tool"}];
+const K185 = {"relations":{"tool":{"target":"foo.log.contracts.agent.tool","cardinality":"one"},"allArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"reads":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"writes":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"}}};
+const K186 = [{"name":"tool","target":"foo.log.contracts.agent.tool","cardinality":"one","severity":"none"},{"name":"allArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"none"},{"name":"reads","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"tool-commands"},{"name":"writes","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"tool-commands"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"}];
+const K187 = {"relations":{"targetArtifact":{"target":"foo.log.contracts.agent.artifact","cardinality":"one"},"executorTool":{"target":"foo.log.contracts.agent.tool","cardinality":"one"},"executorAgent":{"target":"foo.log.contracts.agent.agent","cardinality":"one"},"executorToolDefined":{"target":"foo.log.contracts.agent.tool","cardinality":"one"},"allAgents":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"}}};
+const K188 = [{"name":"targetArtifact","target":"foo.log.contracts.agent.artifact","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorTool","target":"foo.log.contracts.agent.tool","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorAgent","target":"foo.log.contracts.agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"executorToolDefined","target":"foo.log.contracts.agent.tool","cardinality":"one","severity":"warning","code":"validation-executor-no-context"},{"name":"allAgents","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"none"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"}];
+const K189 = [{"name":"stepReferences","source":"foo.log.contracts.agent.workflow-step","relation":"validation"},{"name":"taskReferences","source":"foo.log.contracts.agent.task","relation":"validations"}];
+const K190 = new Set(["foo.log.contracts.agent.handoff-type"]);
+const K191 = {"relations":{"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allTasks":{"target":"foo.log.contracts.agent.task","cardinality":"many"}}};
+const K192 = [{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allTasks","target":"foo.log.contracts.agent.task","cardinality":"many","severity":"none"}];
+const K193 = new Set(["foo.log.contracts.agent.workflow"]);
+const K194 = {"relations":{"registered":{"target":"foo.log.contracts.agent.workflow-ref","cardinality":"one"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allTasks":{"target":"foo.log.contracts.agent.task","cardinality":"many"},"allAgents":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"allTools":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"allArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"allValidations":{"target":"foo.log.contracts.agent.validation","cardinality":"many"}}};
+const K195 = [{"name":"registered","target":"foo.log.contracts.agent.workflow-ref","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allTasks","target":"foo.log.contracts.agent.task","cardinality":"many","severity":"none"},{"name":"allAgents","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"none"},{"name":"allTools","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"none"},{"name":"allArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"none"},{"name":"allValidations","target":"foo.log.contracts.agent.validation","cardinality":"many","severity":"none"}];
+const K196 = [{"name":"steps","source":"foo.log.contracts.agent.workflow-step","relation":"workflow"}];
+const K197 = {"relations":{"delegateTask":{"target":"foo.log.contracts.agent.task","cardinality":"one"},"delegateFromAgent":{"target":"foo.log.contracts.agent.agent","cardinality":"one"},"gateKind":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"one"},"handoffKind":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"one"},"handoffTask":{"target":"foo.log.contracts.agent.task","cardinality":"one"},"handoffFromAgent":{"target":"foo.log.contracts.agent.agent","cardinality":"one"},"validation":{"target":"foo.log.contracts.agent.validation","cardinality":"one"},"toTeam":{"target":"foo.log.contracts.agent.team-import","cardinality":"one"},"toTeamWithoutImports":{"target":"foo.log.contracts.agent.team-import","cardinality":"one"},"teamTaskHandoff":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"one"},"teamTaskExpects":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"one"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"workflow":{"target":"foo.log.contracts.agent.workflow","cardinality":"one"},"contextTask":{"target":"foo.log.contracts.agent.task","cardinality":"one"},"contextFixTask":{"target":"foo.log.contracts.agent.task","cardinality":"one"},"contextRevalidateTask":{"target":"foo.log.contracts.agent.task","cardinality":"one"},"contextFromAgent":{"target":"foo.log.contracts.agent.agent","cardinality":"one"},"contextValidation":{"target":"foo.log.contracts.agent.validation","cardinality":"one"}}};
+const K198 = [{"name":"delegateTask","target":"foo.log.contracts.agent.task","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"delegateFromAgent","target":"foo.log.contracts.agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"gateKind","target":"foo.log.contracts.agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffKind","target":"foo.log.contracts.agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffTask","target":"foo.log.contracts.agent.task","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"handoffFromAgent","target":"foo.log.contracts.agent.agent","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"validation","target":"foo.log.contracts.agent.validation","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"toTeam","target":"foo.log.contracts.agent.team-import","cardinality":"one","severity":"error","code":"team-import-not-found"},{"name":"toTeamWithoutImports","target":"foo.log.contracts.agent.team-import","cardinality":"one","severity":"error","code":"team-task-missing-imports"},{"name":"teamTaskHandoff","target":"foo.log.contracts.agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"teamTaskExpects","target":"foo.log.contracts.agent.handoff-type","cardinality":"one","severity":"error","code":"reference-not-found"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"workflow","target":"foo.log.contracts.agent.workflow","cardinality":"one","severity":"none"},{"name":"contextTask","target":"foo.log.contracts.agent.task","cardinality":"one","severity":"none"},{"name":"contextFixTask","target":"foo.log.contracts.agent.task","cardinality":"one","severity":"none"},{"name":"contextRevalidateTask","target":"foo.log.contracts.agent.task","cardinality":"one","severity":"none"},{"name":"contextFromAgent","target":"foo.log.contracts.agent.agent","cardinality":"one","severity":"none"},{"name":"contextValidation","target":"foo.log.contracts.agent.validation","cardinality":"one","severity":"none"}];
+const K199 = new Set(["foo.log.contracts.agent.policy"]);
+const K200 = new Set(["foo.log.contracts.agent.guardrail"]);
+const K201 = {"relations":{"scopeAgents":{"target":"foo.log.contracts.agent.agent","cardinality":"many"},"scopeTasks":{"target":"foo.log.contracts.agent.task","cardinality":"many"},"scopeTools":{"target":"foo.log.contracts.agent.tool","cardinality":"many"},"scopeArtifacts":{"target":"foo.log.contracts.agent.artifact","cardinality":"many"},"scopeWorkflows":{"target":"foo.log.contracts.agent.workflow-ref","cardinality":"many"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"}}};
+const K202 = [{"name":"scopeAgents","target":"foo.log.contracts.agent.agent","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeTasks","target":"foo.log.contracts.agent.task","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeTools","target":"foo.log.contracts.agent.tool","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeArtifacts","target":"foo.log.contracts.agent.artifact","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"scopeWorkflows","target":"foo.log.contracts.agent.workflow-ref","cardinality":"many","severity":"error","code":"guardrail-scope-ref-not-found"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"}];
+const K203 = [{"name":"referencedByAgents","source":"foo.log.contracts.agent.agent","relation":"guardrails"},{"name":"referencedByTasks","source":"foo.log.contracts.agent.task","relation":"guardrails"},{"name":"referencedByTools","source":"foo.log.contracts.agent.tool","relation":"guardrails"},{"name":"referencedByArtifacts","source":"foo.log.contracts.agent.artifact","relation":"guardrails"},{"name":"policies","source":"foo.log.contracts.agent.guardrail-policy","relation":"ruleGuardrails"}];
+const K204 = {"relations":{"ruleGuardrails":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"},"actionStates":{"target":"foo.log.contracts.agent.state","cardinality":"many"},"usedExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"allExtensions":{"target":"foo.log.contracts.agent.extension","cardinality":"many"},"ruleGuardrailsIfAny":{"target":"foo.log.contracts.agent.guardrail","cardinality":"many"}}};
+const K205 = [{"name":"ruleGuardrails","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"error","code":"guardrail-policy-ref-not-found"},{"name":"actionStates","target":"foo.log.contracts.agent.state","cardinality":"many","severity":"error","code":"guardrail-policy-action-state-undefined"},{"name":"usedExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"allExtensions","target":"foo.log.contracts.agent.extension","cardinality":"many","severity":"none"},{"name":"ruleGuardrailsIfAny","target":"foo.log.contracts.agent.guardrail","cardinality":"many","severity":"none"}];
+const K206 = new Set(["foo.log.contracts.agent.team-rule","foo.log.contracts.agent.rule-fields"]);
+const K207 = {"relations":{"target":{"target":"foo.log.contracts.agent.rule-document","cardinality":"one"}}};
+const K208 = [{"name":"target","target":"foo.log.contracts.agent.rule-document","cardinality":"one","severity":"error","code":"reference-not-found"}];
+const K209 = new Set(["foo.log.contracts.agent.rule-document"]);
+const K210 = new Set(["foo.log.contracts.agent.team-import"]);
+const K211 = new Set(["foo.log.contracts.agent.team-workflow"]);
+const K212 = {"relations":{"internalWorkflow":{"target":"foo.log.contracts.agent.workflow","cardinality":"one"},"workflowOfTheKey":{"target":"foo.log.contracts.agent.workflow","cardinality":"one"},"inputHandoff":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"one"},"outputHandoff":{"target":"foo.log.contracts.agent.handoff-type","cardinality":"one"}}};
+const K213 = [{"name":"internalWorkflow","target":"foo.log.contracts.agent.workflow","cardinality":"one","severity":"error","code":"team-interface-workflow-not-found"},{"name":"workflowOfTheKey","target":"foo.log.contracts.agent.workflow","cardinality":"one","severity":"error","code":"team-interface-workflow-not-found"},{"name":"inputHandoff","target":"foo.log.contracts.agent.handoff-type","cardinality":"one","severity":"error","code":"team-interface-handoff-not-found"},{"name":"outputHandoff","target":"foo.log.contracts.agent.handoff-type","cardinality":"one","severity":"error","code":"team-interface-handoff-not-found"}];
+const K214 = new Set(["foo.log.contracts.agent.extension"]);
+const K215 = [{"name":"usages","source":"foo.log.contracts.agent.extension-usage","relation":"decl"}];
+const K216 = new Set(["foo.log.contracts.agent.extension-name"]);
+const K217 = new Set(["foo.log.contracts.agent.extension-usage-root","foo.log.contracts.agent.extension-usage"]);
+const K218 = {"relations":{"decl":{"target":"foo.log.contracts.agent.extension","cardinality":"one"},"undeclaredStrict":{"target":"foo.log.contracts.agent.extension-name","cardinality":"one"},"undeclaredLoose":{"target":"foo.log.contracts.agent.extension-name","cardinality":"one"},"undeclaredInfo":{"target":"foo.log.contracts.agent.extension-name","cardinality":"one"}}};
+const K219 = [{"name":"decl","target":"foo.log.contracts.agent.extension","cardinality":"one","severity":"none"},{"name":"undeclaredStrict","target":"foo.log.contracts.agent.extension-name","cardinality":"one","severity":"error","code":"undeclared-extension"},{"name":"undeclaredLoose","target":"foo.log.contracts.agent.extension-name","cardinality":"one","severity":"warning","code":"undeclared-extension"},{"name":"undeclaredInfo","target":"foo.log.contracts.agent.extension-name","cardinality":"one","severity":"info","code":"extension-undeclared-usage"}];
+const K220 = new Set(["foo.log.contracts.agent.extension-usage-system","foo.log.contracts.agent.extension-usage"]);
+const K221 = new Set(["foo.log.contracts.agent.extension-usage-agent","foo.log.contracts.agent.extension-usage"]);
+const K222 = new Set(["foo.log.contracts.agent.extension-usage-rule","foo.log.contracts.agent.extension-usage"]);
+const K223 = new Set(["foo.log.contracts.agent.extension-usage-escalation-criterion","foo.log.contracts.agent.extension-usage"]);
+const K224 = new Set(["foo.log.contracts.agent.extension-usage-prerequisite","foo.log.contracts.agent.extension-usage"]);
+const K225 = new Set(["foo.log.contracts.agent.extension-usage-task","foo.log.contracts.agent.extension-usage"]);
+const K226 = new Set(["foo.log.contracts.agent.extension-usage-execution-step","foo.log.contracts.agent.extension-usage"]);
+const K227 = new Set(["foo.log.contracts.agent.extension-usage-artifact","foo.log.contracts.agent.extension-usage"]);
+const K228 = new Set(["foo.log.contracts.agent.extension-usage-tool","foo.log.contracts.agent.extension-usage"]);
+const K229 = new Set(["foo.log.contracts.agent.extension-usage-tool-command","foo.log.contracts.agent.extension-usage"]);
+const K230 = new Set(["foo.log.contracts.agent.extension-usage-validation","foo.log.contracts.agent.extension-usage"]);
+const K231 = new Set(["foo.log.contracts.agent.extension-usage-handoff-type","foo.log.contracts.agent.extension-usage"]);
+const K232 = new Set(["foo.log.contracts.agent.extension-usage-workflow","foo.log.contracts.agent.extension-usage"]);
+const K233 = new Set(["foo.log.contracts.agent.extension-usage-workflow-step","foo.log.contracts.agent.extension-usage"]);
+const K234 = new Set(["foo.log.contracts.agent.extension-usage-policy","foo.log.contracts.agent.extension-usage"]);
+const K235 = new Set(["foo.log.contracts.agent.extension-usage-guardrail","foo.log.contracts.agent.extension-usage"]);
+const K236 = new Set(["foo.log.contracts.agent.extension-usage-guardrail-policy","foo.log.contracts.agent.extension-usage"]);
+const K237 = new Set(["foo.log.contracts.agent.config"]);
+const K238 = new Set(["foo.log.contracts.agent.team"]);
+const K239 = {"relations":{"dslDocument":{"target":"foo.log.contracts.agent.dsl","cardinality":"one"},"bindingFiles":{"target":"foo.log.contracts.agent.binding-guardrails","cardinality":"many"},"activePolicy":{"target":"foo.log.contracts.agent.guardrail-policy","cardinality":"one"}}};
+const K240 = [{"name":"dslDocument","target":"foo.log.contracts.agent.dsl","cardinality":"one","severity":"none"},{"name":"bindingFiles","target":"foo.log.contracts.agent.binding-guardrails","cardinality":"many","severity":"none"},{"name":"activePolicy","target":"foo.log.contracts.agent.guardrail-policy","cardinality":"one","severity":"none"}];
+const K241 = new Set(["foo.log.contracts.agent.binding"]);
+const K242 = new Set(["foo.log.contracts.agent.binding-guardrails"]);
+const K243 = new Set(["foo.log.contracts.agent.navigation-index"]);
+const K244 = new Map([["foo.log.contracts.agent.dsl@1.0.0", { contract: {"id":"foo.log.contracts.agent.dsl","version":"1.0.0"}, chain: K153, identity: ["system","id"], outputContract: K154, judge: a => a.length === 0 ? c1 : undefined, relations: K155, inverseRelations: K156, resolve: r0, inverse: null }], ["foo.log.contracts.agent.system@1.0.0", { contract: {"id":"foo.log.contracts.agent.system","version":"1.0.0"}, chain: K157, identity: ["id"], outputContract: K158, judge: a => a.length === 0 ? c2 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["foo.log.contracts.agent.workflow-ref@1.0.0", { contract: {"id":"foo.log.contracts.agent.workflow-ref","version":"1.0.0"}, chain: K160, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c3 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.state@1.0.0", { contract: {"id":"foo.log.contracts.agent.state","version":"1.0.0"}, chain: K162, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c3 : undefined, relations: K156, inverseRelations: K163, resolve: null, inverse: rv3 }], ["foo.log.contracts.agent.agent@1.0.0", { contract: {"id":"foo.log.contracts.agent.agent","version":"1.0.0"}, chain: K129, identity: ["id"], outputContract: K164, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c5 : undefined, relations: K165, inverseRelations: K166, resolve: r4, inverse: rv4 }], ["foo.log.contracts.agent.agent-rule@1.0.0", { contract: {"id":"foo.log.contracts.agent.agent-rule","version":"1.0.0"}, chain: K167, identity: ["id"], outputContract: K158, judge: a => a.length === 0 ? c6 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["foo.log.contracts.agent.agent-escalation-criterion@1.0.0", { contract: {"id":"foo.log.contracts.agent.agent-escalation-criterion","version":"1.0.0"}, chain: K168, identity: ["id"], outputContract: K158, judge: a => a.length === 0 ? c7 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["foo.log.contracts.agent.prerequisite@1.0.0", { contract: {"id":"foo.log.contracts.agent.prerequisite","version":"1.0.0"}, chain: K169, identity: ["id"], outputContract: K170, judge: a => a.length === 1 && a[0] === "x-ssot-agent" ? c8 : undefined, relations: K171, inverseRelations: K156, resolve: r7, inverse: null }], ["foo.log.contracts.agent.task@1.0.0", { contract: {"id":"foo.log.contracts.agent.task","version":"1.0.0"}, chain: K43, identity: ["id"], outputContract: K172, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c9 : undefined, relations: K173, inverseRelations: K174, resolve: r8, inverse: rv8 }], ["foo.log.contracts.agent.execution-step@1.0.0", { contract: {"id":"foo.log.contracts.agent.execution-step","version":"1.0.0"}, chain: K58, identity: ["id"], outputContract: K175, judge: a => a.length === 1 && a[0] === "x-ssot-task" ? c10 : undefined, relations: K176, inverseRelations: K156, resolve: r9, inverse: null }], ["foo.log.contracts.agent.rule@1.0.0", { contract: {"id":"foo.log.contracts.agent.rule","version":"1.0.0"}, chain: K177, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c6 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.escalation-criterion@1.0.0", { contract: {"id":"foo.log.contracts.agent.escalation-criterion","version":"1.0.0"}, chain: K178, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c7 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.artifact@1.0.0", { contract: {"id":"foo.log.contracts.agent.artifact","version":"1.0.0"}, chain: K131, identity: ["id"], outputContract: K179, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c13 : undefined, relations: K180, inverseRelations: K181, resolve: r12, inverse: rv12 }], ["foo.log.contracts.agent.tool@1.0.0", { contract: {"id":"foo.log.contracts.agent.tool","version":"1.0.0"}, chain: K130, identity: ["id"], outputContract: K182, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c14 : undefined, relations: K183, inverseRelations: K184, resolve: r13, inverse: rv13 }], ["foo.log.contracts.agent.tool-command@1.0.0", { contract: {"id":"foo.log.contracts.agent.tool-command","version":"1.0.0"}, chain: K82, identity: ["id"], outputContract: K185, judge: a => a.length === 1 && a[0] === "x-ssot-tool" ? c15 : undefined, relations: K186, inverseRelations: K156, resolve: r14, inverse: null }], ["foo.log.contracts.agent.validation@1.0.0", { contract: {"id":"foo.log.contracts.agent.validation","version":"1.0.0"}, chain: K44, identity: ["id"], outputContract: K187, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c16 : undefined, relations: K188, inverseRelations: K189, resolve: r15, inverse: rv15 }], ["foo.log.contracts.agent.handoff-type@1.0.0", { contract: {"id":"foo.log.contracts.agent.handoff-type","version":"1.0.0"}, chain: K190, identity: ["id"], outputContract: K191, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c17 : undefined, relations: K192, inverseRelations: K156, resolve: r16, inverse: null }], ["foo.log.contracts.agent.workflow@1.0.0", { contract: {"id":"foo.log.contracts.agent.workflow","version":"1.0.0"}, chain: K193, identity: ["id"], outputContract: K194, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c18 : undefined, relations: K195, inverseRelations: K196, resolve: r17, inverse: rv17 }], ["foo.log.contracts.agent.workflow-step@1.0.0", { contract: {"id":"foo.log.contracts.agent.workflow-step","version":"1.0.0"}, chain: K92, identity: ["id"], outputContract: K197, judge: a => a.length === 1 && a[0] === "x-ssot-workflow" ? c19 : undefined, relations: K198, inverseRelations: K156, resolve: r18, inverse: null }], ["foo.log.contracts.agent.policy@1.0.0", { contract: {"id":"foo.log.contracts.agent.policy","version":"1.0.0"}, chain: K199, identity: ["id"], outputContract: K158, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c20 : undefined, relations: K159, inverseRelations: K156, resolve: r1, inverse: null }], ["foo.log.contracts.agent.guardrail@1.0.0", { contract: {"id":"foo.log.contracts.agent.guardrail","version":"1.0.0"}, chain: K200, identity: ["id"], outputContract: K201, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c21 : undefined, relations: K202, inverseRelations: K203, resolve: r20, inverse: rv20 }], ["foo.log.contracts.agent.guardrail-policy@1.0.0", { contract: {"id":"foo.log.contracts.agent.guardrail-policy","version":"1.0.0"}, chain: K25, identity: ["id"], outputContract: K204, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c22 : undefined, relations: K205, inverseRelations: K156, resolve: r21, inverse: null }], ["foo.log.contracts.agent.team-rule@1.0.0", { contract: {"id":"foo.log.contracts.agent.team-rule","version":"1.0.0"}, chain: K206, identity: ["id"], outputContract: K161, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c23 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.rule-paragraph@1.0.0", { contract: {"id":"foo.log.contracts.agent.rule-paragraph","version":"1.0.0"}, chain: K12, identity: ["id"], outputContract: K207, judge: a => a.length === 2 && a[0] === "x-ssot-rule" && a[1] === "x-ssot-id" ? c24 : undefined, relations: K208, inverseRelations: K156, resolve: r23, inverse: null }], ["foo.log.contracts.agent.rule-document@1.0.0", { contract: {"id":"foo.log.contracts.agent.rule-document","version":"1.0.0"}, chain: K209, identity: ["id"], outputContract: K161, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c25 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.team-import@1.0.0", { contract: {"id":"foo.log.contracts.agent.team-import","version":"1.0.0"}, chain: K210, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c26 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.team-workflow@1.0.0", { contract: {"id":"foo.log.contracts.agent.team-workflow","version":"1.0.0"}, chain: K211, identity: ["id"], outputContract: K212, judge: a => a.length === 0 ? c27 : undefined, relations: K213, inverseRelations: K156, resolve: r26, inverse: null }], ["foo.log.contracts.agent.extension@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension","version":"1.0.0"}, chain: K214, identity: ["id"], outputContract: K161, judge: a => a.length === 1 && a[0] === "x-ssot-id" ? c28 : undefined, relations: K156, inverseRelations: K215, resolve: null, inverse: rv27 }], ["foo.log.contracts.agent.extension-name@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-name","version":"1.0.0"}, chain: K216, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c29 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.extension-usage-root@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-root","version":"1.0.0"}, chain: K217, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-system@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-system","version":"1.0.0"}, chain: K220, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-agent@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-agent","version":"1.0.0"}, chain: K221, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-rule@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-rule","version":"1.0.0"}, chain: K222, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-escalation-criterion","version":"1.0.0"}, chain: K223, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-prerequisite@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-prerequisite","version":"1.0.0"}, chain: K224, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-task@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-task","version":"1.0.0"}, chain: K225, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-execution-step@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-execution-step","version":"1.0.0"}, chain: K226, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-artifact@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-artifact","version":"1.0.0"}, chain: K227, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-tool@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-tool","version":"1.0.0"}, chain: K228, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-tool-command@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-tool-command","version":"1.0.0"}, chain: K229, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-validation@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-validation","version":"1.0.0"}, chain: K230, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-handoff-type@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-handoff-type","version":"1.0.0"}, chain: K231, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-workflow@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-workflow","version":"1.0.0"}, chain: K232, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-workflow-step@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-workflow-step","version":"1.0.0"}, chain: K233, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-policy@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-policy","version":"1.0.0"}, chain: K234, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-guardrail@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-guardrail","version":"1.0.0"}, chain: K235, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0", { contract: {"id":"foo.log.contracts.agent.extension-usage-guardrail-policy","version":"1.0.0"}, chain: K236, identity: ["id"], outputContract: K218, judge: a => a.length === 0 ? c29 : undefined, relations: K219, inverseRelations: K156, resolve: r29, inverse: null }], ["foo.log.contracts.agent.config@1.0.0", { contract: {"id":"foo.log.contracts.agent.config","version":"1.0.0"}, chain: K237, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c48 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.team@1.0.0", { contract: {"id":"foo.log.contracts.agent.team","version":"1.0.0"}, chain: K238, identity: ["id"], outputContract: K239, judge: a => a.length === 0 ? c49 : undefined, relations: K240, inverseRelations: K156, resolve: r48, inverse: null }], ["foo.log.contracts.agent.binding@1.0.0", { contract: {"id":"foo.log.contracts.agent.binding","version":"1.0.0"}, chain: K241, identity: ["software"], outputContract: K161, judge: a => a.length === 0 ? c50 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.binding-guardrails@1.0.0", { contract: {"id":"foo.log.contracts.agent.binding-guardrails","version":"1.0.0"}, chain: K242, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c51 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }], ["foo.log.contracts.agent.navigation-index@1.0.0", { contract: {"id":"foo.log.contracts.agent.navigation-index","version":"1.0.0"}, chain: K243, identity: ["id"], outputContract: K161, judge: a => a.length === 0 ? c52 : undefined, relations: K156, inverseRelations: K156, resolve: null, inverse: null }]]);
 const K245 = { notMember: (v) => "the value at '" + (v["path"] ?? "") + "' is not a member of an object, so it has no name to refer to", missing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds the ID of the referenced Instance", notArray: (v) => "the value at '" + (v["path"] ?? "") + "' is not an array; the Relation has cardinality many", whenValue: (v) => "the value at '" + (v["path"] ?? "") + "' does not satisfy 'when.value'; a Relation holds the ID of the referenced Instance", referenceMissing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds " + (v["holds"] ?? ""), referenceNotString: (v) => "the value at '" + (v["path"] ?? "") + "' is not a non-empty string; a Relation holds " + (v["holds"] ?? ""), atValue: (v) => "the value at '" + (v["path"] ?? "") + "': " + (v["reason"] ?? ""), valueViolates: (v) => "the value at '" + (v["reference"] ?? "") + "' violates " + (v["contract"] ?? "") + ": " + ((v["pointer"] !== undefined) === true ? (v["pointer"] ?? "") + ": " : "") + (v["reason"] ?? "") + " (" + (v["count"] ?? "") + " violation" + ((v["plural"] !== undefined) === true ? "s" : "") + ")", idMismatch: (v) => "the value '" + (v["reference"] ?? "") + "' at '" + (v["path"] ?? "") + "' does not match the pattern '" + (v["pattern"] ?? "") + "' of the id with a non-empty group " + (v["group"] ?? "") + "; the group is the ID of the referenced Instance", noInstance: (v) => "no Instance of '" + (v["target"] ?? "") + "' has the ID '" + (v["id"] ?? "") + "'", targetViolates: (v) => "the referenced Instance '" + (v["reference"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", inClosure: (v) => "in the Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " that the closure reaches: " + (v["reason"] ?? ""), referringViolates: (v) => "the referring Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", textUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by text is the path or a glob of files under the root directory", globOutside: (v) => "the glob '" + (v["reference"] ?? "") + "' leads outside the root directory", globLink: (v) => "the file '" + (v["file"] ?? "") + "' that the glob '" + (v["reference"] ?? "") + "' matches is a symbolic link to a file outside the root directory", globNone: (v) => "no file matches the glob '" + (v["pattern"] ?? "") + "'", outside: (v) => "'" + (v["reference"] ?? "") + "' leads outside the root directory", fileMissing: (v) => "the file '" + (v["file"] ?? "") + "' does not exist", notFile: (v) => "'" + (v["file"] ?? "") + "' is not a file", unreadable: (v) => "the file '" + (v["file"] ?? "") + "' cannot be read: " + (v["reason"] ?? ""), fileUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by file is the path of a file under the root directory", ambiguous: (v) => "the file '" + (v["file"] ?? "") + "' holds " + (v["count"] ?? "") + " documents that are Instances of '" + (v["target"] ?? "") + "' (" + (v["locations"] ?? "") + "), so '" + (v["reference"] ?? "") + "' does not name one", notWhole: (v) => "no Instance of '" + (v["target"] ?? "") + "' is the whole document of the file '" + (v["file"] ?? "") + "' in this run", pointerUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference is a position in this document or in a file under the root directory", notPointer: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a JSON Pointer", badFragment: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a valid URI fragment", pointerOutside: (v) => "'" + (v["file"] ?? "") + "' of '" + (v["reference"] ?? "") + "' leads outside the root directory", noDocument: (v) => "the file '" + (v["file"] ?? "") + "' holds no document", noValue: (v) => "'" + (v["reference"] ?? "") + "' has no value at its position" };
 
 import { operationRun, findCycle } from "ssot-contracts/operations";
@@ -12421,45 +12421,45 @@ let identities;
 const operations = [];
 function operation(contract, name) {
   switch (contract) {
-case "agent.agent@1.0.0": switch (name) { case "effectiveEffects": return operations[0] ??= { load: () => import("./agent.agent@1.0.0.js"), relations: ["toolsWithEffects"], references: [], output: undefined }; case "promptContext": return operations[1] ??= { load: () => import("./agent.agent@1.0.0.js"), relations: ["allTasks","allArtifacts","allTools","allHandoffTypes","toolsWithEffects","performedValidations","allGuardrails","allGuardrailPolicies"], references: [], output: {"/agent":{"instance":"agent.agent","add":{"id":"{id}"}},"/tasks/*":{"instance":"agent.task","add":{"id":"{id}"}},"/receivableTasks/*":{"instance":"agent.task","add":{"id":"{id}"}},"/relatedArtifacts":{"entries":true},"/relatedArtifacts/*/value":{"instance":"agent.artifact"},"/relatedTools":{"entries":true},"/relatedTools/*/value":{"instance":"agent.tool"},"/relatedHandoffTypes":{"entries":true},"/relatedHandoffTypes/*/value":{"instance":"agent.handoff-type"},"/resolvedHandoffTypes":{"entries":true},"/mergedBehavior/rules/*":{"instance":"agent.rule"},"/runtimeRules/*/rules/*":{"instance":"agent.rule"},"/mergedBehavior/escalation_criteria/*":{"instance":"agent.escalation-criterion"},"/mergedBehavior/execution_steps/*":{"instance":"agent.execution-step"},"/dsl":{"document":true}} }; case "relatedGuardrails": return operations[2] ??= { load: () => import("./agent.agent@1.0.0.js"), relations: ["allGuardrails","allGuardrailPolicies"], references: [], output: undefined }; case "nodeType": return operations[3] ??= { load: () => import("./agent.agent@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.agent-escalation-criterion@1.0.0": switch (name) { case "nodeType": return operations[4] ??= { load: () => import("./agent.agent-escalation-criterion@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.agent-rule@1.0.0": switch (name) { case "nodeType": return operations[5] ??= { load: () => import("./agent.agent-rule@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.artifact@1.0.0": switch (name) { case "promptContext": return operations[6] ??= { load: () => import("./agent.artifact@1.0.0.js"), relations: ["allTools","allValidations","allAgents","tasksWithSteps","allGuardrails","allGuardrailPolicies"], references: [], output: {"/artifact":{"instance":"agent.artifact","add":{"id":"{id}"}},"/relatedTools":{"entries":true},"/relatedTools/*/value":{"instance":"agent.tool"},"/relatedValidations":{"entries":true},"/relatedValidations/*/value":{"instance":"agent.validation"},"/producerAgents":{"entries":true},"/producerAgents/*/value":{"instance":"agent.agent"},"/consumerAgents":{"entries":true},"/consumerAgents/*/value":{"instance":"agent.agent"},"/editorAgents":{"entries":true},"/editorAgents/*/value":{"instance":"agent.agent"},"/dsl":{"document":true}} }; case "relatedGuardrails": return operations[7] ??= { load: () => import("./agent.artifact@1.0.0.js"), relations: ["allGuardrails","allGuardrailPolicies"], references: [], output: undefined }; case "nodeType": return operations[8] ??= { load: () => import("./agent.artifact@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.dsl@1.0.0": switch (name) { case "nodeType": return operations[9] ??= { load: () => import("./agent.dsl@1.0.0.js"), relations: [], references: [], output: undefined }; case "taskIds": return operations[10] ??= { load: () => import("./agent.dsl@1.0.0.js"), relations: ["allTasks"], references: [], output: undefined }; case "overviewFlowchart": return operations[11] ??= { load: () => import("./agent.dsl@1.0.0.js"), relations: ["system","allWorkflows","allAgents"], references: [], output: undefined }; case "ruleDocuments": return operations[12] ??= { load: () => import("./agent.dsl@1.0.0.js"), relations: ["allRuleDocuments","allRuleParagraphs"], references: [], output: undefined }; case "runtimeMembers": return operations[13] ??= { load: () => import("./agent.dsl@1.0.0.js"), relations: ["allAgents","allTasks","allTeamRules","allRuleDocuments","allRuleParagraphs"], references: [], output: undefined }; } break;
-case "agent.execution-step@1.0.0": switch (name) { case "nodeType": return operations[14] ??= { load: () => import("./agent.execution-step@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-agent@1.0.0": switch (name) { case "nodeType": return operations[15] ??= { load: () => import("./agent.extension-usage-agent@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-artifact@1.0.0": switch (name) { case "nodeType": return operations[16] ??= { load: () => import("./agent.extension-usage-artifact@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-escalation-criterion@1.0.0": switch (name) { case "nodeType": return operations[17] ??= { load: () => import("./agent.extension-usage-escalation-criterion@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-execution-step@1.0.0": switch (name) { case "nodeType": return operations[18] ??= { load: () => import("./agent.extension-usage-execution-step@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-guardrail@1.0.0": switch (name) { case "nodeType": return operations[19] ??= { load: () => import("./agent.extension-usage-guardrail@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-guardrail-policy@1.0.0": switch (name) { case "nodeType": return operations[20] ??= { load: () => import("./agent.extension-usage-guardrail-policy@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-handoff-type@1.0.0": switch (name) { case "nodeType": return operations[21] ??= { load: () => import("./agent.extension-usage-handoff-type@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-policy@1.0.0": switch (name) { case "nodeType": return operations[22] ??= { load: () => import("./agent.extension-usage-policy@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-prerequisite@1.0.0": switch (name) { case "nodeType": return operations[23] ??= { load: () => import("./agent.extension-usage-prerequisite@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-root@1.0.0": switch (name) { case "nodeType": return operations[24] ??= { load: () => import("./agent.extension-usage-root@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-rule@1.0.0": switch (name) { case "nodeType": return operations[25] ??= { load: () => import("./agent.extension-usage-rule@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-system@1.0.0": switch (name) { case "nodeType": return operations[26] ??= { load: () => import("./agent.extension-usage-system@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-task@1.0.0": switch (name) { case "nodeType": return operations[27] ??= { load: () => import("./agent.extension-usage-task@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-tool@1.0.0": switch (name) { case "nodeType": return operations[28] ??= { load: () => import("./agent.extension-usage-tool@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-tool-command@1.0.0": switch (name) { case "nodeType": return operations[29] ??= { load: () => import("./agent.extension-usage-tool-command@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-validation@1.0.0": switch (name) { case "nodeType": return operations[30] ??= { load: () => import("./agent.extension-usage-validation@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-workflow@1.0.0": switch (name) { case "nodeType": return operations[31] ??= { load: () => import("./agent.extension-usage-workflow@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.extension-usage-workflow-step@1.0.0": switch (name) { case "nodeType": return operations[32] ??= { load: () => import("./agent.extension-usage-workflow-step@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.guardrail@1.0.0": switch (name) { case "promptContext": return operations[33] ??= { load: () => import("./agent.guardrail@1.0.0.js"), relations: [], references: [], output: {"/guardrail":{"instance":"agent.guardrail","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "nodeType": return operations[34] ??= { load: () => import("./agent.guardrail@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.guardrail-policy@1.0.0": switch (name) { case "promptContext": return operations[35] ??= { load: () => import("./agent.guardrail-policy@1.0.0.js"), relations: [], references: [], output: {"/guardrail_policy":{"instance":"agent.guardrail-policy","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "enforcement": return operations[36] ??= { load: () => import("./agent.guardrail-policy@1.0.0.js"), relations: ["ruleGuardrailsIfAny"], references: [], output: undefined }; case "nodeType": return operations[37] ??= { load: () => import("./agent.guardrail-policy@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.handoff-type@1.0.0": switch (name) { case "promptContext": return operations[38] ??= { load: () => import("./agent.handoff-type@1.0.0.js"), relations: ["allTasks"], references: [], output: {"/handoff_type":{"instance":"agent.handoff-type","add":{"id":"{id}"}},"/relatedTasks/*":{"instance":"agent.task","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "promptView": return operations[39] ??= { load: () => import("./agent.handoff-type@1.0.0.js"), relations: [], references: [], output: undefined }; case "payloadFields": return operations[40] ??= { load: () => import("./agent.handoff-type@1.0.0.js"), relations: [], references: [], output: undefined }; case "nodeType": return operations[41] ??= { load: () => import("./agent.handoff-type@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.policy@1.0.0": switch (name) { case "promptContext": return operations[42] ??= { load: () => import("./agent.policy@1.0.0.js"), relations: [], references: [], output: {"/policy":{"instance":"agent.policy","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "nodeType": return operations[43] ??= { load: () => import("./agent.policy@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.prerequisite@1.0.0": switch (name) { case "nodeType": return operations[44] ??= { load: () => import("./agent.prerequisite@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.system@1.0.0": switch (name) { case "promptContext": return operations[45] ??= { load: () => import("./agent.system@1.0.0.js"), relations: [], references: [], output: {"/system":{"instance":"agent.system"},"/dsl":{"document":true}} }; case "nodeType": return operations[46] ??= { load: () => import("./agent.system@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.task@1.0.0": switch (name) { case "stepArtifacts": return operations[47] ??= { load: () => import("./agent.task@1.0.0.js"), relations: ["steps"], references: [], output: undefined }; case "behaviorReferences": return operations[48] ??= { load: () => import("./agent.task@1.0.0.js"), relations: [], references: [], output: undefined }; case "stepReferences": return operations[49] ??= { load: () => import("./agent.task@1.0.0.js"), relations: ["steps"], references: [], output: undefined }; case "diagramSteps": return operations[50] ??= { load: () => import("./agent.task@1.0.0.js"), relations: ["steps"], references: [], output: undefined }; case "promptContext": return operations[51] ??= { load: () => import("./agent.task@1.0.0.js"), relations: ["targetAgentIfAny","allGuardrails","allGuardrailPolicies","validationEntries"], references: [], output: {"/task":{"instance":"agent.task","add":{"id":"{id}"}},"/targetAgent":{"instance":"agent.agent","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "relatedGuardrails": return operations[52] ??= { load: () => import("./agent.task@1.0.0.js"), relations: ["allGuardrails","allGuardrailPolicies"], references: [], output: undefined }; case "nodeType": return operations[53] ??= { load: () => import("./agent.task@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.team@1.0.0": switch (name) { case "systemContext": return operations[54] ??= { load: () => import("./agent.team@1.0.0.js"), relations: ["dslDocument","bindingFiles","activePolicy"], references: ["dslDocument","dslDocument","bindingFiles"], output: {"/system":{"relation":"dslDocument","at":"/system"},"/dsl":{"relation":"dslDocument"},"/bindings":{"relation":"bindingFiles"}} }; } break;
-case "agent.tool@1.0.0": switch (name) { case "cliSlots": return operations[55] ??= { load: () => import("./agent.tool@1.0.0.js"), relations: ["cliContract"], references: [], output: undefined }; case "commandCategories": return operations[56] ??= { load: () => import("./agent.tool@1.0.0.js"), relations: ["commandEntries"], references: [], output: undefined }; case "toolEffects": return operations[57] ??= { load: () => import("./agent.tool@1.0.0.js"), relations: ["withSlots","commandEntries"], references: [], output: undefined }; case "promptContext": return operations[58] ??= { load: () => import("./agent.tool@1.0.0.js"), relations: ["allAgents","allArtifacts","allValidationEntries","allGuardrails","allGuardrailPolicies"], references: [], output: {"/tool":{"instance":"agent.tool","add":{"id":"{id}"}},"/invokableAgents":{"entries":true},"/invokableAgents/*/value":{"instance":"agent.agent"},"/inputArtifactDetails":{"entries":true},"/inputArtifactDetails/*/value":{"instance":"agent.artifact"},"/outputArtifactDetails":{"entries":true},"/outputArtifactDetails/*/value":{"instance":"agent.artifact"},"/dsl":{"document":true}} }; case "relatedGuardrails": return operations[59] ??= { load: () => import("./agent.tool@1.0.0.js"), relations: ["allGuardrails","allGuardrailPolicies"], references: [], output: undefined }; case "nodeType": return operations[60] ??= { load: () => import("./agent.tool@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.tool-command@1.0.0": switch (name) { case "nodeType": return operations[61] ??= { load: () => import("./agent.tool-command@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.validation@1.0.0": switch (name) { case "referencingWorkflows": return operations[62] ??= { load: () => import("./agent.validation@1.0.0.js"), relations: ["stepReferences","taskReferences"], references: [], output: undefined }; case "promptContext": return operations[63] ??= { load: () => import("./agent.validation@1.0.0.js"), relations: [], references: [], output: {"/validation":{"instance":"agent.validation","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "promptEntry": return operations[64] ??= { load: () => import("./agent.validation@1.0.0.js"), relations: [], references: [], output: undefined }; case "nodeType": return operations[65] ??= { load: () => import("./agent.validation@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.workflow@1.0.0": switch (name) { case "promptContext": return operations[66] ??= { load: () => import("./agent.workflow@1.0.0.js"), relations: ["steps","allTasks","allAgents","allTools","allArtifacts","allValidations"], references: [], output: {"/workflow":{"instance":"agent.workflow","add":{"id":"{id}"}},"/relatedAgents":{"entries":true},"/relatedAgents/*/value":{"instance":"agent.agent"},"/relatedTasks/*":{"instance":"agent.task","add":{"id":"{id}"}},"/relatedTools":{"entries":true},"/relatedTools/*/value":{"instance":"agent.tool"},"/relatedArtifacts":{"entries":true},"/relatedArtifacts/*/value":{"instance":"agent.artifact"},"/relatedValidations":{"entries":true},"/relatedValidations/*/value":{"instance":"agent.validation"},"/dsl":{"document":true}} }; case "relatedTaskIds": return operations[67] ??= { load: () => import("./agent.workflow@1.0.0.js"), relations: ["steps","allTasks"], references: [], output: undefined }; case "sequenceDiagram": return operations[68] ??= { load: () => import("./agent.workflow@1.0.0.js"), relations: ["steps","allTasks","allAgents","allTools","allArtifacts","allValidations"], references: [], output: undefined }; case "phaseOperations": return operations[69] ??= { load: () => import("./agent.workflow@1.0.0.js"), relations: ["steps","allTasks","allTools","allValidations"], references: [], output: undefined }; case "nodeType": return operations[70] ??= { load: () => import("./agent.workflow@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
-case "agent.workflow-step@1.0.0": switch (name) { case "contextReferences": return operations[71] ??= { load: () => import("./agent.workflow-step@1.0.0.js"), relations: ["contextTask","contextFixTask","contextRevalidateTask","contextFromAgent","contextValidation"], references: [], output: undefined }; case "branchList": return operations[72] ??= { load: () => import("./agent.workflow-step@1.0.0.js"), relations: [], references: [], output: undefined }; case "nodeType": return operations[73] ??= { load: () => import("./agent.workflow-step@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.agent@1.0.0": switch (name) { case "effectiveEffects": return operations[0] ??= { load: () => import("./foo.log.contracts.agent.agent@1.0.0.js"), relations: ["toolsWithEffects"], references: [], output: undefined }; case "promptContext": return operations[1] ??= { load: () => import("./foo.log.contracts.agent.agent@1.0.0.js"), relations: ["allTasks","allArtifacts","allTools","allHandoffTypes","toolsWithEffects","performedValidations","allGuardrails","allGuardrailPolicies"], references: [], output: {"/agent":{"instance":"foo.log.contracts.agent.agent","add":{"id":"{id}"}},"/tasks/*":{"instance":"foo.log.contracts.agent.task","add":{"id":"{id}"}},"/receivableTasks/*":{"instance":"foo.log.contracts.agent.task","add":{"id":"{id}"}},"/relatedArtifacts":{"entries":true},"/relatedArtifacts/*/value":{"instance":"foo.log.contracts.agent.artifact"},"/relatedTools":{"entries":true},"/relatedTools/*/value":{"instance":"foo.log.contracts.agent.tool"},"/relatedHandoffTypes":{"entries":true},"/relatedHandoffTypes/*/value":{"instance":"foo.log.contracts.agent.handoff-type"},"/resolvedHandoffTypes":{"entries":true},"/mergedBehavior/rules/*":{"instance":"foo.log.contracts.agent.rule"},"/runtimeRules/*/rules/*":{"instance":"foo.log.contracts.agent.rule"},"/mergedBehavior/escalation_criteria/*":{"instance":"foo.log.contracts.agent.escalation-criterion"},"/mergedBehavior/execution_steps/*":{"instance":"foo.log.contracts.agent.execution-step"},"/dsl":{"document":true}} }; case "relatedGuardrails": return operations[2] ??= { load: () => import("./foo.log.contracts.agent.agent@1.0.0.js"), relations: ["allGuardrails","allGuardrailPolicies"], references: [], output: undefined }; case "nodeType": return operations[3] ??= { load: () => import("./foo.log.contracts.agent.agent@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.agent-escalation-criterion@1.0.0": switch (name) { case "nodeType": return operations[4] ??= { load: () => import("./foo.log.contracts.agent.agent-escalation-criterion@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.agent-rule@1.0.0": switch (name) { case "nodeType": return operations[5] ??= { load: () => import("./foo.log.contracts.agent.agent-rule@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.artifact@1.0.0": switch (name) { case "promptContext": return operations[6] ??= { load: () => import("./foo.log.contracts.agent.artifact@1.0.0.js"), relations: ["allTools","allValidations","allAgents","tasksWithSteps","allGuardrails","allGuardrailPolicies"], references: [], output: {"/artifact":{"instance":"foo.log.contracts.agent.artifact","add":{"id":"{id}"}},"/relatedTools":{"entries":true},"/relatedTools/*/value":{"instance":"foo.log.contracts.agent.tool"},"/relatedValidations":{"entries":true},"/relatedValidations/*/value":{"instance":"foo.log.contracts.agent.validation"},"/producerAgents":{"entries":true},"/producerAgents/*/value":{"instance":"foo.log.contracts.agent.agent"},"/consumerAgents":{"entries":true},"/consumerAgents/*/value":{"instance":"foo.log.contracts.agent.agent"},"/editorAgents":{"entries":true},"/editorAgents/*/value":{"instance":"foo.log.contracts.agent.agent"},"/dsl":{"document":true}} }; case "relatedGuardrails": return operations[7] ??= { load: () => import("./foo.log.contracts.agent.artifact@1.0.0.js"), relations: ["allGuardrails","allGuardrailPolicies"], references: [], output: undefined }; case "nodeType": return operations[8] ??= { load: () => import("./foo.log.contracts.agent.artifact@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.dsl@1.0.0": switch (name) { case "nodeType": return operations[9] ??= { load: () => import("./foo.log.contracts.agent.dsl@1.0.0.js"), relations: [], references: [], output: undefined }; case "taskIds": return operations[10] ??= { load: () => import("./foo.log.contracts.agent.dsl@1.0.0.js"), relations: ["allTasks"], references: [], output: undefined }; case "overviewFlowchart": return operations[11] ??= { load: () => import("./foo.log.contracts.agent.dsl@1.0.0.js"), relations: ["system","allWorkflows","allAgents"], references: [], output: undefined }; case "ruleDocuments": return operations[12] ??= { load: () => import("./foo.log.contracts.agent.dsl@1.0.0.js"), relations: ["allRuleDocuments","allRuleParagraphs"], references: [], output: undefined }; case "runtimeMembers": return operations[13] ??= { load: () => import("./foo.log.contracts.agent.dsl@1.0.0.js"), relations: ["allAgents","allTasks","allTeamRules","allRuleDocuments","allRuleParagraphs"], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.execution-step@1.0.0": switch (name) { case "nodeType": return operations[14] ??= { load: () => import("./foo.log.contracts.agent.execution-step@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-agent@1.0.0": switch (name) { case "nodeType": return operations[15] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-agent@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-artifact@1.0.0": switch (name) { case "nodeType": return operations[16] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-artifact@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0": switch (name) { case "nodeType": return operations[17] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-execution-step@1.0.0": switch (name) { case "nodeType": return operations[18] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-execution-step@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-guardrail@1.0.0": switch (name) { case "nodeType": return operations[19] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-guardrail@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0": switch (name) { case "nodeType": return operations[20] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-handoff-type@1.0.0": switch (name) { case "nodeType": return operations[21] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-handoff-type@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-policy@1.0.0": switch (name) { case "nodeType": return operations[22] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-policy@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-prerequisite@1.0.0": switch (name) { case "nodeType": return operations[23] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-prerequisite@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-root@1.0.0": switch (name) { case "nodeType": return operations[24] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-root@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-rule@1.0.0": switch (name) { case "nodeType": return operations[25] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-rule@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-system@1.0.0": switch (name) { case "nodeType": return operations[26] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-system@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-task@1.0.0": switch (name) { case "nodeType": return operations[27] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-task@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-tool@1.0.0": switch (name) { case "nodeType": return operations[28] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-tool@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-tool-command@1.0.0": switch (name) { case "nodeType": return operations[29] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-tool-command@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-validation@1.0.0": switch (name) { case "nodeType": return operations[30] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-validation@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-workflow@1.0.0": switch (name) { case "nodeType": return operations[31] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-workflow@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.extension-usage-workflow-step@1.0.0": switch (name) { case "nodeType": return operations[32] ??= { load: () => import("./foo.log.contracts.agent.extension-usage-workflow-step@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.guardrail@1.0.0": switch (name) { case "promptContext": return operations[33] ??= { load: () => import("./foo.log.contracts.agent.guardrail@1.0.0.js"), relations: [], references: [], output: {"/guardrail":{"instance":"foo.log.contracts.agent.guardrail","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "nodeType": return operations[34] ??= { load: () => import("./foo.log.contracts.agent.guardrail@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.guardrail-policy@1.0.0": switch (name) { case "promptContext": return operations[35] ??= { load: () => import("./foo.log.contracts.agent.guardrail-policy@1.0.0.js"), relations: [], references: [], output: {"/guardrail_policy":{"instance":"foo.log.contracts.agent.guardrail-policy","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "enforcement": return operations[36] ??= { load: () => import("./foo.log.contracts.agent.guardrail-policy@1.0.0.js"), relations: ["ruleGuardrailsIfAny"], references: [], output: undefined }; case "nodeType": return operations[37] ??= { load: () => import("./foo.log.contracts.agent.guardrail-policy@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.handoff-type@1.0.0": switch (name) { case "promptContext": return operations[38] ??= { load: () => import("./foo.log.contracts.agent.handoff-type@1.0.0.js"), relations: ["allTasks"], references: [], output: {"/handoff_type":{"instance":"foo.log.contracts.agent.handoff-type","add":{"id":"{id}"}},"/relatedTasks/*":{"instance":"foo.log.contracts.agent.task","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "promptView": return operations[39] ??= { load: () => import("./foo.log.contracts.agent.handoff-type@1.0.0.js"), relations: [], references: [], output: undefined }; case "payloadFields": return operations[40] ??= { load: () => import("./foo.log.contracts.agent.handoff-type@1.0.0.js"), relations: [], references: [], output: undefined }; case "nodeType": return operations[41] ??= { load: () => import("./foo.log.contracts.agent.handoff-type@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.policy@1.0.0": switch (name) { case "promptContext": return operations[42] ??= { load: () => import("./foo.log.contracts.agent.policy@1.0.0.js"), relations: [], references: [], output: {"/policy":{"instance":"foo.log.contracts.agent.policy","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "nodeType": return operations[43] ??= { load: () => import("./foo.log.contracts.agent.policy@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.prerequisite@1.0.0": switch (name) { case "nodeType": return operations[44] ??= { load: () => import("./foo.log.contracts.agent.prerequisite@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.system@1.0.0": switch (name) { case "promptContext": return operations[45] ??= { load: () => import("./foo.log.contracts.agent.system@1.0.0.js"), relations: [], references: [], output: {"/system":{"instance":"foo.log.contracts.agent.system"},"/dsl":{"document":true}} }; case "nodeType": return operations[46] ??= { load: () => import("./foo.log.contracts.agent.system@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.task@1.0.0": switch (name) { case "stepArtifacts": return operations[47] ??= { load: () => import("./foo.log.contracts.agent.task@1.0.0.js"), relations: ["steps"], references: [], output: undefined }; case "behaviorReferences": return operations[48] ??= { load: () => import("./foo.log.contracts.agent.task@1.0.0.js"), relations: [], references: [], output: undefined }; case "stepReferences": return operations[49] ??= { load: () => import("./foo.log.contracts.agent.task@1.0.0.js"), relations: ["steps"], references: [], output: undefined }; case "diagramSteps": return operations[50] ??= { load: () => import("./foo.log.contracts.agent.task@1.0.0.js"), relations: ["steps"], references: [], output: undefined }; case "promptContext": return operations[51] ??= { load: () => import("./foo.log.contracts.agent.task@1.0.0.js"), relations: ["targetAgentIfAny","allGuardrails","allGuardrailPolicies","validationEntries"], references: [], output: {"/task":{"instance":"foo.log.contracts.agent.task","add":{"id":"{id}"}},"/targetAgent":{"instance":"foo.log.contracts.agent.agent","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "relatedGuardrails": return operations[52] ??= { load: () => import("./foo.log.contracts.agent.task@1.0.0.js"), relations: ["allGuardrails","allGuardrailPolicies"], references: [], output: undefined }; case "nodeType": return operations[53] ??= { load: () => import("./foo.log.contracts.agent.task@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.team@1.0.0": switch (name) { case "systemContext": return operations[54] ??= { load: () => import("./foo.log.contracts.agent.team@1.0.0.js"), relations: ["dslDocument","bindingFiles","activePolicy"], references: ["dslDocument","dslDocument","bindingFiles"], output: {"/system":{"relation":"dslDocument","at":"/system"},"/dsl":{"relation":"dslDocument"},"/bindings":{"relation":"bindingFiles"}} }; } break;
+case "foo.log.contracts.agent.tool@1.0.0": switch (name) { case "cliSlots": return operations[55] ??= { load: () => import("./foo.log.contracts.agent.tool@1.0.0.js"), relations: ["cliContract"], references: [], output: undefined }; case "commandCategories": return operations[56] ??= { load: () => import("./foo.log.contracts.agent.tool@1.0.0.js"), relations: ["commandEntries"], references: [], output: undefined }; case "toolEffects": return operations[57] ??= { load: () => import("./foo.log.contracts.agent.tool@1.0.0.js"), relations: ["withSlots","commandEntries"], references: [], output: undefined }; case "promptContext": return operations[58] ??= { load: () => import("./foo.log.contracts.agent.tool@1.0.0.js"), relations: ["allAgents","allArtifacts","allValidationEntries","allGuardrails","allGuardrailPolicies"], references: [], output: {"/tool":{"instance":"foo.log.contracts.agent.tool","add":{"id":"{id}"}},"/invokableAgents":{"entries":true},"/invokableAgents/*/value":{"instance":"foo.log.contracts.agent.agent"},"/inputArtifactDetails":{"entries":true},"/inputArtifactDetails/*/value":{"instance":"foo.log.contracts.agent.artifact"},"/outputArtifactDetails":{"entries":true},"/outputArtifactDetails/*/value":{"instance":"foo.log.contracts.agent.artifact"},"/dsl":{"document":true}} }; case "relatedGuardrails": return operations[59] ??= { load: () => import("./foo.log.contracts.agent.tool@1.0.0.js"), relations: ["allGuardrails","allGuardrailPolicies"], references: [], output: undefined }; case "nodeType": return operations[60] ??= { load: () => import("./foo.log.contracts.agent.tool@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.tool-command@1.0.0": switch (name) { case "nodeType": return operations[61] ??= { load: () => import("./foo.log.contracts.agent.tool-command@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.validation@1.0.0": switch (name) { case "referencingWorkflows": return operations[62] ??= { load: () => import("./foo.log.contracts.agent.validation@1.0.0.js"), relations: ["stepReferences","taskReferences"], references: [], output: undefined }; case "promptContext": return operations[63] ??= { load: () => import("./foo.log.contracts.agent.validation@1.0.0.js"), relations: [], references: [], output: {"/validation":{"instance":"foo.log.contracts.agent.validation","add":{"id":"{id}"}},"/dsl":{"document":true}} }; case "promptEntry": return operations[64] ??= { load: () => import("./foo.log.contracts.agent.validation@1.0.0.js"), relations: [], references: [], output: undefined }; case "nodeType": return operations[65] ??= { load: () => import("./foo.log.contracts.agent.validation@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.workflow@1.0.0": switch (name) { case "promptContext": return operations[66] ??= { load: () => import("./foo.log.contracts.agent.workflow@1.0.0.js"), relations: ["steps","allTasks","allAgents","allTools","allArtifacts","allValidations"], references: [], output: {"/workflow":{"instance":"foo.log.contracts.agent.workflow","add":{"id":"{id}"}},"/relatedAgents":{"entries":true},"/relatedAgents/*/value":{"instance":"foo.log.contracts.agent.agent"},"/relatedTasks/*":{"instance":"foo.log.contracts.agent.task","add":{"id":"{id}"}},"/relatedTools":{"entries":true},"/relatedTools/*/value":{"instance":"foo.log.contracts.agent.tool"},"/relatedArtifacts":{"entries":true},"/relatedArtifacts/*/value":{"instance":"foo.log.contracts.agent.artifact"},"/relatedValidations":{"entries":true},"/relatedValidations/*/value":{"instance":"foo.log.contracts.agent.validation"},"/dsl":{"document":true}} }; case "relatedTaskIds": return operations[67] ??= { load: () => import("./foo.log.contracts.agent.workflow@1.0.0.js"), relations: ["steps","allTasks"], references: [], output: undefined }; case "sequenceDiagram": return operations[68] ??= { load: () => import("./foo.log.contracts.agent.workflow@1.0.0.js"), relations: ["steps","allTasks","allAgents","allTools","allArtifacts","allValidations"], references: [], output: undefined }; case "phaseOperations": return operations[69] ??= { load: () => import("./foo.log.contracts.agent.workflow@1.0.0.js"), relations: ["steps","allTasks","allTools","allValidations"], references: [], output: undefined }; case "nodeType": return operations[70] ??= { load: () => import("./foo.log.contracts.agent.workflow@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
+case "foo.log.contracts.agent.workflow-step@1.0.0": switch (name) { case "contextReferences": return operations[71] ??= { load: () => import("./foo.log.contracts.agent.workflow-step@1.0.0.js"), relations: ["contextTask","contextFixTask","contextRevalidateTask","contextFromAgent","contextValidation"], references: [], output: undefined }; case "branchList": return operations[72] ??= { load: () => import("./foo.log.contracts.agent.workflow-step@1.0.0.js"), relations: [], references: [], output: undefined }; case "nodeType": return operations[73] ??= { load: () => import("./foo.log.contracts.agent.workflow-step@1.0.0.js"), relations: [], references: [], output: undefined }; } break;
   }
 }
 export function prepareOperations(instances, io, implementations) {
-  return operationRun(rr(instances, io, true), operation, findCycle, implementations, identities ??= new Map([["agent.dsl@1.0.0", {"at":"/system/id","family":"agent.dsl"}], ["agent.system@1.0.0", {"at":"/id","family":"agent.system"}], ["agent.workflow-ref@1.0.0", {"at":"/id","family":"agent.workflow-ref"}], ["agent.state@1.0.0", {"at":"/id","family":"agent.state"}], ["agent.agent@1.0.0", {"at":"/id","family":"agent.agent"}], ["agent.agent-rule@1.0.0", {"at":"/id","family":"agent.rule-fields"}], ["agent.agent-escalation-criterion@1.0.0", {"at":"/id","family":"agent.escalation-criterion"}], ["agent.prerequisite@1.0.0", {"at":"/id","family":"agent.prerequisite"}], ["agent.task@1.0.0", {"at":"/id","family":"agent.task"}], ["agent.execution-step@1.0.0", {"at":"/id","family":"agent.execution-step"}], ["agent.rule@1.0.0", {"at":"/id","family":"agent.rule-fields"}], ["agent.escalation-criterion@1.0.0", {"at":"/id","family":"agent.escalation-criterion"}], ["agent.artifact@1.0.0", {"at":"/id","family":"agent.artifact"}], ["agent.tool@1.0.0", {"at":"/id","family":"agent.tool"}], ["agent.tool-command@1.0.0", {"at":"/id","family":"agent.tool-command"}], ["agent.validation@1.0.0", {"at":"/id","family":"agent.validation"}], ["agent.handoff-type@1.0.0", {"at":"/id","family":"agent.handoff-type"}], ["agent.workflow@1.0.0", {"at":"/id","family":"agent.workflow"}], ["agent.workflow-step@1.0.0", {"at":"/id","family":"agent.workflow-step"}], ["agent.policy@1.0.0", {"at":"/id","family":"agent.policy"}], ["agent.guardrail@1.0.0", {"at":"/id","family":"agent.guardrail"}], ["agent.guardrail-policy@1.0.0", {"at":"/id","family":"agent.guardrail-policy"}], ["agent.team-rule@1.0.0", {"at":"/id","family":"agent.rule-fields"}], ["agent.rule-paragraph@1.0.0", {"at":"/id","family":"agent.rule-paragraph"}], ["agent.rule-document@1.0.0", {"at":"/id","family":"agent.rule-document"}], ["agent.team-import@1.0.0", {"at":"/id","family":"agent.team-import"}], ["agent.team-workflow@1.0.0", {"at":"/id","family":"agent.team-workflow"}], ["agent.extension@1.0.0", {"at":"/id","family":"agent.extension"}], ["agent.extension-name@1.0.0", {"at":"/id","family":"agent.extension-name"}], ["agent.extension-usage-root@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-system@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-agent@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-rule@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-escalation-criterion@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-prerequisite@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-task@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-execution-step@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-artifact@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-tool@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-tool-command@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-validation@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-handoff-type@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-workflow@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-workflow-step@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-policy@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-guardrail@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.extension-usage-guardrail-policy@1.0.0", {"at":"/id","family":"agent.extension-usage"}], ["agent.config@1.0.0", {"at":"/id","family":"agent.config"}], ["agent.team@1.0.0", {"at":"/id","family":"agent.team"}], ["agent.binding@1.0.0", {"at":"/software","family":"agent.binding"}], ["agent.binding-guardrails@1.0.0", {"at":"/id","family":"agent.binding-guardrails"}], ["agent.navigation-index@1.0.0", {"at":"/id","family":"agent.navigation-index"}]]));
+  return operationRun(rr(instances, io, true), operation, findCycle, implementations, identities ??= new Map([["foo.log.contracts.agent.dsl@1.0.0", {"at":"/system/id","family":"foo.log.contracts.agent.dsl"}], ["foo.log.contracts.agent.system@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.system"}], ["foo.log.contracts.agent.workflow-ref@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.workflow-ref"}], ["foo.log.contracts.agent.state@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.state"}], ["foo.log.contracts.agent.agent@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.agent"}], ["foo.log.contracts.agent.agent-rule@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.rule-fields"}], ["foo.log.contracts.agent.agent-escalation-criterion@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.escalation-criterion"}], ["foo.log.contracts.agent.prerequisite@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.prerequisite"}], ["foo.log.contracts.agent.task@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.task"}], ["foo.log.contracts.agent.execution-step@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.execution-step"}], ["foo.log.contracts.agent.rule@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.rule-fields"}], ["foo.log.contracts.agent.escalation-criterion@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.escalation-criterion"}], ["foo.log.contracts.agent.artifact@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.artifact"}], ["foo.log.contracts.agent.tool@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.tool"}], ["foo.log.contracts.agent.tool-command@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.tool-command"}], ["foo.log.contracts.agent.validation@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.validation"}], ["foo.log.contracts.agent.handoff-type@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.handoff-type"}], ["foo.log.contracts.agent.workflow@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.workflow"}], ["foo.log.contracts.agent.workflow-step@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.workflow-step"}], ["foo.log.contracts.agent.policy@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.policy"}], ["foo.log.contracts.agent.guardrail@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.guardrail"}], ["foo.log.contracts.agent.guardrail-policy@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.guardrail-policy"}], ["foo.log.contracts.agent.team-rule@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.rule-fields"}], ["foo.log.contracts.agent.rule-paragraph@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.rule-paragraph"}], ["foo.log.contracts.agent.rule-document@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.rule-document"}], ["foo.log.contracts.agent.team-import@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.team-import"}], ["foo.log.contracts.agent.team-workflow@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.team-workflow"}], ["foo.log.contracts.agent.extension@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension"}], ["foo.log.contracts.agent.extension-name@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-name"}], ["foo.log.contracts.agent.extension-usage-root@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-system@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-agent@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-rule@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-prerequisite@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-task@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-execution-step@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-artifact@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-tool@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-tool-command@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-validation@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-handoff-type@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-workflow@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-workflow-step@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-policy@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-guardrail@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.extension-usage"}], ["foo.log.contracts.agent.config@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.config"}], ["foo.log.contracts.agent.team@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.team"}], ["foo.log.contracts.agent.binding@1.0.0", {"at":"/software","family":"foo.log.contracts.agent.binding"}], ["foo.log.contracts.agent.binding-guardrails@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.binding-guardrails"}], ["foo.log.contracts.agent.navigation-index@1.0.0", {"at":"/id","family":"foo.log.contracts.agent.navigation-index"}]]));
 }

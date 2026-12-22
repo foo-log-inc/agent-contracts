@@ -27,13 +27,14 @@ import {
   type DocumentCheck,
   type GenerateBinding,
   type GeneratedFile,
+  type GenerateRun,
 } from "./index.js";
 
 /**
  * The configuration file (agent-contracts.config.yaml) and the binding files it names. Each file is composed by
  * ssot-contracts as contracts/ssot.config.yaml declares (the teams of the configuration take the members of the team
- * `_defaults`; a binding takes those of the binding it `extends`), checked against its Contract (agent.config,
- * agent.binding) with the `default` of its Schema applied, and the paths of the configuration are resolved against
+ * `_defaults`; a binding takes those of the binding it `extends`), checked against its Contract (foo.log.contracts.agent.config,
+ * foo.log.contracts.agent.binding) with the `default` of its Schema applied, and the paths of the configuration are resolved against
  * the directory of its file: a path of the configuration is relative to that directory, which the composition (whose
  * paths are relative to the root of its source) does not know of.
  */
@@ -133,7 +134,7 @@ export class ConfigLoadError extends Error {
 
 const DEFAULT_CONFIG_NAME = "agent-contracts.config.yaml";
 
-/** The team whose members the other teams take (the `parent` of the `inherit` of agent.config in contracts/ssot.config.yaml): it is not a team of its own. */
+/** The team whose members the other teams take (the `parent` of the `inherit` of foo.log.contracts.agent.config in contracts/ssot.config.yaml): it is not a team of its own. */
 const DEFAULTS_TEAM = "_defaults";
 
 /**
@@ -281,7 +282,7 @@ export async function loadConfig(
 
 /** The Contract (and the operation) whose output is the context of the templates of a kind, without the configuration of the run. */
 function contextInputOf(context: ContextType): { contract: string; operation?: string } {
-  if (context === "navigation_index") return { contract: "agent.navigation-index@1.0.0" };
+  if (context === "navigation_index") return { contract: "foo.log.contracts.agent.navigation-index@1.0.0" };
   return { contract: `${PROMPT_CONTEXT_CONTRACTS[context]}@1.0.0`, operation: "promptContext" };
 }
 
@@ -335,7 +336,7 @@ export function generateBindingsOf(
     }
     const input =
       target.context === "system" && configuration !== undefined
-        ? { contract: "agent.team@1.0.0", operation: "systemContext", include: [teamInstanceOf(configuration)] }
+        ? { contract: "foo.log.contracts.agent.team@1.0.0", operation: "systemContext", include: [teamInstanceOf(configuration)] }
         : { ...contextInputOf(target.context), ...narrowingOf(target) };
     const values = target.runtime === undefined ? target.values : { ...target.values, runtime: target.runtime };
     return {
@@ -363,6 +364,43 @@ export interface RenderTargetsOptions {
   check?: boolean;
   /** Writes nothing and returns the content of each file (`content`) */
   dryRun?: boolean;
+  /** Absolute paths that other outputs of the run write: a target that writes one is an output conflict */
+  reserved?: ReadonlySet<string>;
+  /**
+   * The other DSLs whose elements an `include` may name besides those of `dsl` (the DSLs of the other teams). When given,
+   * an `include` name of no element of any of them is an error.
+   */
+  otherDsls?: () => readonly unknown[];
+  /** Called once after every target is rendered and before any file is written (GenerateRun.beforeWrite) */
+  beforeWrite?: GenerateRun["beforeWrite"];
+}
+
+/** The section of the DSL whose elements a render target of each kind renders (the kinds an `include` narrows). */
+const INCLUDE_SECTIONS = {
+  agent: "agents",
+  task: "tasks",
+  artifact: "artifacts",
+  tool: "tools",
+  validation: "validations",
+  handoff_type: "handoff_types",
+  workflow: "workflow",
+  policy: "policies",
+  guardrail: "guardrails",
+  guardrail_policy: "guardrail_policies",
+} as const satisfies Record<Exclude<ContextType, "system" | "navigation_index">, keyof Dsl>;
+
+/** Throws when an `include` of a render target names no element of `dsl` or of `otherDsls`. */
+function assertIncluded(dsl: Dsl, targets: readonly RenderTargetRun[], otherDsls: () => readonly unknown[]): void {
+  let others: readonly unknown[] | undefined;
+  const faults = targets.flatMap((target, n) => {
+    const { context } = target;
+    if (context === "system" || context === "navigation_index") return [];
+    const has = (of: unknown, id: string): boolean => Object.hasOwn((of as Partial<Dsl>)[INCLUDE_SECTIONS[context]] ?? {}, id);
+    return (target.include ?? [])
+      .filter((id) => !has(dsl, id) && !(others ??= otherDsls()).some((of) => has(of, id)))
+      .map((id) => `  ${target.at ?? `renders[${n}]`}.include: "${id}" names no ${context} of the DSL`);
+  });
+  if (faults.length > 0) throw new ConfigLoadError(`Invalid include of the render targets:\n${faults.join("\n")}`);
 }
 
 /**
@@ -377,10 +415,11 @@ export async function renderTargets(dsl: Dsl, targets: readonly RenderTargetRun[
 
 // 同じ CLI コマンドの直前の検査結果のみを使い、利用者が編集可能な公開 API の引数をキャッシュしない。
 export async function renderChecked(dsl: Dsl, targets: readonly RenderTargetRun[], options: RenderTargetsOptions, prepared?: DocumentCheck["prepared"]): Promise<GeneratedFile[]> {
+  if (options.otherDsls) assertIncluded(dsl, targets, options.otherDsls);
   const { bindings, texts } = generateBindingsOf(targets, options.configuration, dsl.runtimes);
   const navigationIndex = targets.some((t) => t.context === "navigation_index") ? buildNavigationIndex(dsl, await deriveDsl(dsl)) : undefined;
   const mode = options.check === true ? "check" : options.dryRun === true ? "content" : "write";
-  return generateFiles(dsl, bindings, { prepared, configuration: options.configuration, navigationIndex, mode, texts });
+  return generateFiles(dsl, bindings, { prepared, configuration: options.configuration, navigationIndex, mode, texts, reserved: options.reserved, beforeWrite: options.beforeWrite });
 }
 
 /**

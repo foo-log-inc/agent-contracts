@@ -1,7 +1,7 @@
-id: agent.binding-guardrails
+id: foo.log.contracts.agent.binding-guardrails
 version: 1.0.0
 typeName: BindingGuardrails
-authority: A software binding file as the context of the system reads it - the implementations of its guardrails. The binding file is checked by agent.binding; it is an Instance of this Contract only in the run of the render of the context of the system (src/ssot/source.ts), where the configuration names it by its path.
+authority: A software binding file as the context of the system reads it - the implementations of its guardrails. The binding file is checked by foo.log.contracts.agent.binding; it is an Instance of this Contract only in the run of the render of the context of the system (src/ssot/source.ts), where the configuration names it by its path.
 schema:
   type: object
   properties:

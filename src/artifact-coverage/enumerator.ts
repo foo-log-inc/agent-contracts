@@ -19,11 +19,12 @@ export function enumerateProjectFiles(
 
 function listFiles(cwd: string): string[] {
   try {
-    const output = execSync("git ls-files", {
+    // -z: paths as they are (without it git quotes a path with non-ASCII characters).
+    const output = execSync("git ls-files -z", {
       encoding: "utf-8",
       cwd,
     });
-    return output.trim().split("\n").filter(Boolean);
+    return output.split("\0").filter(Boolean);
   } catch {
     return walkDir(cwd, cwd);
   }

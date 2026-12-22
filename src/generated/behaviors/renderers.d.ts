@@ -12,15 +12,15 @@ export interface Renderer {
 }
 type RendererOptions = { helpers?: Readonly<Record<string, Helper>>; operations?: RunOperation };
 type Renderers = {
-  readonly "agent-contracts.audit-report-json": Renderer;
-  readonly "agent-contracts.audit-report-markdown": Renderer;
-  readonly "agent-contracts.audit-report-text": Renderer;
-  readonly "agent-contracts.builtin-git-hook": Renderer;
-  readonly "agent-contracts.builtin-recorder": Renderer;
-  readonly "agent-contracts.json-document": Renderer;
-  readonly "agent-contracts.team-interface-yaml": Renderer;
-  readonly "agent-contracts.template": Renderer;
-  readonly "agent-contracts.yaml-document": Renderer;
+  readonly "foo.log.contracts.agent-contracts.audit-report-json": Renderer;
+  readonly "foo.log.contracts.agent-contracts.audit-report-markdown": Renderer;
+  readonly "foo.log.contracts.agent-contracts.audit-report-text": Renderer;
+  readonly "foo.log.contracts.agent-contracts.builtin-git-hook": Renderer;
+  readonly "foo.log.contracts.agent-contracts.builtin-recorder": Renderer;
+  readonly "foo.log.contracts.agent-contracts.json-document": Renderer;
+  readonly "foo.log.contracts.agent-contracts.team-interface-yaml": Renderer;
+  readonly "foo.log.contracts.agent-contracts.template": Renderer;
+  readonly "foo.log.contracts.agent-contracts.yaml-document": Renderer;
 };
 export declare function createRenderersSync(options?: RendererOptions): Renderers;
 export declare function createRenderers(options?: RendererOptions): Promise<Renderers>;

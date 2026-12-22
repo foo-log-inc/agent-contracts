@@ -1,4 +1,4 @@
-id: agent.component-contract-slots
+id: foo.log.contracts.agent.component-contract-slots
 version: 1.0.0
 typeName: ComponentContractSlots
 authority: The artifact slots of the component contract that a tool names (component_contract), of the file and of each of its operations. The other members of the file are not read. A file whose slots are not of this shape is not read (as a file that does not exist).

@@ -14,7 +14,7 @@ function makeDsl(partial: Partial<Record<string, unknown>>): Dsl {
   });
 }
 
-describe("component-contract-binding (agent.tool componentSlotsAreBound)", () => {
+describe("component-contract-binding (foo.log.contracts.agent.tool componentSlotsAreBound)", () => {
   it("warns when component contract slots are missing from artifact_bindings", async () => {
     const dsl = makeDsl({
       agents: { a1: { role_name: "R", purpose: "P" } },

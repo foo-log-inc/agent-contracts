@@ -1,4 +1,4 @@
-id: agent.config
+id: foo.log.contracts.agent.config
 version: 1.0.0
 typeName: AgentContractsConfig
 authority: The configuration file of agent-contracts (agent-contracts.config.yaml). Members that the Schema does not name are accepted and ignored, as the loader has always done.

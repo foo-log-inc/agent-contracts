@@ -1,4 +1,4 @@
-id: agent.rule-document
+id: foo.log.contracts.agent.rule-document
 version: 1.0.0
 typeName: RuleDocument
 authority: >-

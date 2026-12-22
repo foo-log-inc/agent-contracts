@@ -10,7 +10,7 @@ import { templateRenderer } from "../../src/render-runtime/index.js";
 import { renderTargets, type ResolvedRenderTarget } from "../../src/ssot/config.js";
 import type { ConfigurationRun, GeneratedFile } from "../../src/ssot/index.js";
 
-/** The sequence diagram of the workflow `id` of `dsl`: the helper sequenceDiagram in the context of the workflow (the operation sequenceDiagram of agent.workflow). */
+/** The sequence diagram of the workflow `id` of `dsl`: the helper sequenceDiagram in the context of the workflow (the operation sequenceDiagram of foo.log.contracts.agent.workflow). */
 async function sequenceDiagramOf(dsl: Dsl, id: string): Promise<string> {
   return (await templateRenderer(dsl))("{{{sequenceDiagram}}}", await contextOf(dsl, "workflow", id));
 }
@@ -34,7 +34,7 @@ afterAll(() => {
   }
 });
 
-describe("the context of an agent (promptContext of agent.agent)", () => {
+describe("the context of an agent (promptContext of foo.log.contracts.agent.agent)", () => {
   it("builds context for agent with related tasks, artifacts, tools", async () => {
     const ctx = await contextOf(fullDsl, "agent", "main-architect");
 
@@ -494,7 +494,7 @@ describe("skip_empty", () => {
   });
 });
 
-describe("the helper sequenceDiagram (the operation sequenceDiagram of agent.workflow)", () => {
+describe("the helper sequenceDiagram (the operation sequenceDiagram of foo.log.contracts.agent.workflow)", () => {
   it("generates valid mermaid structure from fixture DSL", async () => {
     const output = await sequenceDiagramOf(fullDsl, "implement");
 
@@ -892,7 +892,7 @@ describe("the helper sequenceDiagram (the operation sequenceDiagram of agent.wor
   });
 });
 
-describe("the tables of the phases (the helper overviewFlowchart: the operation overviewFlowchart of agent.dsl)", () => {
+describe("the tables of the phases (the helper overviewFlowchart: the operation overviewFlowchart of foo.log.contracts.agent.dsl)", () => {
   const overviewOf = async (dsl: Dsl): Promise<string> => (await templateRenderer(dsl))("{{{overviewFlowchart dsl}}}", await contextOf(dsl, "system", "system"));
 
   it("generates Agent/Artifact/Tool × Phase matrix tables", async () => {

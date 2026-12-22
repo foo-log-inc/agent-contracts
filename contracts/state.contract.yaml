@@ -1,11 +1,11 @@
-id: agent.state
+id: foo.log.contracts.agent.state
 version: 1.0.0
 typeName: State
 authority: A state in system.states. It is an Instance (the ID is the state) because the policies refer to the states by these names (the `when` of an action).
 schema:
   type: string
 inverseRelations:
-  usedBy: { source: agent.guardrail-policy, relation: actionStates }
+  usedBy: { source: foo.log.contracts.agent.guardrail-policy, relation: actionStates }
 behaviors:
   isReferenced:
     kind: invariant

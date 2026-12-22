@@ -1,4 +1,4 @@
-id: agent.guardrail-policy
+id: foo.log.contracts.agent.guardrail-policy
 version: 1.0.0
 typeName: GuardrailPolicy
 authority: An entity of the guardrail_policies section of an agent-contracts DSL document.
@@ -44,18 +44,18 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 relations:
-  ruleGuardrails: { target: agent.guardrail, via: /rules/*/guardrail, cardinality: many, code: guardrail-policy-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
-  actionStates: { target: agent.state, via: /rules/*/action/when/*, key: true, cardinality: many, code: guardrail-policy-action-state-undefined, message: 'Policy rule references state "{value}" in action.when, but it is not declared in system.states' }
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  ruleGuardrails: { target: foo.log.contracts.agent.guardrail, via: /rules/*/guardrail, cardinality: many, code: guardrail-policy-ref-not-found, message: 'Reference "{value}" not found in guardrails' }
+  actionStates: { target: foo.log.contracts.agent.state, via: /rules/*/action/when/*, key: true, cardinality: many, code: guardrail-policy-action-state-undefined, message: 'Policy rule references state "{value}" in action.when, but it is not declared in system.states' }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
   # The guardrails that the rules name, when they are defined, which the enforcement of the policy reads (an unresolved reference is reported by ruleGuardrails).
-  ruleGuardrailsIfAny: { target: agent.guardrail, via: /rules/*/guardrail, cardinality: many, severity: none }
+  ruleGuardrailsIfAny: { target: foo.log.contracts.agent.guardrail, via: /rules/*/guardrail, cardinality: many, severity: none }
 behaviors:
   promptContext:
     kind: operation
     description: The context of the templates rendered for the guardrail policy - the policy (with its ID) and the document.
     output:
-      /guardrail_policy: { instance: agent.guardrail-policy, add: { id: "{id}" } }
+      /guardrail_policy: { instance: foo.log.contracts.agent.guardrail-policy, add: { id: "{id}" } }
       /dsl: { document: true }
     source: |
       @behavior static promptContext(self: Self): { guardrail_policy: string; dsl: string } {
@@ -63,7 +63,7 @@ behaviors:
       }
   enforcement:
     kind: operation
-    description: The enforcement of the policy - for each rule (in its order) whose guardrail is defined, the guardrail, its description and its scope, and the severity, the action, the override and the escalation of the rule. The context of the system of a render with bindings adds the trigger of each from the bindings (the operation systemContext of agent.config).
+    description: The enforcement of the policy - for each rule (in its order) whose guardrail is defined, the guardrail, its description and its scope, and the severity, the action, the override and the escalation of the rule. The context of the system of a render with bindings adds the trigger of each from the bindings (the operation systemContext of foo.log.contracts.agent.config).
     source: |
       @behavior static enforcement(self: Self, ruleGuardrailsIfAny: Guardrail[]): { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; escalation: { target: string; condition?: string | null } | null }[] {
         // The Relation gives a guardrail once for each rule that names it.

@@ -168,13 +168,13 @@ function warningsOf(value: unknown): unknown {
 
 /**
  * What the composition gives in the place of an error of the code before: an error with a code of ssot-contracts, a
- * violation of the Schema of the DSL (agent.dsl), or the same error (a fault that is not one of the composition).
+ * violation of the Schema of the DSL (foo.log.contracts.agent.dsl), or the same error (a fault that is not one of the composition).
  */
 type Expected = { code: string } | { schemaAt: string } | { same: true };
 
 /**
  * The code of ssot-contracts for an error of the code before (the table of errors of the design of the replacement,
- * with the codes of docs/composition.md of ssot-contracts). The DSL version is a member of the Schema of agent.dsl,
+ * with the codes of docs/composition.md of ssot-contracts). The DSL version is a member of the Schema of foo.log.contracts.agent.dsl,
  * not a matter of the composition.
  */
 function errorCodeOf(item: Case): Expected {
@@ -255,7 +255,7 @@ async function differenceOf(item: Case, outcome: Outcome): Promise<string | unde
     if (outcome.error.type !== "CompositionFault") return `error ${outcome.error.type}: ${outcome.error.message}`;
     return outcome.error.message === JSON.stringify([expected.code]) ? undefined : `error ${outcome.error.message}`;
   }
-  // The version of the DSL: the composition reads the document, and the Schema of agent.dsl rejects the version.
+  // The version of the DSL: the composition reads the document, and the Schema of foo.log.contracts.agent.dsl rejects the version.
   if (!outcome.ok) return `error ${outcome.error.type}: ${outcome.error.message}`;
   const value = item.fn === "resolve" || item.fn === "loadDsl" ? (outcome.value as { data: unknown }).data : outcome.value;
   const { diagnostics } = await checkDocument("dsl", value);
