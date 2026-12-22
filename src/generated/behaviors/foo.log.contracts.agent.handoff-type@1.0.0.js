@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:1405259d77879703c32217ed9129ad5a74fbcd01d9b65c3b514fa940dc5fafbd";
+export const digest = "sha256:475403b013560e485bf9f57785afeee1cb6868a9634be27ed9f4346c00154841";
 
 export const className = "HandoffType";
 

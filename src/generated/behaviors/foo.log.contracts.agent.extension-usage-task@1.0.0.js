@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:039eb1c3d52f3b7967b6e8e88d12cfd1c527b98abcbff04b1970376f982e621d";
+export const digest = "sha256:e151eb06d2b57c8831b49ea5fef9e3ba26bc2c25c43e708ccd3241fb03648b48";
 
 export const className = "TaskExtensionUsage";
 
