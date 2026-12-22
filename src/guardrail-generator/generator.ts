@@ -213,8 +213,16 @@ function applyPatch(
 
 // ── Planned files ────────────────────────────────────────────────────────────
 
+/** A patch of a file that an output declares. */
+interface PlannedPatch {
+  at: string;
+  rendered: string;
+  outputDef: BindingOutput;
+}
+
 /** What a run writes to one file: a copy of `source`, then `content`. */
 interface PlannedFile {
+  path: string;
   /** The output that planned it first. */
   at: string;
   /** Whether an output writes or copies the whole file (it is patched only otherwise). */
@@ -223,9 +231,18 @@ interface PlannedFile {
   /** The planned file that `source` names, when an earlier output of the run writes it. */
   from?: PlannedFile;
   content?: string;
-  /** The patches applied to the file, in order. */
-  patches: ReadonlyArray<{ rendered: string; outputDef: BindingOutput }>;
+  /** Patched from no content: an empty output with skip_empty removes the file first. */
+  fresh?: boolean;
+  /** The patches to apply to the file, in order. */
+  patches: PlannedPatch[];
   executable: boolean;
+}
+
+/** The patches that cannot be applied, as diagnostics of the outputs that declare them. */
+class PatchFailures extends Error {
+  constructor(readonly diagnostics: GenerateDiagnostic[]) {
+    super(diagnostics.map((d) => d.message).join("\n"));
+  }
 }
 
 /**
@@ -240,32 +257,19 @@ class OutputPlan {
   write(path: string, file: Pick<PlannedFile, "at" | "source" | "content" | "executable">): boolean {
     if (this.files.has(path)) return false;
     this.removed.delete(path);
-    this.files.set(path, { ...file, whole: true, from: file.source === undefined ? undefined : this.files.get(file.source), patches: [] });
+    this.files.set(path, { ...file, path, whole: true, from: file.source === undefined ? undefined : this.files.get(file.source), patches: [] });
     return true;
   }
 
-  /** The content the run plans for a file, else the content of the file; undefined when there is none. */
-  async read(path: string): Promise<string | undefined> {
-    const planned = this.files.get(path);
-    if (planned) return this.contentOf(planned);
-    return this.removed.has(path) ? undefined : readExisting(path);
-  }
-
-  private async contentOf(file: PlannedFile): Promise<string | undefined> {
-    return file.content ?? (file.from ? this.contentOf(file.from) : readExisting(file.source!));
-  }
-
-  /** A patch of the content planned for the file, else of the file itself. */
-  async patch(at: string, path: string, rendered: string, outputDef: BindingOutput): Promise<void> {
-    const content = applyPatch(await this.read(path), path, rendered, outputDef);
-    const planned = this.files.get(path);
-    this.removed.delete(path);
-    this.files.set(path, {
-      ...(planned ?? { at, whole: false }),
-      content,
-      patches: [...(planned?.patches ?? []), { rendered, outputDef }],
-      executable: planned?.executable === true || outputDef.executable === true,
-    });
+  /** A patch of the content planned for the file, else of the file itself; applied by `resolve`. */
+  patch(at: string, path: string, rendered: string, outputDef: BindingOutput): void {
+    let file = this.files.get(path);
+    if (!file) {
+      file = { path, at, whole: false, fresh: this.removed.delete(path), patches: [], executable: false };
+      this.files.set(path, file);
+    }
+    file.patches.push({ at, rendered, outputDef });
+    file.executable ||= outputDef.executable === true;
   }
 
   /** An empty output with skip_empty: the file is removed unless another output of the run writes it. */
@@ -278,15 +282,50 @@ class OutputPlan {
     return new Set([...this.files].filter(([, file]) => file.whole).map(([path]) => path));
   }
 
-  /** A file that a render makes: it is not removed, and its patches apply to the content of the render. */
-  async rendered(path: string, content: string | undefined): Promise<void> {
-    this.removed.delete(path);
-    const file = this.files.get(path);
-    if (!file) return;
-    file.content = file.patches.reduce<string | undefined>(
-      (patched, { rendered, outputDef }) => applyPatch(patched, path, rendered, outputDef),
-      content ?? (await readExisting(path)),
-    );
+  /** The content the run plans for a file, else the content of the file; undefined when there is none. */
+  async read(path: string): Promise<string | undefined> {
+    const planned = this.files.get(path);
+    if (planned) return this.contentOf(planned);
+    return this.removed.has(path) ? undefined : readExisting(path);
+  }
+
+  /**
+   * Applies the patches. `renders` has the content that the renders of the run write to each of their files (undefined
+   * for a file they do not make): a patch of such a file applies to it, not to the file. Throws PatchFailures.
+   */
+  async resolve(renders: ReadonlyMap<string, string | undefined>): Promise<void> {
+    const failures: GenerateDiagnostic[] = [];
+    for (const [path, content] of renders) {
+      if (content !== undefined) this.removed.delete(path);
+    }
+    for (const file of this.files.values()) {
+      if (file.patches.length === 0) continue;
+      try {
+        file.content = await this.contentOf(file, renders.has(file.path) ? { content: renders.get(file.path) } : undefined);
+        file.patches = [];
+      } catch (err) {
+        if (!(err instanceof PatchFailures)) throw err;
+        failures.push(...err.diagnostics);
+      }
+    }
+    if (failures.length > 0) throw new PatchFailures(failures);
+  }
+
+  /** The content of a planned file: its own, else that of `base`, of its source or of the file, with its patches applied. */
+  private async contentOf(file: PlannedFile, base?: { content: string | undefined }): Promise<string | undefined> {
+    let patching = file.patches[0];
+    try {
+      let content = base ? base.content
+        : file.content ?? (file.from ? await this.contentOf(file.from)
+        : file.source !== undefined ? await readExisting(file.source)
+        : file.fresh ? undefined : await readExisting(file.path));
+      for (patching of file.patches) content = applyPatch(content, file.path, patching.rendered, patching.outputDef);
+      return content;
+    } catch (err) {
+      if (err instanceof PatchFailures || !patching) throw err;
+      const message = `Cannot patch '${file.path}': ${err instanceof Error ? err.message : String(err)}`;
+      throw new PatchFailures([{ path: patching.at, message, severity: "error" }]);
+    }
   }
 
   async commit(): Promise<void> {
@@ -568,7 +607,13 @@ export async function generateGuardrails(
         }
 
         const templatePath = resolve(config.configDir, outputDef.template);
-        const template = await plan.read(templatePath).catch(() => undefined);
+        let template: string | undefined;
+        try {
+          template = await plan.read(templatePath);
+        } catch (err) {
+          error(`Cannot read template '${templatePath}': ${err instanceof Error ? err.message : String(err)}`);
+          continue;
+        }
         if (template === undefined) {
           error(`Template file not found: ${templatePath}`);
           continue;
@@ -579,16 +624,11 @@ export async function generateGuardrails(
         continue;
       }
 
-      const emit = async (path: string, rendered: string): Promise<void> => {
+      const emit = (path: string, rendered: string): void => {
         if (outputDef.skip_empty === true && rendered.trim().length === 0) {
           plan.remove(path);
         } else if (outputDef.mode === "patch") {
-          try {
-            await plan.patch(at, path, rendered, outputDef);
-          } catch (err) {
-            error(`Cannot patch '${path}': ${err instanceof Error ? err.message : String(err)}`);
-            return;
-          }
+          plan.patch(at, path, rendered, outputDef);
           outputFiles.push(path);
         } else {
           writeWhole(path, { content: rendered });
@@ -614,10 +654,10 @@ export async function generateGuardrails(
             resolved_checks: groupChecks,
             current_group: groupKey,
           };
-          await emit(resolve(targetPath, groupKey), await renderTemplate(templateContent, groupCtx));
+          emit(resolve(targetPath, groupKey), await renderTemplate(templateContent, groupCtx));
         }
       } else {
-        await emit(targetPath, await renderTemplate(templateContent, ctx));
+        emit(targetPath, await renderTemplate(templateContent, ctx));
       }
     }
 
@@ -631,11 +671,17 @@ export async function generateGuardrails(
         templateContent = renderTarget.inline_template;
       } else if (renderTarget.template) {
         const templatePath = resolve(config.configDir, renderTarget.template);
-        const template = await plan.read(templatePath).catch(() => undefined);
+        let template: string | undefined;
+        let failure = "Template file not found";
+        try {
+          template = await plan.read(templatePath);
+        } catch (err) {
+          failure = `Cannot read template (${err instanceof Error ? err.message : String(err)})`;
+        }
         if (template === undefined) {
           diagnostics.push({
             path: `binding.${binding.software}.renders`,
-            message: `Template file not found: ${templatePath}`,
+            message: `${failure}: ${templatePath}`,
             severity: "error",
           });
           continue;
@@ -671,19 +717,20 @@ export async function generateGuardrails(
   }
 
   // The renders of all bindings are one render: it writes nothing when one of them fails or writes a whole file of an
-  // output. The outputs are written after it, so a patch of a file of a render applies to the rendered content.
-  if (renderRuns.length > 0) {
-    const files = await renderTargets(dsl, renderRuns, { dryRun: !!dryRun, reserved: plan.wholeFiles(), otherDsls });
-    const contents = new Map(files.map((f) => [f.path, f.content]));
-    for (const path of madeFiles(files)) {
-      outputFiles.push(path);
-      try {
-        await plan.rendered(path, contents.get(path));
-      } catch (err) {
-        diagnostics.push({ path: "bindings", message: `Cannot patch '${path}': ${err instanceof Error ? err.message : String(err)}`, severity: "error" });
-        return { outputFiles: [], diagnostics };
-      }
+  // output, or when a patch cannot be applied (to the content of a render for a file of a render).
+  try {
+    if (renderRuns.length > 0) {
+      const files = await renderTargets(dsl, renderRuns, {
+        dryRun: !!dryRun, reserved: plan.wholeFiles(), otherDsls, beforeWrite: (renders) => plan.resolve(renders),
+      });
+      outputFiles.push(...madeFiles(files));
+    } else {
+      await plan.resolve(new Map());
     }
+  } catch (err) {
+    if (!(err instanceof PatchFailures)) throw err;
+    diagnostics.push(...err.diagnostics);
+    return { outputFiles: [], diagnostics };
   }
   if (!dryRun) await plan.commit();
 

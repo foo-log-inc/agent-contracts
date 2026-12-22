@@ -27,6 +27,7 @@ import {
   type DocumentCheck,
   type GenerateBinding,
   type GeneratedFile,
+  type GenerateRun,
 } from "./index.js";
 
 /**
@@ -370,6 +371,8 @@ export interface RenderTargetsOptions {
    * an `include` name of no element of any of them is an error.
    */
   otherDsls?: () => readonly unknown[];
+  /** Called once after every target is rendered and before any file is written (GenerateRun.beforeWrite) */
+  beforeWrite?: GenerateRun["beforeWrite"];
 }
 
 /** The section of the DSL whose elements a render target of each kind renders (the kinds an `include` narrows). */
@@ -416,7 +419,7 @@ export async function renderChecked(dsl: Dsl, targets: readonly RenderTargetRun[
   const { bindings, texts } = generateBindingsOf(targets, options.configuration, dsl.runtimes);
   const navigationIndex = targets.some((t) => t.context === "navigation_index") ? buildNavigationIndex(dsl, await deriveDsl(dsl)) : undefined;
   const mode = options.check === true ? "check" : options.dryRun === true ? "content" : "write";
-  return generateFiles(dsl, bindings, { prepared, configuration: options.configuration, navigationIndex, mode, texts, reserved: options.reserved });
+  return generateFiles(dsl, bindings, { prepared, configuration: options.configuration, navigationIndex, mode, texts, reserved: options.reserved, beforeWrite: options.beforeWrite });
 }
 
 /**

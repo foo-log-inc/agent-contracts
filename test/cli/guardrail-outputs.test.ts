@@ -188,3 +188,36 @@ describe("generate guardrails: files of the same run", () => {
     for (const file of ["out/templated", "out/copied", "out/dev.txt"]) expect(await p.read(file)).toBe("made\n");
   });
 });
+
+describe("generate guardrails: patches of a file that a render writes apply to the render", () => {
+  const files = {
+    "dsl.yaml": GUARDRAIL_DSL,
+    "agent-contracts.config.yaml": "dsl: ./dsl.yaml\nbindings: [./a.yaml, ./b.yaml]\nactive_guardrail_policy: default\n",
+    "a.yaml": binding("one", "g1", {}, { renders: [{ context: "agent", template: "t.hbs", output: "out/{agent.id}.json", skip_empty: true }] }),
+    "b.yaml": binding("two", "g2", { o: { target: "out/dev.json", mode: "patch", inline_template: `{"patched": 2}` } }),
+  };
+
+  it("writes nothing when the render cannot be patched, and succeeds once the template is fixed", async () => {
+    const p = await project({ ...files, "t.hbs": `{"rendered": ` });
+
+    const failed = await p.run("generate", "guardrails");
+
+    expect(failed.exitCode).toBe(1);
+    expect(failed.stderr).toContain("binding.two.outputs.o");
+    expect(p.exists("out/dev.json")).toBe(false);
+
+    await p.write("t.hbs", `{"rendered": 1}`);
+    expect((await p.run("generate", "guardrails")).exitCode).toBe(0);
+    expect(JSON.parse(await p.read("out/dev.json"))).toEqual({ rendered: 1, patched: 2 });
+  });
+
+  it("leaves no content of an earlier render when the render becomes empty", async () => {
+    const p = await project({ ...files, "t.hbs": `{"rendered": 1}` });
+    expect((await p.run("generate", "guardrails")).exitCode).toBe(0);
+    await p.write("t.hbs", "");
+
+    expect((await p.run("generate", "guardrails")).exitCode).toBe(0);
+
+    expect(JSON.parse(await p.read("out/dev.json"))).toEqual({ patched: 2 });
+  });
+});

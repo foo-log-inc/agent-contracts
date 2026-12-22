@@ -293,6 +293,11 @@ export interface GenerateRun {
   texts?: Readonly<Record<string, string>>;
   /** Absolute paths that other outputs of the run write: a binding that writes one is an output conflict */
   reserved?: ReadonlySet<string>;
+  /**
+   * Called once after every binding is rendered and before any file is written, with the content to be written to each
+   * file (absolute path), undefined for a file that is not made. Nothing is written when it throws.
+   */
+  beforeWrite?: (files: ReadonlyMap<string, string | undefined>) => Promise<void>;
 }
 
 
@@ -382,6 +387,7 @@ export async function generateFiles(dsl: unknown, bindings: readonly GenerateBin
       throw new ResolveError([{ code, message: error.message, path: at }]);
     }
   }
+  await options.beforeWrite?.(new Map(Array.from(pending, ([path, { content, binding }]) => [absolutePath(path), outputContent(content, binding.skipEmpty)])));
   return Array.from(pending, ([path, { content, binding }]) => {
     const { mode, skipEmpty } = binding;
     const file = syncRendered(io, path, content, { check: options.mode === "check" || options.mode === "content", skipEmpty, mode: mode ? parseInt(mode, 8) : undefined });
