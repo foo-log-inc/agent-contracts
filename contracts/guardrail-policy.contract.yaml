@@ -81,7 +81,7 @@ behaviors:
             scoped_artifacts: g.scope.artifacts ?? [],
             allow_override: r.allow_override ?? false,
             override_requires: r.override_requires ?? [],
-            escalation: r.escalation === null ? null : { target: r.escalation?.target ?? "", condition: r.escalation?.condition },
+            escalation: r.escalation == null ? null : { target: r.escalation?.target ?? "", ...(r.escalation.condition != null ? { condition: r.escalation.condition } : {}) },
           })))
           .flat();
         return entries;

@@ -48,7 +48,7 @@ behaviors:
         const fields: { name: string; type: string; required: boolean; enum?: string | null }[] = this.payloadFields(self);
         const names: string[] = fields.map((f) => f.name);
         return {
-          description: self.description,
+          ...(self.description != null ? { description: self.description } : {}),
           resolvedSchema: flat,
           fields: fields,
           payloadKeys: members.includes("properties") ? names : own,

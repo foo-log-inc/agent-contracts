@@ -20,7 +20,7 @@ behaviors:
         const bound: boolean = dslDocument !== null && (self.bindings ?? []).length > 0;
         // The type of the matcher of each check of the bindings that has one, in the order of the bindings and of their checks: the last one of a guardrail is its trigger.
         const triggers: { guardrail: string; type: string }[] = bindingFiles
-          .map((b) => Object.keys(b.guardrail_impl ?? {}).map((g) => ((b.guardrail_impl ?? {})[g]?.checks ?? []).map((c) => ({ guardrail: g, type: c.matcher?.type ?? "" }))).flat())
+          .map((b) => Object.keys(b.guardrail_impl ?? {}).toSorted().map((g) => ((b.guardrail_impl ?? {})[g]?.checks ?? []).map((c) => ({ guardrail: g, type: c.matcher?.type ?? "" }))).flat())
           .flat()
           .filter((t) => t.type !== "");
         const entries: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] = (activePolicy === null ? [] : activePolicy.enforcement).map((e) => ({
@@ -40,37 +40,44 @@ behaviors:
         }));
         const enforced: { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null }[] = bound && activePolicy !== null ? entries : [];
         // The action as a cell of a table: an action (a string) is itself, a conditional action (an object) its JSON text (a Leaf is called by a top-level map only).
-        const texted = enforced.map((e) => Std.jsonText(e.action), { into: "actionJson" }) as unknown as { guardrail_id: string; description: string; severity: string; action: WireValue; scoped_agents: string[]; scoped_tasks: string[]; scoped_workflows: string[]; scoped_tools: string[]; scoped_artifacts: string[]; allow_override: boolean; override_requires: string[]; trigger: string | null; escalation: { target: string; condition?: string | null } | null; actionJson: string | null }[];
-        const cells: { guardrail: string; action: string; tasks: string[] }[] = texted.map((e) => ({ guardrail: e.guardrail_id, action: Wire.typeOf(e.action) === "string" ? (Wire.asString(e.action) ?? "") : e.actionJson, tasks: e.scoped_tasks }));
-        const coverageRows: string[] = texted.map((e) => {
-          const action: string = Wire.typeOf(e.action) === "string" ? (Wire.asString(e.action) ?? "") : e.actionJson;
+        const actions = enforced.map((e) => Std.jsonText(e.action));
+        const coverageRows = enforced.reduce<{ index: Int; text: string }>((acc, e) => {
+          const action: string = Wire.asString(e.action) ?? actions[acc.index] ?? "";
           const agents: string = e.scoped_agents.join(", ") === "" ? "—" : e.scoped_agents.join(", ");
           const tasks: string = e.scoped_tasks.join(", ") === "" ? "—" : e.scoped_tasks.join(", ");
           const workflows: string = e.scoped_workflows.join(", ") === "" ? "—" : e.scoped_workflows.join(", ");
           const tools: string = e.scoped_tools.join(", ") === "" ? "—" : e.scoped_tools.join(", ");
           const artifacts: string = e.scoped_artifacts.join(", ") === "" ? "—" : e.scoped_artifacts.join(", ");
-          const trigger: string = e.trigger === null || e.trigger === "" ? "—" : (e.trigger ?? "");
+          const trigger: string = e.trigger == null || e.trigger === "" ? "—" : (e.trigger ?? "");
           const escalation: string = e.escalation === null ? "—" : e.escalation.target;
-          return "| " + e.guardrail_id + " | " + e.severity + " | " + action + " | " + agents + " | " + tasks + " | " + workflows + " | " + tools + " | " + artifacts + " | " + trigger + " | " + (e.allow_override ? "yes" : "no") + " | " + escalation + " |";
-        });
+          return { index: (acc.index + 1) as Int, text: acc.text + "\n" + "| " + e.guardrail_id + " | " + e.severity + " | " + action + " | " + agents + " | " + tasks + " | " + workflows + " | " + tools + " | " + artifacts + " | " + trigger + " | " + (e.allow_override ? "yes" : "no") + " | " + escalation + " |" };
+        }, { index: 0 as Int, text: "" }).text;
         const coverage: string = [
           "| Guardrail | Severity | Action | Agents | Tasks | Workflows | Tools | Artifacts | Trigger | Override | Escalation |",
           "|-----------|----------|--------|--------|-------|-----------|-------|-----------|---------|----------|------------|",
-          ...coverageRows,
-        ].join("\n");
+        ].join("\n") + coverageRows;
         const taskIds: string[] = dslDocument === null ? [] : dslDocument.taskIds;
-        const taskRows: string[] = taskIds.map((t) => "| " + t + " | " + cells.map((c) => (c.tasks.length > 0 && !c.tasks.includes(t) ? "n/a" : c.action)).join(" | ") + " |");
+        const taskRows: string[] = taskIds.map((t) => enforced.reduce<{ index: Int; text: string }>((acc, e) => ({
+          index: (acc.index + 1) as Int,
+          text: acc.text + " " + (e.scoped_tasks.length > 0 && !e.scoped_tasks.includes(t) ? "n/a" : (Wire.asString(e.action) ?? actions[acc.index] ?? "")) + " |",
+        }), { index: 0 as Int, text: "| " + t + " |" }).text);
         const taskMatrix: string = [
-          "| Task | " + cells.map((c) => c.guardrail).join(" | ") + " |",
-          "|------|" + cells.map((c) => "------").join("|") + "|",
+          "| Task | " + enforced.map((e) => e.guardrail_id).join(" | ") + " |",
+          "|------|" + enforced.map((e) => "------").join("|") + "|",
           ...taskRows,
         ].join("\n");
+        const system = dslDocument === null ? null : "system";
+        const dsl = dslDocument === null ? null : dslDocument.system.id;
+        const bindings = bound ? "bindings" : null;
+        const guardrailEnforcement = bound && activePolicy !== null ? entries : null;
+        const guardrailCoverageMatrix = enforced.length === 0 ? null : coverage;
+        const taskGuardrailMatrix = enforced.length === 0 || taskIds.length === 0 ? null : taskMatrix;
         return {
-          system: dslDocument === null ? null : "system",
-          dsl: dslDocument === null ? null : dslDocument.system.id,
-          bindings: bound ? "bindings" : null,
-          guardrailEnforcement: bound && activePolicy !== null ? entries : null,
-          guardrailCoverageMatrix: enforced.length === 0 ? null : coverage,
-          taskGuardrailMatrix: enforced.length === 0 || taskIds.length === 0 ? null : taskMatrix,
+          ...(system != null ? { system: system } : {}),
+          ...(dsl != null ? { dsl: dsl } : {}),
+          ...(bindings != null ? { bindings: bindings } : {}),
+          ...(guardrailEnforcement != null ? { guardrailEnforcement: guardrailEnforcement } : {}),
+          ...(guardrailCoverageMatrix != null ? { guardrailCoverageMatrix: guardrailCoverageMatrix } : {}),
+          ...(taskGuardrailMatrix != null ? { taskGuardrailMatrix: taskGuardrailMatrix } : {}),
         };
       }
