@@ -241,6 +241,12 @@ describe("agent-contracts audit", () => {
     rmSync(auditConfig, { force: true });
   });
 
+  it("has no --scope option", async () => {
+    const { stderr, exitCode } = await run(["audit", "dsl", "--scope", "agents:architect", "--config", auditConfig]);
+    expect(exitCode).not.toBe(0);
+    expect(stderr).toContain("unknown option");
+  });
+
   it("--format json writes the report as JSON (--format is the alias of --report-format)", async () => {
     const { stdout } = await run(["audit", "dsl", "--format", "json", "--config", auditConfig]);
     expect(JSON.parse(stdout)).toMatchObject({ audit_type: "dsl" });

@@ -3,7 +3,7 @@ cli_contracts: 0.1.0
 
 info:
   title: agent-contracts CLI
-  version: 0.37.7
+  version: 0.37.8
   description: >-
     Declarative YAML DSL toolkit for defining, validating, and rendering
     multi-agent development workflows. Provides static validation,
@@ -544,7 +544,6 @@ command_sets:
           - agent-contracts audit all -c agent-contracts.config.yaml
           - agent-contracts audit dsl --show-prompt -c agent-contracts.config.yaml
           - agent-contracts audit render --format json -c agent-contracts.config.yaml
-          - agent-contracts audit dsl --scope agents:architect,implementer -c config.yaml
 
         effects:
           risk_level: medium
@@ -603,14 +602,6 @@ command_sets:
               type: string
               enum: [text, json, markdown]
               default: text
-
-          - name: scope
-            description: >-
-              Limit audit scope to specified entities
-              (e.g. agents:architect,implementer).
-            value_name: entities
-            schema:
-              type: string
 
           - name: show-prompt
             description: Output the constructed prompt without calling the LLM API.
