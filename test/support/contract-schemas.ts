@@ -1,4 +1,5 @@
 import { loadInstances, memorySource, parseYaml, validate } from "ssot-contracts";
+import { compiledBehaviors } from "../../src/generated/behaviors/index.js";
 import { contractTexts } from "./contract-texts.js";
 
 const CONTRACTS = contractTexts();
@@ -88,7 +89,7 @@ async function readAs(contract: string, document: unknown, path: (string | numbe
     } as never,
     files: { ...CONTRACT_DOCUMENTS, [FILE]: clone(document), [ELEMENTS_FILE]: {} },
   });
-  const report = await validate(source);
+  const report = await validate(source, {}, { behaviors: compiledBehaviors });
   const errors = (report.violations as unknown as { kind: string; severity: string; path?: string; reason: string }[]).filter(
     (v) => v.kind === "schema" && v.severity === "error",
   );
