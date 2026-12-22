@@ -7,10 +7,9 @@ import ts from "typescript";
 import { compiledBehaviors } from "../src/generated/behaviors/index.js";
 
 /**
- * A strict installation (pnpm, for one) gives a package only the packages it declares. The pre-generated Behaviors
- * (src/generated/behaviors/) and the generated CLI program (src/generated/cli-contract/) import, of the packages, only
- * entries of ssot-contracts, a dependency. 直接実行する契約には runtime の import は不要。
- * library (dist/index.js, not the bundle) installed with its dependencies only validates and renders the sample.
+ * 生成物が参照するパッケージを ssot-contracts の公開 entry に限定する。
+ * 直接実行する契約には runtime の import は不要。生成 CLI は従来どおり runtime を参照する。
+ * 公開する依存だけを持つ環境でも dist/index.js が sample を検証し、出力を生成できることを確かめる。
  */
 const ROOT = join(__dirname, "..");
 const PACKAGE = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { dependencies: Record<string, string> };

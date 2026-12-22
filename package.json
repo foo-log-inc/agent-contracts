@@ -1,6 +1,6 @@
 {
   "name": "agent-contracts",
-  "version": "0.37.10",
+  "version": "0.37.11",
   "description": "Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows",
   "type": "module",
   "main": "dist/index.js",
@@ -78,7 +78,7 @@
   },
   "dependencies": {
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.26"
+    "ssot-contracts": "0.21.27"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -99,7 +99,7 @@
   "overrides": {
     "esbuild": "$esbuild",
     "ssot-contracts": "$ssot-contracts",
-    "behavior-contracts": "0.13.29"
+    "behavior-contracts": "0.13.30"
   },
   "engines": {
     "node": ">=22.5.0"
