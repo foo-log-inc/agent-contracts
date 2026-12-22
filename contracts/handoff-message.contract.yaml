@@ -29,10 +29,17 @@ behaviors:
         const type: string = self.id ?? "";
         const agent: string = self.target_agent ?? "";
         const phase: string = self.workflow_phase ?? "";
+        const messageType = type === "" ? null : type;
+        const target = agent === "" ? null : agent;
+        const workflow = phase === "" ? null : phase;
+        const tags: { target_agent?: string | null; workflow_phase?: string | null } | null = agent === "" && phase === "" ? null : {
+          ...(target != null ? { target_agent: target } : {}),
+          ...(workflow != null ? { workflow_phase: workflow } : {}),
+        };
         return {
-          type: type === "" ? null : type,
+          ...(messageType != null ? { type: messageType } : {}),
           version: self.version,
           payload: this.payload(self),
-          $tags: agent === "" && phase === "" ? null : { target_agent: agent === "" ? null : agent, workflow_phase: phase === "" ? null : phase },
+          ...(tags != null ? { $tags: tags } : {}),
         };
       }

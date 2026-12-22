@@ -81,10 +81,11 @@ behaviors:
           .reduce((acc: string[], e) => (acc.includes(e) ? acc : [...acc, e]), [] as string[])
           .toSorted();
         const override: string[] = self.effects ?? [];
+        const specified = override.length > 0 ? override : null;
         return {
           agent: self["x-ssot-id"] ?? "",
           derived: derived,
-          override: override.length > 0 ? override : null,
+          ...(specified != null ? { override: specified } : {}),
           effective: override.length > 0 ? override.toSorted() : derived,
         };
       }
@@ -252,7 +253,7 @@ behaviors:
           invocation_payload_keys: allHandoffTypes.filter((h) => (h["x-ssot-id"] ?? "") === t.invocation_handoff).map((h) => h.promptView.payloadKeys).flat(),
           result_handoff: t.result_handoff,
           result_payload_keys: allHandoffTypes.filter((h) => (h["x-ssot-id"] ?? "") === t.result_handoff).map((h) => h.promptView.payloadKeys).flat(),
-          model_class: t.model_class,
+          ...(t.model_class != null ? { model_class: t.model_class } : {}),
         }));
         const accessible: string[] = [...(self.can_read_artifacts ?? []), ...(self.can_write_artifacts ?? [])];
         const executable: string[] = self.can_execute_tools ?? [];
@@ -273,14 +274,17 @@ behaviors:
           [] as { handoffId: string; role: string; taskId: string }[],
         );
         const views: { handoffId: string; role: string; taskId?: string | null; description?: string | null; resolvedSchema: WireValue; fields: { name: string; type: string; required: boolean; enum?: string | null }[] }[] = unique
-          .map((r) => allHandoffTypes.filter((h) => (h["x-ssot-id"] ?? "") === r.handoffId).map((h) => ({
-            handoffId: r.handoffId,
-            role: r.role,
-            taskId: r.taskId === "" ? null : r.taskId,
-            description: h.promptView.description,
-            resolvedSchema: h.promptView.resolvedSchema,
-            fields: h.promptView.fields,
-          })))
+          .map((r) => {
+            const taskId = r.taskId === "" ? null : r.taskId;
+            return allHandoffTypes.filter((h) => (h["x-ssot-id"] ?? "") === r.handoffId).map((h) => ({
+              handoffId: r.handoffId,
+              role: r.role,
+              ...(taskId != null ? { taskId: taskId } : {}),
+              ...(h.promptView.description != null ? { description: h.promptView.description } : {}),
+              resolvedSchema: h.promptView.resolvedSchema,
+              fields: h.promptView.fields,
+            }));
+          })
           .flat();
         const effects: { agent: string; derived: string[]; override?: string[] | null; effective: string[] } = this.effectiveEffects(self, toolsWithEffects);
         // The rules of the agent, then those of each task it receives: a rule of a task replaces the first rule of the same ID that is there before the task, else it is added.
@@ -303,6 +307,7 @@ behaviors:
           ).map((r) => r.ref),
         }));
         const agentEscalation: string[] = (self.escalation_criteria ?? []).reduce<string[]>((acc, e) => [...acc, "agents." + id + "." + String(acc.length as Int)], [] as string[]);
+        const runtimeRules = Wire.typeOf(self.runtimes) === "null" ? null : merged.filter((m) => m.runtime !== "");
         return {
           agent: id,
           tasks: receivable.map((t) => t["x-ssot-id"] ?? ""),
@@ -314,7 +319,7 @@ behaviors:
           resolvedHandoffTypes: handoffTypes.map((h) => ({ key: h["x-ssot-id"] ?? "", value: h.promptView.resolvedSchema })),
           producerHandoffs: views.filter((v) => v.role === "producer"),
           consumerHandoffs: views.filter((v) => v.role === "consumer"),
-          effectiveEffects: { derived: effects.derived, override: effects.override, effective: effects.effective },
+          effectiveEffects: { derived: effects.derived, ...(effects.override != null ? { override: effects.override } : {}), effective: effects.effective },
           mergedBehavior: {
             responsibilities: [...(self.responsibilities ?? []), ...receivable.map((t) => t.responsibilities ?? []).flat()],
             constraints: [...(self.constraints ?? []), ...receivable.map((t) => t.constraints ?? []).flat()],
@@ -324,7 +329,7 @@ behaviors:
             execution_steps: receivable.map((t) => t.behaviorReferences.executionSteps).flat(),
             completion_criteria: receivable.map((t) => t.completion_criteria ?? []).flat(),
           },
-          runtimeRules: Wire.typeOf(self.runtimes) === "null" ? null : merged.filter((m) => m.runtime !== ""),
+          ...(runtimeRules != null ? { runtimeRules: runtimeRules } : {}),
           relatedGuardrails: this.relatedGuardrails(self, allGuardrails, allGuardrailPolicies),
           relatedValidations: performedValidations.map((v) => v.promptEntry),
           dsl: "",
