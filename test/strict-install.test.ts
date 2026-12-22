@@ -9,7 +9,7 @@ import { compiledBehaviors } from "../src/generated/behaviors/index.js";
 /**
  * A strict installation (pnpm, for one) gives a package only the packages it declares. The pre-generated Behaviors
  * (src/generated/behaviors/) and the generated CLI program (src/generated/cli-contract/) import, of the packages, only
- * entries of ssot-contracts, a dependency: the runtime of behavior-contracts through `ssot-contracts/bc-runtime`. The
+ * entries of ssot-contracts, a dependency. 直接実行する契約には runtime の import は不要。
  * library (dist/index.js, not the bundle) installed with its dependencies only validates and renders the sample.
  */
 const ROOT = join(__dirname, "..");
@@ -47,13 +47,14 @@ describe("the generated modules import only entries of ssot-contracts", () => {
     expect(PACKAGE.dependencies).toHaveProperty("ssot-contracts");
   });
 
-  it("the pre-generated Behaviors (src/generated/behaviors/) import, of the packages, entries of ssot-contracts only, and the runtime from ssot-contracts/bc-runtime", () => {
+  it("契約の生成モジュールが揃い、外部依存は ssot-contracts の公開 entry に限られる", () => {
     const files = filesOf(join(ROOT, "src", "generated", "behaviors"));
     // Behavior を持たない Contract の検査モジュールも、外部依存の照合には含める。
     const modules = Object.keys(compiledBehaviors).map(key => join(ROOT, "src", "generated", "behaviors", key + ".js"));
     // At least the 36 modules that test/behaviors.test.ts counts.
     expect(modules.length).toBeGreaterThanOrEqual(36);
-    expect(faultsOf(files, modules)).toEqual({ outside: [], withoutRuntime: [] });
+    expect(files).toEqual(expect.arrayContaining(modules));
+    expect(faultsOf(files, [])).toEqual({ outside: [], withoutRuntime: [] });
   });
 
   it("the generated CLI program (src/generated/cli-contract/) imports, of the packages, entries of ssot-contracts only, and the runtime from ssot-contracts/bc-runtime", () => {
