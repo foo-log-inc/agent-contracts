@@ -1,5 +1,16 @@
 # 変更履歴
 
+## 0.37.8
+
+- `generate guardrails` は、全部の出力を組み立てられた時だけ書き込みます。`patch` の対象を読めない・解析できない場合は error にして書きません。同じ項目・同じ text は繰り返し追記せず、`section_append` は同じ id の節だけを置き換えます。
+- write の出力・builtin・source の複写と、binding の renders が同じファイルを書く場合は `output-conflict` の error にします。
+- `builtin:git-hook`・`builtin:recorder` は event の名前を文字列のまま扱います。`builtin:git-hook` は、event ごとに `event_name` を設定してから emit の command を出力します。
+- `check` は、`active_guardrail_policy` がある構成・チームについて、`generate guardrails` と同じ診断を書き込まずに実行します。
+- 複数チームの構成で DSL のファイルを引数に指定した場合は、そのファイル（それを `dsl` に持つチーム）を対象にします。teams の無い構成の `--team`、どの binding にも無い `--binding`、DSL のどのチームにも無い `include` の名前は error にします。
+- `generate --check` は何も書きません。`generate interface` の既定の出力先は、構成ファイルのフォルダです。
+- `audit` の `--scope` を削除しました（効果がありませんでした）。
+- `artifact-coverage` は、ASCII 以外の文字を含むパスを登録済みと数えられるようにしました。
+
 ## 0.37.7
 
 - ssot-contracts 0.21.25 と behavior-contracts 0.13.29 で検査コードを再生成しました。

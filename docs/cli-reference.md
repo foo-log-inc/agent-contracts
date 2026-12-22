@@ -2,7 +2,7 @@
 
 Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows. Provides static validation, semantic linting, prompt rendering, guardrail generation, and completeness scoring for agent contract definitions.
 
-**Version:** 0.37.7
+**Version:** 0.37.8
 
 ## Table of Contents
 
@@ -359,9 +359,6 @@ agent-contracts audit dsl --show-prompt -c agent-contracts.config.yaml
 ```
 agent-contracts audit render --format json -c agent-contracts.config.yaml
 ```
-```
-agent-contracts audit dsl --scope agents:architect,implementer -c config.yaml
-```
 
 #### Arguments
 
@@ -376,7 +373,6 @@ agent-contracts audit dsl --scope agents:architect,implementer -c config.yaml
 | `--config` | -c | No |  | Path to agent-contracts.config.yaml. |
 | `--team` |  | No |  | Limit to one team (multi-team config only). |
 | `--format` |  | No | `"text"` | Output format. |
-| `--scope` |  | No |  | Limit audit scope to specified entities (e.g. agents:architect,implementer). |
 | `--show-prompt` |  | No | `false` | Output the constructed prompt without calling the LLM API. |
 | `--adapter` |  | No |  | SDK adapter to use for LLM calls (overrides config audit.adapter). |
 | `--model` |  | No |  | LLM model override (overrides config audit.model). |
