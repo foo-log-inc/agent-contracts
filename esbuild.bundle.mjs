@@ -60,7 +60,7 @@ await buildCli({
   target: "node22",
   outfile: "dist/agent-contracts.bundle.mjs",
   minify,
-  sourcemap: true,
+  sourcemap: false,
 
   // Keep LLM SDK packages external — user installs only what they use
   external: externalSdks,

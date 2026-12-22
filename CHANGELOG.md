@@ -1,7 +1,10 @@
 # 変更履歴
 
-## 0.37.12
+## 0.37.13
 
+0.37.12 は npm に公開していないため、その変更は 0.37.13 に含まれます。
+
+- npm の配布物に source map（`dist/agent-contracts.bundle.mjs.map`・`dist/index.js.map`）を含めないようにしました。展開後の大きさは 18.9 MB から 6.1 MB になります。
 - `check` と `generate` で、binding のファイルを 1 回の実行で 1 回だけ読むようにしました（template がファイルを書いた場合は読み直します。次の項の場合を除き、出力は変わりません）。
 - `generate --binding` で template が binding のファイルを書く場合は、guardrail の出力が書いた後の内容になります（`--binding` なしと同じです）。
 - Contract の式のうち、左辺が Schema で必須か合成で必ず補われる箇所の `??` の既定値を削除しました（出力は変わりません）。
