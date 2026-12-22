@@ -120,3 +120,71 @@ describe("generate guardrails: several outputs", () => {
     expect(await p.read("out/two")).toBe("old two\n");
   });
 });
+
+describe("generate guardrails: section_append with several sections", () => {
+  const section = (id: string, body: string) => `# BEGIN ${id}\n${body}\n# END ${id}\n`;
+  const withPatch = (block: string) =>
+    base(binding("app", "g1", { o: { target: "out/rc.sh", mode: "patch", patch_strategy: "section_append", inline_template: block } }));
+
+  it("adds the sections once when generated again", async () => {
+    const block = `# header\n${section("a", "one")}${section("b", "two")}`;
+    const p = await project(withPatch(block));
+
+    await p.run("generate", "guardrails");
+    await p.run("generate", "guardrails");
+
+    expect(await p.read("out/rc.sh")).toBe(block);
+  });
+
+  it("replaces each section of the same id and appends the others, without the lines outside sections", async () => {
+    const p = await project(withPatch(`# header\n${section("a", "new")}${section("b", "two")}`));
+    await p.write("out/rc.sh", `mine\n${section("a", "old")}`);
+
+    await p.run("generate", "guardrails");
+    await p.run("generate", "guardrails");
+
+    expect(await p.read("out/rc.sh")).toBe(`mine\n${section("a", "new")}${section("b", "two")}`);
+  });
+});
+
+describe("generate guardrails: files of the same run", () => {
+  it("writes no file when a source is a directory", async () => {
+    const p = await project(base(binding("app", "g1", {
+      first: { target: "out/one", inline_template: "one\n" },
+      copy: { target: "out/two", source: "lib" },
+    })));
+    await p.write("lib/file", "x\n");
+
+    const result = await p.run("generate", "guardrails");
+
+    expect(result.exitCode).toBe(1);
+    expect(p.exists("out/one")).toBe(false);
+  });
+
+  it("patches a file that a render of an earlier binding writes", async () => {
+    const p = await project({
+      "dsl.yaml": GUARDRAIL_DSL,
+      "agent-contracts.config.yaml": "dsl: ./dsl.yaml\nbindings: [./a.yaml, ./b.yaml]\nactive_guardrail_policy: default\n",
+      "a.yaml": binding("one", "g1", {}, { renders: [{ context: "agent", inline_template: `{"rendered": 1}`, output: "out/{agent.id}.json" }] }),
+      "b.yaml": binding("two", "g2", { o: { target: "out/dev.json", mode: "patch", inline_template: `{"patched": 2}` } }),
+    });
+
+    expect((await p.run("check")).exitCode).toBe(0);
+    for (let i = 0; i < 2; i++) {
+      expect((await p.run("generate", "guardrails")).exitCode).toBe(0);
+      expect(JSON.parse(await p.read("out/dev.json"))).toEqual({ rendered: 1, patched: 2 });
+    }
+  });
+
+  it("uses a file of an earlier output as template and source on the first run", async () => {
+    const p = await project(base(binding("app", "g1", {
+      made: { target: "out/made.hbs", inline_template: "made\n" },
+      templated: { target: "out/templated", template: "out/made.hbs" },
+      copied: { target: "out/copied", source: "out/made.hbs" },
+    }, { renders: [{ context: "agent", template: "out/made.hbs", output: "out/{agent.id}.txt" }] })));
+
+    expect((await p.run("generate", "guardrails")).exitCode).toBe(0);
+
+    for (const file of ["out/templated", "out/copied", "out/dev.txt"]) expect(await p.read(file)).toBe("made\n");
+  });
+});

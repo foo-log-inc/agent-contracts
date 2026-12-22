@@ -1,4 +1,4 @@
-import { access, readFile, writeFile, mkdir, chmod, unlink, copyFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, chmod, unlink, copyFile, stat } from "node:fs/promises";
 import { resolve, dirname, extname, basename } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import YAML from "yaml";
@@ -131,32 +131,33 @@ function appendBlock(existing: string, incoming: string): string {
 }
 
 /**
- * Apply section_append: find the first `# BEGIN <id>` / `# END <id>` block in
- * `incoming`, then replace the block of the same id in `existing` or append if
- * the block is not yet present.  Appends `incoming` when it has no section markers.
+ * Apply section_append: replace in `existing` the `# BEGIN <id>` / `# END <id>` sections that `incoming` has too, and
+ * append the sections it does not have yet; the lines of `incoming` outside its sections take no part in that.
+ * `incoming` is appended as a whole when it has no section or none of its ids is in `existing`, and nothing changes
+ * when `existing` already has its lines.
  */
 function applySectionBlock(existing: string, incoming: string): string {
-  const beginRe = /^#\s*BEGIN\s+(\S+)/m;
-  const beginMatch = beginRe.exec(incoming);
+  const appended = appendBlock(existing, incoming);
+  if (appended === existing) return existing;
 
-  if (!beginMatch) return appendBlock(existing, incoming);
-
-  const sectionId = beginMatch[1]!;
-  const escaped = sectionId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-  // Match the entire block in the existing file (BEGIN line through END line)
-  const blockRe = new RegExp(
-    `^#\\s*BEGIN\\s+${escaped}(?=\\s|$)[^\\n]*(?:\\r?\\n)[\\s\\S]*?^#\\s*END\\s+${escaped}(?=\\s|$)[^\\n]*$`,
-    "m",
+  // An entire section: the BEGIN line through the END line of the same id
+  const section = (begin: string, end: string, flags: string): RegExp => new RegExp(
+    `^#\\s*BEGIN\\s+${begin}(?=\\s|$)[^\\n]*(?:\\r?\\n)[\\s\\S]*?^#\\s*END\\s+${end}(?=\\s|$)[^\\n]*$`,
+    flags,
   );
+  const sameId = (id: string): RegExp => {
+    const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return section(escaped, escaped, "m");
+  };
 
-  if (blockRe.test(existing)) {
-    // Replace existing block — use a function to avoid `$` special chars in replacement
-    const replacement = incoming.endsWith("\n") ? incoming.slice(0, -1) : incoming;
-    return existing.replace(blockRe, () => replacement);
-  }
+  const sections = [...incoming.matchAll(section("(\\S+)", "\\1", "gm"))].map(([text, id]) => ({ text, id: id! }));
+  if (!sections.some(({ id }) => sameId(id).test(existing))) return appended;
 
-  return appendBlock(existing, incoming);
+  return sections.reduce((content, { text, id }) => {
+    const block = sameId(id);
+    // Replace with a function to avoid `$` special chars in the replacement
+    return block.test(content) ? content.replace(block, () => text) : appendBlock(content, `${text}\n`);
+  }, existing);
 }
 
 /** The content of a file; undefined when there is none. Any other failure to read it is thrown. */
@@ -216,8 +217,14 @@ function applyPatch(
 interface PlannedFile {
   /** The output that planned it first. */
   at: string;
+  /** Whether an output writes or copies the whole file (it is patched only otherwise). */
+  whole: boolean;
   source?: string;
+  /** The planned file that `source` names, when an earlier output of the run writes it. */
+  from?: PlannedFile;
   content?: string;
+  /** The patches applied to the file, in order. */
+  patches: ReadonlyArray<{ rendered: string; outputDef: BindingOutput }>;
   executable: boolean;
 }
 
@@ -227,27 +234,36 @@ interface PlannedFile {
  */
 class OutputPlan {
   readonly files = new Map<string, PlannedFile>();
-  private readonly removed = new Set<string>();
+  readonly removed = new Set<string>();
 
   /** A whole file (rendered content or a copy of a source): false when another output of the run already writes it. */
-  write(path: string, file: PlannedFile): boolean {
+  write(path: string, file: Pick<PlannedFile, "at" | "source" | "content" | "executable">): boolean {
     if (this.files.has(path)) return false;
     this.removed.delete(path);
-    this.files.set(path, file);
+    this.files.set(path, { ...file, whole: true, from: file.source === undefined ? undefined : this.files.get(file.source), patches: [] });
     return true;
+  }
+
+  /** The content the run plans for a file, else the content of the file; undefined when there is none. */
+  async read(path: string): Promise<string | undefined> {
+    const planned = this.files.get(path);
+    if (planned) return this.contentOf(planned);
+    return this.removed.has(path) ? undefined : readExisting(path);
+  }
+
+  private async contentOf(file: PlannedFile): Promise<string | undefined> {
+    return file.content ?? (file.from ? this.contentOf(file.from) : readExisting(file.source!));
   }
 
   /** A patch of the content planned for the file, else of the file itself. */
   async patch(at: string, path: string, rendered: string, outputDef: BindingOutput): Promise<void> {
+    const content = applyPatch(await this.read(path), path, rendered, outputDef);
     const planned = this.files.get(path);
-    const existing = planned
-      ? planned.content ?? (await readExisting(planned.source!))
-      : this.removed.has(path) ? undefined : await readExisting(path);
-    const content = applyPatch(existing, path, rendered, outputDef);
     this.removed.delete(path);
     this.files.set(path, {
-      ...(planned ?? { at }),
+      ...(planned ?? { at, whole: false }),
       content,
+      patches: [...(planned?.patches ?? []), { rendered, outputDef }],
       executable: planned?.executable === true || outputDef.executable === true,
     });
   }
@@ -255,6 +271,22 @@ class OutputPlan {
   /** An empty output with skip_empty: the file is removed unless another output of the run writes it. */
   remove(path: string): void {
     if (!this.files.has(path)) this.removed.add(path);
+  }
+
+  /** The files that outputs write as a whole, which no render may write too. */
+  wholeFiles(): Set<string> {
+    return new Set([...this.files].filter(([, file]) => file.whole).map(([path]) => path));
+  }
+
+  /** A file that a render makes: it is not removed, and its patches apply to the content of the render. */
+  async rendered(path: string, content: string | undefined): Promise<void> {
+    this.removed.delete(path);
+    const file = this.files.get(path);
+    if (!file) return;
+    file.content = file.patches.reduce<string | undefined>(
+      (patched, { rendered, outputDef }) => applyPatch(patched, path, rendered, outputDef),
+      content ?? (await readExisting(path)),
+    );
   }
 
   async commit(): Promise<void> {
@@ -475,7 +507,7 @@ export async function generateGuardrails(
       const error = (message: string): void => {
         diagnostics.push({ path: at, message, severity: "error" });
       };
-      const writeWhole = (path: string, file: Omit<PlannedFile, "at" | "executable">): void => {
+      const writeWhole = (path: string, file: Pick<PlannedFile, "source" | "content">): void => {
         if (plan.write(path, { at, ...file, executable: outputDef.executable === true })) outputFiles.push(path);
         else error(`output-conflict: ${plan.files.get(path)!.at} and ${at} write the same file '${path}'`);
       };
@@ -497,12 +529,16 @@ export async function generateGuardrails(
       // ── source: file copy without template processing ──────────────────
       if (outputDef.source) {
         const sourcePath = resolve(config.configDir, outputDef.source);
-        try {
-          await access(sourcePath);
-        } catch (err) {
-          if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
-          error(`Source file not found: ${sourcePath}`);
-          continue;
+        // A file that an earlier output of the run writes need not exist yet.
+        if (!plan.files.has(sourcePath)) {
+          const found = plan.removed.has(sourcePath) ? undefined : await stat(sourcePath).catch((err: NodeJS.ErrnoException) => {
+            if (err.code !== "ENOENT") throw err;
+            return undefined;
+          });
+          if (!found?.isFile()) {
+            error(found ? `Source is not a file: ${sourcePath}` : `Source file not found: ${sourcePath}`);
+            continue;
+          }
         }
         writeWhole(targetPath, { source: sourcePath });
         continue;
@@ -532,12 +568,12 @@ export async function generateGuardrails(
         }
 
         const templatePath = resolve(config.configDir, outputDef.template);
-        try {
-          templateContent = await readFile(templatePath, "utf8");
-        } catch {
+        const template = await plan.read(templatePath).catch(() => undefined);
+        if (template === undefined) {
           error(`Template file not found: ${templatePath}`);
           continue;
         }
+        templateContent = template;
       } else {
         error("Output has neither template, inline_template, nor source");
         continue;
@@ -595,9 +631,8 @@ export async function generateGuardrails(
         templateContent = renderTarget.inline_template;
       } else if (renderTarget.template) {
         const templatePath = resolve(config.configDir, renderTarget.template);
-        try {
-          templateContent = await readFile(templatePath, "utf8");
-        } catch {
+        const template = await plan.read(templatePath).catch(() => undefined);
+        if (template === undefined) {
           diagnostics.push({
             path: `binding.${binding.software}.renders`,
             message: `Template file not found: ${templatePath}`,
@@ -605,6 +640,7 @@ export async function generateGuardrails(
           });
           continue;
         }
+        templateContent = template;
       } else {
         diagnostics.push({
           path: `binding.${binding.software}.renders`,
@@ -634,9 +670,20 @@ export async function generateGuardrails(
     return { outputFiles: [], diagnostics };
   }
 
-  // The renders of all bindings are one render: it writes nothing when one of them fails or writes a file of an output.
+  // The renders of all bindings are one render: it writes nothing when one of them fails or writes a whole file of an
+  // output. The outputs are written after it, so a patch of a file of a render applies to the rendered content.
   if (renderRuns.length > 0) {
-    outputFiles.push(...madeFiles(await renderTargets(dsl, renderRuns, { dryRun: !!dryRun, reserved: new Set(plan.files.keys()), otherDsls })));
+    const files = await renderTargets(dsl, renderRuns, { dryRun: !!dryRun, reserved: plan.wholeFiles(), otherDsls });
+    const contents = new Map(files.map((f) => [f.path, f.content]));
+    for (const path of madeFiles(files)) {
+      outputFiles.push(path);
+      try {
+        await plan.rendered(path, contents.get(path));
+      } catch (err) {
+        diagnostics.push({ path: "bindings", message: `Cannot patch '${path}': ${err instanceof Error ? err.message : String(err)}`, severity: "error" });
+        return { outputFiles: [], diagnostics };
+      }
+    }
   }
   if (!dryRun) await plan.commit();
 
