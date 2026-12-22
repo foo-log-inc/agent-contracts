@@ -221,3 +221,47 @@ describe("generate guardrails: patches of a file that a render writes apply to t
     expect(JSON.parse(await p.read("out/dev.json"))).toEqual({ patched: 2 });
   });
 });
+
+describe("generate: a binding file that a template writes", () => {
+  const guard = (software: string, content: string) =>
+    binding(software, "g1", { o: { target: `out/${software}`, inline_template: content } });
+
+  it("generates the guardrails from the written content of a .json binding", async () => {
+    const p = await project({
+      "dsl.yaml": GUARDRAIL_DSL,
+      "agent-contracts.config.yaml":
+        "dsl: ./dsl.yaml\nbindings: [./a.json]\nactive_guardrail_policy: default\nrenders:\n  - { context: system, template: ./a.hbs, output: ./a.json }\n",
+      "a.json": guard("app", "old\n"),
+      "a.hbs": guard("app", "new\n"),
+    });
+
+    expect((await p.run("generate")).exitCode).toBe(0);
+
+    expect(await p.read("out/app")).toBe("new\n");
+  });
+
+  it("generates the guardrails of a later team from the binding that an earlier team writes, with --binding", async () => {
+    const p = await project({
+      "dsl.yaml": GUARDRAIL_DSL,
+      "agent-contracts.config.yaml": `teams:
+  one:
+    dsl: ./dsl.yaml
+    bindings: [./a.yaml]
+    active_guardrail_policy: default
+    renders:
+      - { context: system, template: ./b.hbs, output: ./b.yaml }
+  two:
+    dsl: ./dsl.yaml
+    bindings: [./b.yaml]
+    active_guardrail_policy: default
+`,
+      "a.yaml": guard("one", "one\n"),
+      "b.yaml": guard("two", "old\n"),
+      "b.hbs": guard("two", "new\n"),
+    });
+
+    expect((await p.run("generate", "--binding", "two")).exitCode).toBe(0);
+
+    expect(await p.read("out/two")).toBe("new\n");
+  });
+});

@@ -450,9 +450,10 @@ const handleGenerate: CommandHandlers["generate"] = async (type, opts) => {
             process.stdout.write("No drift detected.\n");
           }
         } else {
-          const files = madeFiles(await renderChecked(result.data!, team.renders, { configuration, dryRun: !!opts.dryRun, otherDsls: otherDslsOf(config, id) }, result.prepared));
-          // A template may write a binding file or one it extends: the guardrails then read them again.
-          if (!opts.dryRun && files.some((f) => /\.ya?ml$/.test(f))) loaded.delete(run);
+          const rendered = await renderChecked(result.data!, team.renders, { configuration, dryRun: !!opts.dryRun, otherDsls: otherDslsOf(config, id) }, result.prepared);
+          // A template may write a binding file (of any team) or one it extends: the bindings are then read again.
+          if (rendered.some((f) => f.status === "written")) loaded.clear();
+          const files = madeFiles(rendered);
           if (!opts.quiet) {
             const action = opts.dryRun ? "Would render" : "Rendered";
             process.stdout.write(`${action} ${files.length} file(s):\n`);
