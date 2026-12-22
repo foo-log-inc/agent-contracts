@@ -48,7 +48,7 @@ behaviors:
           const workflows: string = e.scoped_workflows.join(", ") === "" ? "—" : e.scoped_workflows.join(", ");
           const tools: string = e.scoped_tools.join(", ") === "" ? "—" : e.scoped_tools.join(", ");
           const artifacts: string = e.scoped_artifacts.join(", ") === "" ? "—" : e.scoped_artifacts.join(", ");
-          const trigger: string = e.trigger === null || e.trigger === "" ? "—" : (e.trigger ?? "");
+          const trigger: string = e.trigger == null || e.trigger === "" ? "—" : (e.trigger ?? "");
           const escalation: string = e.escalation === null ? "—" : e.escalation.target;
           return { index: (acc.index + 1) as Int, text: acc.text + "\n" + "| " + e.guardrail_id + " | " + e.severity + " | " + action + " | " + agents + " | " + tasks + " | " + workflows + " | " + tools + " | " + artifacts + " | " + trigger + " | " + (e.allow_override ? "yes" : "no") + " | " + escalation + " |" };
         }, { index: 0 as Int, text: "" }).text;

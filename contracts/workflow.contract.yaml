@@ -112,8 +112,8 @@ behaviors:
         // Each step with the agent of the last delegate or handoff step before it, and its segment: consecutive steps of one group share one.
         const walked: { last: string; seg: Int; group: string; views: { type: string; from: string; task: string; group: string; gate: string; handoff: string; validation: string; retry: boolean; condition: string; fix: string; revalidate: string; branches: { key: string; values: string[] }[]; last: string; seg: Int }[] } = steps.reduce<{ last: string; seg: Int; group: string; views: { type: string; from: string; task: string; group: string; gate: string; handoff: string; validation: string; retry: boolean; condition: string; fix: string; revalidate: string; branches: { key: string; values: string[] }[]; last: string; seg: Int }[] }>(
           (acc, s) => ({
-            last: s.type === "delegate" || (s.type === "handoff" && s.from_agent !== null && s.from_agent !== "") ? (s.from_agent ?? "") : acc.last,
-            seg: s.group !== null && s.group !== "" && acc.group === s.group ? acc.seg : ((acc.seg + 1) as Int),
+            last: s.type === "delegate" || (s.type === "handoff" && s.from_agent != null && s.from_agent !== "") ? (s.from_agent ?? "") : acc.last,
+            seg: s.group != null && s.group !== "" && acc.group === s.group ? acc.seg : ((acc.seg + 1) as Int),
             group: s.group ?? "",
             views: [
               ...acc.views,
@@ -131,7 +131,7 @@ behaviors:
                 revalidate: s.retry?.revalidate_task ?? "",
                 branches: s.branchList,
                 last: acc.last,
-                seg: s.group !== null && s.group !== "" && acc.group === s.group ? acc.seg : ((acc.seg + 1) as Int),
+                seg: s.group != null && s.group !== "" && acc.group === s.group ? acc.seg : ((acc.seg + 1) as Int),
               },
             ],
           }),
@@ -152,7 +152,7 @@ behaviors:
             ...allValidations
               .filter((d) => v.type === "validation" && (d["x-ssot-id"] ?? "") === v.validation)
               .map((d) => [
-                ...(d.executor_type === "agent" && d.executor !== null && d.executor !== "" ? [{ kind: "agent", id: d.executor ?? "" }] : d.executor !== null && d.executor !== "" ? [{ kind: "tool", id: d.executor ?? "" }] : []),
+                ...(d.executor_type === "agent" && d.executor != null && d.executor !== "" ? [{ kind: "agent", id: d.executor ?? "" }] : d.executor != null && d.executor !== "" ? [{ kind: "tool", id: d.executor ?? "" }] : []),
                 { kind: "artifact", id: d.target_artifact },
               ])
               .flat(),
@@ -221,7 +221,7 @@ behaviors:
             .flat(),
         }));
         const validationViews: { id: string; executor: string; target: string; artifact: string }[] = allValidations
-          .filter((d) => d.executor !== null && d.executor !== "")
+          .filter((d) => d.executor != null && d.executor !== "")
           .map((d) => ({ id: d["x-ssot-id"] ?? "", executor: aliases.filter((a) => a.id === (d.executor ?? ""))[0]?.alias ?? "", target: d.target_artifact, artifact: aliases.filter((a) => a.id === d.target_artifact)[0]?.alias ?? "" }));
         // Each step with its indentation (a step of a par block is indented once more) and the aliases of its agent and of the agent before it.
         const prepared: { v: { type: string; from: string; task: string; group: string; gate: string; handoff: string; validation: string; retry: boolean; condition: string; fix: string; revalidate: string; branches: { key: string; values: string[] }[]; last: string; seg: Int }; par: boolean; ind: string; inner: string; from: string; last: string }[] = walked.views.map((v) => ({
@@ -362,9 +362,9 @@ behaviors:
             ...allValidations
               .filter((v) => s.type === "validation" && (v["x-ssot-id"] ?? "") === s.validation)
               .map((v) => [
-                ...(v.executor_type === "agent" && v.executor !== null && v.executor !== ""
+                ...(v.executor_type === "agent" && v.executor != null && v.executor !== ""
                   ? [{ kind: "agent", id: v.executor ?? "", op: "validate" }]
-                  : v.executor !== null && v.executor !== ""
+                  : v.executor != null && v.executor !== ""
                     ? [{ kind: "tool", id: v.executor ?? "", op: "verification" }]
                     : []),
                 { kind: "artifact", id: v.target_artifact, op: "V" },
