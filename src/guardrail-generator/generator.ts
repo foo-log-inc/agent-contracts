@@ -185,6 +185,21 @@ function applySectionBlock(existing: string, incoming: string): string {
   return existing + sep + incoming;
 }
 
+/** An existing patch target that cannot be read or parsed: it is left unchanged. */
+class UnpatchableTarget extends Error {}
+
+/** The parsed content of an existing patch target; undefined when there is no file. */
+async function readTarget<T>(path: string, parse: (raw: string) => T): Promise<T | undefined> {
+  try {
+    return parse(await readFile(path, "utf8"));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw new UnpatchableTarget(
+      `Cannot patch ${path}: ${(err as Error).message}. The file is left unchanged: make it readable and fix its syntax, or delete it to have it generated anew.`,
+    );
+  }
+}
+
 async function applyPatch(
   targetPath: string,
   patchContent: string,
@@ -195,10 +210,7 @@ async function applyPatch(
 
   // ── text / bash formats ──────────────────────────────────────────────────
   if (format === "text" || format === "bash") {
-    let existing = "";
-    try {
-      existing = await readFile(targetPath, "utf8");
-    } catch { /* first write */ }
+    const existing = (await readTarget(targetPath, (raw) => raw)) ?? "";
 
     if (strategy === "section_append") {
       return applySectionBlock(existing, patchContent);
@@ -210,13 +222,10 @@ async function applyPatch(
   // ── JSON / YAML formats ──────────────────────────────────────────────────
   const patchData = parseContent(patchContent, format);
 
-  let existingData: unknown;
-  try {
-    const existingRaw = await readFile(targetPath, "utf8");
-    existingData = parseContent(existingRaw, format);
-  } catch {
-    return serializeContent(patchData, format);
-  }
+  // A file of only whitespace has nothing to keep: it is written as a new one.
+  const existingData = await readTarget(targetPath, (raw) =>
+    raw.trim() === "" ? undefined : parseContent(raw, format));
+  if (existingData === undefined) return serializeContent(patchData, format);
 
   // "array_append" — also handle legacy "append" alias for backward compat
   if (
@@ -492,6 +501,18 @@ export async function generateGuardrails(
 
     // Process each output
     for (const [outputId, outputDef] of Object.entries(binding.outputs ?? {})) {
+      // The patched content of a target; undefined (with an error reported) when the target cannot be patched.
+      const patched = (path: string, rendered: string): Promise<string | undefined> =>
+        applyPatch(path, rendered, outputDef).catch((err: unknown) => {
+          if (!(err instanceof UnpatchableTarget)) throw err;
+          diagnostics.push({
+            path: `binding.${binding.software}.outputs.${outputId}`,
+            message: err.message,
+            severity: "error",
+          });
+          return undefined;
+        });
+
       // Resolve target path
       const pathResult = resolveBindingTargetPath(
         outputDef.target,
@@ -618,8 +639,9 @@ export async function generateGuardrails(
           }
 
           const output = isPatch && !dryRun
-            ? await applyPatch(groupTarget, rendered, outputDef)
+            ? await patched(groupTarget, rendered)
             : rendered;
+          if (output === undefined) continue;
 
           if (!dryRun) {
             await mkdir(dirname(groupTarget), { recursive: true });
@@ -640,8 +662,9 @@ export async function generateGuardrails(
           }
         } else {
           const output = isPatch && !dryRun
-            ? await applyPatch(targetPath, rendered, outputDef)
+            ? await patched(targetPath, rendered)
             : rendered;
+          if (output === undefined) continue;
 
           if (!dryRun) {
             await mkdir(dirname(targetPath), { recursive: true });

@@ -423,3 +423,85 @@ describe("format inference from template / target extension (Feature #132)", () 
     expect(content).toContain("echo hi");
   });
 });
+
+// ── patch の対象を読めない・解析できない場合 ───────────────────────────────────
+
+describe("patch — an existing target that cannot be read or parsed", () => {
+  const patch = '{"hooks":{"stop":[{"command":"check"}]}}';
+
+  async function generate(configDir: string, output: NonNullable<SoftwareBinding["outputs"]>[string]) {
+    return generateGuardrails({
+      dsl: minimalDsl(),
+      config: baseConfig(configDir),
+      loadedBindings: [lb(configDir, { settings: output })],
+    });
+  }
+
+  async function target(configDir: string, name: string, content: string): Promise<string> {
+    await mkdir(join(configDir, "out"), { recursive: true });
+    const path = join(configDir, "out", name);
+    await writeFile(path, content);
+    return path;
+  }
+
+  it.each([
+    ["a comment", '{\n  // mine\n  "model": "x"\n}\n'],
+    ["a trailing comma", '{ "model": "x", }\n'],
+    ["a truncated document", '{ "model": "x", "hooks": {'],
+  ])("keeps a JSON target with %s and reports an error naming it", async (_case, content) => {
+    const configDir = await newTmpDir();
+    const path = await target(configDir, "settings.json", content);
+
+    const result = await generate(configDir, { target: "{out}/settings.json", mode: "patch", inline_template: patch });
+
+    expect(await readFile(path, "utf8")).toBe(content);
+    const errors = result.diagnostics.filter((d) => d.severity === "error");
+    expect(errors).toHaveLength(1);
+    expect(errors[0]!.message).toContain(path);
+    expect(errors[0]!.message).toContain("fix its syntax");
+    expect(result.outputFiles).not.toContain(path);
+  });
+
+  it.each([
+    ["JSON", "settings.json", patch],
+    ["bash", "hook.sh", "echo ok\n"],
+  ])("reports an error for a %s target that cannot be read", async (_format, name, rendered) => {
+    const configDir = await newTmpDir();
+    const path = join(configDir, "out", name);
+    await mkdir(path, { recursive: true });
+
+    const result = await generate(configDir, { target: `{out}/${name}`, mode: "patch", inline_template: rendered });
+
+    const errors = result.diagnostics.filter((d) => d.severity === "error");
+    expect(errors).toHaveLength(1);
+    expect(errors[0]!.message).toContain(path);
+    expect(errors[0]!.message).toContain("readable");
+    expect(result.outputFiles).not.toContain(path);
+  });
+
+  it("merges into a JSON target that parses, as before", async () => {
+    const configDir = await newTmpDir();
+    const path = await target(configDir, "settings.json", '{"model":"x","hooks":{"stop":[{"command":"mine"}]}}');
+
+    const result = await generate(configDir, { target: "{out}/settings.json", mode: "patch", inline_template: patch });
+
+    expect(result.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+    expect(await readFile(path, "utf8")).toBe(
+      JSON.stringify({ model: "x", hooks: { stop: [{ command: "mine" }, { command: "check" }] } }, null, 2) + "\n",
+    );
+  });
+
+  it.each([
+    ["no target", undefined],
+    ["an empty target", ""],
+  ])("creates the target when there is %s", async (_case, content) => {
+    const configDir = await newTmpDir();
+    const path = join(configDir, "out", "settings.json");
+    if (content !== undefined) await target(configDir, "settings.json", content);
+
+    const result = await generate(configDir, { target: "{out}/settings.json", mode: "patch", inline_template: patch });
+
+    expect(result.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+    expect(await readFile(path, "utf8")).toBe(JSON.stringify(JSON.parse(patch), null, 2) + "\n");
+  });
+});
