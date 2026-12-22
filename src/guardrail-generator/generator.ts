@@ -1,5 +1,6 @@
-import { readFile, writeFile, mkdir, chmod, unlink, copyFile } from "node:fs/promises";
+import { access, readFile, writeFile, mkdir, chmod, unlink, copyFile } from "node:fs/promises";
 import { resolve, dirname, extname, basename } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import YAML from "yaml";
 import type { Dsl } from "../types.js";
 import { madeFiles, renderTargets, type LoadedBinding, type RenderTargetRun, type ResolvedConfig } from "../ssot/config.js";
@@ -22,14 +23,16 @@ function isPlainObject(val: unknown): val is Record<string, unknown> {
  * Merges `incoming` into `existing`. With a merge key, the items of `incoming` that share a key replace
  * the items of `existing` with that key as a group: one key may name several items (a guardrail with
  * several checks), so merging the output of an earlier generation again gives the same array.
- * Items without the key, and keys not in `existing`, are appended in the order of `incoming`.
+ * Items without the key, and keys not in `existing`, are appended in the order of `incoming`; an item without the
+ * key that `existing` already has is not appended again.
  */
 function deepMergeArrays(
   existing: unknown[],
   incoming: unknown[],
   mergeKey?: string,
 ): unknown[] {
-  if (!mergeKey) return [...existing, ...incoming];
+  const isNew = (item: unknown): boolean => !existing.some((e) => isDeepStrictEqual(e, item));
+  if (!mergeKey) return [...existing, ...incoming.filter(isNew)];
   const keyOf = (item: unknown): { key: unknown } | undefined =>
     isPlainObject(item) && mergeKey in item ? { key: item[mergeKey] } : undefined;
 
@@ -58,7 +61,7 @@ function deepMergeArrays(
   for (const item of incoming) {
     const k = keyOf(item);
     if (k) place(k.key);
-    else merged.push(item);
+    else if (isNew(item)) merged.push(item);
   }
   return merged;
 }
@@ -120,28 +123,30 @@ function inferOutputFormat(
   return "json"; // safe default for patch mode
 }
 
+/** `existing` with the lines of `incoming` appended on their own lines, unless `existing` already has them. */
+function appendBlock(existing: string, incoming: string): string {
+  const terminated = (s: string): string => (s === "" || s.endsWith("\n") ? s : `${s}\n`);
+  if (`\n${terminated(existing)}`.includes(`\n${terminated(incoming)}`)) return existing;
+  return terminated(existing) + incoming;
+}
+
 /**
  * Apply section_append: find the first `# BEGIN <id>` / `# END <id>` block in
- * `incoming`, then replace the matching block in `existing` (idempotent) or
- * append if the block is not yet present.  Falls back to simple append when
- * `incoming` contains no section markers.
+ * `incoming`, then replace the block of the same id in `existing` or append if
+ * the block is not yet present.  Appends `incoming` when it has no section markers.
  */
 function applySectionBlock(existing: string, incoming: string): string {
   const beginRe = /^#\s*BEGIN\s+(\S+)/m;
   const beginMatch = beginRe.exec(incoming);
 
-  if (!beginMatch) {
-    // No markers — simple append
-    const sep = existing.length > 0 && !existing.endsWith("\n") ? "\n" : "";
-    return existing + sep + incoming;
-  }
+  if (!beginMatch) return appendBlock(existing, incoming);
 
   const sectionId = beginMatch[1]!;
   const escaped = sectionId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   // Match the entire block in the existing file (BEGIN line through END line)
   const blockRe = new RegExp(
-    `^#\\s*BEGIN\\s+${escaped}[^\\n]*(?:\\r?\\n)[\\s\\S]*?^#\\s*END\\s+${escaped}[^\\n]*$`,
+    `^#\\s*BEGIN\\s+${escaped}(?=\\s|$)[^\\n]*(?:\\r?\\n)[\\s\\S]*?^#\\s*END\\s+${escaped}(?=\\s|$)[^\\n]*$`,
     "m",
   );
 
@@ -151,43 +156,42 @@ function applySectionBlock(existing: string, incoming: string): string {
     return existing.replace(blockRe, () => replacement);
   }
 
-  // Block not found — append
-  const sep = existing.length > 0 && !existing.endsWith("\n") ? "\n" : "";
-  return existing + sep + incoming;
+  return appendBlock(existing, incoming);
 }
 
-async function applyPatch(
+/** The content of a file; undefined when there is none. Any other failure to read it is thrown. */
+async function readExisting(path: string): Promise<string | undefined> {
+  try {
+    return await readFile(path, "utf8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw err;
+  }
+}
+
+/** The content of `targetPath` after the patch `patchContent` of its current content `existing`. */
+function applyPatch(
+  existing: string | undefined,
   targetPath: string,
   patchContent: string,
   outputDef: BindingOutput,
-): Promise<string> {
+): string {
   const format = inferOutputFormat(outputDef, targetPath);
   const strategy = outputDef.patch_strategy ?? "deep_merge";
 
   // ── text / bash formats ──────────────────────────────────────────────────
   if (format === "text" || format === "bash") {
-    let existing = "";
-    try {
-      existing = await readFile(targetPath, "utf8");
-    } catch { /* first write */ }
-
-    if (strategy === "section_append") {
-      return applySectionBlock(existing, patchContent);
-    }
-
-    return existing + patchContent;
+    return strategy === "section_append"
+      ? applySectionBlock(existing ?? "", patchContent)
+      : appendBlock(existing ?? "", patchContent);
   }
 
   // ── JSON / YAML formats ──────────────────────────────────────────────────
   const patchData = parseContent(patchContent, format);
-
-  let existingData: unknown;
-  try {
-    const existingRaw = await readFile(targetPath, "utf8");
-    existingData = parseContent(existingRaw, format);
-  } catch {
+  if (existing === undefined || existing.trim() === "") {
     return serializeContent(patchData, format);
   }
+  const existingData = parseContent(existing, format);
 
   // "array_append" — also handle legacy "append" alias for backward compat
   if (
@@ -204,6 +208,66 @@ async function applyPatch(
 
   const merged = deepMerge(existingData, patchData, outputDef.array_merge_key);
   return serializeContent(merged, format);
+}
+
+// ── Planned files ────────────────────────────────────────────────────────────
+
+/** What a run writes to one file: a copy of `source`, then `content`. */
+interface PlannedFile {
+  /** The output that planned it first. */
+  at: string;
+  source?: string;
+  content?: string;
+  executable: boolean;
+}
+
+/**
+ * The files of the outputs of the bindings. They are assembled first and written only when every output of the run
+ * can be made: an output that writes or copies a whole file owns it, and patches apply one after another.
+ */
+class OutputPlan {
+  readonly files = new Map<string, PlannedFile>();
+  private readonly removed = new Set<string>();
+
+  /** A whole file (rendered content or a copy of a source): false when another output of the run already writes it. */
+  write(path: string, file: PlannedFile): boolean {
+    if (this.files.has(path)) return false;
+    this.removed.delete(path);
+    this.files.set(path, file);
+    return true;
+  }
+
+  /** A patch of the content planned for the file, else of the file itself. */
+  async patch(at: string, path: string, rendered: string, outputDef: BindingOutput): Promise<void> {
+    const planned = this.files.get(path);
+    const existing = planned
+      ? planned.content ?? (await readExisting(planned.source!))
+      : this.removed.has(path) ? undefined : await readExisting(path);
+    const content = applyPatch(existing, path, rendered, outputDef);
+    this.removed.delete(path);
+    this.files.set(path, {
+      ...(planned ?? { at }),
+      content,
+      executable: planned?.executable === true || outputDef.executable === true,
+    });
+  }
+
+  /** An empty output with skip_empty: the file is removed unless another output of the run writes it. */
+  remove(path: string): void {
+    if (!this.files.has(path)) this.removed.add(path);
+  }
+
+  async commit(): Promise<void> {
+    for (const path of this.removed) {
+      try { await unlink(path); } catch { /* not found */ }
+    }
+    for (const [path, file] of this.files) {
+      await mkdir(dirname(path), { recursive: true });
+      if (file.source !== undefined) await copyFile(file.source, path);
+      if (file.content !== undefined) await writeFile(path, file.content, "utf8");
+      if (file.executable) await chmod(path, 0o755);
+    }
+  }
 }
 
 // ── Builtin templates ────────────────────────────────────────────────────────
@@ -257,9 +321,16 @@ function artifactLookupInput(ctx: BindingGenerationContext): Record<string, unkn
   return result;
 }
 
+/** An event name on one line, for a comment of a script. */
+const oneLine = (name: string): string => name.replace(/[\r\n]+/g, " ");
+
+/** A string as one word of sh. */
+const shellWord = (value: string): string => `'${value.replaceAll("'", `'\\''`)}'`;
+
 /**
  * Input of `builtin:git-hook`: the promotion events declared in `event_mapping`. Events whose
  * names start with `git:` or contain `promotion`, `commit`, or `push` are promotion events.
+ * The command of each event reads its name from the variable `event_name`.
  */
 function gitHookInput(ctx: BindingGenerationContext): { events: Array<{ name: string; command: string }> } {
   const emitCmd = emitCommand(ctx);
@@ -271,7 +342,7 @@ function gitHookInput(ctx: BindingGenerationContext): { events: Array<{ name: st
         name.includes("commit") ||
         name.includes("push"),
     )
-    .map((name) => ({ name, command: emitCmd.replace("$event_name", JSON.stringify(name)) }));
+    .map((name) => ({ name: oneLine(name), command: `event_name=${shellWord(name)}\n${emitCmd}` }));
   return { events };
 }
 
@@ -282,7 +353,7 @@ const BUILTINS: Record<string, (ctx: BindingGenerationContext) => string> = {
   "recorder": (ctx) =>
     renderText(RENDERERS.builtinRecorder, {
       emitCmd: emitCommand(ctx),
-      eventNames: Object.keys(ctx.binding.event_mapping ?? {}),
+      eventNames: Object.keys(ctx.binding.event_mapping ?? {}).map(oneLine),
     }),
   "git-hook": (ctx) => renderText(RENDERERS.builtinGitHook, gitHookInput(ctx)),
 };
@@ -304,13 +375,16 @@ export interface GenerateGuardrailsOptions {
   config: ResolvedConfig;
   loadedBindings: LoadedBinding[];
   filterBindings?: string[];
+  /** Assembles the outputs and reports their diagnostics without writing any file. */
   dryRun?: boolean;
+  /** The other DSLs whose elements an include of a render may name (renderTargets). */
+  otherDsls?: () => readonly unknown[];
 }
 
 export async function generateGuardrails(
   options: GenerateGuardrailsOptions,
 ): Promise<GenerateResult> {
-  const { dsl, config, loadedBindings, filterBindings, dryRun } = options;
+  const { dsl, config, loadedBindings, filterBindings, dryRun, otherDsls } = options;
   // The renderer of the templates of the outputs of the bindings for the DSL (templateRenderer), made once when a template is rendered.
   let renderer: TemplateRenderer | undefined;
   const renderTemplate = async (template: string, context: unknown): Promise<string> => (renderer ??= await templateRenderer(dsl))(template, context);
@@ -360,6 +434,8 @@ export async function generateGuardrails(
 
   const paths = config.paths ?? {};
   const vars = config.vars ?? {};
+  const plan = new OutputPlan();
+  const renderRuns: RenderTargetRun[] = [];
 
   // Process each binding
   for (const lb of loadedBindings) {
@@ -395,6 +471,15 @@ export async function generateGuardrails(
 
     // Process each output
     for (const [outputId, outputDef] of Object.entries(binding.outputs ?? {})) {
+      const at = `binding.${binding.software}.outputs.${outputId}`;
+      const error = (message: string): void => {
+        diagnostics.push({ path: at, message, severity: "error" });
+      };
+      const writeWhole = (path: string, file: Omit<PlannedFile, "at" | "executable">): void => {
+        if (plan.write(path, { at, ...file, executable: outputDef.executable === true })) outputFiles.push(path);
+        else error(`output-conflict: ${plan.files.get(path)!.at} and ${at} write the same file '${path}'`);
+      };
+
       // Resolve target path
       const pathResult = resolveBindingTargetPath(
         outputDef.target,
@@ -412,27 +497,14 @@ export async function generateGuardrails(
       // ── source: file copy without template processing ──────────────────
       if (outputDef.source) {
         const sourcePath = resolve(config.configDir, outputDef.source);
-        if (!dryRun) {
-          try {
-            await mkdir(dirname(targetPath), { recursive: true });
-            await copyFile(sourcePath, targetPath);
-            if (outputDef.executable) {
-              await chmod(targetPath, 0o755);
-            }
-          } catch (err) {
-            const code = (err as NodeJS.ErrnoException).code;
-            if (code === "ENOENT") {
-              diagnostics.push({
-                path: `binding.${binding.software}.outputs.${outputId}`,
-                message: `Source file not found: ${sourcePath}`,
-                severity: "error",
-              });
-              continue;
-            }
-            throw err;
-          }
+        try {
+          await access(sourcePath);
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+          error(`Source file not found: ${sourcePath}`);
+          continue;
         }
-        outputFiles.push(targetPath);
+        writeWhole(targetPath, { source: sourcePath });
         continue;
       }
 
@@ -448,21 +520,14 @@ export async function generateGuardrails(
 
           if (builtinContent === null) {
             diagnostics.push({
-              path: `binding.${binding.software}.outputs.${outputId}`,
+              path: at,
               message: `Builtin template "${outputDef.template}" is not yet implemented — skipping`,
               severity: "info",
             });
             continue;
           }
 
-          if (!dryRun) {
-            await mkdir(dirname(targetPath), { recursive: true });
-            await writeFile(targetPath, builtinContent, "utf8");
-            if (outputDef.executable) {
-              await chmod(targetPath, 0o755);
-            }
-          }
-          outputFiles.push(targetPath);
+          writeWhole(targetPath, { content: builtinContent });
           continue;
         }
 
@@ -470,24 +535,29 @@ export async function generateGuardrails(
         try {
           templateContent = await readFile(templatePath, "utf8");
         } catch {
-          diagnostics.push({
-            path: `binding.${binding.software}.outputs.${outputId}`,
-            message: `Template file not found: ${templatePath}`,
-            severity: "error",
-          });
+          error(`Template file not found: ${templatePath}`);
           continue;
         }
       } else {
-        diagnostics.push({
-          path: `binding.${binding.software}.outputs.${outputId}`,
-          message: "Output has neither template, inline_template, nor source",
-          severity: "error",
-        });
+        error("Output has neither template, inline_template, nor source");
         continue;
       }
 
-      const shouldSkipEmpty = outputDef.skip_empty === true;
-      const isPatch = outputDef.mode === "patch";
+      const emit = async (path: string, rendered: string): Promise<void> => {
+        if (outputDef.skip_empty === true && rendered.trim().length === 0) {
+          plan.remove(path);
+        } else if (outputDef.mode === "patch") {
+          try {
+            await plan.patch(at, path, rendered, outputDef);
+          } catch (err) {
+            error(`Cannot patch '${path}': ${err instanceof Error ? err.message : String(err)}`);
+            return;
+          }
+          outputFiles.push(path);
+        } else {
+          writeWhole(path, { content: rendered });
+        }
+      };
 
       // If group_by is set, render once per group
       if (outputDef.group_by) {
@@ -508,60 +578,18 @@ export async function generateGuardrails(
             resolved_checks: groupChecks,
             current_group: groupKey,
           };
-          const rendered = await renderTemplate(templateContent, groupCtx);
-
-          const groupTarget = resolve(targetPath, groupKey);
-
-          if (shouldSkipEmpty && rendered.trim().length === 0) {
-            if (!dryRun) {
-              try { await unlink(groupTarget); } catch { /* not found */ }
-            }
-            continue;
-          }
-
-          const output = isPatch && !dryRun
-            ? await applyPatch(groupTarget, rendered, outputDef)
-            : rendered;
-
-          if (!dryRun) {
-            await mkdir(dirname(groupTarget), { recursive: true });
-            await writeFile(groupTarget, output, "utf8");
-            if (outputDef.executable) {
-              await chmod(groupTarget, 0o755);
-            }
-          }
-          outputFiles.push(groupTarget);
+          await emit(resolve(targetPath, groupKey), await renderTemplate(templateContent, groupCtx));
         }
       } else {
-        const rendered = await renderTemplate(templateContent, ctx);
-
-        if (shouldSkipEmpty && rendered.trim().length === 0) {
-          if (!dryRun) {
-            try { await unlink(targetPath); } catch { /* not found */ }
-          }
-        } else {
-          const output = isPatch && !dryRun
-            ? await applyPatch(targetPath, rendered, outputDef)
-            : rendered;
-
-          if (!dryRun) {
-            await mkdir(dirname(targetPath), { recursive: true });
-            await writeFile(targetPath, output, "utf8");
-            if (outputDef.executable) {
-              await chmod(targetPath, 0o755);
-            }
-          }
-          outputFiles.push(targetPath);
-        }
+        await emit(targetPath, await renderTemplate(templateContent, ctx));
       }
     }
 
     // Process binding renders (entity-iteration rendering with full DSL context): each render target as a run renders it
-    // (src/ssot/config.ts renderTargets), all in one render: the context of its kind (the DSL alone, as a binding file names
-    // no configuration) with the vars, the paths, the binding and its resolved checks added, and the output path with the
-    // paths of the configuration in it, relative to the directory of the configuration.
-    const renderRuns: RenderTargetRun[] = [];
-    for (const renderTarget of binding.renders ?? []) {
+    // (src/ssot/config.ts renderTargets): the context of its kind (the DSL alone, as a binding file names no configuration)
+    // with the vars, the paths, the binding and its resolved checks added, and the output path with the paths of the
+    // configuration in it, relative to the directory of the configuration.
+    for (const [n, renderTarget] of (binding.renders ?? []).entries()) {
       let templateContent: string;
       if (renderTarget.inline_template) {
         templateContent = renderTarget.inline_template;
@@ -587,6 +615,7 @@ export async function generateGuardrails(
       }
 
       renderRuns.push({
+        at: `binding.${binding.software}.renders[${n}]`,
         inline_template: templateContent,
         context: renderTarget.context as ContextType,
         output: resolve(config.configDir, resolveBindingRenderOutputPath(renderTarget.output, paths)),
@@ -599,10 +628,17 @@ export async function generateGuardrails(
         values: { vars, paths, binding, resolved_checks: checkResult.resolved },
       });
     }
-    if (renderRuns.length > 0) {
-      outputFiles.push(...madeFiles(await renderTargets(dsl, renderRuns, { dryRun: !!dryRun })));
-    }
   }
+
+  if (diagnostics.some((d) => d.severity === "error")) {
+    return { outputFiles: [], diagnostics };
+  }
+
+  // The renders of all bindings are one render: it writes nothing when one of them fails or writes a file of an output.
+  if (renderRuns.length > 0) {
+    outputFiles.push(...madeFiles(await renderTargets(dsl, renderRuns, { dryRun: !!dryRun, reserved: new Set(plan.files.keys()), otherDsls })));
+  }
+  if (!dryRun) await plan.commit();
 
   return { outputFiles, diagnostics };
 }

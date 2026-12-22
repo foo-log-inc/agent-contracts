@@ -4,8 +4,10 @@
 
 # Promotion events handled by this hook:
 #   git:pre-push
-observ emit "git:pre-push" --source builtin-demo
+event_name='git:pre-push'
+observ emit $event_name --source builtin-demo
 #   task:commit
-observ emit "task:commit" --source builtin-demo
+event_name='task:commit'
+observ emit $event_name --source builtin-demo
 
 exit 0

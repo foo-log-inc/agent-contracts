@@ -291,6 +291,8 @@ export interface GenerateRun {
   mode?: "write" | "check" | "content";
   /** The templates given as text, by their path relative to the root (inlineTemplateFile) */
   texts?: Readonly<Record<string, string>>;
+  /** Absolute paths that other outputs of the run write: a binding that writes one is an output conflict */
+  reserved?: ReadonlySet<string>;
 }
 
 
@@ -364,6 +366,9 @@ export async function generateFiles(dsl: unknown, bindings: readonly GenerateBin
           content = renderer.render(value, request()).content;
         }
         if (path === undefined) continue;
+        if (options.reserved?.has(absolutePath(path))) {
+          throw new ResolveError([{ code: "output-conflict", message: `the binding ${at} and an output of a binding write the same file '${path}'`, path: at + "/output" }]);
+        }
         const other = pending.get(path);
         if (other) {
           const writers = other.at === at ? `the Instances ${other.who} and ${who} of the binding ${at}` : `the bindings ${other.at} and ${at}`;
