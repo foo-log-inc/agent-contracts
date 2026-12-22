@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:5718174c36d48af6b3464fe64a49c34eee681252079f6b132272adb0df3dd8b8";
+export const digest = "sha256:1f6d961c68b10e1d4779397fa31d864e9a0765f9a12512b042982f2e6e2d2bd3";
 
 export const className = "ToolCommandExtensionUsage";
 

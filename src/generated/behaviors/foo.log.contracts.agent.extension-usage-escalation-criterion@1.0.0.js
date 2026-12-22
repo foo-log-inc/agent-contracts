@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:5cf08cade07faa1b7b301d33bbc8a425b8618714b6058b58b168d2322fb49e14";
+export const digest = "sha256:f46d0e66a1350ef5f0111118a57f416203444275eb1cfcea188f6d8b78994fb6";
 
 export const className = "EscalationCriterionExtensionUsage";
 

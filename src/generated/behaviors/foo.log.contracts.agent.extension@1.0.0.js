@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:6cb460349deb2d2d417de73f3383687e811c5d1d96be9619ec0cc3cf4931fffc";
+export const digest = "sha256:47ea09b5b1435f7d05a1630f59aff3bcc8e6a4a5fb569ea35d9f1e7b97746d27";
 
 export const className = "XExtensionDecl";
 

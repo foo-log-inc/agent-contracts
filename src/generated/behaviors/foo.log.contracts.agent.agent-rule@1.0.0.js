@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:78f9b6cd55079b62ca330049d6c8abe92435dbc185aa38356eb861d4b3594b26";
+export const digest = "sha256:9e15798f9ad7b458ca8549bb2d18f020486e460736f59a5a77cc06f0727ce219";
 
 export const className = "AgentRule";
 

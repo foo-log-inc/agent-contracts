@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 0.37.10
+
+- ssot-contracts を 0.21.26 に更新しました。YAML の引用値や anchor に続くコメントと、字下げのない列の読み取りを修正しました。
+- YAML の明示キー（`?`）は `yaml-error` になります。通常の `key: value` に書き換えてください。
+
 ## 0.37.9
 
 - パッケージに同梱する Contract（`contracts/`）の id を `foo.log.contracts.<旧 id>` に改名しました（例: `agent.dsl` → `foo.log.contracts.agent.dsl`）。同梱の Contract を id で参照している設定（`extends`・`contract`・`--contract` など）は、新しい id に変えてください。診断の message に現れる id も変わります。公開している export、CLI の引数、`schemas/dsl.schema.json` には id が現れないため、これらの使い方は変わりません。DSL の書き方と生成物は変わりません。

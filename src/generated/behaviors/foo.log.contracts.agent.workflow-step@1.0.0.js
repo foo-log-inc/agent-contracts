@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:e4a5dae4a6a3695eddff4df63076d3c8990dc8c2e9836f9e889443eefa767a4b";
+export const digest = "sha256:e60ccd901ae82f14b0d82648e91ffd10e450cc536cc713baeb17e9ebe621b9b8";
 
 export const className = "WorkflowStepBase";
 
