@@ -33,7 +33,7 @@ behaviors:
         const walked: { next: Int; items: VerdictItem[] } = (self.writes ?? []).reduce(
           (acc: { next: Int; items: VerdictItem[] }, ref) => ({
             next: acc.next + 1,
-            items: !outputs.includes(ref) && allArtifacts.some((a) => (a["x-ssot-id"] ?? "") === ref)
+            items: !outputs.includes(ref) && allArtifacts.some((a) => (a["x-ssot-id"]) === ref)
               ? [...acc.items, { path: `/writes/${acc.next as Int}`, reason: "Command \"" + self.command + "\" writes artifact \"" + ref + "\" but tool's output_artifacts does not include it" }]
               : acc.items,
           }),

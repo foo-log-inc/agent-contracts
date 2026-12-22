@@ -121,7 +121,7 @@ behaviors:
       @behavior static stepsProducingAreWritableByTarget(self: Self, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
         const items: VerdictItem[] = steps
           .filter((step) => step.produces_artifact != null && step.produces_artifact !== "" && allArtifacts.some((a) =>
-            (a["x-ssot-id"] ?? "") === (step.produces_artifact ?? "")
+            (a["x-ssot-id"]) === (step.produces_artifact ?? "")
             && ((a.producers ?? []).length > 0 || (a.editors ?? []).length > 0)
             && !(a.producers ?? []).includes(self.target_agent) && !(a.editors ?? []).includes(self.target_agent)))
           .map((step) => ({ path: "/execution_steps", reason: "Agent \"" + self.target_agent + "\" produces artifact \"" + (step.produces_artifact ?? "") + "\" but is not listed in its producers or editors" }));
@@ -138,7 +138,7 @@ behaviors:
       @behavior static stepsReadingAreReadableByTarget(self: Self, steps: ExecutionStep[], allArtifacts: Artifact[]): VerdictWithItems {
         const items: VerdictItem[] = steps
           .filter((step) => step.reads_artifact != null && step.reads_artifact !== "" && allArtifacts.some((a) =>
-            (a["x-ssot-id"] ?? "") === (step.reads_artifact ?? "")
+            (a["x-ssot-id"]) === (step.reads_artifact ?? "")
             && ((a.owner != null && a.owner !== "") || (a.producers ?? []).length > 0 || (a.editors ?? []).length > 0 || (a.consumers ?? []).length > 0)
             && !(a.consumers ?? []).includes(self.target_agent) && !(a.producers ?? []).includes(self.target_agent) && !(a.editors ?? []).includes(self.target_agent)))
           .map((step) => ({ path: "/execution_steps", reason: "Agent \"" + self.target_agent + "\" reads artifact \"" + (step.reads_artifact ?? "") + "\" but is not listed in its producers, editors, or consumers" }));

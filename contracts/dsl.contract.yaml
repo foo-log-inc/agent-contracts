@@ -613,10 +613,10 @@ behaviors:
       @behavior static keysAreKebabCase(self: Self): VerdictWithItems {
         const groups: { section: string; label: string; keys: string[] }[] = [
           { section: "agents", label: "Agent", keys: Object.keys(self.agents ?? {}).toSorted() },
-          { section: "tasks", label: "Task", keys: Object.keys(self.tasks ?? {}).toSorted() },
+          { section: "tasks", label: "Task", keys: Object.keys(self.tasks).toSorted() },
           { section: "artifacts", label: "Artifact", keys: Object.keys(self.artifacts ?? {}).toSorted() },
           { section: "tools", label: "Tool", keys: Object.keys(self.tools ?? {}).toSorted() },
-          { section: "validations", label: "Validation", keys: Object.keys(self.validations ?? {}).toSorted() },
+          { section: "validations", label: "Validation", keys: Object.keys(self.validations).toSorted() },
           { section: "handoff_types", label: "Handoff type", keys: Object.keys(self.handoff_types ?? {}).toSorted() },
           { section: "policies", label: "Policy", keys: Object.keys(self.policies ?? {}).toSorted() },
         ];

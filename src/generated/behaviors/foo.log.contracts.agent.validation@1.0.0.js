@@ -50,7 +50,7 @@ export { Pure$Direct as Validation };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:6a9aa1496604579bffc126a96df1fc58b53c08678ae094f951491aae95b1f6a4";
+export const digest = "sha256:e5b7dd955b1c4731ba30fab37d54c8af7b86ff93deafc6de7698f5b0175abe89";
 
 export const className = "Validation";
 
