@@ -1,0 +1,76 @@
+id: foo.log.contracts.agent.coverage
+version: 1.0.0
+typeName: Coverage
+authority: DSL の文書順で入力された検査結果から各次元の充足率と加重平均を導出する。
+schema:
+  type: object
+  required: [artifacts, tasks, guardrails, validations, scope, entities, sections]
+  properties:
+    artifacts: &facts
+      type: array
+      items:
+        type: object
+        required: [id, covered]
+        properties:
+          id: { type: string }
+          covered: { type: boolean }
+    tasks: *facts
+    guardrails: *facts
+    validations: *facts
+    scope: *facts
+    entities: *facts
+    sections:
+      type: array
+      items:
+        type: object
+        required: [id, filled, slots]
+        properties:
+          id: { type: string }
+          filled: { type: integer }
+          slots: { type: integer }
+behaviors:
+  score:
+    kind: operation
+    description: 未充足の項目を文書順に示し、分母がゼロの次元は100点とする。
+    source: |
+      @behavior static score(self: Self): { overall: Int; dimensions: { id: string; label: string; score: Int; total: Int; percent: Int; weight: Int; recommendations: string[] }[] } {
+        const artifacts: string[] = self.artifacts.filter(x => !x.covered).map(x => x.id);
+        const tasks: string[] = self.tasks.filter(x => !x.covered).map(x => x.id);
+        const guardrails: string[] = self.guardrails.filter(x => !x.covered).map(x => x.id);
+        const validations: string[] = self.validations.filter(x => !x.covered).map(x => x.id);
+        const scope: string[] = self.scope.filter(x => !x.covered).map(x => x.id);
+        const entities: string[] = self.entities.filter(x => !x.covered).map(x => x.id);
+        const low: string[] = self.sections.filter(s => { const count = s.slots; return count !== 0 ? Math.round((s.filled / count) * 100.0) < 50 : false; }).map(s => s.id);
+        const filled: Int = self.sections.reduce<{ value: Int }>((n, s) => ({ value: (n.value + s.filled) as Int }), { value: 0 as Int }).value;
+        const slots: Int = self.sections.reduce<{ value: Int }>((n, s) => ({ value: (n.value + s.slots) as Int }), { value: 0 as Int }).value;
+        const rows: { id: string; label: string; score: Int; total: Int; weight: Int; recommendations: string[] }[] = [
+          { id: "artifact-validation-coverage", label: "Artifact validation coverage",
+            score: self.artifacts.length - artifacts.length, total: self.artifacts.length, weight: 3,
+            recommendations: artifacts.length === 0 ? [] : [String((artifacts.length) as Int) + " artifacts missing required_validations: " + artifacts.join(", ")] },
+          { id: "task-validation-coverage", label: "Task validation coverage",
+            score: self.tasks.length - tasks.length, total: self.tasks.length, weight: 3,
+            recommendations: tasks.length === 0 ? [] : [String((tasks.length) as Int) + " tasks missing validations: " + tasks.join(", ")] },
+          { id: "guardrail-policy-coverage", label: "Guardrail policy coverage",
+            score: self.guardrails.length - guardrails.length, total: self.guardrails.length, weight: 2,
+            recommendations: guardrails.length === 0 ? [] : [String((guardrails.length) as Int) + " guardrails not in any policy: " + guardrails.join(", ")] },
+          { id: "workflow-validation-integration", label: "Workflow validation integration",
+            score: self.validations.length - validations.length, total: self.validations.length, weight: 3,
+            recommendations: validations.length === 0 ? [] : [String((validations.length) as Int) + " blocking validations not wired: " + validations.join(", ")] },
+          { id: "schema-completeness", label: "Schema completeness", score: filled, total: slots, weight: 1,
+            recommendations: low.length === 0 ? [] : ["Low optional field coverage in: " + low.join(", ")] },
+          { id: "guardrail-scope-resolution", label: "Guardrail scope resolution",
+            score: self.scope.length - scope.length, total: self.scope.length, weight: 2,
+            recommendations: scope.length === 0 ? [] : [String((scope.length) as Int) + " unresolved scope refs: " + scope.join(", ")] },
+          { id: "entity-guardrail-coverage", label: "Entity guardrail coverage",
+            score: self.entities.length - entities.length, total: self.entities.length, weight: 1,
+            recommendations: entities.length === 0 ? [] : [String((entities.length) as Int) + " entities without guardrails: " + (entities.length > 5 ? [entities[0] ?? "", entities[1] ?? "", entities[2] ?? "", entities[3] ?? "", entities[4] ?? ""].join(", ") : entities.join(", ")) + (entities.length > 5 ? ", ... (" + String((entities.length - 5) as Int) + " more)" : "")] },
+        ];
+        const dimensions: { id: string; label: string; score: Int; total: Int; percent: Int; weight: Int; recommendations: string[] }[] = rows.map(d => { const count = d.total; return {
+          id: d.id, label: d.label, score: d.score, total: d.total,
+          percent: count !== 0 ? Math.round((d.score / count) * 100.0) : 100,
+          weight: d.weight, recommendations: d.recommendations
+        }; });
+        const weight: Int = dimensions.reduce<{ value: Int }>((n, d) => ({ value: (n.value + d.weight) as Int }), { value: 0 as Int }).value;
+        const sum: Int = dimensions.reduce<{ value: Int }>((n, d) => ({ value: (n.value + d.percent * d.weight) as Int }), { value: 0 as Int }).value;
+        return { overall: weight !== 0 ? Math.round(sum / weight) : 100, dimensions };
+      }

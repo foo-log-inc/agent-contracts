@@ -1,0 +1,44 @@
+id: foo.log.contracts.agent.binding-check
+version: 1.0.0
+typeName: BindingCheck
+authority: binding の実装と有効な policy の規則を文書順に照合するための参照。
+schema:
+  type: object
+  required: [software, rules, implementations]
+  properties:
+    software: { type: string }
+    rules:
+      type: array
+      items:
+        type: object
+        required: [id, position]
+        properties:
+          id: { type: string }
+          position: { type: integer }
+    implementations:
+      type: array
+      items:
+        type: object
+        required: [id, defined]
+        properties:
+          id: { type: string }
+          defined: { type: boolean }
+behaviors:
+  resolve:
+    kind: operation
+    description: 各実装の最初の規則の位置と、規則を適用できない場合の診断を返す。
+    source: |
+      @behavior static resolve(self: Self): { id: string; position: Int; path: string; message: string; severity: string }[] {
+        const rows: { id: string; position: Int; path: string; message: string; severity: string }[] = self.implementations.map(impl => {
+          const position: Int = impl.defined ? (self.rules.filter(r => r.id === impl.id).map(r => r.position)[0] ?? -1) : -1;
+          return {
+            id: impl.id,
+            position,
+            path: position < 0 ? "binding." + self.software + ".guardrail_impl." + impl.id : "",
+            message: !impl.defined ? 'Binding "' + self.software + '" implements guardrail "' + impl.id + '" which is not defined in the DSL'
+              : position < 0 ? 'Guardrail "' + impl.id + '" has no policy rule in the active policy — skipping' : "",
+            severity: impl.defined ? "info" : "error"
+          };
+        });
+        return rows;
+      }

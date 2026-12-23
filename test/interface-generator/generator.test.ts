@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it, vi } from "vitest";
 import { generateInterface, defaultInterfaceOutput } from "../../src/interface-generator/index.js";
+import { interfaceDiffers } from "../../src/interface-generator/generator.js";
 import { runGenerateInterfaceCli } from "../../src/cli/commands/generate-interface.js";
 import { type Dsl } from "../../src/types.js";
 import { dslOf } from "../support/dsl.js";
@@ -58,6 +59,16 @@ function dslWithInterface(overrides: Partial<Record<string, unknown>> = {}): Dsl
 }
 
 describe("generateInterface", () => {
+  it("比較では生成日時とキー順を無視し、内容の差を検出する", () => {
+    const dsl = dslWithInterface();
+    const { content } = generateInterface({ dsl, dryRun: true, format: "yaml" });
+    const doc = Object.fromEntries(Object.entries(parseYaml(content)).reverse());
+    doc.generated_at = "2000-01-01T00:00:00Z";
+    expect(interfaceDiffers(dsl, JSON.stringify(doc))).toBe(false);
+    expect(interfaceDiffers(dsl, JSON.stringify({ ...doc, version: 4 }))).toBe(true);
+    expect(interfaceDiffers(dsl, "[")).toBe(true);
+  });
+
   it("generates YAML with team_id, team_name, version, and generated_at", () => {
     const dsl = dslWithInterface();
     const { content } = generateInterface({ dsl, dryRun: true, format: "yaml" });

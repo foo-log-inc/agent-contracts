@@ -1,3 +1,5 @@
+import type { Int } from "ssot-contracts/bc-authoring";
+import { BindingCheck } from "../generated/behaviors/foo.log.contracts.agent.binding-check@1.0.0.js";
 import type { Dsl, SoftwareBinding, GuardrailPolicy } from "../types.js";
 import type { ResolvedCheck, GenerateDiagnostic } from "./types.js";
 
@@ -16,37 +18,27 @@ export function resolveChecks(
 
   const guardrailImpl = binding.guardrail_impl ?? {};
 
-  for (const [guardrailId, impl] of Object.entries(guardrailImpl)) {
-    const guardrail = dsl.guardrails[guardrailId];
-    if (!guardrail) {
-      diagnostics.push({
-        path: `binding.${binding.software}.guardrail_impl.${guardrailId}`,
-        message: `Binding "${binding.software}" implements guardrail "${guardrailId}" which is not defined in the DSL`,
-        severity: "error",
-      });
+  const implementations = Object.keys(guardrailImpl).map(id => ({
+    id, defined: Object.hasOwn(dsl.guardrails, id) && Boolean(dsl.guardrails[id]),
+  }));
+  if (!implementations.length) return { resolved, diagnostics };
+  const rules = policy.rules.map(({ guardrail: id }, position) => ({ id, position: position as Int }));
+  for (const { id, position, path, message, severity } of BindingCheck.resolve({
+    software: binding.software, rules, implementations,
+  })) {
+    if (position < 0) {
+      diagnostics.push({ path, message, severity: severity as GenerateDiagnostic["severity"] });
       continue;
     }
-
-    const policyRule = policy.rules.find((r) => r.guardrail === guardrailId);
-    if (!policyRule) {
-      // No policy rule means this guardrail is not enforced — skip it
-      diagnostics.push({
-        path: `binding.${binding.software}.guardrail_impl.${guardrailId}`,
-        message: `Guardrail "${guardrailId}" has no policy rule in the active policy — skipping`,
-        severity: "info",
-      });
-      continue;
-    }
-
+    const impl = guardrailImpl[id];
     for (const check of impl.checks) {
       resolved.push({
-        guardrail_id: guardrailId,
-        guardrail,
-        policy_rule: policyRule,
+        guardrail_id: id,
+        guardrail: dsl.guardrails[id],
+        policy_rule: policy.rules[position],
         check,
       });
     }
   }
-
   return { resolved, diagnostics };
 }

@@ -368,3 +368,33 @@ git grep -n -E "Handlebars|from \"handlebars\"|registerHelper|\.compile\(" -- sr
 Contract・`renderers/`・`templates/`・`contracts/ssot.config.yaml` は、単一ファイルのバンドルに含めるため、build の時に埋め込む。`npm run behaviors:compile`（`scripts/compile-behaviors.ts`）は、ssot-contracts の `compileBehaviors`（`documents`・`embed`）で、Contract の Behavior（invariant・operation）の JavaScript と、Contract・`contracts/ssot.config.yaml`・Renderer Contract を解析した値と Contract の解決の結果（`documents.js` の `documents`・`resolutions`）を `src/generated/behaviors/` に生成する。`src/ssot/` と `src/render-runtime/` はこれを mount と `resolutions` に渡し、実行時に YAML を解析せず、Contract を解決し直さず、`typescript` を要しない。生成と実行は同じ `contracts/ssot.config.yaml` を読む。ssot-contracts の CLI `compile-behaviors` は root の `ssot.config.yaml` だけを設定として読むため、script がこのファイルを root の `ssot.config.yaml` に mount して呼ぶ。`npm run behaviors:check` と `test/behaviors.test.ts` が Contract との一致を確認する。
 
 YAML の文書でないファイル（Behavior が `sourceRef` で取り込む `contracts/*.ts` と Leaf、`templates/*.hbs`）は、`compileBehaviors` の `embed` が YAML として解析するため含められず、`npm run generate:embedded-assets` が本文を `src/generated/embedded-assets/index.ts` に埋め込む。`test/embedded-assets.test.ts` が元のファイルとの一致を確認する。
+
+## binding の解決と描画の境界
+
+`resolveChecks` と `resolveBindingTargetPath` は生成された同期の operation を呼び出す。
+`contracts/binding-check.contract.yaml` は実装の順に最初の規則の位置を選び、DSL に定義がなければ error、適用する規則がなければ info を返す。
+`contracts/binding-path.contract.yaml` は置換結果と、未定義の変数ごとの error を出現順に返す。置換値中の変数は再展開しない。
+設定にない変数は `constructor` のような継承プロパティと同名でも未定義として扱う。
+
+| ファイルと関数 | TypeScript に残す処理 | 理由 |
+| --- | --- | --- |
+| `src/guardrail-generator/resolve-checks.ts` の `resolveChecks` | 元の guardrail、規則、check の参照を選択位置から取得する | (d) 利用者が拡張した値を含む文書の走査。参照を保ったままテンプレートへ渡す |
+| `src/guardrail-generator/resolve-paths.ts` の `resolveBindingTargetPath` | 出力先をリテラルと変数名に分割し、設定値を引く | (e) 実行時の文字列に対する正規表現、(d) 設定の走査 |
+| `src/interface-generator/generator.ts` の `interfaceDiffers` | YAML の解析と非 mapping の前後の空白除去 | (b) YAML 処理系。mapping は生成日時を除き、生成と同じ Renderer で直列化する |
+| `src/navigation-index/builder.ts` の `buildNavigationIndex` | 既存の既定値適用と CLI のスロット取得、検証語の照合、artifact・tool・agent の逆引き、重複排除、時刻取得 | (i) 既定値・導出結果の共有、(e) コマンド文字列の照合、(f) 全リンクの反復走査の回避、(a) 現在時刻 |
+| 同ファイルの `sortedOperations` | tool、slot の順に localeCompare でソートする | (g) 文字列の標準順と異なるため |
+| 同ファイルの `routeStep` と `selectArtifact` | 経路の対象を artifact または operation に割り当て、選んだ node を元の参照で返す | (g) 異なる要素型の配列の連結、(d) 動的なキーによる選択。編集者配列の共有を保つ |
+| `src/interface-generator/generator.ts` の `buildInterfaceDocument` | handoff の重複排除、公開するキーから workflows、schema、states、constraints を元の値で取得 | (f) 集合による重複排除、(d) 拡張項目を含む文書の走査 |
+| 同ファイルの `generateInterface` と `defaultInterfaceOutput` | 時刻、出力先、形式に対応する Renderer の選択 | (a) 出力先の決定と時刻取得、(i) CLI と同じ出力先の規約 |
+| `src/scorer/scorer.ts` の `hasNonEmpty`、`sectionFacts`、`score` | 動的なセクションの走査、任意項目の値の分類、参照集合と所属の照合 | (d) 異種の値の走査、(f) 規則や手順を参照のたびに走査しないため |
+| `src/ssot/index.ts` の `resolveDsl`、`deriveDsl` | ファイルを合成し外部の契約を読み解く | (a) ファイル入力と非同期の関係解決 |
+| `src/guardrail-generator/generator.ts` の `generateGuardrails`、`applyPatch` | 読み書き、階層的な patch、実行時の置換 | (a) ファイル入出力、(c) 再帰、(e) 正規表現 |
+| `src/artifact-coverage/enumerator.ts` の `enumerateProjectFiles` | プロジェクト内のファイルを列挙 | (a) ファイルシステム |
+| `src/auditor/auditor.ts` の `runAudit`、`runAllAudits` | 外部の実行環境を呼ぶ | (a) LLM 呼び出し |
+
+### 計算量と出力順
+
+- `binding-check` は実装数と規則数の積に比例し、最初に一致した位置を使う。チェックの展開は出力件数に比例する。`binding-path` は入力長と出力長の和に比例する。
+- `navigation-tool` はコマンドとリンクを順に投影する。`navigation-operation` のキー生成と候補の複製は文字列長と候補数に比例する。tool ごとの読み取り先と書き込み先の組み合わせをたどる回数は、各 tool の読み取り先数と書き込み先数の積の総和に比例する。すべての相手も同じリンクから索引に入るため、既知の artifact かどうかを再走査しない。
+- `navigation-artifact` の各配列、操作一覧、`interface-projection` の公開キーは、それぞれ要素数 n について O(n log n) 回比較する。`navigation-routes` は手順と候補の出力長に比例する。再生成経路だけは既に構築した参照元の編集者配列を共有し、YAML のアンカーを保つ。
+- `coverage` は入力の項目数と参照数、診断の出力長に比例する。7 次元の順序と重みは契約に置く。参照先の存在は対象セクション自身のプロパティで判定する。

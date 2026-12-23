@@ -1,0 +1,50 @@
+id: foo.log.contracts.agent.navigation-routes
+version: 1.0.0
+typeName: NavigationRoutes
+authority: artifact の編集者と操作から検証・再生成・更新の手順を導く。
+schema:
+  type: object
+  required: [id, authority, editors, sources, producers, validators]
+  properties:
+    id: { type: string }
+    authority: { type: string }
+    editors: { type: array, items: { type: string } }
+    sources:
+      type: array
+      items:
+        type: object
+        required: [id, editors]
+        properties:
+          id: { type: string }
+          editors: { type: array, items: { type: string } }
+    producers: &operations
+      type: array
+      items:
+        type: object
+        required: [tool, invokable_by]
+        properties:
+          tool: { type: string }
+          invokable_by: { type: array, items: { type: string } }
+    validators: *operations
+behaviors:
+  routes:
+    kind: operation
+    description: 再生成で参照元の編集者配列を保持し、ほかの候補は経路ごとに複製する。
+    source: |
+      @behavior static routes(self: Self): { validate: { purpose: string; steps: { type: string; operation: string; candidate_agents: string[] }[] }[]; regenerate: { type: string; target: string; candidate_agents: string[] }[]; update: { type: string; target: string; candidate_agents: string[] }[] } {
+        const validate: { purpose: string; steps: { type: string; operation: string; candidate_agents: string[] }[] }[] = self.validators.map(v => ({
+          purpose: "validate", steps: [{ type: "run_operation", operation: v.tool, candidate_agents: [...v.invokable_by] }]
+        }));
+        const canGenerate = self.authority === "generated" && self.producers.length > 0 && self.sources.length > 0;
+        const regenerate: { type: string; target: string; candidate_agents: string[] }[] =
+          [
+            ...(canGenerate ? self.sources : []).map(s => ({ type: "edit_artifact", target: s.id, candidate_agents: s.editors })),
+            ...(canGenerate ? self.producers : []).map(p => ({ type: "run_operation", target: p.tool, candidate_agents: [...p.invokable_by] }))
+          ];
+        const update: { type: string; target: string; candidate_agents: string[] }[] =
+          [
+            ...(self.authority === "canonical" ? [{ type: "edit_artifact", target: self.id, candidate_agents: [...self.editors] }] : []),
+            ...(self.authority === "canonical" ? self.validators : []).map(v => ({ type: "run_operation", target: v.tool, candidate_agents: [...v.invokable_by] }))
+          ];
+        return { validate, regenerate, update };
+      }

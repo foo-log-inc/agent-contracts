@@ -2,6 +2,12 @@ import { describe, it, expect } from "vitest";
 import { resolveBindingTargetPath } from "../../src/guardrail-generator/resolve-paths.js";
 
 describe("resolveBindingTargetPath", () => {
+  it("置換値を再展開せず、空文字と未定義変数を区別して出現順を保つ", () => {
+    const result = resolveBindingTargetPath("{a}{empty}{z}{constructor}{z}", { a: "{z}", empty: "" }, "x");
+    expect(result.resolved).toBe("{z}{z}{constructor}{z}");
+    expect(result.diagnostics.map(d => d.message.split('"')[1])).toEqual(["z", "constructor", "z"]);
+  });
+
   it("resolves a single path variable", () => {
     const { resolved, diagnostics } = resolveBindingTargetPath(
       "{cursor_root}/hooks.json",

@@ -1,0 +1,26 @@
+id: foo.log.contracts.agent.interface-projection
+version: 1.0.0
+typeName: InterfaceProjection
+authority: 公開する項目のキーと、元の文書の値を参照するための順序を定める。
+schema:
+  type: object
+  required: [handoffs, artifacts, rules, workflowCount, constraintCount]
+  properties:
+    handoffs: { type: array, items: { type: string } }
+    artifacts: { type: array, items: { type: string } }
+    rules: { type: array, items: { type: string } }
+    workflowCount: { type: integer }
+    constraintCount: { type: integer }
+behaviors:
+  select:
+    kind: operation
+    description: 公開するキーを文字列順に並べ、規則への JSON Pointer を作る。
+    source: |
+      @behavior static select(self: Self): { workflows: boolean; constraints: boolean; handoffs: string[]; artifacts: string[]; rules: { key: string; pointer: string }[] } {
+        const rules: { key: string; pointer: string }[] = self.rules.toSorted().map(key => ({
+          key,
+          pointer: "/rules/" + [...key].map(c => c === "/" ? "~1" : c === "~" ? "~0" : c).join("")
+        }));
+        return { workflows: self.workflowCount > 0, constraints: self.constraintCount > 0,
+          handoffs: self.handoffs.toSorted(), artifacts: self.artifacts.toSorted(), rules };
+      }

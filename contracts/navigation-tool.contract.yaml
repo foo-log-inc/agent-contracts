@@ -1,0 +1,45 @@
+id: foo.log.contracts.agent.navigation-tool
+version: 1.0.0
+typeName: NavigationTool
+authority: CLI のスロットまたはコマンドから artifact へのリンクと検証ツールの分類を導出する。
+schema:
+  type: object
+  required: [id, kind, command, matches, slots, cli, reads, writes]
+  properties:
+    id: { type: string }
+    kind: { type: string }
+    command: { type: string }
+    cli: { type: boolean }
+    slots:
+      type: array
+      items:
+        type: object
+        required: [artifact, direction, slot]
+        properties:
+          artifact: { type: string }
+          direction: { type: string }
+          slot: { type: string }
+    matches: { type: boolean }
+    reads: { type: array, items: { type: string } }
+    writes: { type: array, items: { type: string } }
+behaviors:
+  links:
+    kind: operation
+    description: 一つのコマンドの読み込み、書き込みの順でリンクを返す。
+    source: |
+      @behavior static links(self: Self): { toolId: string; artifactId: string; direction: string; slot: string; command: string }[] {
+        const slots: { toolId: string; artifactId: string; direction: string; slot: string; command: string }[] =
+          self.slots.map(s => ({ toolId: self.id, artifactId: s.artifact, direction: s.direction, slot: s.slot, command: self.command }));
+        const commands: { toolId: string; artifactId: string; direction: string; slot: string; command: string }[] = [
+          ...self.reads.map(id => ({ toolId: self.id, artifactId: id, direction: "read", slot: "", command: self.command })),
+          ...self.writes.map(id => ({ toolId: self.id, artifactId: id, direction: "write", slot: "", command: self.command }))
+        ];
+        return self.cli ? slots : commands;
+      }
+  validator:
+    kind: operation
+    description: 種別とコマンド中の検証語から分類する。
+    source: |
+      @behavior static validator(self: Self): boolean {
+        return self.kind === "linter" || self.kind === "checker" || self.kind === "validator" || self.kind === "test" || self.matches;
+      }

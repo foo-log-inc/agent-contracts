@@ -119,8 +119,30 @@ export interface SoftwareBinding {
   };
 }
 
+export interface BindingCheck {
+  software: string;
+  rules: {
+    id: string;
+    position: number;
+  }[];
+  implementations: {
+    id: string;
+    defined: boolean;
+  }[];
+}
+
 export interface BindingGuardrails {
   guardrail_impl?: GuardrailImplementations;
+}
+
+export interface BindingPath {
+  software: string;
+  target: string;
+  parts: {
+    text: string;
+    variable?: string;
+    value?: string;
+  }[];
 }
 
 export interface CliContractSlots {
@@ -166,6 +188,38 @@ export interface AgentContractsConfig {
     exclude_patterns: string[];
   };
   artifact_binding?: ArtifactBindingConfig;
+}
+
+export interface Coverage {
+  artifacts: {
+    id: string;
+    covered: boolean;
+  }[];
+  tasks: {
+    id: string;
+    covered: boolean;
+  }[];
+  guardrails: {
+    id: string;
+    covered: boolean;
+  }[];
+  validations: {
+    id: string;
+    covered: boolean;
+  }[];
+  scope: {
+    id: string;
+    covered: boolean;
+  }[];
+  entities: {
+    id: string;
+    covered: boolean;
+  }[];
+  sections: {
+    id: string;
+    filled: number;
+    slots: number;
+  }[];
 }
 
 export interface Dsl {
@@ -366,7 +420,72 @@ export interface HandoffType {
   [key: `x-${string}`]: unknown;
 }
 
+export interface InterfaceProjection {
+  handoffs: string[];
+  artifacts: string[];
+  rules: string[];
+  workflowCount: number;
+  constraintCount: number;
+}
+
+export interface NavigationArtifact {
+  id: string;
+  type: string;
+  authority?: string;
+  manual_edit?: string;
+  change_control?: string;
+  sources: string[];
+  derived: string[];
+  owners: string[];
+  editors: string[];
+  readers: string[];
+}
+
 export type NavigationIndex = Record<string, unknown>;
+
+export interface NavigationOperation {
+  tool: string;
+  cli: string;
+  command: string;
+  fallback: string;
+  slot: string;
+  agents: string[];
+  writes: boolean;
+  validator: boolean;
+}
+
+export interface NavigationRoutes {
+  id: string;
+  authority: string;
+  editors: string[];
+  sources: {
+    id: string;
+    editors: string[];
+  }[];
+  producers: {
+    tool: string;
+    invokable_by: string[];
+  }[];
+  validators: {
+    tool: string;
+    invokable_by: string[];
+  }[];
+}
+
+export interface NavigationTool {
+  id: string;
+  kind: string;
+  command: string;
+  cli: boolean;
+  slots: {
+    artifact: string;
+    direction: string;
+    slot: string;
+  }[];
+  matches: boolean;
+  reads: string[];
+  writes: string[];
+}
 
 export interface PayloadSchema {
   schema: Record<string, unknown>;
