@@ -1250,8 +1250,9 @@ The CLI contract specification is defined in [`cli-contract.yaml`](cli-contract.
 
 ### Installation
 
+agent-contracts は開発時に DSL の検証や成果物の生成に使います。生成されたアプリの実行に agent-contracts は不要です。アプリからライブラリ API を直接 import する場合は dependencies に追加してください。
+
 ````bash
-npm install -g agent-contracts
 npm install -D agent-contracts
 npx agent-contracts
 ````
