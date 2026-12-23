@@ -437,6 +437,7 @@ describe("buildNavigationIndex", () => {
 
     expect(routes).toHaveLength(1);
     expect(routes?.[0]?.purpose).toBe("regenerate");
+    expect(routes?.[0]?.steps[0].candidate_agents).toBe(index.artifacts["api-specs"].agents.editors);
     expect(routes?.[0]?.steps).toEqual([
       {
         type: "edit_artifact",

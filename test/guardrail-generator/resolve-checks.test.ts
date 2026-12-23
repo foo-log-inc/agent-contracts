@@ -45,11 +45,14 @@ describe("resolveChecks", () => {
         },
       ],
     };
+    policy.rules.push({ ...policy.rules[0] });
     const { resolved, diagnostics } = resolveChecks(dsl, binding, policy);
     expect(diagnostics).toEqual([]);
     expect(resolved).toHaveLength(2);
     expect(resolved[0].guardrail_id).toBe("g1");
-    expect(resolved[0].guardrail).toEqual(dsl.guardrails.g1);
+    expect(resolved[0].guardrail).toBe(dsl.guardrails.g1);
+    expect(resolved[0].policy_rule).toBe(policy.rules[0]);
+    expect(resolved[0].check).toBe(binding.guardrail_impl!.g1.checks[0]);
     expect(resolved[0].policy_rule.guardrail).toBe("g1");
     expect(resolved[0].check).toEqual({ message: "c1" });
     expect(resolved[1].check).toEqual({ message: "c2" });

@@ -1,6 +1,7 @@
-import { parse as parseYaml, stringify } from "yaml";
+import { parse as parseYaml } from "yaml";
 import { renderText, RENDERERS } from "../render-runtime/index.js";
-import { escapePointerToken } from "../ssot/pointer.js";
+import type { Int } from "ssot-contracts/bc-authoring";
+import { InterfaceProjection } from "../generated/behaviors/foo.log.contracts.agent.interface-projection@1.0.0.js";
 import type { Dsl } from "../types.js";
 
 export interface GenerateInterfaceOptions {
@@ -28,9 +29,6 @@ function buildInterfaceDocument(dsl: Dsl, generatedAt: string): Record<string, u
     doc.description = ti.description;
   }
 
-  if (ti.accepts?.workflows && Object.keys(ti.accepts.workflows).length > 0) {
-    doc.accepts = { workflows: { ...ti.accepts.workflows } };
-  }
 
   const handoffKeys = new Set<string>();
   if (ti.accepts?.workflows) {
@@ -39,9 +37,15 @@ function buildInterfaceDocument(dsl: Dsl, generatedAt: string): Record<string, u
       handoffKeys.add(spec.output_handoff);
     }
   }
+  const selection = InterfaceProjection.select({
+    handoffs: [...handoffKeys], artifacts: ti.exposes?.artifacts ?? [], rules: ti.exposes?.rules ?? [],
+    workflowCount: Object.keys(ti.accepts?.workflows ?? {}).length as Int,
+    constraintCount: (ti.constraints?.length ?? 0) as Int,
+  });
+  if (selection.workflows) doc.accepts = { workflows: { ...ti.accepts?.workflows } };
 
   const handoff_types: Record<string, unknown> = {};
-  for (const k of [...handoffKeys].sort()) {
+  for (const k of selection.handoffs) {
     const ht = dsl.handoff_types[k];
     if (ht) {
       const entry: Record<string, unknown> = {
@@ -60,7 +64,7 @@ function buildInterfaceDocument(dsl: Dsl, generatedAt: string): Record<string, u
 
   const artifactsOut: Record<string, unknown> = {};
   if (ti.exposes?.artifacts) {
-    for (const key of [...ti.exposes.artifacts].sort()) {
+    for (const key of selection.artifacts) {
       const art = dsl.artifacts[key];
       if (art) {
         const entry: Record<string, unknown> = {
@@ -77,10 +81,10 @@ function buildInterfaceDocument(dsl: Dsl, generatedAt: string): Record<string, u
   // A rule that the team exposes: its index only (its name as the summary, and where its definition is, a JSON Pointer
   // into the composed DSL of the team of team_id), not its text.
   const rulesOut: Record<string, unknown> = {};
-  for (const key of [...(ti.exposes?.rules ?? [])].sort()) {
+  for (const { key, pointer } of selection.rules) {
     const rule = dsl.rules?.[key];
     if (rule) {
-      rulesOut[key] = { summary: rule.name, pointer: `/rules/${escapePointerToken(key)}` };
+      rulesOut[key] = { summary: rule.name, pointer };
     }
   }
   const exposes: Record<string, unknown> = {};
@@ -94,7 +98,7 @@ function buildInterfaceDocument(dsl: Dsl, generatedAt: string): Record<string, u
     doc.exposes = exposes;
   }
 
-  if (ti.constraints !== undefined && ti.constraints.length > 0) {
+  if (selection.constraints) {
     doc.constraints = ti.constraints;
   }
 
@@ -130,7 +134,7 @@ export function interfaceDiffers(dsl: Dsl, existing: string): boolean {
       const parsed = parseYaml(raw) as Record<string, unknown>;
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
         const { generated_at: _t, ...rest } = parsed;
-        return `${stringify(rest, { sortMapEntries: true })}\n`;
+        return `${renderText(RENDERERS.teamInterfaceYaml, rest)}\n`;
       }
     } catch { /* fall through */ }
     return raw.trim();

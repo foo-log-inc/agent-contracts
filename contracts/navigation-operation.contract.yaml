@@ -1,0 +1,29 @@
+id: foo.log.contracts.agent.navigation-operation
+version: 1.0.0
+typeName: NavigationOperation
+authority: artifact とツールのリンクを producer、validator、consumer の順に分類する。
+schema:
+  type: object
+  required: [tool, cli, command, fallback, slot, agents, writes, validator]
+  properties:
+    tool: { type: string }
+    cli: { type: string }
+    command: { type: string }
+    fallback: { type: string }
+    slot: { type: string }
+    agents: { type: array, items: { type: string } }
+    writes: { type: boolean }
+    validator: { type: boolean }
+behaviors:
+  project:
+    kind: operation
+    description: 操作と重複排除用キーを同じコマンドから導出する。
+    source: |
+      @behavior static project(self: Self): { group: string; key: string; operation: { tool: string; cli_contract: string; command: string; slot: string; invokable_by: string[] } } {
+        const command = self.command === "" ? self.fallback : self.command;
+        return {
+          group: self.writes ? "producers" : self.validator ? "validators" : "consumers",
+          key: self.tool + ":" + command + ":" + self.slot,
+          operation: { tool: self.tool, cli_contract: self.cli, command, slot: self.slot, invokable_by: [...self.agents] }
+        };
+      }

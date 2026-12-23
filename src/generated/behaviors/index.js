@@ -204,65 +204,76 @@ import { contractChecks as module1 } from "./foo.log.contracts.agent.agent-escal
 import { contractChecks as module2 } from "./foo.log.contracts.agent.agent-rule@1.0.0.js";
 import { contractChecks as module3 } from "./foo.log.contracts.agent.artifact@1.0.0.js";
 import { contractChecks as module4 } from "./foo.log.contracts.agent.binding@1.0.0.js";
-import { contractChecks as module5 } from "./foo.log.contracts.agent.binding-guardrails@1.0.0.js";
-import { contractChecks as module6 } from "./foo.log.contracts.agent.cli-contract-slots@1.0.0.js";
-import { contractChecks as module7 } from "./foo.log.contracts.agent.component-contract-slots@1.0.0.js";
-import { contractChecks as module8 } from "./foo.log.contracts.agent.config@1.0.0.js";
-import { contractChecks as module9 } from "./foo.log.contracts.agent.dsl@1.0.0.js";
-import { contractChecks as module10 } from "./foo.log.contracts.agent.escalation-criterion@1.0.0.js";
-import { contractChecks as module11 } from "./foo.log.contracts.agent.execution-step@1.0.0.js";
-import { contractChecks as module12 } from "./foo.log.contracts.agent.extension@1.0.0.js";
-import { contractChecks as module13 } from "./foo.log.contracts.agent.extension-name@1.0.0.js";
-import { contractChecks as module14 } from "./foo.log.contracts.agent.extension-usage-agent@1.0.0.js";
-import { contractChecks as module15 } from "./foo.log.contracts.agent.extension-usage-artifact@1.0.0.js";
-import { contractChecks as module16 } from "./foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0.js";
-import { contractChecks as module17 } from "./foo.log.contracts.agent.extension-usage-execution-step@1.0.0.js";
-import { contractChecks as module18 } from "./foo.log.contracts.agent.extension-usage-guardrail@1.0.0.js";
-import { contractChecks as module19 } from "./foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0.js";
-import { contractChecks as module20 } from "./foo.log.contracts.agent.extension-usage-handoff-type@1.0.0.js";
-import { contractChecks as module21 } from "./foo.log.contracts.agent.extension-usage-policy@1.0.0.js";
-import { contractChecks as module22 } from "./foo.log.contracts.agent.extension-usage-prerequisite@1.0.0.js";
-import { contractChecks as module23 } from "./foo.log.contracts.agent.extension-usage-root@1.0.0.js";
-import { contractChecks as module24 } from "./foo.log.contracts.agent.extension-usage-rule@1.0.0.js";
-import { contractChecks as module25 } from "./foo.log.contracts.agent.extension-usage-system@1.0.0.js";
-import { contractChecks as module26 } from "./foo.log.contracts.agent.extension-usage-task@1.0.0.js";
-import { contractChecks as module27 } from "./foo.log.contracts.agent.extension-usage-tool@1.0.0.js";
-import { contractChecks as module28 } from "./foo.log.contracts.agent.extension-usage-tool-command@1.0.0.js";
-import { contractChecks as module29 } from "./foo.log.contracts.agent.extension-usage-validation@1.0.0.js";
-import { contractChecks as module30 } from "./foo.log.contracts.agent.extension-usage-workflow@1.0.0.js";
-import { contractChecks as module31 } from "./foo.log.contracts.agent.extension-usage-workflow-step@1.0.0.js";
-import { contractChecks as module32 } from "./foo.log.contracts.agent.guardrail@1.0.0.js";
-import { contractChecks as module33 } from "./foo.log.contracts.agent.guardrail-policy@1.0.0.js";
-import { contractChecks as module34 } from "./foo.log.contracts.agent.handoff-message@1.0.0.js";
-import { contractChecks as module35 } from "./foo.log.contracts.agent.handoff-type@1.0.0.js";
-import { contractChecks as module36 } from "./foo.log.contracts.agent.navigation-index@1.0.0.js";
-import { contractChecks as module37 } from "./foo.log.contracts.agent.payload-schema@1.0.0.js";
-import { contractChecks as module38 } from "./foo.log.contracts.agent.policy@1.0.0.js";
-import { contractChecks as module39 } from "./foo.log.contracts.agent.prerequisite@1.0.0.js";
-import { contractChecks as module40 } from "./foo.log.contracts.agent.rule@1.0.0.js";
-import { contractChecks as module41 } from "./foo.log.contracts.agent.rule-document@1.0.0.js";
-import { contractChecks as module42 } from "./foo.log.contracts.agent.rule-fields@1.0.0.js";
-import { contractChecks as module43 } from "./foo.log.contracts.agent.rule-paragraph@1.0.0.js";
-import { contractChecks as module44 } from "./foo.log.contracts.agent.state@1.0.0.js";
-import { contractChecks as module45 } from "./foo.log.contracts.agent.system@1.0.0.js";
-import { contractChecks as module46 } from "./foo.log.contracts.agent.task@1.0.0.js";
-import { contractChecks as module47 } from "./foo.log.contracts.agent.team@1.0.0.js";
-import { contractChecks as module48 } from "./foo.log.contracts.agent.team-import@1.0.0.js";
-import { contractChecks as module49 } from "./foo.log.contracts.agent.team-rule@1.0.0.js";
-import { contractChecks as module50 } from "./foo.log.contracts.agent.team-workflow@1.0.0.js";
-import { contractChecks as module51 } from "./foo.log.contracts.agent.tool@1.0.0.js";
-import { contractChecks as module52 } from "./foo.log.contracts.agent.tool-command@1.0.0.js";
-import { contractChecks as module53 } from "./foo.log.contracts.agent.validation@1.0.0.js";
-import { contractChecks as module54 } from "./foo.log.contracts.agent.workflow@1.0.0.js";
-import { contractChecks as module55 } from "./foo.log.contracts.agent.workflow-ref@1.0.0.js";
-import { contractChecks as module56 } from "./foo.log.contracts.agent.workflow-step@1.0.0.js";
-import { contractChecks as module57 } from "./foo.log.contracts.agent.workflow-step-types@1.0.0.js";
+import { contractChecks as module5 } from "./foo.log.contracts.agent.binding-check@1.0.0.js";
+import { contractChecks as module6 } from "./foo.log.contracts.agent.binding-guardrails@1.0.0.js";
+import { contractChecks as module7 } from "./foo.log.contracts.agent.binding-path@1.0.0.js";
+import { contractChecks as module8 } from "./foo.log.contracts.agent.cli-contract-slots@1.0.0.js";
+import { contractChecks as module9 } from "./foo.log.contracts.agent.component-contract-slots@1.0.0.js";
+import { contractChecks as module10 } from "./foo.log.contracts.agent.config@1.0.0.js";
+import { contractChecks as module11 } from "./foo.log.contracts.agent.coverage@1.0.0.js";
+import { contractChecks as module12 } from "./foo.log.contracts.agent.dsl@1.0.0.js";
+import { contractChecks as module13 } from "./foo.log.contracts.agent.escalation-criterion@1.0.0.js";
+import { contractChecks as module14 } from "./foo.log.contracts.agent.execution-step@1.0.0.js";
+import { contractChecks as module15 } from "./foo.log.contracts.agent.extension@1.0.0.js";
+import { contractChecks as module16 } from "./foo.log.contracts.agent.extension-name@1.0.0.js";
+import { contractChecks as module17 } from "./foo.log.contracts.agent.extension-usage-agent@1.0.0.js";
+import { contractChecks as module18 } from "./foo.log.contracts.agent.extension-usage-artifact@1.0.0.js";
+import { contractChecks as module19 } from "./foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0.js";
+import { contractChecks as module20 } from "./foo.log.contracts.agent.extension-usage-execution-step@1.0.0.js";
+import { contractChecks as module21 } from "./foo.log.contracts.agent.extension-usage-guardrail@1.0.0.js";
+import { contractChecks as module22 } from "./foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0.js";
+import { contractChecks as module23 } from "./foo.log.contracts.agent.extension-usage-handoff-type@1.0.0.js";
+import { contractChecks as module24 } from "./foo.log.contracts.agent.extension-usage-policy@1.0.0.js";
+import { contractChecks as module25 } from "./foo.log.contracts.agent.extension-usage-prerequisite@1.0.0.js";
+import { contractChecks as module26 } from "./foo.log.contracts.agent.extension-usage-root@1.0.0.js";
+import { contractChecks as module27 } from "./foo.log.contracts.agent.extension-usage-rule@1.0.0.js";
+import { contractChecks as module28 } from "./foo.log.contracts.agent.extension-usage-system@1.0.0.js";
+import { contractChecks as module29 } from "./foo.log.contracts.agent.extension-usage-task@1.0.0.js";
+import { contractChecks as module30 } from "./foo.log.contracts.agent.extension-usage-tool@1.0.0.js";
+import { contractChecks as module31 } from "./foo.log.contracts.agent.extension-usage-tool-command@1.0.0.js";
+import { contractChecks as module32 } from "./foo.log.contracts.agent.extension-usage-validation@1.0.0.js";
+import { contractChecks as module33 } from "./foo.log.contracts.agent.extension-usage-workflow@1.0.0.js";
+import { contractChecks as module34 } from "./foo.log.contracts.agent.extension-usage-workflow-step@1.0.0.js";
+import { contractChecks as module35 } from "./foo.log.contracts.agent.guardrail@1.0.0.js";
+import { contractChecks as module36 } from "./foo.log.contracts.agent.guardrail-policy@1.0.0.js";
+import { contractChecks as module37 } from "./foo.log.contracts.agent.handoff-message@1.0.0.js";
+import { contractChecks as module38 } from "./foo.log.contracts.agent.handoff-type@1.0.0.js";
+import { contractChecks as module39 } from "./foo.log.contracts.agent.interface-projection@1.0.0.js";
+import { contractChecks as module40 } from "./foo.log.contracts.agent.navigation-artifact@1.0.0.js";
+import { contractChecks as module41 } from "./foo.log.contracts.agent.navigation-index@1.0.0.js";
+import { contractChecks as module42 } from "./foo.log.contracts.agent.navigation-operation@1.0.0.js";
+import { contractChecks as module43 } from "./foo.log.contracts.agent.navigation-routes@1.0.0.js";
+import { contractChecks as module44 } from "./foo.log.contracts.agent.navigation-tool@1.0.0.js";
+import { contractChecks as module45 } from "./foo.log.contracts.agent.payload-schema@1.0.0.js";
+import { contractChecks as module46 } from "./foo.log.contracts.agent.policy@1.0.0.js";
+import { contractChecks as module47 } from "./foo.log.contracts.agent.prerequisite@1.0.0.js";
+import { contractChecks as module48 } from "./foo.log.contracts.agent.rule@1.0.0.js";
+import { contractChecks as module49 } from "./foo.log.contracts.agent.rule-document@1.0.0.js";
+import { contractChecks as module50 } from "./foo.log.contracts.agent.rule-fields@1.0.0.js";
+import { contractChecks as module51 } from "./foo.log.contracts.agent.rule-paragraph@1.0.0.js";
+import { contractChecks as module52 } from "./foo.log.contracts.agent.state@1.0.0.js";
+import { contractChecks as module53 } from "./foo.log.contracts.agent.system@1.0.0.js";
+import { contractChecks as module54 } from "./foo.log.contracts.agent.task@1.0.0.js";
+import { contractChecks as module55 } from "./foo.log.contracts.agent.team@1.0.0.js";
+import { contractChecks as module56 } from "./foo.log.contracts.agent.team-import@1.0.0.js";
+import { contractChecks as module57 } from "./foo.log.contracts.agent.team-rule@1.0.0.js";
+import { contractChecks as module58 } from "./foo.log.contracts.agent.team-workflow@1.0.0.js";
+import { contractChecks as module59 } from "./foo.log.contracts.agent.tool@1.0.0.js";
+import { contractChecks as module60 } from "./foo.log.contracts.agent.tool-command@1.0.0.js";
+import { contractChecks as module61 } from "./foo.log.contracts.agent.validation@1.0.0.js";
+import { contractChecks as module62 } from "./foo.log.contracts.agent.workflow@1.0.0.js";
+import { contractChecks as module63 } from "./foo.log.contracts.agent.workflow-ref@1.0.0.js";
+import { contractChecks as module64 } from "./foo.log.contracts.agent.workflow-step@1.0.0.js";
+import { contractChecks as module65 } from "./foo.log.contracts.agent.workflow-step-types@1.0.0.js";
 
 export const compiledBehaviors = {
   "foo.log.contracts.agent.agent@1.0.0": { digest: "sha256:13a0d42713a1f5bcd28336ccbb4679a3a1b584d7d63f29ee3e5867d38c914212", load: () => import("./foo.log.contracts.agent.agent@1.0.0.js") },
   "foo.log.contracts.agent.agent-escalation-criterion@1.0.0": { digest: "sha256:4f6fbdd354d756c3cd24882dbf6706b2dd166b18ef0565ddb41497de58196430", load: () => import("./foo.log.contracts.agent.agent-escalation-criterion@1.0.0.js") },
   "foo.log.contracts.agent.agent-rule@1.0.0": { digest: "sha256:3b7f13ce033feeca2b78e298947e4fc02d5d104f2bb6738c19a2f0269839a1af", load: () => import("./foo.log.contracts.agent.agent-rule@1.0.0.js") },
   "foo.log.contracts.agent.artifact@1.0.0": { digest: "sha256:dc3151232ac7a61cbb178adc45653057fc09a5fdc5149dd2066b585832b7d981", load: () => import("./foo.log.contracts.agent.artifact@1.0.0.js") },
+  "foo.log.contracts.agent.binding-check@1.0.0": { digest: "sha256:2e8378af89668d0bcfd05ca97ff4903b670b5f24eff710ad82f1faeb5f1815cd", load: () => import("./foo.log.contracts.agent.binding-check@1.0.0.js") },
+  "foo.log.contracts.agent.binding-path@1.0.0": { digest: "sha256:8ea66ed3602ea16464723a8f34f8d438db548c75d7fc99dc7438d7c884898d68", load: () => import("./foo.log.contracts.agent.binding-path@1.0.0.js") },
+  "foo.log.contracts.agent.coverage@1.0.0": { digest: "sha256:f36f133cebbac802500e730aff32ae3369488a34ec54f4673c22b27de4d0b766", load: () => import("./foo.log.contracts.agent.coverage@1.0.0.js") },
   "foo.log.contracts.agent.dsl@1.0.0": { digest: "sha256:c817da3645f8f672bb1b81b38f04d7ff2974692d5e165f390755e0058888a16e", load: () => import("./foo.log.contracts.agent.dsl@1.0.0.js") },
   "foo.log.contracts.agent.execution-step@1.0.0": { digest: "sha256:7b9830a800a517de5ccedf12b6076d66a0c6c0e37469e6419233b3c3e126c80d", load: () => import("./foo.log.contracts.agent.execution-step@1.0.0.js") },
   "foo.log.contracts.agent.extension@1.0.0": { digest: "sha256:4950c2145288e9de71a7e14b91c854f4478ca724a3b1d3cf7dfb6962253e1472", load: () => import("./foo.log.contracts.agent.extension@1.0.0.js") },
@@ -288,6 +299,11 @@ export const compiledBehaviors = {
   "foo.log.contracts.agent.guardrail-policy@1.0.0": { digest: "sha256:b98c7e239e3a24090e78ab83f3521fd8abcb5ef3b0c680c1c68f841d85c25fcb", load: () => import("./foo.log.contracts.agent.guardrail-policy@1.0.0.js") },
   "foo.log.contracts.agent.handoff-message@1.0.0": { digest: "sha256:10a8422d8e7ed945c924548afdcb52a1056a3d68bda6ed2f86dde9428667a893", load: () => import("./foo.log.contracts.agent.handoff-message@1.0.0.js") },
   "foo.log.contracts.agent.handoff-type@1.0.0": { digest: "sha256:599af82c82fa3b4cdffeb9ffb6128df0cb5ab754457d0793f444c17e939e27b9", load: () => import("./foo.log.contracts.agent.handoff-type@1.0.0.js") },
+  "foo.log.contracts.agent.interface-projection@1.0.0": { digest: "sha256:b76937da85141af3598124a2f9740ae88e7b523974b8f9365deddc245779a30c", load: () => import("./foo.log.contracts.agent.interface-projection@1.0.0.js") },
+  "foo.log.contracts.agent.navigation-artifact@1.0.0": { digest: "sha256:5fbc915d54f70ee221246727d3c345c3e34af86b60c0dcd07a9cc73a7eca16d5", load: () => import("./foo.log.contracts.agent.navigation-artifact@1.0.0.js") },
+  "foo.log.contracts.agent.navigation-operation@1.0.0": { digest: "sha256:5a0a1829e49cac6f97b7b574789a737e32f0fe536a2e22eb1add6cbf6d9ac412", load: () => import("./foo.log.contracts.agent.navigation-operation@1.0.0.js") },
+  "foo.log.contracts.agent.navigation-routes@1.0.0": { digest: "sha256:46f018a6ad880d48994ca356b512fb96def8827fc333ca3b484c41959a63f4e0", load: () => import("./foo.log.contracts.agent.navigation-routes@1.0.0.js") },
+  "foo.log.contracts.agent.navigation-tool@1.0.0": { digest: "sha256:e8fdcb21e86aaf5e29ef626703fe4f7e9bdbec0da38764e152b2717beef03151", load: () => import("./foo.log.contracts.agent.navigation-tool@1.0.0.js") },
   "foo.log.contracts.agent.payload-schema@1.0.0": { digest: "sha256:179da67b31e308a74942861ca5c0937e52179f85882c990185c315b9c46ea908", load: () => import("./foo.log.contracts.agent.payload-schema@1.0.0.js") },
   "foo.log.contracts.agent.policy@1.0.0": { digest: "sha256:27363cefc7e4d02ae50c86cfa7f4db46664019d77ba334887bae9aefa344ef72", load: () => import("./foo.log.contracts.agent.policy@1.0.0.js") },
   "foo.log.contracts.agent.prerequisite@1.0.0": { digest: "sha256:42364e84ab20646cd54f5df2013dd49b633d935dccdc42da037afed62ac44bac", load: () => import("./foo.log.contracts.agent.prerequisite@1.0.0.js") },
@@ -308,59 +324,67 @@ export const validators = {
   get "foo.log.contracts.agent.agent-rule@1.0.0"() { return module2().validate; },
   get "foo.log.contracts.agent.artifact@1.0.0"() { return module3().validate; },
   get "foo.log.contracts.agent.binding@1.0.0"() { return module4().validate; },
-  get "foo.log.contracts.agent.binding-guardrails@1.0.0"() { return module5().validate; },
-  get "foo.log.contracts.agent.cli-contract-slots@1.0.0"() { return module6().validate; },
-  get "foo.log.contracts.agent.component-contract-slots@1.0.0"() { return module7().validate; },
-  get "foo.log.contracts.agent.config@1.0.0"() { return module8().validate; },
-  get "foo.log.contracts.agent.dsl@1.0.0"() { return module9().validate; },
-  get "foo.log.contracts.agent.escalation-criterion@1.0.0"() { return module10().validate; },
-  get "foo.log.contracts.agent.execution-step@1.0.0"() { return module11().validate; },
-  get "foo.log.contracts.agent.extension@1.0.0"() { return module12().validate; },
-  get "foo.log.contracts.agent.extension-name@1.0.0"() { return module13().validate; },
-  get "foo.log.contracts.agent.extension-usage-agent@1.0.0"() { return module14().validate; },
-  get "foo.log.contracts.agent.extension-usage-artifact@1.0.0"() { return module15().validate; },
-  get "foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0"() { return module16().validate; },
-  get "foo.log.contracts.agent.extension-usage-execution-step@1.0.0"() { return module17().validate; },
-  get "foo.log.contracts.agent.extension-usage-guardrail@1.0.0"() { return module18().validate; },
-  get "foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0"() { return module19().validate; },
-  get "foo.log.contracts.agent.extension-usage-handoff-type@1.0.0"() { return module20().validate; },
-  get "foo.log.contracts.agent.extension-usage-policy@1.0.0"() { return module21().validate; },
-  get "foo.log.contracts.agent.extension-usage-prerequisite@1.0.0"() { return module22().validate; },
-  get "foo.log.contracts.agent.extension-usage-root@1.0.0"() { return module23().validate; },
-  get "foo.log.contracts.agent.extension-usage-rule@1.0.0"() { return module24().validate; },
-  get "foo.log.contracts.agent.extension-usage-system@1.0.0"() { return module25().validate; },
-  get "foo.log.contracts.agent.extension-usage-task@1.0.0"() { return module26().validate; },
-  get "foo.log.contracts.agent.extension-usage-tool@1.0.0"() { return module27().validate; },
-  get "foo.log.contracts.agent.extension-usage-tool-command@1.0.0"() { return module28().validate; },
-  get "foo.log.contracts.agent.extension-usage-validation@1.0.0"() { return module29().validate; },
-  get "foo.log.contracts.agent.extension-usage-workflow@1.0.0"() { return module30().validate; },
-  get "foo.log.contracts.agent.extension-usage-workflow-step@1.0.0"() { return module31().validate; },
-  get "foo.log.contracts.agent.guardrail@1.0.0"() { return module32().validate; },
-  get "foo.log.contracts.agent.guardrail-policy@1.0.0"() { return module33().validate; },
-  get "foo.log.contracts.agent.handoff-message@1.0.0"() { return module34().validate; },
-  get "foo.log.contracts.agent.handoff-type@1.0.0"() { return module35().validate; },
-  get "foo.log.contracts.agent.navigation-index@1.0.0"() { return module36().validate; },
-  get "foo.log.contracts.agent.payload-schema@1.0.0"() { return module37().validate; },
-  get "foo.log.contracts.agent.policy@1.0.0"() { return module38().validate; },
-  get "foo.log.contracts.agent.prerequisite@1.0.0"() { return module39().validate; },
-  get "foo.log.contracts.agent.rule@1.0.0"() { return module40().validate; },
-  get "foo.log.contracts.agent.rule-document@1.0.0"() { return module41().validate; },
-  get "foo.log.contracts.agent.rule-fields@1.0.0"() { return module42().validate; },
-  get "foo.log.contracts.agent.rule-paragraph@1.0.0"() { return module43().validate; },
-  get "foo.log.contracts.agent.state@1.0.0"() { return module44().validate; },
-  get "foo.log.contracts.agent.system@1.0.0"() { return module45().validate; },
-  get "foo.log.contracts.agent.task@1.0.0"() { return module46().validate; },
-  get "foo.log.contracts.agent.team@1.0.0"() { return module47().validate; },
-  get "foo.log.contracts.agent.team-import@1.0.0"() { return module48().validate; },
-  get "foo.log.contracts.agent.team-rule@1.0.0"() { return module49().validate; },
-  get "foo.log.contracts.agent.team-workflow@1.0.0"() { return module50().validate; },
-  get "foo.log.contracts.agent.tool@1.0.0"() { return module51().validate; },
-  get "foo.log.contracts.agent.tool-command@1.0.0"() { return module52().validate; },
-  get "foo.log.contracts.agent.validation@1.0.0"() { return module53().validate; },
-  get "foo.log.contracts.agent.workflow@1.0.0"() { return module54().validate; },
-  get "foo.log.contracts.agent.workflow-ref@1.0.0"() { return module55().validate; },
-  get "foo.log.contracts.agent.workflow-step@1.0.0"() { return module56().validate; },
-  get "foo.log.contracts.agent.workflow-step-types@1.0.0"() { return module57().validate; },
+  get "foo.log.contracts.agent.binding-check@1.0.0"() { return module5().validate; },
+  get "foo.log.contracts.agent.binding-guardrails@1.0.0"() { return module6().validate; },
+  get "foo.log.contracts.agent.binding-path@1.0.0"() { return module7().validate; },
+  get "foo.log.contracts.agent.cli-contract-slots@1.0.0"() { return module8().validate; },
+  get "foo.log.contracts.agent.component-contract-slots@1.0.0"() { return module9().validate; },
+  get "foo.log.contracts.agent.config@1.0.0"() { return module10().validate; },
+  get "foo.log.contracts.agent.coverage@1.0.0"() { return module11().validate; },
+  get "foo.log.contracts.agent.dsl@1.0.0"() { return module12().validate; },
+  get "foo.log.contracts.agent.escalation-criterion@1.0.0"() { return module13().validate; },
+  get "foo.log.contracts.agent.execution-step@1.0.0"() { return module14().validate; },
+  get "foo.log.contracts.agent.extension@1.0.0"() { return module15().validate; },
+  get "foo.log.contracts.agent.extension-name@1.0.0"() { return module16().validate; },
+  get "foo.log.contracts.agent.extension-usage-agent@1.0.0"() { return module17().validate; },
+  get "foo.log.contracts.agent.extension-usage-artifact@1.0.0"() { return module18().validate; },
+  get "foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0"() { return module19().validate; },
+  get "foo.log.contracts.agent.extension-usage-execution-step@1.0.0"() { return module20().validate; },
+  get "foo.log.contracts.agent.extension-usage-guardrail@1.0.0"() { return module21().validate; },
+  get "foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0"() { return module22().validate; },
+  get "foo.log.contracts.agent.extension-usage-handoff-type@1.0.0"() { return module23().validate; },
+  get "foo.log.contracts.agent.extension-usage-policy@1.0.0"() { return module24().validate; },
+  get "foo.log.contracts.agent.extension-usage-prerequisite@1.0.0"() { return module25().validate; },
+  get "foo.log.contracts.agent.extension-usage-root@1.0.0"() { return module26().validate; },
+  get "foo.log.contracts.agent.extension-usage-rule@1.0.0"() { return module27().validate; },
+  get "foo.log.contracts.agent.extension-usage-system@1.0.0"() { return module28().validate; },
+  get "foo.log.contracts.agent.extension-usage-task@1.0.0"() { return module29().validate; },
+  get "foo.log.contracts.agent.extension-usage-tool@1.0.0"() { return module30().validate; },
+  get "foo.log.contracts.agent.extension-usage-tool-command@1.0.0"() { return module31().validate; },
+  get "foo.log.contracts.agent.extension-usage-validation@1.0.0"() { return module32().validate; },
+  get "foo.log.contracts.agent.extension-usage-workflow@1.0.0"() { return module33().validate; },
+  get "foo.log.contracts.agent.extension-usage-workflow-step@1.0.0"() { return module34().validate; },
+  get "foo.log.contracts.agent.guardrail@1.0.0"() { return module35().validate; },
+  get "foo.log.contracts.agent.guardrail-policy@1.0.0"() { return module36().validate; },
+  get "foo.log.contracts.agent.handoff-message@1.0.0"() { return module37().validate; },
+  get "foo.log.contracts.agent.handoff-type@1.0.0"() { return module38().validate; },
+  get "foo.log.contracts.agent.interface-projection@1.0.0"() { return module39().validate; },
+  get "foo.log.contracts.agent.navigation-artifact@1.0.0"() { return module40().validate; },
+  get "foo.log.contracts.agent.navigation-index@1.0.0"() { return module41().validate; },
+  get "foo.log.contracts.agent.navigation-operation@1.0.0"() { return module42().validate; },
+  get "foo.log.contracts.agent.navigation-routes@1.0.0"() { return module43().validate; },
+  get "foo.log.contracts.agent.navigation-tool@1.0.0"() { return module44().validate; },
+  get "foo.log.contracts.agent.payload-schema@1.0.0"() { return module45().validate; },
+  get "foo.log.contracts.agent.policy@1.0.0"() { return module46().validate; },
+  get "foo.log.contracts.agent.prerequisite@1.0.0"() { return module47().validate; },
+  get "foo.log.contracts.agent.rule@1.0.0"() { return module48().validate; },
+  get "foo.log.contracts.agent.rule-document@1.0.0"() { return module49().validate; },
+  get "foo.log.contracts.agent.rule-fields@1.0.0"() { return module50().validate; },
+  get "foo.log.contracts.agent.rule-paragraph@1.0.0"() { return module51().validate; },
+  get "foo.log.contracts.agent.state@1.0.0"() { return module52().validate; },
+  get "foo.log.contracts.agent.system@1.0.0"() { return module53().validate; },
+  get "foo.log.contracts.agent.task@1.0.0"() { return module54().validate; },
+  get "foo.log.contracts.agent.team@1.0.0"() { return module55().validate; },
+  get "foo.log.contracts.agent.team-import@1.0.0"() { return module56().validate; },
+  get "foo.log.contracts.agent.team-rule@1.0.0"() { return module57().validate; },
+  get "foo.log.contracts.agent.team-workflow@1.0.0"() { return module58().validate; },
+  get "foo.log.contracts.agent.tool@1.0.0"() { return module59().validate; },
+  get "foo.log.contracts.agent.tool-command@1.0.0"() { return module60().validate; },
+  get "foo.log.contracts.agent.validation@1.0.0"() { return module61().validate; },
+  get "foo.log.contracts.agent.workflow@1.0.0"() { return module62().validate; },
+  get "foo.log.contracts.agent.workflow-ref@1.0.0"() { return module63().validate; },
+  get "foo.log.contracts.agent.workflow-step@1.0.0"() { return module64().validate; },
+  get "foo.log.contracts.agent.workflow-step-types@1.0.0"() { return module65().validate; },
 };
 
 export const valueCheckers = {
@@ -369,57 +393,65 @@ export const valueCheckers = {
   get "foo.log.contracts.agent.agent-rule@1.0.0"() { return module2().checkValue; },
   get "foo.log.contracts.agent.artifact@1.0.0"() { return module3().checkValue; },
   get "foo.log.contracts.agent.binding@1.0.0"() { return module4().checkValue; },
-  get "foo.log.contracts.agent.binding-guardrails@1.0.0"() { return module5().checkValue; },
-  get "foo.log.contracts.agent.cli-contract-slots@1.0.0"() { return module6().checkValue; },
-  get "foo.log.contracts.agent.component-contract-slots@1.0.0"() { return module7().checkValue; },
-  get "foo.log.contracts.agent.config@1.0.0"() { return module8().checkValue; },
-  get "foo.log.contracts.agent.dsl@1.0.0"() { return module9().checkValue; },
-  get "foo.log.contracts.agent.escalation-criterion@1.0.0"() { return module10().checkValue; },
-  get "foo.log.contracts.agent.execution-step@1.0.0"() { return module11().checkValue; },
-  get "foo.log.contracts.agent.extension@1.0.0"() { return module12().checkValue; },
-  get "foo.log.contracts.agent.extension-name@1.0.0"() { return module13().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-agent@1.0.0"() { return module14().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-artifact@1.0.0"() { return module15().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0"() { return module16().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-execution-step@1.0.0"() { return module17().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-guardrail@1.0.0"() { return module18().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0"() { return module19().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-handoff-type@1.0.0"() { return module20().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-policy@1.0.0"() { return module21().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-prerequisite@1.0.0"() { return module22().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-root@1.0.0"() { return module23().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-rule@1.0.0"() { return module24().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-system@1.0.0"() { return module25().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-task@1.0.0"() { return module26().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-tool@1.0.0"() { return module27().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-tool-command@1.0.0"() { return module28().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-validation@1.0.0"() { return module29().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-workflow@1.0.0"() { return module30().checkValue; },
-  get "foo.log.contracts.agent.extension-usage-workflow-step@1.0.0"() { return module31().checkValue; },
-  get "foo.log.contracts.agent.guardrail@1.0.0"() { return module32().checkValue; },
-  get "foo.log.contracts.agent.guardrail-policy@1.0.0"() { return module33().checkValue; },
-  get "foo.log.contracts.agent.handoff-message@1.0.0"() { return module34().checkValue; },
-  get "foo.log.contracts.agent.handoff-type@1.0.0"() { return module35().checkValue; },
-  get "foo.log.contracts.agent.navigation-index@1.0.0"() { return module36().checkValue; },
-  get "foo.log.contracts.agent.payload-schema@1.0.0"() { return module37().checkValue; },
-  get "foo.log.contracts.agent.policy@1.0.0"() { return module38().checkValue; },
-  get "foo.log.contracts.agent.prerequisite@1.0.0"() { return module39().checkValue; },
-  get "foo.log.contracts.agent.rule@1.0.0"() { return module40().checkValue; },
-  get "foo.log.contracts.agent.rule-document@1.0.0"() { return module41().checkValue; },
-  get "foo.log.contracts.agent.rule-fields@1.0.0"() { return module42().checkValue; },
-  get "foo.log.contracts.agent.rule-paragraph@1.0.0"() { return module43().checkValue; },
-  get "foo.log.contracts.agent.state@1.0.0"() { return module44().checkValue; },
-  get "foo.log.contracts.agent.system@1.0.0"() { return module45().checkValue; },
-  get "foo.log.contracts.agent.task@1.0.0"() { return module46().checkValue; },
-  get "foo.log.contracts.agent.team@1.0.0"() { return module47().checkValue; },
-  get "foo.log.contracts.agent.team-import@1.0.0"() { return module48().checkValue; },
-  get "foo.log.contracts.agent.team-rule@1.0.0"() { return module49().checkValue; },
-  get "foo.log.contracts.agent.team-workflow@1.0.0"() { return module50().checkValue; },
-  get "foo.log.contracts.agent.tool@1.0.0"() { return module51().checkValue; },
-  get "foo.log.contracts.agent.tool-command@1.0.0"() { return module52().checkValue; },
-  get "foo.log.contracts.agent.validation@1.0.0"() { return module53().checkValue; },
-  get "foo.log.contracts.agent.workflow@1.0.0"() { return module54().checkValue; },
-  get "foo.log.contracts.agent.workflow-ref@1.0.0"() { return module55().checkValue; },
-  get "foo.log.contracts.agent.workflow-step@1.0.0"() { return module56().checkValue; },
-  get "foo.log.contracts.agent.workflow-step-types@1.0.0"() { return module57().checkValue; },
+  get "foo.log.contracts.agent.binding-check@1.0.0"() { return module5().checkValue; },
+  get "foo.log.contracts.agent.binding-guardrails@1.0.0"() { return module6().checkValue; },
+  get "foo.log.contracts.agent.binding-path@1.0.0"() { return module7().checkValue; },
+  get "foo.log.contracts.agent.cli-contract-slots@1.0.0"() { return module8().checkValue; },
+  get "foo.log.contracts.agent.component-contract-slots@1.0.0"() { return module9().checkValue; },
+  get "foo.log.contracts.agent.config@1.0.0"() { return module10().checkValue; },
+  get "foo.log.contracts.agent.coverage@1.0.0"() { return module11().checkValue; },
+  get "foo.log.contracts.agent.dsl@1.0.0"() { return module12().checkValue; },
+  get "foo.log.contracts.agent.escalation-criterion@1.0.0"() { return module13().checkValue; },
+  get "foo.log.contracts.agent.execution-step@1.0.0"() { return module14().checkValue; },
+  get "foo.log.contracts.agent.extension@1.0.0"() { return module15().checkValue; },
+  get "foo.log.contracts.agent.extension-name@1.0.0"() { return module16().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-agent@1.0.0"() { return module17().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-artifact@1.0.0"() { return module18().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-escalation-criterion@1.0.0"() { return module19().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-execution-step@1.0.0"() { return module20().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-guardrail@1.0.0"() { return module21().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-guardrail-policy@1.0.0"() { return module22().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-handoff-type@1.0.0"() { return module23().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-policy@1.0.0"() { return module24().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-prerequisite@1.0.0"() { return module25().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-root@1.0.0"() { return module26().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-rule@1.0.0"() { return module27().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-system@1.0.0"() { return module28().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-task@1.0.0"() { return module29().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-tool@1.0.0"() { return module30().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-tool-command@1.0.0"() { return module31().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-validation@1.0.0"() { return module32().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-workflow@1.0.0"() { return module33().checkValue; },
+  get "foo.log.contracts.agent.extension-usage-workflow-step@1.0.0"() { return module34().checkValue; },
+  get "foo.log.contracts.agent.guardrail@1.0.0"() { return module35().checkValue; },
+  get "foo.log.contracts.agent.guardrail-policy@1.0.0"() { return module36().checkValue; },
+  get "foo.log.contracts.agent.handoff-message@1.0.0"() { return module37().checkValue; },
+  get "foo.log.contracts.agent.handoff-type@1.0.0"() { return module38().checkValue; },
+  get "foo.log.contracts.agent.interface-projection@1.0.0"() { return module39().checkValue; },
+  get "foo.log.contracts.agent.navigation-artifact@1.0.0"() { return module40().checkValue; },
+  get "foo.log.contracts.agent.navigation-index@1.0.0"() { return module41().checkValue; },
+  get "foo.log.contracts.agent.navigation-operation@1.0.0"() { return module42().checkValue; },
+  get "foo.log.contracts.agent.navigation-routes@1.0.0"() { return module43().checkValue; },
+  get "foo.log.contracts.agent.navigation-tool@1.0.0"() { return module44().checkValue; },
+  get "foo.log.contracts.agent.payload-schema@1.0.0"() { return module45().checkValue; },
+  get "foo.log.contracts.agent.policy@1.0.0"() { return module46().checkValue; },
+  get "foo.log.contracts.agent.prerequisite@1.0.0"() { return module47().checkValue; },
+  get "foo.log.contracts.agent.rule@1.0.0"() { return module48().checkValue; },
+  get "foo.log.contracts.agent.rule-document@1.0.0"() { return module49().checkValue; },
+  get "foo.log.contracts.agent.rule-fields@1.0.0"() { return module50().checkValue; },
+  get "foo.log.contracts.agent.rule-paragraph@1.0.0"() { return module51().checkValue; },
+  get "foo.log.contracts.agent.state@1.0.0"() { return module52().checkValue; },
+  get "foo.log.contracts.agent.system@1.0.0"() { return module53().checkValue; },
+  get "foo.log.contracts.agent.task@1.0.0"() { return module54().checkValue; },
+  get "foo.log.contracts.agent.team@1.0.0"() { return module55().checkValue; },
+  get "foo.log.contracts.agent.team-import@1.0.0"() { return module56().checkValue; },
+  get "foo.log.contracts.agent.team-rule@1.0.0"() { return module57().checkValue; },
+  get "foo.log.contracts.agent.team-workflow@1.0.0"() { return module58().checkValue; },
+  get "foo.log.contracts.agent.tool@1.0.0"() { return module59().checkValue; },
+  get "foo.log.contracts.agent.tool-command@1.0.0"() { return module60().checkValue; },
+  get "foo.log.contracts.agent.validation@1.0.0"() { return module61().checkValue; },
+  get "foo.log.contracts.agent.workflow@1.0.0"() { return module62().checkValue; },
+  get "foo.log.contracts.agent.workflow-ref@1.0.0"() { return module63().checkValue; },
+  get "foo.log.contracts.agent.workflow-step@1.0.0"() { return module64().checkValue; },
+  get "foo.log.contracts.agent.workflow-step-types@1.0.0"() { return module65().checkValue; },
 };

@@ -1,0 +1,33 @@
+id: foo.log.contracts.agent.navigation-artifact
+version: 1.0.0
+typeName: NavigationArtifact
+authority: artifact の属性・関係・担当者の分類を文書の参照から導く。
+schema:
+  type: object
+  required: [id, type, sources, derived, owners, editors, readers]
+  properties:
+    id: { type: string }
+    type: { type: string }
+    authority: { type: string }
+    manual_edit: { type: string }
+    change_control: { type: string }
+    sources: &ids { type: array, items: { type: string } }
+    derived: *ids
+    owners: *ids
+    editors: *ids
+    readers: *ids
+behaviors:
+  project:
+    kind: operation
+    description: 自己参照を除いて、既定の文字列順で関係と担当者を出力する。
+    source: |
+      @behavior static project(self: Self): { properties: { type: string; authority: string; manual_edit: string; change_control: string }; agents: { owners: string[]; editors: string[]; readers: string[] }; relations: { source_artifacts: string[]; derived_artifacts: string[] } } {
+        const authority = self.authority ?? "canonical";
+        const sources: string[] = self.sources.filter(id => id !== self.id).toSorted();
+        const derived: string[] = self.derived.filter(id => id !== self.id).toSorted();
+        return {
+          properties: { type: self.type, authority, manual_edit: self.manual_edit ?? "allowed", change_control: self.change_control ?? "none" },
+          agents: { owners: self.owners.toSorted(), editors: self.editors.toSorted(), readers: self.readers.toSorted() },
+          relations: { source_artifacts: authority === "derived" || authority === "generated" ? sources : [], derived_artifacts: derived }
+        };
+      }

@@ -1,0 +1,33 @@
+id: foo.log.contracts.agent.binding-path
+version: 1.0.0
+typeName: BindingPath
+authority: binding の出力先を一度だけ分割した断片と、各変数に対応する設定値。
+schema:
+  type: object
+  required: [software, target, parts]
+  properties:
+    software: { type: string }
+    target: { type: string }
+    parts:
+      type: array
+      items:
+        type: object
+        required: [text]
+        properties:
+          text: { type: string }
+          variable: { type: string }
+          value: { type: string }
+behaviors:
+  resolve:
+    kind: operation
+    description: 指定された値で置換し、未定義の変数は元の表記を残して出現順に報告する。
+    source: |
+      @behavior static resolve(self: Self): { resolved: string; diagnostics: { path: string; message: string; severity: string }[] } {
+        const values: string[] = self.parts.map(p => p.value ?? p.text);
+        const diagnostics: { path: string; message: string; severity: string }[] = self.parts.filter(p => p.variable != null && p.value == null).map(p => ({
+            path: "binding." + self.software + ".outputs",
+            message: 'Path variable "' + (p.variable ?? "") + '" used in target "' + self.target + '" but not defined in config.paths',
+            severity: "error"
+        }));
+        return { resolved: values.join(""), diagnostics };
+      }

@@ -1,3 +1,4 @@
+import { BindingPath } from "../generated/behaviors/foo.log.contracts.agent.binding-path@1.0.0.js";
 import type { GenerateDiagnostic } from "./types.js";
 
 export interface PathResolveResult {
@@ -10,18 +11,12 @@ export function resolveBindingTargetPath(
   paths: Record<string, string>,
   bindingSoftware: string,
 ): PathResolveResult {
-  const diagnostics: GenerateDiagnostic[] = [];
-  const resolved = target.replace(/\{(\w+)\}/g, (match, varName: string) => {
-    const value = paths[varName];
-    if (value === undefined) {
-      diagnostics.push({
-        path: `binding.${bindingSoftware}.outputs`,
-        message: `Path variable "${varName}" used in target "${target}" but not defined in config.paths`,
-        severity: "error",
-      });
-      return match;
-    }
-    return value;
-  });
-  return { resolved, diagnostics };
+  const parts = target.split(/\{(\w+)\}/g).map((part, i) =>
+    i % 2 === 0 ? { text: part } : {
+      text: `{${part}}`,
+      variable: part,
+      value: Object.hasOwn(paths, part) ? paths[part] : undefined,
+    },
+  );
+  return BindingPath.resolve({ software: bindingSoftware, target, parts }) as PathResolveResult;
 }
