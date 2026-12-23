@@ -1,6 +1,6 @@
 {
   "name": "agent-contracts",
-  "version": "0.37.13",
+  "version": "0.37.14",
   "description": "Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows",
   "type": "module",
   "main": "dist/index.js",
@@ -19,6 +19,7 @@
     "dist/agent-contracts.bundle.mjs",
     "dist/index.js",
     "dist/index.d.ts",
+    "dist/THIRD-PARTY-NOTICES",
     "dsl_base",
     "contracts",
     "cli-contract.yaml",
@@ -75,8 +76,7 @@
     "url": "https://github.com/foo-log-inc/agent-contracts/issues"
   },
   "dependencies": {
-    "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.27"
+    "handlebars": "^4.7.10"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -87,6 +87,7 @@
     "esbuild": "^0.28.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
+    "ssot-contracts": "0.21.27",
     "tsup": "^8.5.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
