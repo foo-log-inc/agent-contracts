@@ -101,8 +101,25 @@ describe("contracts: every Contract resolves", () => {
     // Contracts extend: the members of a rule), the Contract of the files that a pointer Relation names (the CLI contract
     // and the component contract of a tool) and the Contracts of the values that a template gives the helpers of
     // renderers/template.yaml have no Instance.
-    const typeOnly = ["foo.log.contracts.agent.cli-contract-slots", "foo.log.contracts.agent.component-contract-slots", "foo.log.contracts.agent.extension-usage", "foo.log.contracts.agent.handoff-message", "foo.log.contracts.agent.payload-schema", "foo.log.contracts.agent.rule-fields", "foo.log.contracts.agent.workflow-step-types"];
-    expect([...ids].filter((id) => !bound.includes(id))).toEqual(typeOnly);
+    // 同期 operation に直接渡す入力も、ファイルから読み込む Instance を持たない。
+    const unbound = [
+      "foo.log.contracts.agent.binding-check",
+      "foo.log.contracts.agent.binding-path",
+      "foo.log.contracts.agent.cli-contract-slots",
+      "foo.log.contracts.agent.component-contract-slots",
+      "foo.log.contracts.agent.coverage",
+      "foo.log.contracts.agent.extension-usage",
+      "foo.log.contracts.agent.handoff-message",
+      "foo.log.contracts.agent.interface-projection",
+      "foo.log.contracts.agent.navigation-artifact",
+      "foo.log.contracts.agent.navigation-operation",
+      "foo.log.contracts.agent.navigation-routes",
+      "foo.log.contracts.agent.navigation-tool",
+      "foo.log.contracts.agent.payload-schema",
+      "foo.log.contracts.agent.rule-fields",
+      "foo.log.contracts.agent.workflow-step-types",
+    ];
+    expect([...ids].filter((id) => !bound.includes(id))).toEqual(unbound);
   });
 });
 
