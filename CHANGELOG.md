@@ -1,5 +1,11 @@
 # 変更履歴
 
+## 0.37.15
+
+- `navigation-index`、チームの interface、`score`、guardrails の解決処理を Contract の operation に移しました。公開関数の引数と同期の戻り値は維持しています。
+- `constructor` などの継承プロパティと同名のキーが明示的に定義されていない場合、guardrail の診断は「規則なし」の info から「未定義」の error に変わります。パス変数も未定義の error になり、対象のファイルは書き出しません。`score` でも、継承したキーは scope の解決済み参照に数えません。
+- 未検査の DSL を `buildNavigationIndex` に直接渡す場合、`linter` などの検証ツールで `commands[]` の `category` が欠けていると、従来は処理できた入力でも例外になります。`category` は契約で必須のため、検査済みの DSL には影響しません。
+
 ## 0.37.13
 
 0.37.12 は npm に公開していないため、その変更は 0.37.13 に含まれます。
