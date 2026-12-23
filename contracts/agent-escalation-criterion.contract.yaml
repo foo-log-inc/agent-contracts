@@ -1,11 +1,11 @@
-id: agent.agent-escalation-criterion
+id: foo.log.contracts.agent.agent-escalation-criterion
 version: 1.0.0
 typeName: AgentEscalationCriterion
-authority: An escalation criterion of an agent - an escalation criterion (agent.escalation-criterion) that carries extensions.
-extends: agent.escalation-criterion@1.0.0
+authority: An escalation criterion of an agent - an escalation criterion (foo.log.contracts.agent.escalation-criterion) that carries extensions.
+extends: foo.log.contracts.agent.escalation-criterion@1.0.0
 relations:
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
   nodeType:
     kind: operation

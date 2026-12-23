@@ -1,4 +1,4 @@
-id: agent.extension
+id: foo.log.contracts.agent.extension
 version: 1.0.0
 typeName: XExtensionDecl
 authority: A declaration of a project-specific `x-*` extension member (the extensions section).
@@ -19,7 +19,7 @@ schema:
   additionalProperties: false
   x-ssot-violation: { keyword: "false", code: unknown-property, message: 'Unknown property "{key}". Custom properties must use "x-" prefix.' }
 inverseRelations:
-  usages: { source: agent.extension-usage, relation: decl }
+  usages: { source: foo.log.contracts.agent.extension-usage, relation: decl }
 behaviors:
   isUsed:
     kind: invariant

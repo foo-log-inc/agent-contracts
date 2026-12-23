@@ -1,11 +1,11 @@
-id: agent.agent-rule
+id: foo.log.contracts.agent.agent-rule
 version: 1.0.0
 typeName: AgentRule
-authority: A rule of an agent - a rule (agent.rule) that carries extensions.
-extends: agent.rule@1.0.0
+authority: A rule of an agent - a rule (foo.log.contracts.agent.rule) that carries extensions.
+extends: foo.log.contracts.agent.rule@1.0.0
 relations:
-  usedExtensions: { target: agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
-  allExtensions: { target: agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
+  usedExtensions: { target: foo.log.contracts.agent.extension, via: /x-*, key: true, cardinality: many, severity: none }
+  allExtensions: { target: foo.log.contracts.agent.extension, from: document, via: /extensions/*, key: true, cardinality: many, severity: none }
 behaviors:
   nodeType:
     kind: operation

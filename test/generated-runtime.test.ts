@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bindJson } from "../src/generated/behaviors/agent.workflow@1.0.0.js";
+import { Workflow } from "../src/generated/behaviors/foo.log.contracts.agent.workflow@1.0.0.js";
 import { handoffPayload } from "./support/handoff-helpers.js";
 
 describe("生成コードの互換性", () => {
@@ -21,10 +21,11 @@ describe("生成コードの互換性", () => {
     expect(handoffPayload({ version: 1, schema: { $ref: "#/definitions/example" } })).toEqual({});
   });
 
-  const { sequenceDiagram } = bindJson({});
   function color(id: string) {
-    const diagram = sequenceDiagram({ self: { "x-ssot-id": id, steps: [] }, steps: [],
-      allTasks: [], allAgents: [], allTools: [], allArtifacts: [], allValidations: [] });
+    const diagram = Workflow.sequenceDiagram(
+      { "x-ssot-id": id, steps: [], entry_conditions: [], external_participants: [] },
+      [], [], [], [], [], [],
+    );
     return /rect (rgb\(.*\))/.exec(diagram)?.[1];
   }
   // 0.37.3 での値。zzzzzz は符号付き 32 bit に折り返すと -685785664。

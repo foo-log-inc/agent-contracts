@@ -1,8 +1,8 @@
-id: agent.extension-name
+id: foo.log.contracts.agent.extension-name
 version: 1.0.0
 typeName: ExtensionName
 authority: >-
   The name of a member of `extensions` that starts with `x-` (the names that an extension member can have), as an Instance (the ID is the name), whatever the member holds. The Relations that ask whether an
-  extension is declared at all name this Contract; the declaration itself (agent.extension) is checked on its own, and a declaration that
+  extension is declared at all name this Contract; the declaration itself (foo.log.contracts.agent.extension) is checked on its own, and a declaration that
   breaks its Schema is still a name that the document declares.
 schema: {}

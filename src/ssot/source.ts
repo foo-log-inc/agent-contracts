@@ -57,7 +57,7 @@ export const io: SpecSource = {
 
 const rows = bindingTable();
 export function selectsOf(kind: DocumentKind) {
-  return groups["agent." + kind].flatMap(i => rows[i].select ?? []);
+  return groups["foo.log.contracts.agent." + kind].flatMap(i => rows[i].select ?? []);
 }
 export const diagnosticsDeclarationOf = (key: string) => contracts[key.split("@")[0]].diagnostics;
 export const isInverseRelationOf = (key: string, name: string) => contracts[key.split("@")[0]].inverse.includes(name);
@@ -83,7 +83,7 @@ function split(group: string, file: string, doc: ComposedDocument, global = fals
 }
 
 export function documentSource(kind: DocumentKind, document: unknown, file = resolve(".agent-contracts-document.yaml"), global = false) {
-  const group = "agent." + kind;
+  const group = "foo.log.contracts.agent." + kind;
   const doc = compose(group, file, [document]);
   const instances = split(group, file, doc, global);
   return { doc, instances };
@@ -139,10 +139,10 @@ export async function operations(dsl: unknown, config?: ConfigurationDocuments, 
     const file = resolve(path);
     instances.push(...split(group, file, compose(group, file, input)));
   }
-  if (config) add("agent.team", config.config, io.readDocuments(resolve(config.config)));
+  if (config) add("foo.log.contracts.agent.team", config.config, io.readDocuments(resolve(config.config)));
   instances.push(...documentSource("dsl", dsl, config && resolve(config.dsl.path), !!config).instances);
-  for (const b of config?.bindings ?? []) add("agent.binding-guardrails", b.path, [b.value]);
-  if (navigation !== undefined) add("agent.navigation-index", "/.agent-contracts-embedded/navigation-index.json", [navigation]);
+  for (const b of config?.bindings ?? []) add("foo.log.contracts.agent.binding-guardrails", b.path, [b.value]);
+  if (navigation !== undefined) add("foo.log.contracts.agent.navigation-index", "/.agent-contracts-embedded/navigation-index.json", [navigation]);
   const { prepareOperations } = await import("../generated/behaviors/relations.js");
   return { instances, run: prepareOperations(instances, io) };
 }

@@ -9,7 +9,7 @@ import { contextOf, dslOf } from "../support/dsl.js";
 
 /**
  * The helpers of the templates that run an operation of an Instance of the document (renderers/template.yaml: sequenceDiagram, the
- * operation of agent.workflow on the Instance of the workflow; overviewFlowchart, the operation of agent.dsl on the Instance of the
+ * operation of foo.log.contracts.agent.workflow on the Instance of the workflow; overviewFlowchart, the operation of foo.log.contracts.agent.dsl on the Instance of the
  * document) in the forms of README.md, for the DSLs of sample, sample/multi-team, dsl_base and test/fixtures/full (without its
  * `extends`), and test/fixtures/workflow-diagrams, whose steps take every branch of the diagram. The outputs are those that the helpers
  * of TypeScript rendered before the helpers ran the operations (test/fixtures/workflow-diagrams: diagrams.json by the ID of the
@@ -30,7 +30,7 @@ function dslAt(path: string): Dsl {
   return dslOf(resolveDsl(resolve(ROOT, path)).data);
 }
 
-describe("the helper sequenceDiagram (the operation sequenceDiagram of agent.workflow)", () => {
+describe("the helper sequenceDiagram (the operation sequenceDiagram of foo.log.contracts.agent.workflow)", () => {
   for (const path of Object.keys(DIAGRAMS)) {
     it(`renders the diagram of every workflow of ${path}, in the context of the workflow and in the context of the system`, async () => {
       const dsl = dslAt(path);
@@ -46,7 +46,7 @@ describe("the helper sequenceDiagram (the operation sequenceDiagram of agent.wor
   }
 });
 
-describe("the helper overviewFlowchart (the operation overviewFlowchart of agent.dsl)", () => {
+describe("the helper overviewFlowchart (the operation overviewFlowchart of foo.log.contracts.agent.dsl)", () => {
   for (const path of Object.keys(FLOWCHARTS)) {
     it(`renders the tables of the phases of ${path}, in the context of the system and in the context of an element`, async () => {
       const dsl = dslAt(path);

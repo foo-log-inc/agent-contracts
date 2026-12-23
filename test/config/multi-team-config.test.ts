@@ -317,7 +317,7 @@ describe("loadConfig multi-team: the render targets of each team", () => {
     expect(common.$defs["TeamConfig"]!.properties!["renders"]).toEqual({ type: "array", items: { $ref: "#/$defs/RenderTarget" } });
     const config = parse(CONTRACTS["contracts/config.contract.yaml"]!) as { schema: { properties: Record<string, unknown> } };
     expect(config.schema.properties["renders"]).toEqual({ type: "array", default: [], items: { $ref: "common.yaml#/$defs/RenderTarget" } });
-    // The members of a render target of the configuration are declared once (the renders of a binding file, agent.binding, are another Schema).
+    // The members of a render target of the configuration are declared once (the renders of a binding file, foo.log.contracts.agent.binding, are another Schema).
     const declaring = ["contracts/common.yaml", "contracts/config.contract.yaml"].filter((path) => /^\s+skip_empty: \{ type: boolean \}/m.test(CONTRACTS[path]!));
     expect(declaring).toEqual(["contracts/common.yaml"]);
   });

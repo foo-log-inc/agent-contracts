@@ -1,16 +1,16 @@
-id: agent.extension-usage
+id: foo.log.contracts.agent.extension-usage
 version: 1.0.0
 typeName: ExtensionUsage
 authority: >-
   The value of one extension member (`x-*`) of an element of a DSL document, as an Instance. The Contracts of the node types
-  (agent.extension-usage-<node type>) extend it and implement `nodeType`; each is bound to the `x-*` members of the elements of
+  (foo.log.contracts.agent.extension-usage-<node type>) extend it and implement `nodeType`; each is bound to the `x-*` members of the elements of
   its node type. The value is any JSON value; its Relations and invariants check it against the declaration in `extensions`.
 schema: {}
 relations:
   # The declaration of the extension, which the name of the member (`key: true`, the position of the Instance) names.
   # `x-extensions` and `x-extensions-strict` are the deprecated spellings of the members that declare extensions, not extensions.
   decl:
-    target: agent.extension
+    target: foo.log.contracts.agent.extension
     via: ""
     key: true
     cardinality: one
@@ -18,7 +18,7 @@ relations:
     severity: none
     when: { value: { not: { enum: [x-extensions, x-extensions-strict] } } }
   undeclaredStrict:
-    target: agent.extension-name
+    target: foo.log.contracts.agent.extension-name
     via: ""
     key: true
     cardinality: one
@@ -30,7 +30,7 @@ relations:
     code: undeclared-extension
     message: 'Extension "{value}" is not declared in extensions.'
   undeclaredLoose:
-    target: agent.extension-name
+    target: foo.log.contracts.agent.extension-name
     via: ""
     key: true
     cardinality: one
@@ -43,7 +43,7 @@ relations:
     message: 'Extension "{value}" is not declared in extensions.'
   # The lint rule extension-undeclared-usage: a document that declares extensions suggests declaring the one that an element carries.
   undeclaredInfo:
-    target: agent.extension-name
+    target: foo.log.contracts.agent.extension-name
     via: ""
     key: true
     cardinality: one

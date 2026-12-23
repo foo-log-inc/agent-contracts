@@ -5,7 +5,7 @@ import { deriveDsl, resolveDsl } from "../../src/ssot/index.js";
 import { validateSchema } from "../../src/ssot/validate.js";
 
 /**
- * The bindings of the context of the system of a render with bindings (the operation systemContext of agent.team,
+ * The bindings of the context of the system of a render with bindings (the operation systemContext of foo.log.contracts.agent.team,
  * which refers to the binding files that the configuration names, `match: file`) are the values that loadBindings
  * reads (the binding files composed with the bindings they extend, the defaults applied, the members in the order of
  * the Schema), member for member, for every configuration with bindings of sample/ and test/fixtures/.

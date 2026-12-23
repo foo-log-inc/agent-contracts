@@ -12,7 +12,7 @@
  */
 
 import { build } from "esbuild";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { buildCli } from "cli-contracts/bundle";
 import ts from "typescript";
 
@@ -60,7 +60,7 @@ await buildCli({
   target: "node22",
   outfile: "dist/agent-contracts.bundle.mjs",
   minify,
-  sourcemap: true,
+  sourcemap: false,
 
   // Keep LLM SDK packages external — user installs only what they use
   external: externalSdks,
@@ -84,3 +84,13 @@ const stat = statSync("dist/agent-contracts.bundle.mjs");
 const sizeKB = (stat.size / 1024).toFixed(1);
 const sizeMB = (stat.size / 1024 / 1024).toFixed(2);
 console.log(`\n✓ dist/agent-contracts.bundle.mjs  ${sizeKB} KB (${sizeMB} MB)`);
+
+// CLI とライブラリに組み込む依存のライセンス。@cfworker/json-schema は
+// npm 配布物に原文がないため、cfworker/cfworker の LICENSE.md を使う。
+const notices = [
+  "agent-contracts-runtime", "artifact-contracts", "behavior-contracts",
+  "handlebars", "source-map", "yaml", "zod",
+].map(name => name + "\n" + readFileSync(`node_modules/${name}/LICENSE`, "utf8"));
+notices.push("@cfworker/json-schema\n" + readFileSync("scripts/cfworker-LICENSE.md", "utf8"));
+notices.push("ssot-contracts\n" + readFileSync("LICENSE", "utf8"));
+writeFileSync("dist/THIRD-PARTY-NOTICES", notices.join("\n\n"));

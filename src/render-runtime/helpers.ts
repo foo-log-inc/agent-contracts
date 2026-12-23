@@ -12,6 +12,6 @@ function registerHelper(name: string, helper: Helper): void {
 }
 
 // The tables of the enforcement of the active guardrail policy: the context of the system of a render with bindings holds them
-// (the operation systemContext of agent.team); another context has none, and the helper gives nothing.
+// (the operation systemContext of foo.log.contracts.agent.team); another context has none, and the helper gives nothing.
 registerHelper("guardrailCoverageMatrix", function (this: Record<string, unknown>) { return this["guardrailCoverageMatrix"]; });
 registerHelper("taskGuardrailMatrix", function (this: Record<string, unknown>) { return this["taskGuardrailMatrix"]; });

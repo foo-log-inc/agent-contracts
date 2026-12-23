@@ -867,8 +867,8 @@
         },
         {
           "path": "test/fixtures/render-baseline/inputs/guardrails-builtin/out/git-hook.sh",
-          "bytes": 274,
-          "sha256": "29ce0d73eb73ef4d95b304ec5b273ce351c073d4f22886c2c8be18b19f17cd51",
+          "bytes": 320,
+          "sha256": "4ce6c1783348704af3a72e372e07d80ff95652c0211dd14c876ecaa51dc2bf91",
           "mode": "755"
         },
         {

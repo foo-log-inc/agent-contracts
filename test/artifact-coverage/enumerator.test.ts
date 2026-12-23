@@ -10,14 +10,14 @@ const mockExecSync = vi.mocked(execSync);
 
 describe("enumerateProjectFiles", () => {
   it("parses git ls-files output", () => {
-    mockExecSync.mockReturnValue("src/a.ts\nsrc/b.ts\nREADME.md\n");
+    mockExecSync.mockReturnValue("src/a.ts\0src/b.ts\0README.md\0");
 
     const files = enumerateProjectFiles("/project", []);
     expect(files).toEqual(["src/a.ts", "src/b.ts", "README.md"]);
   });
 
   it("filters out files matching exclude patterns", () => {
-    mockExecSync.mockReturnValue("src/a.ts\npackage-lock.json\nfoo.snap\n");
+    mockExecSync.mockReturnValue("src/a.ts\0package-lock.json\0foo.snap\0");
 
     const files = enumerateProjectFiles("/project", ["**/*-lock.json", "**/*.snap"]);
     expect(files).toEqual(["src/a.ts"]);
@@ -32,7 +32,7 @@ describe("enumerateProjectFiles", () => {
 
   it("applies multiple exclude patterns", () => {
     mockExecSync.mockReturnValue(
-      "src/a.ts\n.cursor/rules/foo.mdc\ntest/__snapshots__/x.snap\nindex.ts\n",
+      "src/a.ts\0.cursor/rules/foo.mdc\0test/__snapshots__/x.snap\0index.ts\0",
     );
 
     const files = enumerateProjectFiles("/project", [
@@ -43,7 +43,7 @@ describe("enumerateProjectFiles", () => {
   });
 
   it("excludes every file below a directory pattern ending in /", () => {
-    mockExecSync.mockReturnValue("src/a.ts\nvendor/lib/x.js\nvendor.ts\n");
+    mockExecSync.mockReturnValue("src/a.ts\0vendor/lib/x.js\0vendor.ts\0");
 
     const files = enumerateProjectFiles("/project", ["vendor/"]);
     expect(files).toEqual(["src/a.ts", "vendor.ts"]);

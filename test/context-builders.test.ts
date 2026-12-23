@@ -133,7 +133,7 @@ function createMinimalDsl(): Dsl {
   };
 }
 
-describe("the context of the system (promptContext of agent.system)", () => {
+describe("the context of the system (promptContext of foo.log.contracts.agent.system)", () => {
   it("provides system and full dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "system", "system");
@@ -143,7 +143,7 @@ describe("the context of the system (promptContext of agent.system)", () => {
   });
 });
 
-describe("the context of an agent (promptContext of agent.agent)", () => {
+describe("the context of an agent (promptContext of foo.log.contracts.agent.agent)", () => {
   it("includes dsl reference", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "agent", "dev");
@@ -241,7 +241,7 @@ describe("the context of an agent (promptContext of agent.agent)", () => {
   });
 });
 
-describe("the context of a task (promptContext of agent.task)", () => {
+describe("the context of a task (promptContext of foo.log.contracts.agent.task)", () => {
   it("provides task with id, target agent, and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "task", "implement-feature");
@@ -287,7 +287,7 @@ describe("the context of a task (promptContext of agent.task)", () => {
   });
 });
 
-describe("the context of an artifact (promptContext of agent.artifact)", () => {
+describe("the context of an artifact (promptContext of foo.log.contracts.agent.artifact)", () => {
   it("provides artifact with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "artifact", "source-code");
@@ -323,7 +323,7 @@ describe("the context of an artifact (promptContext of agent.artifact)", () => {
   });
 });
 
-describe("the context of a tool (promptContext of agent.tool)", () => {
+describe("the context of a tool (promptContext of foo.log.contracts.agent.tool)", () => {
   it("provides tool with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "tool", "lint");
@@ -375,7 +375,7 @@ describe("the context of a tool (promptContext of agent.tool)", () => {
   });
 });
 
-describe("the context of a validation (promptContext of agent.validation)", () => {
+describe("the context of a validation (promptContext of foo.log.contracts.agent.validation)", () => {
   it("provides validation with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "validation", "code-review");
@@ -385,7 +385,7 @@ describe("the context of a validation (promptContext of agent.validation)", () =
   });
 });
 
-describe("the context of a handoff type (promptContext of agent.handoff-type)", () => {
+describe("the context of a handoff type (promptContext of foo.log.contracts.agent.handoff-type)", () => {
   it("provides handoff type with related tasks", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "handoff_type", "task-request");
@@ -395,7 +395,7 @@ describe("the context of a handoff type (promptContext of agent.handoff-type)", 
   });
 });
 
-describe("the context of a workflow (promptContext of agent.workflow)", () => {
+describe("the context of a workflow (promptContext of foo.log.contracts.agent.workflow)", () => {
   it("provides workflow phase with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "workflow", "plan");
@@ -452,7 +452,7 @@ describe("the context of a workflow (promptContext of agent.workflow)", () => {
   });
 });
 
-describe("the context of a policy (promptContext of agent.policy)", () => {
+describe("the context of a policy (promptContext of foo.log.contracts.agent.policy)", () => {
   it("provides policy with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "policy", "review-before-merge");
@@ -462,7 +462,7 @@ describe("the context of a policy (promptContext of agent.policy)", () => {
   });
 });
 
-describe("the context of a guardrail (promptContext of agent.guardrail)", () => {
+describe("the context of a guardrail (promptContext of foo.log.contracts.agent.guardrail)", () => {
   it("provides guardrail with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "guardrail", "no-force-push");
@@ -472,7 +472,7 @@ describe("the context of a guardrail (promptContext of agent.guardrail)", () => 
   });
 });
 
-describe("the context of a guardrail policy (promptContext of agent.guardrail-policy)", () => {
+describe("the context of a guardrail policy (promptContext of foo.log.contracts.agent.guardrail-policy)", () => {
   it("provides guardrail_policy with id and dsl", async () => {
     const dsl = createMinimalDsl();
     const ctx = await contextOf(dsl, "guardrail_policy", "default");
@@ -483,7 +483,7 @@ describe("the context of a guardrail policy (promptContext of agent.guardrail-po
   });
 });
 
-describe("the context of the system of a render with bindings (systemContext of agent.team)", () => {
+describe("the context of the system of a render with bindings (systemContext of foo.log.contracts.agent.team)", () => {
   const binding = {
     software: "cursor",
     version: 1 as const,

@@ -1,6 +1,6 @@
 {
   "name": "agent-contracts",
-  "version": "0.37.7",
+  "version": "0.37.14",
   "description": "Declarative YAML DSL toolkit for defining, validating, and rendering multi-agent development workflows",
   "type": "module",
   "main": "dist/index.js",
@@ -17,10 +17,9 @@
   "files": [
     "dist/agent-contracts.mjs",
     "dist/agent-contracts.bundle.mjs",
-    "dist/agent-contracts.bundle.mjs.map",
     "dist/index.js",
-    "dist/index.js.map",
     "dist/index.d.ts",
+    "dist/THIRD-PARTY-NOTICES",
     "dsl_base",
     "contracts",
     "cli-contract.yaml",
@@ -38,8 +37,8 @@
     "typecheck": "tsc --noEmit",
     "types:generate": "ssot-contracts types --out src/generated/contract-types.ts --defaults-required",
     "types:check": "ssot-contracts types --out src/generated/contract-types.ts --defaults-required --check",
-    "schema:generate": "ssot-contracts schema --contract agent.dsl --out schemas/dsl.schema.json",
-    "schema:check": "ssot-contracts schema --contract agent.dsl --out schemas/dsl.schema.json --check",
+    "schema:generate": "ssot-contracts schema --contract foo.log.contracts.agent.dsl --out schemas/dsl.schema.json",
+    "schema:check": "ssot-contracts schema --contract foo.log.contracts.agent.dsl --out schemas/dsl.schema.json --check",
     "generate:embedded-assets": "tsx scripts/generate-embedded-assets.ts --write",
     "behaviors:compile": "tsx scripts/compile-behaviors.ts",
     "behaviors:check": "tsx scripts/compile-behaviors.ts --check",
@@ -50,6 +49,7 @@
     "test:ci": "vitest run",
     "bundle": "node esbuild.bundle.mjs",
     "bundle:min": "node esbuild.bundle.mjs --minify",
+    "perf:compare": "npm run bundle:min && node scripts/perf-compare.mjs",
     "audit:signatures": "npx --yes npm@11.19.1 audit signatures"
   },
   "keywords": [
@@ -76,8 +76,7 @@
     "url": "https://github.com/foo-log-inc/agent-contracts/issues"
   },
   "dependencies": {
-    "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.25"
+    "handlebars": "^4.7.10"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -88,6 +87,7 @@
     "esbuild": "^0.28.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
+    "ssot-contracts": "0.21.27",
     "tsup": "^8.5.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
@@ -98,7 +98,7 @@
   "overrides": {
     "esbuild": "$esbuild",
     "ssot-contracts": "$ssot-contracts",
-    "behavior-contracts": "0.13.29"
+    "behavior-contracts": "0.13.30"
   },
   "engines": {
     "node": ">=22.5.0"
