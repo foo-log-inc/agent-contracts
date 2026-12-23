@@ -12,7 +12,7 @@ import { compiledBehaviors } from "../src/generated/behaviors/index.js";
  * 公開する依存だけを持つ環境でも dist/index.js が sample を検証し、出力を生成できることを確かめる。
  */
 const ROOT = join(__dirname, "..");
-const PACKAGE = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { dependencies: Record<string, string> };
+const PACKAGE = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
 
 function filesOf(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -42,8 +42,10 @@ describe("the generated modules import only entries of ssot-contracts", () => {
     };
   }
 
-  it("ssot-contracts is a dependency", () => {
-    expect(PACKAGE.dependencies).toHaveProperty("ssot-contracts");
+  it("ssot-contracts は開発時だけ使用する", () => {
+    expect(PACKAGE.devDependencies).toHaveProperty("ssot-contracts");
+    expect(PACKAGE.dependencies).not.toHaveProperty("ssot-contracts");
+    expect(PACKAGE.dependencies).not.toHaveProperty("behavior-contracts");
   });
 
   it("契約の生成モジュールが揃い、外部依存は ssot-contracts の公開 entry に限られる", () => {
@@ -104,6 +106,11 @@ describe("the library (dist/index.js) in a strict installation", () => {
 
   afterAll(() => {
     if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("公開型は開発時のパッケージを参照しない", () => {
+    const imports = packageImportsOf(join(installed, "dist", "index.d.ts"));
+    expect(imports.filter(name => ["ssot-contracts", "behavior-contracts", "zod"].includes(name.split("/")[0]))).toEqual([]);
   });
 
   it("has no behavior-contracts that the package can resolve (negative control: the installation is strict)", () => {
