@@ -12,7 +12,7 @@ import { compiledBehaviors } from "../src/generated/behaviors/index.js";
  * 公開する依存だけを持つ環境でも dist/index.js が sample を検証し、出力を生成できることを確かめる。
  */
 const ROOT = join(__dirname, "..");
-const PACKAGE = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
+const PACKAGE = { dependencies: {}, ...JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) } as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
 
 function filesOf(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

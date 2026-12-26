@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 未公開
+
+- 実行時の依存から `handlebars` を外した。
+
 ## 0.37.15
 
 - `navigation-index`、チームの interface、`score`、guardrails の解決処理を Contract の operation に移しました。公開関数の引数と同期の戻り値は維持しています。
